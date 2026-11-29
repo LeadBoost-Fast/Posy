@@ -23,6 +23,9 @@ const today = () => new Date().toLocaleDateString("sv-SE");
   await put(`shops/allium/staff/${fl}`, { name: "Флорист Allium", email: "fl@allium.test", role: "florist", active: true, loc: "a1" });
   await put(`members/${own}`, { shop: "allium", ts: Date.now(), by: "seed" });
   await put(`members/${fl}`, { shop: "allium", ts: Date.now(), by: "seed" });
+  const fl2 = await user("new@allium.test");
+  await put(`shops/allium/staff/${fl2}`, { name: "Аружан Новая", email: "new@allium.test", role: "operator", active: true, loc: "a1", createdAt: Date.now() });
+  await put(`members/${fl2}`, { shop: "allium", ts: Date.now(), by: "seed" });
   await put("shops/allium/settings/main", { name: "Allium Flowers", addr: "Актау, тестовый адрес", dayStart: "09:00", dayEnd: "22:00", fx: {} });
   await put("shops/allium/locations/a1", { name: "Тестовая точка", addr: "Актау, тестовый адрес", active: true });
   await put("shops/allium/orders/ao1", { bn: "Букет Allium", client: "Клиент Allium", phone: "+7 701 000 00 01", st: 0, date: today(), time: "18:00", p: 15000, loc: "a1", ts: Date.now(), by: own });
@@ -153,6 +156,18 @@ const today = () => new Date().toLocaleDateString("sv-SE");
   await c.pg.locator('[data-a="out"]').click(); await c.pg.waitForTimeout(2500);
   const lo = await c.pg.evaluate(() => ({ login: !!document.querySelector("#lf"), tb: !!document.getElementById("tb"), bar: !!document.querySelector(".crbar"), toast: (document.getElementById("toast") || {}).hidden === false ? document.getElementById("toast").textContent : "" }));
   ok(lo.login && !lo.tb && !lo.bar && !/Недостаточно прав/.test(lo.toast), "4.7 после «Выйти из аккаунта» — чистый экран входа", JSON.stringify(lo));
+  // новый экран входа Posy и «Добро пожаловать» для нового сотрудника
+  await c.pg.waitForTimeout(1600);
+  const lg = await c.pg.evaluate(() => ({ logo: !!document.querySelector(".lglogo"), form: !!document.querySelector(".lgf #em"), note: /владелец вашего магазина/.test(document.body.innerText) }));
+  { const b = (await c.pg.screenshot({ type: "jpeg", quality: 60 })).toString("base64"); for (let i = 0; i < b.length; i += 6000) console.log(`SHOPSHEET login ${i / 6000} ${b.slice(i, i + 6000)}`); }
+  ok(lg.logo && lg.form && lg.note, "4.8 экран входа Posy: знак, форма, подсказка", JSON.stringify(lg));
+  await c.pg.fill("#em", "new@allium.test"); await c.pg.fill("#pw", "secret12"); await c.pg.locator(".lgbtn").click();
+  await c.pg.waitForSelector(".wlw", { timeout: 20000 }).catch(() => {}); await c.pg.waitForTimeout(3200);
+  const wl = await c.pg.evaluate(() => ({ on: !!document.querySelector(".wlw"), t: (document.querySelector(".wlw") || {}).innerText || "" }));
+  { const b = (await c.pg.screenshot({ type: "jpeg", quality: 60 })).toString("base64"); for (let i = 0; i < b.length; i += 6000) console.log(`SHOPSHEET welcome ${i / 6000} ${b.slice(i, i + 6000)}`); }
+  if (wl.on) { await c.pg.locator(".wlgo").click(); await c.pg.waitForTimeout(600); }
+  const wl2 = await c.pg.evaluate(() => !document.querySelector(".wlw") && typeof SID !== "undefined" && SID === "allium");
+  ok(wl.on && /Добро пожаловать/.test(wl.t) && /Аружан/.test(wl.t) && /Allium Flowers/.test(wl.t) && wl2, "4.9 новый сотрудник видит «Добро пожаловать в Posy» один раз, «Начать работу» открывает его магазин", JSON.stringify(wl).slice(0, 200));
 
   // 5. заказ в Allium через форму сайта попадает в папку Allium, а не в Mirflowers
   await o.pg.evaluate(() => { modal(""); tab = "orders"; draw(); }); await o.pg.waitForTimeout(500);
