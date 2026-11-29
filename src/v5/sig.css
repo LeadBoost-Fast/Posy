@@ -1,0 +1,35 @@
+/* 03 Signal: тёмный космос, планета и светящийся лотос, тёмное стекло с фиолетовым светом. Движение — «варп»: появление из глубины. */
+:root[data-v5=sig]:not(#v5){
+ --v5-bgc:#07061A;--v5-cardc:rgba(30,24,80,.4);--v5-c2c:rgba(96,74,196,.2);--v5-ink:#ECE9FF;--v5-mut:#C3BCEB;--v5-line:rgba(160,146,230,.18);--v5-acc:#9C84FF;--v5-onc:#fff;
+ --v5-bg:radial-gradient(1.5px 1.5px at 12% 22%,#fff,transparent),radial-gradient(1px 1px at 64% 12%,#fff,transparent),radial-gradient(1.2px 1.2px at 82% 46%,#fff,transparent),radial-gradient(1px 1px at 30% 70%,#fff,transparent),radial-gradient(1.4px 1.4px at 90% 84%,#fff,transparent),radial-gradient(700px 460px at 14% 8%,rgba(70,46,138,.3),transparent 70%),radial-gradient(900px 620px at 96% 66%,rgba(34,56,138,.22),transparent 70%),#07061A;
+ --v5-g:linear-gradient(145deg,rgba(66,56,128,.24),rgba(11,9,32,.36));--v5-g2:rgba(14,11,40,.5);--v5-gb:rgba(158,148,232,.24);--v5-gs:inset 1px 1px 0 rgba(255,255,255,.12),0 20px 46px rgba(0,0,8,.46);--v5-blur:18px;--v5-solid:#141036;
+ --v5-r:26px;--v5-r2:20px;--v5-rb:999px;
+ --v5-fh:"Playfair Display",Georgia,serif;--v5-fb:"Inter",-apple-system,system-ui,sans-serif;--v5-h2f:"Unbounded","Inter",sans-serif;--v5-h2c:#D8D0FF;--v5-fhw:500;--v5-h1:32px;
+ --v5-p1:linear-gradient(135deg,rgba(126,92,236,.58),rgba(62,96,214,.5));--v5-p1c:#fff;--v5-p1b:rgba(210,200,255,.46);--v5-p1s:inset 0 1px 0 rgba(255,255,255,.22),0 0 20px rgba(112,88,236,.34);
+ --v5-p2:rgba(96,74,196,.2);--v5-p2c:#ECE9FF;--v5-p2b:rgba(172,150,255,.3);
+ --v5-nav-on:rgba(124,100,226,.28);--v5-nav-onc:#fff;--v5-nav-sh:inset 0 0 0 1px rgba(184,170,255,.44),0 0 18px rgba(112,88,236,.34);
+ --v5-hero:url(assets/v5/sig-hero.webp);--v5-hero-pos:50% 14%;--v5-hero-h:420px;--v5-hero-h2:220px;--v5-hero-tint:linear-gradient(90deg,rgba(7,6,26,.55),transparent 60%);
+ --v5-scrim:rgba(3,2,16,.62);--v5-sheet:rgba(20,15,58,.78);--v5-toast:rgba(30,22,84,.88);--v5-toastc:#ECE9FF;
+ --v5-ease:cubic-bezier(.16,1,.3,1);--v5-int:.8s;--v5-in:v5sIn;--v5-msg:v5sMsg;--v5-sheetin:v5sSheet;--v5-sr:v5sIn;--v5-navon:v5sNav}
+@keyframes v5sIn{from{opacity:0;transform:scale(.94)}}
+@keyframes v5sMsg{from{opacity:0;transform:scale(.3) translateY(12px)}}
+@keyframes v5sSheet{from{opacity:0;transform:scale(.92) translateY(30px)}}
+@keyframes v5sNav{from{box-shadow:0 0 0 12px rgba(156,132,255,0),0 0 40px rgba(156,132,255,.8)}}
+:root[data-v5=sig]:not(#v5) :is(.pill){box-shadow:0 0 12px color-mix(in srgb,currentColor 35%,transparent)}
+:root[data-v5=sig]:not(#v5) .stl{box-shadow:inset 0 0 22px rgba(130,96,255,.18),0 0 18px rgba(100,72,230,.16)}
+
+/* часть 2: статусы — планеты на орбитах */
+:root[data-v5=sig]:not(#v5) .v5-orbit{position:relative;height:240px;border-radius:26px;background:var(--v5-g);border:1px solid var(--v5-gb);box-shadow:var(--v5-gs);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);overflow:hidden}
+:root[data-v5=sig]:not(#v5) .v5-orbit svg{position:absolute;left:0;top:20px;width:100%;height:200px;fill:none;stroke:rgba(158,142,238,.4);stroke-width:1}
+:root[data-v5=sig]:not(#v5) .v5-core{position:absolute;left:50%;top:50%;width:100px;height:100px;margin:-50px 0 0 -50px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.28),rgba(40,28,96,.55) 62%);border:1.5px solid rgba(160,140,255,.7);box-shadow:0 0 30px rgba(120,90,255,.45);animation:v5sCore 4s ease-in-out infinite}
+@keyframes v5sCore{50%{box-shadow:0 0 44px rgba(120,90,255,.7)}}
+:root[data-v5=sig]:not(#v5) .v5-core b{font-family:"Unbounded",sans-serif;font-size:28px;font-weight:600}
+:root[data-v5=sig]:not(#v5) .v5-core span{font-size:11.5px;color:var(--v5-mut)}
+:root[data-v5=sig]:not(#v5) .v5-planet{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:5px;min-width:70px;min-height:52px;padding:4px;border:0;border-radius:16px;background:none;animation:v5sPl .8s var(--v5-ease) backwards}
+@keyframes v5sPl{from{opacity:0;transform:translate(-50%,-50%) scale(.2)}}
+:root[data-v5=sig]:not(#v5) .v5-planet.k-0{color:#8FA8FF}:root[data-v5=sig]:not(#v5) .v5-planet.k-1{color:#FFB86B}:root[data-v5=sig]:not(#v5) .v5-planet.k-2{color:#D6F08A}:root[data-v5=sig]:not(#v5) .v5-planet.k-3{color:#C79BFF}
+:root[data-v5=sig]:not(#v5) .v5-pl{position:relative;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#fff,currentColor 55%);box-shadow:0 0 14px 3px currentColor}
+:root[data-v5=sig]:not(#v5) .v5-pl::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:1px solid currentColor;opacity:0;animation:v5sPing 3s ease-out infinite}
+@keyframes v5sPing{0%{opacity:.8;transform:scale(.5)}80%,100%{opacity:0;transform:scale(2)}}
+:root[data-v5=sig]:not(#v5) .v5-pl-t{font-size:12.5px;font-weight:600;color:#EDEAFF;white-space:nowrap;text-shadow:0 0 6px #07061A}
+:root[data-v5=sig]:not(#v5) .v5-planet.on{background:rgba(124,100,226,.26);box-shadow:inset 0 0 0 1px rgba(184,170,255,.5)}

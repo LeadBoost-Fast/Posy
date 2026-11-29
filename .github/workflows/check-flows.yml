@@ -32,10 +32,22 @@ jobs:
         run: |
           npx --prefix tests firebase emulators:exec --only firestore,auth,storage,functions --project mirflowersbase \
             "node tests/seed.cjs && node tests/audit-flow.cjs && node tests/seed.cjs && node tests/audit-click.cjs operator"
+      - name: Дизайны V5 (все разделы, телефон и ноутбук)
+        if: always()
+        run: |
+          npx --prefix tests firebase emulators:exec --only firestore,auth,storage,functions --project mirflowersbase \
+            "node tests/seed.cjs && node tests/v5-shots.cjs"
       - name: Отчёты проверки
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: audit-reports
           path: tests/out/audit/*.json
+          if-no-files-found: ignore
+      - name: Снимки дизайнов V5
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v5-shots
+          path: tests/out/v5/
           if-no-files-found: ignore
