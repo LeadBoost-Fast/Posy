@@ -41,6 +41,8 @@ const MATCH = {
         && !(resource.data.get('role','') in ['admin','owner'])
         && !(request.resource.data.get('role','') in ['admin','owner']));
       allow delete: if isOwner() || (isAdmin() && !(resource.data.get('role','') in ['admin','owner']));
+      // новый магазин с сайта: самый первый сотрудник — сам владелец, в той же записи, что и карточка магазина (selfShop)
+      allow create: if request.auth != null && uid == request.auth.uid && selfOwnerDoc(shop);
     }`
 };
 
@@ -82,7 +84,9 @@ export function build(src) {
       // карточка магазина (название, владелец): видят создатель и сотрудники этого магазина, меняет только создатель
       allow get: if isCreator() || (request.auth != null && exists(${DOC}shops/$(shop)/staff/$(request.auth.uid)));
       allow list: if isCreator();
-      allow write: if isCreator();
+      // создаёт создатель или сам будущий владелец, когда регистрирует магазин на сайте (selfShop); менять тариф и всё остальное — только создатель
+      allow create: if isCreator() || selfShop(shop);
+      allow update, delete: if isCreator();
 ${inner.replace(/\s+$/, "")}
     }`;
   return src.slice(0, src.indexOf("\n", g1) + 1) + block + "\n" + src.slice(g2);

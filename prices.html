@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#FBF7F4">
+<title>Цены Posy — CRM для цветочного магазина</title><link rel="icon" href="icon-192.png">
+<meta name="description" content="Тарифы Posy: Бесплатный, Старт 14 900 ₸, Бизнес 29 900 ₸, Сеть 49 900 ₸ в месяц. Месяц всех возможностей бесплатно.">
+<meta property="og:title" content="Цены Posy"><meta property="og:description" content="Начните бесплатно, платите, когда магазин вырастет."><meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400&family=Manrope:wght@400;500;600;700&display=swap">
+<style>
+/* Цвета Posy (как экран входа): бумага #FBF7F4, винный #A24E6E, чернила #2B2326 */
+:root{--paper:#FBF7F4;--wine:#A24E6E;--wine2:#8A3F5C;--ink:#2B2326;--ink2:#4A3E42;--mut:#6B5E62;--line:#EDE2E4;--line2:#E3D6D9;--soft:#FDF6F8}
+*{box-sizing:border-box}html{background:var(--paper);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.55 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden}
+a{color:var(--wine2)}
+:focus-visible{outline:2px solid var(--wine);outline-offset:3px}
+h1,h2,h3{margin:0;font-family:Jost,Manrope,system-ui,sans-serif;font-weight:300;text-wrap:balance}
+.bg{position:absolute;inset:0;overflow:hidden;pointer-events:none}body{position:relative}
+.blob{position:absolute;border-radius:50%;filter:blur(80px);pointer-events:none}
+.wrap{position:relative;max-width:1160px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 64px max(20px,env(safe-area-inset-left))}
+header{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:8px;font-family:Jost,sans-serif;font-weight:300;font-size:22px;letter-spacing:.22em;color:var(--ink);text-decoration:none}
+.brand svg{width:22px;height:22px;fill:none;stroke:var(--wine);stroke-width:4;stroke-linecap:round}
+.hr{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lang{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.lang button{min-width:44px;min-height:44px;border:0;background:none;font:600 13px Manrope,sans-serif;color:var(--ink2);cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.b{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:12px 18px;border-radius:14px;font-weight:600;font-size:15px;text-decoration:none;transition:transform .2s cubic-bezier(.2,.8,.2,1),background-color .2s,box-shadow .2s}
+.b:active{transform:scale(.98)}
+.b-w{background:var(--wine);color:#fff;box-shadow:0 10px 24px -14px var(--wine)}
+.b-o{background:rgba(255,255,255,.75);color:var(--ink);border:1px solid var(--line2)}
+.hero{text-align:center;max-width:760px;margin:64px auto 0}
+.hero .k{margin:0;font-size:14px;font-weight:600;color:var(--wine2)}
+.hero h1{margin-top:12px;font-size:clamp(34px,7vw,56px);line-height:1.08}
+.hero p{margin:18px auto 0;max-width:620px;font-size:18px;color:#5E5155}
+.per{display:inline-flex;margin-top:30px;padding:4px;border-radius:16px;background:#fff;border:1px solid var(--line)}
+.per button{min-height:46px;padding:10px 18px;border:0;border-radius:12px;background:none;font:600 15px Manrope,sans-serif;color:var(--ink2);cursor:pointer;transition:background-color .2s,color .2s}
+.per button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:40px}
+.plan{position:relative;display:flex;flex-direction:column;gap:12px;padding:24px;border-radius:24px;background:#fff;border:1px solid var(--line);transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
+.plan.top{border:2px solid var(--wine);padding:23px}
+.plan .fav{position:absolute;top:-12px;left:24px;font-size:12px;font-weight:700;color:#fff;background:var(--wine);border-radius:99px;padding:5px 10px}
+.plan h2{font-weight:400;font-size:26px}
+.plan .who{margin:0;font-size:14px;color:var(--mut);min-height:42px}
+.pr{display:flex;align-items:baseline;gap:6px;min-height:50px}
+.pr b{font-size:36px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums;display:inline-block;transition:opacity .2s,transform .2s cubic-bezier(.2,.8,.2,1)}
+.pr b.sw{opacity:0;transform:translateY(6px)}
+.pr span{font-size:14px;color:var(--mut)}
+.note{margin:-6px 0 0;font-size:13px;color:var(--mut);min-height:20px}
+.plan .b{width:100%}
+.plan ul{margin:6px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px;font-size:14px;color:var(--ink2)}
+.plan li{display:flex;gap:8px;align-items:flex-start}
+.plan li svg{width:18px;height:18px;flex:none;margin-top:1px;fill:none;stroke:var(--wine);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@media(hover:hover) and (pointer:fine){.plan:hover{transform:translateY(-3px);box-shadow:0 18px 40px rgba(110,47,72,.10)}.b-w:hover{background:var(--wine2)}.b-o:hover{background:#fff}}
+.adds{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:20px}
+.adds div{padding:16px 20px;border-radius:18px;background:rgba(255,255,255,.7);border:1px solid var(--line);font-size:14px}
+.adds small{display:block;color:var(--mut);margin-top:2px}
+section.s{margin-top:72px}
+section.s>h2{font-size:clamp(28px,5vw,36px)}
+.tw{margin-top:20px;overflow-x:auto;border-radius:20px;border:1px solid var(--line);background:#fff}
+table{width:100%;min-width:720px;border-collapse:collapse;font-size:14px}
+th,td{padding:12px;text-align:left;vertical-align:top}
+th:first-child,td:first-child{padding-left:18px;color:var(--ink2)}
+thead th{background:var(--paper);font-weight:600}
+thead th.c,td.c{background:var(--soft)}thead th.c{color:var(--wine2)}
+tbody tr{border-top:1px solid #F1E8EA}
+.y{color:var(--wine);font-weight:700}.n{color:#B5A9AD}
+.faq{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:20px}
+.faq div{padding:20px;border-radius:20px;background:#fff;border:1px solid var(--line)}
+.faq b{font-size:16px}.faq p{margin:8px 0 0;font-size:14px;color:#5E5155}
+.cta{margin-top:72px;padding:40px;border-radius:28px;background:var(--ink);color:#F6EEF0;display:flex;flex-wrap:wrap;align-items:center;gap:20px}
+.cta div{flex:1 1 320px}.cta h2{font-size:32px}.cta p{margin:10px 0 0;font-size:15px;color:#D9C9CE}
+.cta .b{background:#F2C9D6;color:var(--ink);font-size:16px;padding:16px 24px}
+.foot{margin:28px 0 0;font-size:12px;color:var(--mut);text-align:center}
+/* одно согласованное появление при загрузке, дальше спокойно */
+.rv{animation:rise .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*60ms)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.rv{animation:none}.plan,.pr b,.b,.per button{transition:none}}
+@media(max-width:600px){.hero{margin-top:40px}.cta{padding:28px}.hr .b-o{display:none}}
+</style></head><body>
+<div class="bg" aria-hidden="true"><div class="blob" style="width:520px;height:520px;background:#F2DDE3;opacity:.75;top:-220px;right:-160px"></div><div class="blob" style="width:440px;height:440px;background:#E6EADF;opacity:.7;top:520px;left:-200px"></div></div>
+<div class="wrap">
+<header class="rv">
+<a class="brand" href="sell.html" aria-label="Posy"><span aria-hidden="true">P</span><svg aria-hidden="true" viewBox="0 0 100 100"><circle cx="50" cy="50" r="20"/><path d="M50 50A20 20 0 0 1 50 30A20 20 0 0 1 50 50M50 50A20 20 0 0 1 67.32 40A20 20 0 0 1 50 50M50 50A20 20 0 0 1 67.32 60A20 20 0 0 1 50 50M50 50A20 20 0 0 1 50 70A20 20 0 0 1 50 50M50 50A20 20 0 0 1 32.68 60A20 20 0 0 1 50 50M50 50A20 20 0 0 1 32.68 40A20 20 0 0 1 50 50" style="stroke-width:3"/></svg><span aria-hidden="true">SY</span></a>
+<div class="hr"><div class="lang" role="group" aria-label="Язык"><button type="button" data-l="ru" aria-pressed="true">RU</button><button type="button" data-l="kk" aria-pressed="false">KZ</button></div>
+<a class="b b-o" href="index.html" data-kk="Кіру">Войти</a><a class="b b-w" href="index.html#signup" data-kk="Тегін байқап көру">Попробовать бесплатно</a></div>
+</header>
+
+<section class="hero">
+<p class="k rv" style="--i:1" data-kk="Барлық мүмкіндіктер бір ай тегін">Месяц всех возможностей — бесплатно</p>
+<h1 class="rv" style="--i:2" data-kk="Гүл дүкеніңіздің көлеміне қарай баға">Цена по размеру вашего цветочного магазина</h1>
+<p class="rv" style="--i:3" data-kk="Тапсырыстар, жарамдылық мерзімі бар қойма, жеткізу, ауысымдар мен жалақы, WhatsApp чаттары — бір жерде. Тегін бастаңыз, дүкен өскенде төлейсіз.">Заказы, склад со сроком годности, доставка, смены и зарплаты, чаты WhatsApp — в одном месте. Начните бесплатно, платите, когда магазин вырастет.</p>
+<div class="per rv" style="--i:4" role="group" aria-label="Период оплаты"><button type="button" data-per="m" aria-pressed="true" data-kk="Ай сайын">Помесячно</button><button type="button" data-per="y" aria-pressed="false" data-kk="Жылына · 2 ай сыйлық">За год · 2 месяца в подарок</button></div>
+</section>
+
+<section class="plans" id="plans" aria-label="Тарифы">
+<article class="plan rv" style="--i:5"><h2 data-kk="Тегін">Бесплатный</h2><p class="who" data-kk="Көмекшісі бар флорист, үй шеберханасы">Флорист с помощником, домашняя мастерская</p>
+<div class="pr"><b data-p="0">0 ₸</b><span data-kk="мәңгі">навсегда</span></div><p class="note">&nbsp;</p>
+<a class="b b-o" href="index.html#signup" data-kk="Тегін бастау">Начать бесплатно</a>
+<ul><li data-kk="1 нүкте, 2 қызметкер">1 точка, 2 сотрудника</li><li data-kk="Айына 60 тапсырыс">60 заказов в месяц</li><li data-kk="Тапсырыстар, жинау, клиенттер">Заказы, сборка, клиенты</li><li data-kk="Жарамдылық мерзімі бар қойма">Склад со сроком годности</li><li data-kk="Жеткізу және курьерлер">Доставка и курьеры</li></ul></article>
+<article class="plan rv" style="--i:6"><h2>Старт</h2><p class="who" data-kk="Бір дүкен және 6 адамға дейінгі команда">Один магазин и команда до 6 человек</p>
+<div class="pr"><b data-p="14900">14 900 ₸</b><span data-u="1" data-kk="айына">в месяц</span></div><p class="note" data-n="14900"></p>
+<a class="b b-o" href="index.html#signup" data-kk="Бір ай байқап көру">Попробовать месяц</a>
+<ul><li data-kk="Тегіннің бәрі, тапсырыс шектеусіз">Всё из «Бесплатного», без лимита заказов</li><li data-kk="Онлайн-витрина және клиентке тапсырыс күйі">Онлайн-витрина и статус заказа для клиента</li><li data-kk="Ауысымдар, кесте, ауысым есептері">Смены, график, отчёты смены</li><li data-kk="Жалақы, сыйақы, күн жоспары">Зарплаты, премии, план дня</li><li data-kk="30 күндік қаржы">Финансы за 30 дней</li></ul></article>
+<article class="plan top rv" style="--i:7"><span class="fav" data-kk="Жиі таңдайды">Чаще выбирают</span><h2>Бизнес</h2><p class="who" data-kk="Жеткізу, чаттар, 1–2 нүкте">Магазин с доставкой, чатами, 1–2 точки</p>
+<div class="pr"><b data-p="29900">29 900 ₸</b><span data-u="1" data-kk="айына">в месяц</span></div><p class="note" data-n="29900"></p>
+<a class="b b-w" href="index.html#signup" data-kk="Бір ай байқап көру">Попробовать месяц</a>
+<ul><li data-kk="Старттың бәрі, 2 нүкте, 15 қызметкер">Всё из «Старта», 2 точки, 15 сотрудников</li><li data-kk="Posy-дағы WhatsApp және Instagram чаттары">Чаты WhatsApp и Instagram в Posy</li><li data-kk="Воронкалар және корпоративтік клиенттер">Воронки и корпоративные клиенты</li><li data-kk="Барлық аналитика">Вся аналитика</li><li data-kk="Posy дизайндары">Дизайны Posy</li></ul></article>
+<article class="plan rv" style="--i:8"><h2 data-kk="Желі">Сеть</h2><p class="who" data-kk="3 және одан көп нүктесі бар желі">Сеть из 3 и более точек</p>
+<div class="pr"><b data-p="49900">49 900 ₸</b><span data-u="1" data-kk="айына">в месяц</span></div><p class="note" data-n="49900"></p>
+<a class="b b-o" href="index.html#signup" data-kk="Бір ай байқап көру">Попробовать месяц</a>
+<ul><li data-kk="Бизнестің бәрі">Всё из «Бизнеса»</li><li data-kk="Нүктелер мен қызметкерлер шектеусіз">Точки и сотрудники без ограничений</li><li data-kk="Нүктелерді салыстыру">Сравнение точек</li><li data-kk="100 ГБ фото">100 ГБ фото</li><li data-kk="Қоңыраумен жедел көмек">Срочная помощь со звонком</li></ul></article>
+</section>
+
+<section class="adds" aria-label="Разовые услуги">
+<div><b data-kk="Іске қосуға көмек — бір рет 50 000 ₸">Помощь с запуском — 50 000 ₸ один раз</b><small data-kk="Тауарларды енгіземіз, баптаймыз, қызметкерлерді үйретеміз. Тек өзіңіз сұрасаңыз.">Заведём товары, настроим, научим сотрудников. Только если попросите.</small></div>
+<div><b data-kk="WhatsApp қосу — бір рет 30 000 ₸">Подключение WhatsApp — 30 000 ₸ один раз</b><small data-kk="Meta арқылы ресми WhatsApp: өтінім, нөмірді тексеру, Posy-да баптау. Бұл жазылым емес.">Официальный WhatsApp через Meta: заявка, проверка номера, настройка в Posy. Это не подписка.</small></div>
+<div><b data-kk="«Бизнеске» тағы бір нүкте — айына 9 900 ₸">Ещё точка на «Бизнесе» — 9 900 ₸ в месяц</b><small data-kk="Үшінші нүкте керек болса, «Желіге» ауыспай-ақ.">Если нужна третья точка, а переходить на «Сеть» рано.</small></div>
+</section>
+
+<section class="s" id="compare"><h2 data-kk="Тарифтерді салыстыру">Сравнение тарифов</h2>
+<div class="tw"><table><thead><tr><th data-kk="Не кіреді">Что входит</th><th data-kk="Тегін">Бесплатный</th><th>Старт</th><th class="c">Бизнес</th><th data-kk="Желі">Сеть</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+
+<section class="s" id="faq"><h2 data-kk="Сұрақтар">Вопросы</h2><div class="faq">
+<div><b data-kk="Байқау айынан кейін не болады?">Что будет после пробного месяца?</b><p data-kk="Дүкен өзі «Тегінге» ауысады. Тапсырыстар, клиенттер мен қойма сақталады. Жабық бөлімдер ақылы тариф қосылғанда қайта ашылады.">Магазин сам перейдёт на «Бесплатный». Заказы, клиенты и склад сохранятся. Закрытые разделы откроются снова, когда включите платный тариф.</p></div>
+<div><b data-kk="Қалай төлеймін?">Как оплатить?</b><p data-kk="Posy-да «Баптаулар → Тариф» бөлімінде тарифті таңдап, Kaspi нөміріңізді жазыңыз. Posy Kaspi-ге шот жібереді, төлегеннен кейін тариф қосылады.">В Posy откройте «Настройки → Тариф», выберите тариф и впишите номер Kaspi. Posy выставит счёт в Kaspi, после оплаты тариф включится.</p></div>
+<div><b data-kk="WhatsApp ақылы ма?">WhatsApp платный?</b><p data-kk="Қосылу ресми, Meta арқылы. Meta клиенттерге жауаптар үшін өз тарифі бойынша дүкеннің Meta шотынан ақы алады.">Подключение официальное, через Meta. За ответы клиентам Meta берёт плату по своим тарифам, со счёта магазина в Meta.</p></div>
+<div><b data-kk="Деректер қайда сақталады?">Где хранятся данные?</b><p data-kk="Әр дүкен тек өз тапсырыстарын, клиенттерін және ақшасын көреді. Басқа дүкендер оны көрмейді.">Каждый магазин видит только свои заказы, клиентов и деньги. Другие магазины их не видят.</p></div>
+</div></section>
+
+<section class="cta"><div><h2 data-kk="Posy-да өз дүкеніңізді 2 минутта ашыңыз">Откройте свой магазин в Posy за 2 минуты</h2><p data-kk="Барлық мүмкіндіктер бір ай. Картасыз.">Месяц всех возможностей. Без карты.</p></div><a class="b" href="index.html#signup" data-kk="Тегін байқап көру">Попробовать бесплатно</a></section>
+<p class="foot" data-kk="Бағалар теңгемен. Жылдық төлем — 10 айдың бағасы.">Цены в тенге. Оплата за год — цена 10 месяцев.</p>
+</div>
+<script>
+(function(){
+var Y=false,L="ru",CK='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+var R=[["Точки","Нүктелер","1","1","2","без огр.|шектеусіз"],["Сотрудники с владельцем","Қызметкерлер (иесімен)","2","6","15","без огр.|шектеусіз"],["Заказов в месяц","Айына тапсырыс","60","без огр.|шектеусіз","без огр.|шектеусіз","без огр.|шектеусіз"],["Фото","Фото","1 ГБ","10 ГБ","30 ГБ","100 ГБ"],
+["Заказы, сборка, клиенты, склад","Тапсырыстар, жинау, клиенттер, қойма",1,1,1,1],["Доставка, курьеры, фото вручения","Жеткізу, курьерлер, тапсыру фотосы",1,1,1,1],["Статус заказа для клиента","Клиентке тапсырыс күйі",0,1,1,1],["Онлайн-витрина","Онлайн-витрина",0,1,1,1],
+["Смены, график, отчёты","Ауысымдар, кесте, есептер",0,1,1,1],["Зарплаты, премии, переработки","Жалақы, сыйақы, үстеме жұмыс",0,1,1,1],["Аналитика","Аналитика","—","30 дней|30 күн","вся история|бүкіл тарих","+ сравнение точек|+ нүктелерді салыстыру"],["Чаты WhatsApp и Instagram","WhatsApp және Instagram чаттары",0,0,1,1],
+["Воронки и заявки","Воронкалар және өтінімдер",0,0,1,1],["Журнал и «Важное»","Журнал және «Маңызды»","7 дней|7 күн","30 дней|30 күн","год|жыл","год|жыл"],["Помощь","Көмек","справка|анықтама","чат","чат + WhatsApp","срочно, звонок|жедел, қоңырау"]];
+function fmt(n){return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g," ")+" ₸"}
+function cell(v,c){var t=v===1?'<span class="y" aria-label="'+(L==="kk"?"кіреді":"входит")+'">✓</span>':v===0?'<span class="n" aria-label="'+(L==="kk"?"кірмейді":"не входит")+'">—</span>':String(v).split("|")[L==="kk"&&String(v).indexOf("|")>0?1:0];return'<td'+(c?' class="c"':"")+'>'+t+"</td>"}
+function rows(){document.getElementById("rows").innerHTML=R.map(function(r){return"<tr><td>"+(L==="kk"?r[1]:r[0])+"</td>"+cell(r[2])+cell(r[3])+cell(r[4],1)+cell(r[5])+"</tr>"}).join("")}
+function prices(anim){var red=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+ document.querySelectorAll("[data-p]").forEach(function(b){var m=+b.getAttribute("data-p");if(!m)return;var t=fmt(Y?m*10/12:m);if(anim&&!red){b.classList.add("sw");setTimeout(function(){b.textContent=t;b.classList.remove("sw")},160)}else b.textContent=t});
+ document.querySelectorAll("[data-n]").forEach(function(e){var m=+e.getAttribute("data-n");e.textContent=L==="kk"?(Y?"жылына "+fmt(m*10):"немесе жылына "+fmt(m*10)):(Y?fmt(m*10)+" за год":"или "+fmt(m*10)+" за год")});
+ document.querySelectorAll("[data-per]").forEach(function(b){b.setAttribute("aria-pressed",String((b.getAttribute("data-per")==="y")===Y))})}
+document.querySelectorAll(".plan li").forEach(function(li){li.insertAdjacentHTML("afterbegin",CK)});
+var ru=new Map();document.querySelectorAll("[data-kk]").forEach(function(e){ru.set(e,e.innerHTML)});
+function lang(l){L=l;document.documentElement.lang=l;ru.forEach(function(h,e){var k=e.getAttribute("data-kk");var svg=e.querySelector("svg");e.innerHTML=l==="kk"?k:h;if(svg&&l==="kk")e.insertAdjacentHTML("afterbegin",CK)});
+ document.querySelectorAll(".lang button").forEach(function(b){b.setAttribute("aria-pressed",String(b.getAttribute("data-l")===l))});rows();prices(false);try{localStorage.setItem("lang",l)}catch(e){}}
+document.querySelector(".per").addEventListener("click",function(e){var b=e.target.closest("[data-per]");if(!b)return;Y=b.getAttribute("data-per")==="y";prices(true)});
+document.querySelector(".lang").addEventListener("click",function(e){var b=e.target.closest("[data-l]");if(b)lang(b.getAttribute("data-l"))});
+rows();prices(false);try{if(localStorage.getItem("lang")==="kk")lang("kk")}catch(e){}
+})();
+</script>
+</body></html>
