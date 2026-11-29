@@ -1,0 +1,23 @@
+name: Завести Allium Flower (один раз)
+on:
+  push:
+    branches: [claude/allium-seed]
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+        working-directory: functions
+      - name: Ключ доступа
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+      - name: Создать магазин
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/sa.json
+          NODE_PATH: functions/node_modules
+        run: node tools/create-allium.cjs
