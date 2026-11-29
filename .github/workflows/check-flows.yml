@@ -37,6 +37,11 @@ jobs:
         run: |
           npx --prefix tests firebase emulators:exec --only firestore,auth,storage,functions --project mirflowersbase \
             "node tests/seed.cjs && node tests/shops.cjs"
+      - name: Компьютер (снимки, прокрутка чатов, наведение)
+        if: always()
+        run: |
+          npx --prefix tests firebase emulators:exec --only firestore,auth,storage,functions --project mirflowersbase \
+            "node tests/seed.cjs && node tests/desk-shots.cjs"
       - name: Дизайны V5 (все разделы, телефон и ноутбук)
         if: always()
         run: |
