@@ -46,16 +46,16 @@
 :root[data-v5]:not(#v5) .pill{border-radius:var(--v5-rp,999px)}
 :root[data-v5]:not(#v5) :is(input,select,textarea){background:var(--v5-p2);border:1px solid var(--v5-p2b);border-radius:var(--v5-ri,14px);color:var(--v5-ink)}
 :root[data-v5]:not(#v5) .ov{background:var(--v5-scrim)}
-:root[data-v5]:not(#v5) .ov .sh{background:var(--v5-sheet);backdrop-filter:blur(28px) saturate(1.4);-webkit-backdrop-filter:blur(28px) saturate(1.4);border-top:1px solid var(--v5-gb);animation:var(--v5-sheetin) .55s var(--v5-ease) both}
+:root[data-v5]:not(#v5) .ov .sh{background:var(--v5-sheet);backdrop-filter:blur(28px) saturate(1.4);-webkit-backdrop-filter:blur(28px) saturate(1.4);border-top:1px solid var(--v5-gb);animation:var(--v5-sheetin) .32s var(--v5-ease) both}
 :root[data-v5]:not(#v5) #toast{background:var(--v5-toast);color:var(--v5-toastc);border:1px solid var(--v5-gb);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:var(--v5-rb)}
 
 /* движение дизайна: переход в раздел, появление карточек по очереди, нажатие, новое сообщение, появление при прокрутке */
-:root.dsin[data-v5]:not(#v5) #v>*{animation:var(--v5-in) var(--v5-int,.7s) var(--v5-ease) backwards}
-:root.dsin[data-v5]:not(#v5) #v>*:nth-child(2){animation-delay:.05s}:root.dsin[data-v5]:not(#v5) #v>*:nth-child(3){animation-delay:.1s}:root.dsin[data-v5]:not(#v5) #v>*:nth-child(4){animation-delay:.15s}:root.dsin[data-v5]:not(#v5) #v>*:nth-child(5){animation-delay:.2s}:root.dsin[data-v5]:not(#v5) #v>*:nth-child(6){animation-delay:.25s}:root.dsin[data-v5]:not(#v5) #v>*:nth-child(n+7){animation-delay:.3s}
+:root.dsin[data-v5]:not(#v5) #v>*{animation:var(--v5-in) var(--v5-int,.45s) var(--v5-ease) backwards}
+:root.dsin[data-v5]:not(#v5) #v>*:nth-child(2){animation-delay:.03s}:root.dsin[data-v5]:not(#v5) #v>*:nth-child(3){animation-delay:.06s}:root.dsin[data-v5]:not(#v5) #v>*:nth-child(4){animation-delay:.09s}:root.dsin[data-v5]:not(#v5) #v>*:nth-child(5){animation-delay:.12s}:root.dsin[data-v5]:not(#v5) #v>*:nth-child(6){animation-delay:.15s}:root.dsin[data-v5]:not(#v5) #v>*:nth-child(n+7){animation-delay:.18s}
 :root[data-v5]:not(#v5) :is(.btn,.chip,nav button,.gtab button,.stl,.oc5,.tile){transition:transform .15s ease-out,background .3s ease-out,box-shadow .3s ease-out,translate .3s var(--v5-ease)}
 :root[data-v5]:not(#v5) :is(.btn,.chip,nav button,.gtab button,.stl,.oc5,.tile):active{transform:scale(.97)}
 :root[data-v5]:not(#v5) nav button.on{animation:var(--v5-navon,none) .5s var(--v5-ease)}
-:root[data-v5]:not(#v5) .chm.dsnew{animation:var(--v5-msg) .55s var(--v5-ease) backwards}
+:root[data-v5]:not(#v5) .chm.dsnew{animation:var(--v5-msg) .35s var(--v5-ease) backwards}
 @supports (animation-timeline:view()){:root[data-v5]:not(.dsin):not(#v5) #v>.card:nth-child(n+4){animation:var(--v5-sr) linear both;animation-timeline:view();animation-range:entry 0% entry 40%}}
 @media (hover:hover){:root[data-v5]:not(#v5) :is(.oc5,.stl,.tile):hover{translate:0 -3px}}
 
