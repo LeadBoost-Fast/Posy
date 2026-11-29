@@ -20,3 +20,5 @@
 :root[data-v5=atel]:not(#v5) .stl{background:repeating-linear-gradient(92deg,rgba(255,255,255,.08) 0 1px,transparent 1px 4px),linear-gradient(135deg,rgba(232,206,184,.66),rgba(207,172,148,.5));padding-left:22px}
 :root[data-v5=atel]:not(#v5) .stl::before{content:"";position:absolute;left:8px;top:12px;width:8px;height:8px;border-radius:50%;background:#F3D2BD;box-shadow:inset 0 2px 3px rgba(70,30,10,.45)}
 :root[data-v5=atel]:not(#v5) h1{font-style:italic}
+/* компьютер: тёмная стеклянная боковая панель, как на картинке владельца */
+@media (min-width:900px){:root[data-v5=atel]:not(#v5) nav{background:linear-gradient(180deg,rgba(30,22,19,.7),rgba(24,18,16,.78));border-color:rgba(255,240,232,.12)}:root[data-v5=atel]:not(#v5) nav button{color:#DCCAC1}:root[data-v5=atel]:not(#v5) nav button.on{background:rgba(255,240,232,.16);color:#FFF4EC;box-shadow:inset 0 0 0 1px rgba(255,240,232,.18)}}
