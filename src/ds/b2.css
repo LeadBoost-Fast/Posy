@@ -43,7 +43,7 @@
 :root[data-ds=b2] #v>.card:nth-child(2){animation-delay:40ms}:root[data-ds=b2] #v>.card:nth-child(3){animation-delay:80ms}:root[data-ds=b2] #v>.card:nth-child(4){animation-delay:120ms}
 :root[data-ds=b2].dsfx-st #b2h{animation:b2breath .9s var(--b2s)}
 :root.lite[data-ds=b2] *,:root.noanim[data-ds=b2] *{animation:none!important}
-@media(prefers-reduced-motion:reduce){:root[data-ds=b2] *{animation:none!important}#b2h b,#b2h s{translate:none!important}}
+@media(prefers-reduced-motion:reduce){:root:not(.mvon)[data-ds=b2] *{animation:none!important}:root:not(.mvon) #b2h b,:root:not(.mvon) #b2h s{translate:none!important}}
 /* ===== Bento 2.0: кнопки, списки, сообщения, фото, служебные состояния =====
    Язык движения — мягкая пружина (--b2s): подъём при наведении, «вжатие» при нажатии, появление снизу. */
 :root[data-ds=b2] .btn,:root[data-ds=b2] .chip,:root[data-ds=b2] .gtab button,:root[data-ds=b2] nav button{transition:transform .32s var(--b2s),box-shadow .32s ease,background-color .2s,color .2s}
@@ -69,7 +69,7 @@
 /* сообщение внизу экрана (успех или ошибка) выпадает пилюлей */
 :root[data-ds=b2] #toast{border-radius:999px;padding:11px 18px;box-shadow:0 14px 30px -14px color-mix(in srgb,var(--ink) 60%,transparent);animation:mo-toast .5s var(--b2s) backwards}
 :root.lite[data-ds=b2] .btn,:root.lite[data-ds=b2] .chip{transition:none}
-@media(prefers-reduced-motion:reduce){:root[data-ds=b2] .btn,:root[data-ds=b2] .chip,:root[data-ds=b2] .gtab button,:root[data-ds=b2] nav button{transition:none}}
+@media(prefers-reduced-motion:reduce){:root:not(.mvon)[data-ds=b2] .btn,:root:not(.mvon)[data-ds=b2] .chip,:root:not(.mvon)[data-ds=b2] .gtab button,:root:not(.mvon)[data-ds=b2] nav button{transition:none}}
 :root[data-ds=b2] #lb .lbx{background:var(--bg);color:var(--ink);border-color:color-mix(in srgb,var(--ac) 50%,transparent);transition:transform .32s var(--b2s)}
 :root[data-ds=b2] #lb .lbx:active{transform:scale(.9)}
 /* выбранный раздел в боковом меню: сильнее старого правила [data-sk][data-ly=g], иначе в Ч/Б текст сливается */
@@ -197,13 +197,7 @@ html.mo-vt::view-transition-new(root){animation:mo-vt-new .42s cubic-bezier(.16,
 
 /* спокойный вариант («меньше движения») и выключенные анимации: только мягкое появление, без перемещений.
    Псевдоэлементы (*) не захватываются правилом выше, поэтому перечислены отдельно. */
-@media(prefers-reduced-motion:reduce){
-:root[data-ds=b2] *::before,:root[data-ds=b2] *::after{animation:none!important}
-:root[data-ds=b2] .ov::before,:root[data-ds=b2] .ov .sh{animation:mo-fade .15s ease both!important}
-:root.dsin[data-ds=b2] #v :is(.oc,.skw,.chi,.vcard,.tdi){animation:mo-fade .15s ease!important}
-:root[data-ds=b2] .oc5,:root[data-ds=b2] #v :is(.stl,.tdi,.chi,.vcard,.pt button){transition:none}
-:root[data-ds=b2] #v .oc5:hover{translate:none}:root[data-ds=b2] .oc5::after{display:none}
-html.mo-vt::view-transition-old(root),html.mo-vt::view-transition-new(root){animation:none}}
+@media(prefers-reduced-motion:reduce){:root:not(.mvon)[data-ds=b2] *::before,:root:not(.mvon)[data-ds=b2] *::after{animation:none!important}:root:not(.mvon)[data-ds=b2] .ov::before,:root:not(.mvon)[data-ds=b2] .ov .sh{animation:mo-fade .15s ease both!important}:root:not(.mvon).dsin[data-ds=b2] #v :is(.oc,:root:not(.mvon) .skw,:root:not(.mvon) .chi,:root:not(.mvon) .vcard,:root:not(.mvon) .tdi){animation:mo-fade .15s ease!important}:root:not(.mvon)[data-ds=b2] .oc5,:root:not(.mvon)[data-ds=b2] #v :is(.stl,:root:not(.mvon) .tdi,:root:not(.mvon) .chi,:root:not(.mvon) .vcard,:root:not(.mvon) .pt button){transition:none}:root:not(.mvon)[data-ds=b2] #v .oc5:hover{translate:none}:root:not(.mvon)[data-ds=b2] .oc5::after{display:none}html:not(.mvon).mo-vt::view-transition-old(root),html:not(.mvon).mo-vt::view-transition-new(root){animation:none}}
 :root.noanim[data-ds=b2] *::before,:root.noanim[data-ds=b2] *::after,:root.lite[data-ds=b2] *::before,:root.lite[data-ds=b2] *::after{animation:none!important}
 :root.noanim[data-ds=b2] .oc5::after,:root.lite[data-ds=b2] .oc5::after,:root.lite[data-ds=b2] .card.ldg::after{display:none}
 :root.lite[data-ds=b2] .ov::before{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(43,30,22,.55)}

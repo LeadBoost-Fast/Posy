@@ -43,7 +43,7 @@ function serve() {
 // Вход: роль, размер, тема ("light"/"dark"), язык ("ru"/"kk"), дизайн (имя из DESIGNS)
 async function login(br, role, o = {}) {
   serve();
-  const size = SIZES[o.size || "phone"], email = ROLES[role] || role;
+  const size = typeof o.size === "object" ? o.size : SIZES[o.size || "phone"], email = ROLES[role] || role;
   const ctx = await br.newContext({ viewport: size, deviceScaleFactor: 1, isMobile: size.width < 800, hasTouch: size.width < 800, colorScheme: o.theme === "dark" ? "dark" : "light" });
   await ctx.route("https://example.com/**", r => r.fulfill({ body: PNG, contentType: "image/png" }));
   const pg = await ctx.newPage(), errors = [];

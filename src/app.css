@@ -32,7 +32,7 @@ main{max-width:1180px;padding:26px 36px}h1{font-size:34px}.tiles{grid-template-c
 .dg{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;align-items:start}.og{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-items:start}
 .ov{align-items:stretch;justify-content:flex-end;background:rgba(0,0,0,.45)}.sh{max-width:480px;height:100%;max-height:100vh;border-radius:26px 0 0 26px;padding:26px 24px;animation:r .22s}@keyframes r{from{transform:translateX(40px);opacity:.4}}
 .sc{padding:13px 4px;font-size:13px}.sch td.nm{max-width:180px;font-size:14px}.chips{flex-wrap:wrap}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+@media(prefers-reduced-motion:reduce){:root:not(.mvon) *{animation:none!important}}
 .chb{display:inline-block;color:#fff;font:700 10px/1 system-ui,sans-serif;padding:3px 7px;border-radius:99px;font-style:normal}
 .cha{position:relative;flex:none;width:44px;height:44px;border-radius:50%;background:var(--c2);display:grid;place-items:center;font-weight:700;color:var(--ac)}.cha .chb{position:absolute;right:-5px;bottom:-3px;padding:2px 5px;font-size:9px}
 .chi{display:flex;gap:12px;align-items:center;padding:11px 12px;border-radius:16px;cursor:pointer;margin:2px 0}.chi:hover,.chi.on{background:var(--card)}.chi .bd{flex:1;min-width:0}.chi .bd b,.chi .bd span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chi .bd span{font-size:13px;color:var(--mut)}.chi .rt{text-align:right;font-size:12px;color:var(--mut);flex:none}
@@ -403,7 +403,7 @@ details[open]>*:not(summary){animation:mvFade var(--m3) var(--eo)}
 .ov-out .sh{animation:mvOutDown var(--m2) var(--ei) forwards!important}
 @media(min-width:900px){.ov-out .sh{animation:mvOutRight var(--m2) var(--ei) forwards!important}}
 /* режим «меньше движения» и лёгкий режим выключают всё */
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){:root:not(.mvon) *,:root:not(.mvon) *::before,:root:not(.mvon) *::after{animation:none!important;transition:none!important}}
 
 /* Конструктор экранов */
 .st-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin:8px 0 18px}
@@ -465,7 +465,7 @@ details[open]>*:not(summary){animation:mvFade var(--m3) var(--eo)}
 #petals i{position:absolute;top:-24px;left:var(--x);width:calc(17px*var(--s));height:calc(17px*var(--s));background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 20 20%22%3E%3Cpath d=%22M3 17 C 0 8, 6 1, 12 2 C 18 3, 19 10, 14 15 C 11 18, 6 19, 3 17Z%22 fill=%22%23E87CA3%22/%3E%3Cpath d=%22M4 16 C 7 11, 10 7, 14 4%22 stroke=%22%23C94A78%22 stroke-width=%22.8%22 fill=%22none%22 opacity=%22.6%22/%3E%3C/svg%3E") no-repeat center/contain;opacity:0;animation:ptFall var(--d) linear var(--t) infinite}
 @keyframes ptFall{0%{transform:translate3d(0,-30px,0) rotate(0);opacity:0}8%{opacity:.55}50%{transform:translate3d(30px,55vh,0) rotate(170deg);opacity:.5}92%{opacity:.4}100%{transform:translate3d(-16px,108vh,0) rotate(350deg);opacity:0}}
 html.lite #petals{display:none}
-@media(prefers-reduced-motion:reduce){#petals{display:none}}
+@media(prefers-reduced-motion:reduce){:root:not(.mvon) #petals{display:none}}
 
 /* Заставка: букет собирается так же, как его собирает флорист: бумага, стебли, цветы по одному, лента. Потом чуть покачивается, пока идёт подключение */
 .boot{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:12vh;text-align:center}
@@ -483,7 +483,7 @@ html.lite #petals{display:none}
 .bootw .bq{width:112px;height:128px}
 html.lite .bq{animation:none}
 html.lite .bq .pp,html.lite .bq .st,html.lite .bq .fi,html.lite .bq .rb{animation:none;transform:none;opacity:1}
-@media(prefers-reduced-motion:reduce){.bq{animation:none}.bq .pp,.bq .st,.bq .fi,.bq .rb{animation:none;transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){:root:not(.mvon) .bq{animation:none}:root:not(.mvon) .bq .pp,:root:not(.mvon) .bq .st,:root:not(.mvon) .bq .fi,:root:not(.mvon) .bq .rb{animation:none;transform:none;opacity:1}}
 
 /* Заставка подключения: чёрно-белая. Слово POSY тонкими буквами, вместо «O» ровное кольцо. Кольцо рисуется, внутри него по одному раскрываются шесть лепестков из тонких линий (цветок), потом по кольцу бежит блик, пока сайт подключается. Цвета заданы переменными в .boot и не зависят от темы, которая подключается позже */
 .boot{--bg:var(--bbg,#070708);--gl:var(--bgl,rgba(255,255,255,.075));--fg:var(--bfg,#f2f2f0);--ring:var(--brg,#7c7c7c);--gt:var(--bac,#fff);--pl:var(--bac,#f2f2f0);--mu:var(--bmu,#6e6e6e);position:fixed;inset:0;margin:0;gap:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;color:var(--fg);overflow:hidden;background:radial-gradient(95vmin 80vmin at 50% 42%,var(--gl),transparent 70%),var(--bg)}
@@ -509,12 +509,12 @@ html.lite .bq .pp,html.lite .bq .st,html.lite .bq .fi,html.lite .bq .rb{animatio
 html.lite .boot .dust,html.lite .wm3 span{animation:none;opacity:1;transform:none}html.lite .boot .dust .tw{animation:none}
 html.lite .ring .rg,html.lite .ring .pl{animation:none;stroke-dashoffset:0}html.lite .ring .fl6{animation:none}html.lite .ring .gt{animation:none;opacity:0}
 html.lite .mk .pt{animation:none;stroke-dashoffset:0}html.lite .mk .ct{animation:none;transform:none}
-@media(prefers-reduced-motion:reduce){.boot .dust,.wm3 span{animation:none;opacity:1;transform:none}.boot .dust .tw{animation:none}.ring .rg,.ring .pl{animation:none;stroke-dashoffset:0}.ring .fl6{animation:none}.ring .gt{animation:none;opacity:0}.mk .pt{animation:none;stroke-dashoffset:0}.mk .ct{animation:none;transform:none}}
+@media(prefers-reduced-motion:reduce){:root:not(.mvon) .boot .dust,:root:not(.mvon) .wm3 span{animation:none;opacity:1;transform:none}:root:not(.mvon) .boot .dust .tw{animation:none}:root:not(.mvon) .ring .rg,:root:not(.mvon) .ring .pl{animation:none;stroke-dashoffset:0}:root:not(.mvon) .ring .fl6{animation:none}:root:not(.mvon) .ring .gt{animation:none;opacity:0}:root:not(.mvon) .mk .pt{animation:none;stroke-dashoffset:0}:root:not(.mvon) .mk .ct{animation:none;transform:none}}
 @media(prefers-color-scheme:light){.boot{--bg:var(--bbg,#fff);--gl:var(--bgl,rgba(0,0,0,.035));--fg:var(--bfg,#0b0b0b);--ring:var(--brg,#8a8a8a);--gt:var(--bac,#000);--pl:var(--bac,#0b0b0b);--mu:var(--bmu,#7a7a7a)}}
 /* знак на экране входа: те же тонкие линии, рисуются и медленно вращаются */
 .bootw .mk{width:96px;height:96px;display:block;margin:0 auto;overflow:visible;animation:bkSpin 40s linear 1.4s infinite}
 html.lite .bootw .mk{animation:none}
-@media(prefers-reduced-motion:reduce){.bootw .mk{animation:none}}
+@media(prefers-reduced-motion:reduce){:root:not(.mvon) .bootw .mk{animation:none}}
 
 /* Оформление Posy (чёрно-белое и нежные цвета, список PZ в app.js). У каждого цвета свой цветок из тонких линий (PZA в app.js): applyTheme красит его в цвет оформления и кладёт в переменные --pza (большой рисунок) и --pzd (значок с линией). Места: линия под заголовком экрана, цветок справа от заголовка, главная карточка Bento (вращается или покачивается), пустые экраны, кнопки выбора цвета. Заголовки тем же шрифтом, что слово на заставке. Двигаются только сдвиг, поворот и прозрачность */
 :root[data-pz="1"]{--fd:"Cormorant Garamond",Georgia,"Times New Roman",serif}
@@ -545,7 +545,7 @@ html.lite .bootw .mk{animation:none}
 @keyframes pzArt{from{opacity:0;transform:translateY(8px) scale(.92)}to{opacity:.5;transform:none}}
 @keyframes pzSway{from{transform:rotate(-2.2deg)}to{transform:rotate(2.2deg)}}
 html.lite[data-pz="1"] #v h1::after,html.lite[data-pz="1"] #v h1::before,html.lite[data-pz="1"] .bento .b-hero::after{animation:none}
-@media(prefers-reduced-motion:reduce){:root[data-pz="1"] #v h1::after,:root[data-pz="1"] #v h1::before,:root[data-pz="1"] .bento .b-hero::after,:root[data-pz="1"] .fl,:root[data-pz="1"] .pa-fl{animation:none}}
+@media(prefers-reduced-motion:reduce){:root:not(.mvon)[data-pz="1"] #v h1::after,:root:not(.mvon)[data-pz="1"] #v h1::before,:root:not(.mvon)[data-pz="1"] .bento .b-hero::after,:root:not(.mvon)[data-pz="1"] .fl,:root:not(.mvon)[data-pz="1"] .pa-fl{animation:none}}
 /* выбор цвета: спокойные цвета с названиями */
 .pzl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 @media(min-width:560px){.pzl{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -1056,7 +1056,7 @@ img.skph{width:100%;height:100%;object-fit:contain;background:#fff;border-radius
 .fbg i{position:absolute;top:-34px;left:var(--x);width:var(--s);height:calc(var(--s)*1.3);background:var(--ac);opacity:.24;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 26'%3E%3Cpath d='M10 0C16 6 20 13 17 20 15 24 12 26 10 26 8 26 5 24 3 20 0 13 4 6 10 0Z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 26'%3E%3Cpath d='M10 0C16 6 20 13 17 20 15 24 12 26 10 26 8 26 5 24 3 20 0 13 4 6 10 0Z'/%3E%3C/svg%3E") center/contain no-repeat;animation:fbFall var(--d) linear var(--dl) infinite;will-change:transform}
 @keyframes fbBlob{to{transform:translate(70px,140px) scale(1.25)}}
 @keyframes fbFall{0%{transform:translate3d(0,0,0) rotate(0)}50%{transform:translate3d(calc(var(--r)*30px),calc(var(--h,900px)*.5),0) rotate(calc(var(--r)*170deg))}100%{transform:translate3d(0,var(--h,900px),0) rotate(calc(var(--r)*340deg))}}
-@media (prefers-reduced-motion:reduce){.fbg{display:none}}
+@media (prefers-reduced-motion:reduce){:root:not(.mvon) .fbg{display:none}}
 /* ===== права действий ===== */
 .polr{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:12px 0;border-top:1px dashed var(--line)}
 .polt{display:flex;flex-direction:column;gap:2px;min-width:0}.polt small{font-size:12px}
@@ -1242,3 +1242,22 @@ body.lb-open{overflow:hidden}
 
 /* V5: выбор нового дизайна (Настройки → Оформление, только владелец) */
 .v5g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.v5b{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;min-height:64px;white-space:normal}.v5b small{font-weight:400;font-size:12.5px;opacity:.75;line-height:1.3}
+/* Компьютер: отклик на курсор у всего, что можно нажать.
+   Почему: на ноутбуке без отклика непонятно, что кликабельно; движение короткое (150 мс) и только translate,
+   чтобы не спорить с анимациями появления. В лёгком режиме, без анимаций и при «меньше движения» — только подсветка. */
+@media (hover:hover) and (pointer:fine){
+#v [data-a]:not(button):not(a){cursor:pointer}
+#v :is(.li,.ln,.tdi,.row,.tr,.rr,.otr)[data-a]{transition:background-color .15s ease}
+#v :is(.li,.ln,.tdi,.row,.tr,.rr,.otr)[data-a]:hover{background-color:color-mix(in srgb,var(--ink) 5%,transparent)}
+}
+/* подъём карточки: обычный случай и «меньше движения», если анимации включены вручную (mvon) */
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+:root:not(.lite):not(.noanim) #v :is(.tile,.card,.bt,.wgt,.kpi)[data-a]{transition:translate .15s cubic-bezier(.16,1,.3,1),box-shadow .15s ease,border-color .15s ease}
+:root:not(.lite):not(.noanim) #v :is(.tile,.card,.bt,.wgt,.kpi)[data-a]:hover{translate:0 -2px;box-shadow:0 12px 26px -16px color-mix(in srgb,var(--ink) 45%,transparent)}
+:root:not(.lite):not(.noanim) #v :is(.tile,.card,.bt,.wgt,.kpi)[data-a]:active{translate:0 0}
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:reduce){
+:root.mvon:not(.lite):not(.noanim) #v :is(.tile,.card,.bt,.wgt,.kpi)[data-a]{transition:translate .15s cubic-bezier(.16,1,.3,1),box-shadow .15s ease,border-color .15s ease}
+:root.mvon:not(.lite):not(.noanim) #v :is(.tile,.card,.bt,.wgt,.kpi)[data-a]:hover{translate:0 -2px;box-shadow:0 12px 26px -16px color-mix(in srgb,var(--ink) 45%,transparent)}
+:root.mvon:not(.lite):not(.noanim) #v :is(.tile,.card,.bt,.wgt,.kpi)[data-a]:active{translate:0 0}
+}
