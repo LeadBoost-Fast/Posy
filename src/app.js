@@ -523,7 +523,7 @@ function draw(){if(!S)return;if(!draw.ski){draw.ski=1;setTimeout(()=>{try{skIntr
  const cf=chFocus();if(LOC&&!locs().some(x=>x.id===LOC))LOC="";const vh=crBar()+locBar()+backBar()+scoped(()=>gtab()+(f=>tab==="home"||tab==="orders"?f():shl().dense(tab,f()))(tabViews()[tab]))+(mgr()&&(tab==="home"||tab==="orders")?`<button class="btn fab" data-a="new">＋ Заказ</button>`:"");const ve=$("v");const chg=draw.tab!==tab;if(tab==="map"||chg||SCREDIT){ve.innerHTML=deco(vh);ve.__h=vh}else morph(ve,vh);draw.tab=tab;if(chg)mvEnter(ve);chFit();bind();try{scrApply()}catch(e){eLog(e)}if(!draw.ob&&S){draw.ob=1;try{obAuto()}catch(e){console.warn(e)}}if(tab==="map")mapAfter();if(tab==="chats")chBind();if(tab==="tc")tcBind();chAfter(cf);try{dsgAfter()}catch(e){}}
 
 /* ===== Posy: магазины на платформе — видит только создатель (CRT) =====
-   Тёмная строка сверху: в каком магазине вы сейчас и «Все магазины ›». Экран «Магазины на Posy» (tab "shops"): список, «Зайти», «Создать тестовый магазин».
+   Тёмная строка сверху: в каком магазине вы сейчас и «Все магазины ›». Экран «Магазины на Posy» (tab "shops"): список, «Зайти», «Новый магазин» (рабочий или тестовый).
    Магазины принадлежат своим владельцам; создатель заходит, чтобы проверить. Сотрудники и владельцы этот экран и строку не видят. */
 let CRS=null,CRL=0;ICO.shops="M4 10h16l-1.6-5H5.6zM5 10v10h14V10M10 20v-5h4v5";
 const crName=()=>SID?(SH.name||SID):(SH.name||CFG.name||"Mirflowers"),
@@ -537,29 +537,49 @@ function shopsV(){if(!CRT)return home();if(!CRS){crLoad();return `<h1>Магаз
  return `<h1>Магазины на Posy</h1><p class="mut" style="margin-top:-4px">Магазины других владельцев. Вы можете зайти в любой и проверить, как он работает. Владельцы и сотрудники этот экран не видят.</p>
  ${CRS.err?`<div class="card" style="color:var(--bad)">Список не загрузился: ${esc(CRS.err)}</div>`:""}
  ${CRS.root?row(CRS.root,!SID):""}${CRS.list.map(x=>row(x,x.id===SID)).join("")}
- <button type="button" class="crnew" data-a="cr_new">＋ Создать тестовый магазин</button>
+ <button type="button" class="crnew" data-a="cr_new">＋ Новый магазин</button>
  <p class="mut" style="font-size:12px;text-align:center">Из магазина обратно к списку — тёмная строка сверху «Все магазины».</p>`}
 /* латиницей из названия: «Allium Flowers» → allium-flowers, «Цветы Актау» → tsvety-aktau */
 const crSlug=t=>{const M={а:"a",б:"b",в:"v",г:"g",д:"d",е:"e",ё:"e",ж:"zh",з:"z",и:"i",й:"y",к:"k",л:"l",м:"m",н:"n",о:"o",п:"p",р:"r",с:"s",т:"t",у:"u",ф:"f",х:"h",ц:"ts",ч:"ch",ш:"sh",щ:"sch",ъ:"",ы:"y",ь:"",э:"e",ю:"yu",я:"ya",ә:"a",ғ:"g",қ:"k",ң:"n",ө:"o",ұ:"u",ү:"u",һ:"h",і:"i"};
  return String(t||"").toLowerCase().split("").map(c=>M[c]!==undefined?M[c]:c).join("").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,30)||"shop"};
 const CRINV=[["Роза красная","Розы","шт",50,20,900],["Роза белая","Розы","шт",40,20,900],["Тюльпан микс","Тюльпаны","шт",60,20,700],["Эвкалипт","Зелень","пачка",3,2,4000],["Плёнка матовая","Упаковка","шт",30,5,500],["Лента атласная","Упаковка","шт",20,5,300]];
-function crNew(){if(!CRT)return;const first=CRS&&!CRS.list.length;
- modal(hd("Тестовый магазин")+`<form id="crf"><p class="mut" style="margin-top:0">Для проверки Posy. Настоящие магазины открывают сами владельцы.</p>
- <label>Название</label><input name="n" required maxlength="60" value="${first?"Allium Flowers":""}">
- <label>Город</label><input name="c" maxlength="40" value="${first?"Актау":""}">
- <label>Первая точка</label><input name="p" required maxlength="60" value="${first?"Тестовая точка":""}" placeholder="Например: 15 мкр, 3">
- <label>Адрес точки</label><input name="a" maxlength="120" value="${first?"Актау, тестовый адрес":""}">
+/* Готовые данные магазинов из карточек 2GIS (адрес, телефон, часы, Instagram, место на карте).
+   Почему: владельцу сайта не нужно перепечатывать — одна кнопка заполняет форму, остаётся проверить и нажать «Создать». */
+const CRPRE=[{k:"allium",src:"2GIS",n:"Allium Flower",c:"Актау",p:"41 мкр, 21 (Manhattan)",a:"Актау, 41-й микрорайон, 21, ЖК Manhattan",ph:"+7 777 186 9743",wa:"+7 777 186 9743",ig:"allium.flower_aqtau",h1:"10:00",h2:"01:00",lat:43.685861,lng:51.13918,gis:"https://2gis.kz/aktau/geo/70000001119042230"}];
+function crNew(){if(!CRT)return;const have=n=>((CRS&&CRS.list)||[]).some(x=>String(x.name||"").trim().toLowerCase()===n.toLowerCase()),pre=CRPRE.filter(x=>!have(x.n));
+ const tg=(k,t,on)=>`<button type="button" class="chip ${on?"on":""}" data-k="${k}">${t}</button>`;
+ modal(hd("Новый магазин")+`<form id="crf">
+ ${pre.length?`<div class="crpre">${pre.map(x=>`<button type="button" class="btn g s" data-pre="${x.k}">Заполнить: ${esc(x.n)} (${x.src})</button>`).join("")}</div>`:""}
+ <label>Какой магазин</label><div class="chips" id="crk">${tg("work","Рабочий",1)}${tg("test","Тестовый",0)}</div><input type="hidden" name="k" value="work">
+ <p class="mut" id="crkh" style="font-size:12px;margin:4px 0 0">Рабочий — настоящий магазин: владелец и сотрудники работают в нём каждый день.</p>
+ <label>Название</label><input name="n" required maxlength="60">
+ <label>Город</label><input name="c" maxlength="40">
+ <label>Первая точка</label><input name="p" required maxlength="60" placeholder="Например: 15 мкр, 3">
+ <label>Адрес точки</label><input name="a" maxlength="120">
+ <label>Телефон</label><input name="ph" type="tel" maxlength="60" placeholder="+7 777 000 00 00">
+ <label>WhatsApp для заказов</label><input name="wa" type="tel" maxlength="40" placeholder="+7 777 000 00 00">
+ <label>Instagram</label><input name="ig" maxlength="80" placeholder="имя аккаунта или ссылка">
+ <label>Часы работы</label><div class="row" style="gap:8px"><input name="h1" type="time" value="09:00" style="flex:1"><span class="mut">до</span><input name="h2" type="time" value="21:00" style="flex:1"></div>
+ <input type="hidden" name="lat"><input type="hidden" name="lng"><p class="mut" id="crgeo" style="font-size:12px;margin:6px 0 0">Место на карте владелец задаст потом в «Настройки → Точки».</p>
  <label>Почта владельца (можно позже)</label><input name="o" type="email" maxlength="120" placeholder="owner@mail.kz">
- <p class="mut" style="font-size:12px;margin-top:2px">Если указать — владельцу придёт письмо, чтобы задать пароль. Он войдёт и сразу попадёт в этот магазин.</p>
- <label class="row" style="color:var(--ink)"><span>Добавить примеры товаров на склад</span><input name="s" type="checkbox" checked style="width:26px;min-height:26px;flex:none"></label>
- ${btns("Создать тестовый магазин")}</form>`);
- $("crf").onsubmit=ev=>{ev.preventDefault();const f=$("crf").elements,v=k=>String(f[k].value||"").trim(),name=v("n"),pt=v("p"),em=v("o").toLowerCase();if(!name||!pt)return toast("Укажите название и первую точку");
+ <p class="mut" style="font-size:12px;margin-top:2px">Если указать — владельцу придёт письмо, чтобы задать пароль. Он войдёт и сразу попадёт в свой магазин.</p>
+ <label class="row" style="color:var(--ink)"><span>Добавить примеры товаров на склад</span><input name="s" type="checkbox" style="width:26px;min-height:26px;flex:none"></label>
+ ${btns("Создать магазин")}</form>`);
+ const F=$("crf"),E=F.elements;
+ $("crk").onclick=e=>{const b=e.target.closest("[data-k]");if(!b)return;E.k.value=b.dataset.k;$("crk").querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b));$("crkh").textContent=b.dataset.k==="test"?"Тестовый — для проверки Posy, помечается «тестовый» в списке.":"Рабочий — настоящий магазин: владелец и сотрудники работают в нём каждый день."};
+ F.querySelectorAll("[data-pre]").forEach(b=>b.onclick=()=>{const x=CRPRE.find(p=>p.k===b.dataset.pre);if(!x)return;
+  [["n","n"],["c","c"],["p","p"],["a","a"],["ph","ph"],["wa","wa"],["ig","ig"],["h1","h1"],["h2","h2"],["lat","lat"],["lng","lng"]].forEach(([f,k])=>{E[f].value=x[k]??""});
+  $("crgeo").innerHTML=`📍 Место на карте взято из ${x.src}. <a href="${esc(x.gis)}" target="_blank" rel="noopener">Открыть карточку</a>`;toast("Заполнено по "+x.src+" — проверьте и нажмите «Создать магазин»")});
+ F.onsubmit=ev=>{ev.preventDefault();const v=k=>String(E[k].value||"").trim(),name=v("n"),pt=v("p"),em=v("o").toLowerCase(),test=v("k")==="test",h1=v("h1")||"09:00",h2=v("h2")||"21:00",lat=parseFloat(v("lat")),lng=parseFloat(v("lng"));if(!name||!pt)return toast("Укажите название и первую точку");
+  const wa=v("wa")?vtWa(v("wa")):"",ig=vtIg(v("ig"));if(v("wa")&&!wa)return toast("Номер WhatsApp не распознан. Впишите один номер, например +7 777 000 00 00");
   run(async()=>{let id=crSlug(name),k=1;while((await db.collection("shops").doc(id).get()).exists){k++;id=crSlug(name).slice(0,27)+"-"+k}
-   const base=db.collection("shops").doc(id),b=db.batch(),now=Date.now(),loc="main";
-   b.set(base,{name,city:v("c"),test:true,createdAt:now,createdBy:U.uid,owner:em||""});
+   const base=db.collection("shops").doc(id),b=db.batch(),now=Date.now(),loc="main",addr=v("a")||pt,hours=`Ежедневно ${h1}–${h2}`;
+   b.set(base,{name,city:v("c"),test,phone:v("ph"),createdAt:now,createdBy:U.uid,owner:em||""});
    /* первая точка — основная точка магазина (mainLoc и addr в настройках), как у Mirflowers; следующие владелец добавит сам */
-   b.set(base.collection("settings").doc("main"),{name,mainLoc:pt,addr:v("a")||pt,dayStart:"09:00",dayEnd:"21:00",fx:{},icats:["Розы","Тюльпаны","Зелень","Упаковка","Материалы"],updatedAt:TS()});
-   if(f.s.checked)CRINV.forEach((x,i)=>b.set(base.collection("inventory").doc("p"+(i+1)),{name:x[0],cat:x[1],unit:x[2],qty:x[3],qs:{[loc]:x[3]},min:x[4],sell:x[5],...(x[2]==="пачка"?{pk:6}:{}),updatedAt:TS()}));
+   b.set(base.collection("settings").doc("main"),{name,mainLoc:pt,addr,phone:v("ph"),hours,dayStart:h1,dayEnd:h2,fx:{},icats:["Розы","Тюльпаны","Зелень","Упаковка","Материалы"],...(isFinite(lat)&&isFinite(lng)?{locGeo:{main:{lat,lng}}}:{}),updatedAt:TS()});
+   /* витрина для клиентов: данные заполнены, но выключена — включит владелец, когда добавит букеты */
+   if(wa||ig)b.set(base.collection("pubShop").doc("main"),{on:false,name,wa,ig,addr,hours,city:v("c"),updatedAt:TS()});
+   if(E.s.checked)CRINV.forEach((x,i)=>b.set(base.collection("inventory").doc("p"+(i+1)),{name:x[0],cat:x[1],unit:x[2],qty:x[3],qs:{[loc]:x[3]},min:x[4],sell:x[5],...(x[2]==="пачка"?{pk:6}:{}),updatedAt:TS()}));
    await b.commit();
    let ownMsg="";if(em){try{const sec=secApp("cr"+now),pw=Array.from(crypto.getRandomValues(new Uint8Array(18))).map(x=>(x%36).toString(36)).join("")+"A1!";
      const c=await sec.auth().createUserWithEmailAndPassword(em,pw);await base.collection("staff").doc(c.user.uid).set({name:"Владелец",email:em,role:"owner",active:true,createdAt:TS()});
@@ -567,8 +587,8 @@ function crNew(){if(!CRT)return;const first=CRS&&!CRS.list.length;
     catch(x){ownMsg=x.code==="auth/email-already-in-use"?" Почта владельца уже занята другим аккаунтом — владельца добавьте позже.":" Владельца добавить не удалось: "+er(x)}}
    modal("");CRS=null;toast("Магазин «"+name+"» создан."+ownMsg);draw()})}}
 document.addEventListener("click",e=>{const b=e.target.closest('[data-a="cr_list"],[data-a="cr_go"],[data-a="cr_new"]');if(!b||!S||!CRT)return;e.preventDefault();e.stopImmediatePropagation();const a=b.dataset.a;
- if(a==="cr_list"){CRS=null;tab="shops";draw();scrollTo(0,0)}else if(a==="cr_new")crNew();else{const id=b.dataset.id||"";if(id===SID){tab="home";draw()}else crGo(id)}},true);
-(function(){const s=document.createElement("style");s.textContent=".crbar{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin:0 0 12px;padding:10px 14px;min-height:44px;box-sizing:border-box;border:0;border-radius:14px;background:#2B2326;color:#F6EEF0;font:inherit;font-size:13px;text-align:left;cursor:pointer}.crbar b{font-weight:600}.crbar .crgo{font-weight:600;color:#F2C9D6;white-space:nowrap}.crrow{display:flex;align-items:center;gap:12px}.crrow.on{border-color:var(--ac)}.cric{width:44px;height:44px;border-radius:14px;flex:none;display:grid;place-items:center;font-size:20px;background:color-mix(in srgb,var(--ac) 14%,var(--card));color:var(--ac)}.crtx{flex:1;min-width:0;overflow-wrap:anywhere}.crt{font-size:11px}.crhere{font-size:13px}.crnew{display:block;width:100%;min-height:52px;margin:6px 0 10px;border-radius:18px;border:1.5px dashed color-mix(in srgb,var(--ac) 60%,transparent);background:none;color:var(--ac);font:inherit;font-weight:600;cursor:pointer}";document.head.appendChild(s)})();
+ if(a==="cr_list"){modal("");CRS=null;tab="shops";draw();scrollTo(0,0)}else if(a==="cr_new")crNew();else{const id=b.dataset.id||"";if(id===SID){tab="home";draw()}else crGo(id)}},true);
+(function(){const s=document.createElement("style");s.textContent=".crbar{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin:0 0 12px;padding:10px 14px;min-height:44px;box-sizing:border-box;border:0;border-radius:14px;background:#2B2326;color:#F6EEF0;font:inherit;font-size:13px;text-align:left;cursor:pointer}.crbar b{font-weight:600}.crbar .crgo{font-weight:600;color:#F2C9D6;white-space:nowrap}.crrow{display:flex;align-items:center;gap:12px}.crrow.on{border-color:var(--ac)}.cric{width:44px;height:44px;border-radius:14px;flex:none;display:grid;place-items:center;font-size:20px;background:color-mix(in srgb,var(--ac) 14%,var(--card));color:var(--ac)}.crtx{flex:1;min-width:0;overflow-wrap:anywhere}.crt{font-size:11px}.crhere{font-size:13px}.crpre{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}.crpre .btn{flex:1 1 auto}.crnew{display:block;width:100%;min-height:52px;margin:6px 0 10px;border-radius:18px;border:1.5px dashed color-mix(in srgb,var(--ac) 60%,transparent);background:none;color:var(--ac);font:inherit;font-weight:600;cursor:pointer}";document.head.appendChild(s)})();
 /* доставка: сотрудник выставляет заказ (dvPost) → любой курьер принимает → забирает («Забрал, еду», st 3) → «Доставлено» */
 /* Окно работы: собирать и отдавать курьеру можно не раньше чем за WINH часов до срока («Сделать до» или время клиента) */
 const WINH=10,isFresh=o=>(o.date||today())<=today()||soonOk(o),/* свежие: на сегодня, просроченные и те, до срока которых ≤ 10 ч (например, 00:22 ночью) */dueMs=o=>{const m=mkOf(o)||(o.date?o.date+"T"+((o.time||"23:59").slice(0,5)):"");const t=m?new Date(m).getTime():NaN;return isNaN(t)?0:t},
@@ -2841,10 +2861,10 @@ let RAW=[[],[],[],[],[]],DL=[],INV0=[],CST={};const invM=()=>INV0.map(i=>{const 
 function locMe(){if(!S||own()||fixed()||S.role==="courier"||locs().length<2)return"";return `<h2>Где я работаю сегодня</h2><div class="card"><div class="mut">Точка, на которой вы сейчас находитесь: от неё зависят заказы, склад и отчёты, которые вы видите. Ошиблись или перешли на другую точку — нажмите «Изменить».</div><div class="row" style="margin-top:8px"><b>${LOC?esc(lname(LOC)):"Все точки"}</b><button class="btn g s" data-a="lc_re">Изменить</button></div></div>`}
 /* Точки раздельные (9 ноября): ряд кнопок убран, текущая точка — под названием вверху, нажатие — выбрать другую */
 function ptShort(id){return String(lname(id)).split(",")[0]}
-function ptBtn(){if(!S||locs().length<2||S.role==="courier")return""; return `<button class="tbpt" data-a="loc_pick" aria-label="Выбрать точку">${LOC?esc(ptShort(LOC)):"Все точки · итоги"} ▾</button>`}
-function locPick(){const L=locs();modal(hd("Точка")+`<p class="mut" style="margin:0 0 10px">У каждой точки свои заказы, чаты, склад, витрина, отчёты и касса. Клиенты, каталог букетов, команда и график — общие.</p><div class="lst card">${L.map(x=>`<div class="li" data-a="loc_set" data-id="${esc(x.id)}" style="cursor:pointer"><div class="lb"><b>${esc(x.name)}</b>${x.addr?`<span>${esc(x.addr)}</span>`:""}</div><span class="chev">${LOC===x.id?"✓":"›"}</span></div>`).join("")}${own()?`<div class="li" data-a="loc_set" data-id="" style="cursor:pointer"><div class="lb"><b>Все точки · итоги</b><span>Только для владельца: деньги и аналитика по обеим точкам вместе</span></div><span class="chev">${LOC?"›":"✓"}</span></div>`:""}</div>`)}
+function ptBtn(){if(!S||locs().length<2||S.role==="courier")return""; return `<button class="tbpt" data-a="loc_pick" aria-label="Выбрать точку">${LOC?esc(ptShort(LOC)):"Все точки"} ▾</button>`}
+function locPick(){const L=locs();modal(hd("Точка")+`<p class="mut" style="margin:0 0 10px">У каждой точки свои заказы, чаты, склад, витрина, отчёты и касса. Клиенты, каталог букетов, команда и график — общие.</p><div class="lst card">${L.map(x=>`<div class="li" data-a="loc_set" data-id="${esc(x.id)}" style="cursor:pointer"><div class="lb"><b>${esc(x.name)}</b>${x.addr?`<span>${esc(x.addr)}</span>`:""}</div><span class="chev">${LOC===x.id?"✓":"›"}</span></div>`).join("")}${own()?`<div class="li" data-a="loc_set" data-id="" style="cursor:pointer"><div class="lb"><b>Все точки</b><span>Только для владельца: деньги и аналитика по обеим точкам вместе</span></div><span class="chev">${LOC?"›":"✓"}</span></div>`:""}</div>${CRT?`<button type="button" class="btn g" data-a="cr_list" style="width:100%;margin-top:12px">Все магазины</button><p class="mut" style="font-size:12px;text-align:center;margin:6px 0 0">Только для создателя Posy: список всех магазинов.</p>`:""}`)}
 document.addEventListener("click",e=>{const b=e.target.closest('[data-a="loc_pick"],[data-a="loc_set"]');if(!b||!S)return;if(b.dataset.a==="loc_pick"){e.preventDefault();locPick();return}
- const id=b.dataset.id||"";if(!id&&!own())return;locSave(id);modal("");if(!id&&!["home","fin","an","st","team","sched","jr","crm","me","rep"].includes(tab))tab="home";draw();scrollTo(0,0);toast(id?"Точка: "+lname(id):"Все точки · итоги")});
+ const id=b.dataset.id||"";if(!id&&!own())return;locSave(id);modal("");if(!id&&!["home","fin","an","st","team","sched","jr","crm","me","rep"].includes(tab))tab="home";draw();scrollTo(0,0);toast(id?"Точка: "+lname(id):"Все точки")});
 function locBar(){return ""}
 function locBarOld(){const l=locs();if(l.length<2||(S&&S.role==="courier"))return"";if(fixed())return `<p class="mut" style="margin:4px 0 0">Точка: <b style="color:var(--ink)">${esc(lname(LOC))}</b></p>`;
  return `<div class="chips">${adm()?`<button class="chip ${LOC?"":"on"}" data-a="lc_s" data-id="">Все точки</button>`:""}${l.map(x=>`<button class="chip ${LOC===x.id?"on":""}" data-a="lc_s" data-id="${x.id}">${esc(x.name)}</button>`).join("")}</div>`}
