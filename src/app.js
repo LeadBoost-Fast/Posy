@@ -527,7 +527,7 @@ let CRS=null,CRL=0;ICO.shops="M4 10h16l-1.6-5H5.6zM5 10v10h14V10M10 20v-5h4v5";
 const crName=()=>SID?(SH.name||SID):(SH.name||CFG.name||"Mirflowers"),
  crBar=()=>!CRT||tab==="shops"?"":`<button type="button" class="crbar" data-a="cr_list"><span>Проверка магазина · <b>${esc(crName())}</b></span><span class="crgo">Все магазины ›</span></button>`;
 async function crLoad(){if(!CRT||CRL)return;CRL=1;try{const q=await db.collection("shops").get(),L=q.docs.map(d=>({id:d.id,...d.data()}));
-  const cnt=async p=>{try{return (await p.get()).size}catch(e){return null}};
+  /* точек = основная (в настройках, mainLoc) + дополнительные в locations */const cnt=async p=>{try{return 1+(await p.get()).docs.filter(d=>d.data().active!==false).length}catch(e){return null}};
   await Promise.all(L.map(async x=>{x.locN=await cnt(db.collection("shops").doc(x.id).collection("locations"))}));
   CRS={root:{id:"",name:CFG.name||"Mirflowers",city:"",locN:await cnt(db.collection("locations"))},list:L.sort((a,b)=>(+b.createdAt||0)-(+a.createdAt||0))}}catch(e){eLog(e);CRS={err:er(e),list:[]}}CRL=0;if(tab==="shops")draw()}
 function shopsV(){if(!CRT)return home();if(!CRS){crLoad();return `<h1>Магазины на Posy</h1><div class="card mut">Загружаю список…</div>`}
@@ -553,10 +553,10 @@ function crNew(){if(!CRT)return;const first=CRS&&!CRS.list.length;
  ${btns("Создать тестовый магазин")}</form>`);
  $("crf").onsubmit=ev=>{ev.preventDefault();const f=$("crf").elements,v=k=>String(f[k].value||"").trim(),name=v("n"),pt=v("p"),em=v("o").toLowerCase();if(!name||!pt)return toast("Укажите название и первую точку");
   run(async()=>{let id=crSlug(name),k=1;while((await db.collection("shops").doc(id).get()).exists){k++;id=crSlug(name).slice(0,27)+"-"+k}
-   const base=db.collection("shops").doc(id),b=db.batch(),now=Date.now(),loc="l1";
+   const base=db.collection("shops").doc(id),b=db.batch(),now=Date.now(),loc="main";
    b.set(base,{name,city:v("c"),test:true,createdAt:now,createdBy:U.uid,owner:em||""});
-   b.set(base.collection("settings").doc("main"),{name,addr:v("a")||pt,dayStart:"09:00",dayEnd:"21:00",fx:{},icats:["Розы","Тюльпаны","Зелень","Упаковка","Материалы"],updatedAt:TS()});
-   b.set(base.collection("locations").doc(loc),{name:pt,addr:v("a")||pt,active:true,updatedAt:TS()});
+   /* первая точка — основная точка магазина (mainLoc и addr в настройках), как у Mirflowers; следующие владелец добавит сам */
+   b.set(base.collection("settings").doc("main"),{name,mainLoc:pt,addr:v("a")||pt,dayStart:"09:00",dayEnd:"21:00",fx:{},icats:["Розы","Тюльпаны","Зелень","Упаковка","Материалы"],updatedAt:TS()});
    if(f.s.checked)CRINV.forEach((x,i)=>b.set(base.collection("inventory").doc("p"+(i+1)),{name:x[0],cat:x[1],unit:x[2],qty:x[3],qs:{[loc]:x[3]},min:x[4],sell:x[5],...(x[2]==="пачка"?{pk:6}:{}),updatedAt:TS()}));
    await b.commit();
    let ownMsg="";if(em){try{const sec=firebase.initializeApp(cfg,"cr"+now),pw=Array.from(crypto.getRandomValues(new Uint8Array(18))).map(x=>(x%36).toString(36)).join("")+"A1!";
