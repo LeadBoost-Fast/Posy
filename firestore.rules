@@ -261,6 +261,24 @@ service cloud.firestore {
       // свою ожидающую заявку сотрудник может заменить новой
       allow delete: if isAdmin() || isOwner() || (isActive() && resource.data.uid == request.auth.uid && resource.data.st == 'wait');
     }
+    // Переработка после конца смены по графику: сотрудник отправляет свою заявку (id = uid_день), админ принимает или отклоняет.
+    // Свою заявку админ не решает — это делает другой админ или владелец: от решения зависит оплата.
+    match /otReqs/{id} {
+      allow read: if isActive();
+      allow create: if isActive() && request.resource.data.uid == request.auth.uid
+        && id == request.auth.uid + '_' + request.resource.data.date
+        && request.resource.data.st == 'wait'
+        && request.resource.data.min is int && request.resource.data.min >= 5 && request.resource.data.min <= 720
+        && request.resource.data.note is string && request.resource.data.note.size() > 0 && request.resource.data.note.size() <= 500
+        && request.resource.data.keys().hasAll(['uid','name','date','min','note','ts','st'])
+        && request.resource.data.keys().hasOnly(['uid','name','date','min','note','plan','end','loc','ts','st']);
+      allow update: if (isOwner() || (isAdmin() && resource.data.uid != request.auth.uid))
+        && request.resource.data.uid == resource.data.uid && request.resource.data.date == resource.data.date
+        && request.resource.data.min == resource.data.min && request.resource.data.note == resource.data.note
+        && request.resource.data.st in ['ok','no'];
+      // ожидающую заявку сотрудник может забрать (и отправить заново); решённую удаляет только владелец
+      allow delete: if isOwner() || (isActive() && resource.data.uid == request.auth.uid && resource.data.st == 'wait');
+    }
     // Фактические смены (кнопки «Начать / Закончить смену» на главной)
     // Начать смену можно только сейчас (±30 мин), не задним числом: от смен зависит оплата. Сотрудник не меняет начало своей смены,
     // закрытую смену не меняет, конец ставит не позже текущего времени. Исправления делают админ и владелец (их видно в журнале на сервере)

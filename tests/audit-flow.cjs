@@ -187,6 +187,57 @@ async function newOrder(pg) {
     ok(r.asm === 900 && r.asmNext === 0, "Р7.5 сборка: по дню нажатия «Готов» и за каждый букет (3 × 300)", r.asm + " / " + r.asmNext);
   }
 
+  // 12. переработка: время после графика — только по принятой заявке; заявку принимает другой админ; правила базы
+  { const r = await ad.pg.evaluate(() => { const keep = { s: SLG, p: SH.pay, de: SH.dayEnd, h: SHL, o: OTR }, U1 = "tU2", d = addD(today(), -2), D = h => new Date(d + "T" + h).getTime(), res = {};
+      SH.dayEnd = "01:00"; SF[U1] = { name: "Тест", role: "florist", active: true };
+      SH.pay = { shift: 0, hour: 1000, ot: 2000, asmPct: 0, asmFix: 0, opPct: 0, opFix: 0, scPct: 0, otFrom: addD(d, -5) };
+      SHL = [{ uid: U1, date: d, t: "work", from: "10:00", to: "18:00" }]; SLG = [{ uid: U1, start: D("10:00"), end: D("19:30") }]; OTR = [];
+      const e0 = earn(U1, d, d); res.none = e0.total; res.lbl = (e0.rows[0] || [""])[0];
+      OTR = [{ id: U1 + "_" + d, uid: U1, date: d, min: 90, st: "wait" }]; res.wait = earn(U1, d, d).total;
+      OTR = [{ id: U1 + "_" + d, uid: U1, date: d, min: 90, rvMin: 60, st: "ok" }]; const e2 = earn(U1, d, d); res.ok = e2.total; res.okRow = e2.rows.map(x => x[0]).join(" | ");
+      SH.pay = { ...SH.pay, otAuto: 1 }; res.auto = earn(U1, d, d).total;
+      SH.pay = { ...SH.pay, otAuto: 0, otFrom: addD(d, 1) }; res.before = earn(U1, d, d).total;
+      SH.pay = { ...SH.pay, otFrom: addD(d, -5) }; SHL = []; res.noplan = earn(U1, d, d).total;
+      delete SF[U1]; SLG = keep.s; SH.pay = keep.p; SH.dayEnd = keep.de; SHL = keep.h; OTR = keep.o; return res; });
+    ok(r.none === 8000 && /после графика без подтверждения: 1 ч 30 мин/.test(r.lbl), "Р8.1 после графика без заявки: оплачено 8 ч из 9,5, видно «без подтверждения 1 ч 30 мин»", JSON.stringify(r));
+    ok(r.wait === 8000, "Р8.2 заявка ждёт решения: в заработок не идёт", "итого " + r.wait);
+    ok(r.ok === 10000 && /Переработка · 1 ч/.test(r.okRow), "Р8.3 принято 1 ч из 1,5: +1 ч по ставке переработки 2000", r.ok + " " + r.okRow);
+    ok(r.auto === 9500, "Р8.4 владелец включил «считать сразу»: всё время по кнопкам, заявки не учитываются", "итого " + r.auto);
+    ok(r.before === 9500, "Р8.5 дни раньше даты начала — по-старому", "итого " + r.before);
+    ok(r.noplan === 9500, "Р8.6 день без графика — по-старому, по кнопкам смены", "итого " + r.noplan);
+  }
+  { const patch = async (p, f) => { const fields = {}; for (const [k, v] of Object.entries(f)) fields[k] = typeof v === "number" ? (Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v }) : { stringValue: String(v) }; const q = await fetch(FS + "/" + p, { method: "PATCH", headers: { ...H, "content-type": "application/json" }, body: JSON.stringify({ fields }) }); return q.ok; };
+    const own = await run("owner");
+    await own.pg.evaluate(async () => { await db.collection("settings").doc("main").set({ pay: { otFrom: addD(today(), -30), otAuto: 0 } }, { merge: true }); });
+    await own.ctx.close();
+    const info = await fl.pg.evaluate(() => { const d = addD(wDay(), -1); return { uid: U.uid, d, st: new Date(d + "T10:00").getTime(), en: new Date(d + "T19:30").getTime() }; });
+    for (const x of await findBy("shiftLog", "uid", info.uid)) await fetch(FS + "/" + x.name.split("/documents/")[1], { method: "DELETE", headers: H }); // смены из тестовой базы не мешают подсчёту
+    await patch(`shifts/${info.uid}_${info.d}`, { uid: info.uid, date: info.d, t: "work", from: "10:00", to: "18:00", loc: "" });
+    await patch(`shiftLog/ot_${info.uid}`, { uid: info.uid, name: "Флорист", start: info.st, end: info.en, loc: "" });
+    await fl.pg.waitForFunction(i => SHL.some(x => x.uid === i.uid && x.date === i.d) && SLG.some(x => x.id === "ot_" + i.uid) && otAsk() && otFrom() < i.d, info, { timeout: 15000 }).catch(() => {});
+    await fl.pg.evaluate(() => { modal(""); tab = "home"; draw(); }); await fl.pg.waitForTimeout(800);
+    const cut = await fl.pg.evaluate(i => otCutMin(i.uid, i.d), info);
+    const nud = fl.pg.locator('.otn [data-a="ot_new"]').first();
+    ok(cut === 90 && await nud.count() > 0, "Р8.7 сотрудник после смены видит «Вы работали после графика 1 ч 30 мин» с кнопкой отправить", "минут " + cut + ", кнопка " + (await nud.count()));
+    if (await nud.count()) { await nud.click(); await fl.pg.waitForTimeout(600); } else await fl.pg.evaluate(i => otForm(i.d), info);
+    await fl.pg.fill("#otf [name=note]", "Доделывала свадебный заказ"); await fl.pg.locator("#otf .acts .btn:not(.g)").click(); await fl.pg.waitForTimeout(2000);
+    const id = info.uid + "_" + info.d, q1 = await doc("otReqs/" + id);
+    ok(fv(q1, "st") === "wait" && fv(q1, "min") === 90 && fv(q1, "note") === "Доделывала свадебный заказ", "Р8.8 заявка отправлена: 1 ч 30 мин, с комментарием, ждёт решения", JSON.stringify(q1 && q1.fields || null).slice(0, 200));
+    const deny = await fl.pg.evaluate(async i => { const a = await db.collection("otReqs").doc(i.uid + "_" + i.d).update({ st: "ok" }).then(() => "ok", e => e.code); const b = await db.collection("otReqs").doc(i.uid + "_" + addD(i.d, -1)).set({ uid: i.uid, name: "x", date: addD(i.d, -1), min: 900, note: "x", ts: Date.now(), st: "wait" }).then(() => "ok", e => e.code); const c = await db.collection("otReqs").doc("someone_" + i.d).set({ uid: "someone", name: "x", date: i.d, min: 60, note: "x", ts: Date.now(), st: "wait" }).then(() => "ok", e => e.code); return [a, b, c]; }, info);
+    ok(deny.every(x => x === "permission-denied"), "Р8.9 правила: сотрудник не принимает свою заявку, не просит больше 12 ч и не пишет за другого", deny.join(", "));
+    await ad.pg.waitForFunction(id => OTR.some(r => r.id === id && r.st === "wait"), id, { timeout: 15000 }).catch(() => {});
+    const attn = await ad.pg.evaluate(() => { tab = "ctrl"; draw(); return [ctrlStat().ot, /Переработки ждут решения/.test(document.querySelector("#v").innerText)]; });
+    ok(attn[0] >= 1 && attn[1], "Р8.10 админ видит «Переработки ждут решения» в «Сейчас»", JSON.stringify(attn));
+    await ad.pg.evaluate(() => otList()); await ad.pg.waitForTimeout(500);
+    const okb = ad.pg.locator(`#m [data-ot="${id}"] [data-a="ot_ok"]`);
+    if (await okb.count()) { await okb.click(); await ad.pg.waitForTimeout(2000); }
+    const q2 = await doc("otReqs/" + id);
+    ok(fv(q2, "st") === "ok" && fv(q2, "rvMin") === 90, "Р8.11 админ принял заявку (время можно поправить)", "кнопка " + (await okb.count()) + ", st=" + fv(q2, "st"));
+    await fl.pg.waitForFunction(id => OTR.some(r => r.id === id && r.st === "ok"), id, { timeout: 15000 }).catch(() => {});
+    const rows = await fl.pg.evaluate(i => earn(U.uid, i.d, i.d).rows.map(x => x[0]).join(" | "), info);
+    ok(/Переработка · 1 ч 30 мин/.test(rows), "Р8.12 в заработке сотрудника строка «Переработка · 1 ч 30 мин»", rows);
+  }
+
   ok(!errs.length, "ошибок JS за сценарии: " + errs.length, errs.slice(0, 3).join(" | "));
   fs.writeFileSync(path.join(OUT, "flow-" + design.replace(/\s/g, "") + ".json"), JSON.stringify({ N, errs }, null, 1));
   const failed = N.filter(x => !x.ok).length; console.log(failed ? "ИТОГ: не прошло " + failed + " из " + N.length : "ИТОГ: все " + N.length + " проверок прошли");
