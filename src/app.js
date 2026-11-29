@@ -960,7 +960,7 @@ function shiftSpans(uid,a,b){const now=Date.now(),od=new Set(),ask=otAsk(),of=ot
  L.forEach(x=>{const l=G[G.length-1];if(l&&x[0]<=l[1])l[1]=Math.max(l[1],x[1]);else G.push([x[0],x[1]])});
  const days={};G.forEach(x=>{const d=dayOfMs(x[0]);days[d]=(days[d]||0)+(x[1]-x[0])});
  const cut={};Object.keys(last).forEach(d=>{const c=last[d]-pe0[d];if(c>0)cut[d]=c});
- const ot=ask?(typeof OTR!=="undefined"?OTR:[]).filter(r=>r.uid===uid&&r.st==="ok"&&r.date>=a&&r.date<=b&&r.date>=of):[],otm=ot.reduce((q,r)=>q+otMin(r),0);
+ const ot=ask?(typeof OTR!=="undefined"?OTR:[]).filter(r=>r.uid===uid&&r.st==="ok"&&r.date>=a&&r.date<=b&&r.date>=of&&otPl(uid,r.date)):[]/* день без графика считается по кнопкам целиком — переработку сверху не добавляем, иначе время посчитается дважды */,otm=ot.reduce((q,r)=>q+otMin(r),0);
  return{days,hrs:Object.values(days).reduce((q,v)=>q+v,0)/36e5,paid:[...new Set([...Object.keys(days).filter(d=>days[d]>=30*6e4),...od])],open,cut,otH:otm/60,otN:ot.length,otDays:ot.map(r=>r.date)}}
 /* ===== Переработка (после конца смены по графику) =====
    Сотрудник отправляет админу заявку: сколько отработал после графика и что делал. Админ (или владелец) принимает — можно поправить время — или отклоняет.

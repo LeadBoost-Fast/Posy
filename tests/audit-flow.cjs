@@ -46,7 +46,7 @@ async function newOrder(pg) {
 
 (async () => {
   const br = await chromium.launch(), errs = [];
-  const run = async (role, o = {}) => { const s = await login(br, role, { design, ...o }); s.pg.on("pageerror", e => { if (!errs.length) console.log("ПЕРВАЯ ОШИБКА JS (" + role + ", " + new Date().toISOString().slice(11, 19) + "): " + e.message.slice(0, 120)); errs.push(role + ": " + e.message); }); return s; };
+  const run = async (role, o = {}) => { const s = await login(br, role, { design, ...o }); s.pg.on("pageerror", e => { if (!errs.length) console.log("ПЕРВАЯ ОШИБКА JS (" + role + ", " + new Date().toISOString().slice(11, 19) + "): " + e.message.slice(0, 120) + " | " + String(e.stack || "").split("\n").slice(1, 6).map(x => x.trim().replace(/https?:\/\/[^/]+\//, "")).join(" < ").slice(0, 400)); errs.push(role + ": " + e.message); }); return s; };
   const t0 = new Date().toLocaleDateString("sv-SE");
 
   // 1. оператор создаёт заказ через форму
