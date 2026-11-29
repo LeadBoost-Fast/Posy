@@ -50,7 +50,7 @@ async function login(br, role, o = {}) {
   pg.on("pageerror", x => errors.push("pageerror: " + x.message));
   pg.on("console", m => { if (m.type() === "error" && !/favicon|ERR_|net::|Failed to load resource|google|gstatic|messaging/i.test(m.text())) errors.push("console: " + m.text().slice(0, 200)); });
   pg.on("dialog", d => d.accept());
-  await pg.addInitScript(([lang, theme]) => { try { localStorage.setItem("lang", lang); localStorage.setItem("t", theme); } catch (e) {} }, [o.lang || "ru", o.theme || "light"]);
+  await pg.addInitScript(([lang, theme]) => { try { localStorage.setItem("lang", lang); localStorage.setItem("t", theme); localStorage.setItem("wlSkip", "1"); } catch (e) {} }, [o.lang || "ru", o.theme || "light"]);
   await pg.goto(BASE); await pg.waitForTimeout(900);
   await pg.locator("input[type=email]").first().fill(email);
   await pg.locator("input[type=password]").first().fill("secret12");

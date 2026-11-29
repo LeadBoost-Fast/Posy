@@ -42,6 +42,11 @@ async function hoverLift(pg) {
     const h2 = await hoverLift(pg);
     ok(h2.found && !/-2px/.test(h2.b), `${name}: при «меньше движения» карточка не прыгает`, h2);
     await pg.emulateMedia({ reducedMotion: "no-preference" });
+    // движение Bento: числа доходят до итога, блоки ниже экрана появляются при прокрутке
+    await pg.evaluate(() => { tab = "orders"; draw(); }); await pg.waitForTimeout(400);
+    await pg.evaluate(() => { tab = "home"; draw(); scrollTo(0, 0); }); await pg.waitForTimeout(1800);
+    const mv = await pg.evaluate(async () => { const mc = document.querySelectorAll("#v [data-mc]").length, rv = document.querySelectorAll("#v .rv").length; scrollTo(0, document.documentElement.scrollHeight); await new Promise(r => setTimeout(r, 1200)); const left = document.querySelectorAll("#v .rv:not(.rv-in)").length; scrollTo(0, 0); return { mc, rv, left }; });
+    ok(mv.mc === 0 && mv.left === 0, `${name}: числа дошли до итога, блоки при прокрутке появились`, mv);
     // 3. Чаты помещаются в окно
     await go(pg, () => { tab = "chats"; draw(); scrollTo(0, 0); });
     const first = pg.locator(".chw .chl .chi").first();
