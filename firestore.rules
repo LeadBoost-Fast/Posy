@@ -419,6 +419,65 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/shops/$(s)/staff/$(request.auth.uid)).data.active == true
         && get(/databases/$(database)/documents/shops/$(s)/staff/$(request.auth.uid)).data.role in ['admin','owner'];
     }
+    // ===== Свой магазин с сайта (регистрация владельца) =====
+    // Новый человек регистрируется и одной записью создаёт: карточку магазина shops/{shop}, себя владельцем shops/{shop}/staff/{uid}
+    // и запись members/{uid}. Почему getAfter: все три документа проверяют друг друга в одной записи, по отдельности ни один не пройдёт.
+    // Один аккаунт — один магазин; тариф при регистрации только «пробный месяц», дальше тариф меняет создатель после оплаты.
+    function selfShop(shop) {
+      return request.auth != null && request.auth.token.email != null
+        && shop.matches('^[a-z0-9][a-z0-9-]{2,39}$')
+        && !exists(/databases/$(database)/documents/members/$(request.auth.uid))
+        && !exists(/databases/$(database)/documents/staff/$(request.auth.uid))
+        && request.resource.data.keys().hasOnly(['name','city','phone','test','createdAt','createdBy','owner','plan','self'])
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 60
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.owner == request.auth.token.email.lower()
+        && request.resource.data.self == true && request.resource.data.test == false
+        && request.resource.data.plan.keys().hasOnly(['id','until'])
+        && request.resource.data.plan.id == 'trial'
+        && request.resource.data.plan.until is int
+        && request.resource.data.plan.until <= request.time.toMillis() + 2764800000
+        && getAfter(/databases/$(database)/documents/members/$(request.auth.uid)).data.shop == shop
+        && getAfter(/databases/$(database)/documents/shops/$(shop)/staff/$(request.auth.uid)).data.role == 'owner';
+    }
+    // владелец, которого записывают вместе с новой карточкой магазина
+    function selfOwnerDoc(shop) {
+      return !exists(/databases/$(database)/documents/shops/$(shop))
+        && getAfter(/databases/$(database)/documents/shops/$(shop)).data.createdBy == request.auth.uid
+        && getAfter(/databases/$(database)/documents/shops/$(shop)).data.self == true
+        && request.resource.data.keys().hasOnly(['name','email','role','active','createdAt','phone'])
+        && request.resource.data.role == 'owner' && request.resource.data.active == true
+        && request.resource.data.email == request.auth.token.email.lower();
+    }
+    // владелец магазина-папки s (не админ)
+    function shopOwnerOf(s) {
+      return exists(/databases/$(database)/documents/shops/$(s)/staff/$(request.auth.uid))
+        && get(/databases/$(database)/documents/shops/$(s)/staff/$(request.auth.uid)).data.active == true
+        && get(/databases/$(database)/documents/shops/$(s)/staff/$(request.auth.uid)).data.role == 'owner';
+    }
+    // Оплата тарифа: владелец просит счёт Kaspi и отмечает «Я оплатил». Включает тариф только создатель, когда увидел деньги.
+    // Сумма должна совпадать с ценой тарифа (за год — цена 10 месяцев).
+    function priceOk(p, per, sum) {
+      return (p == 'start' && ((per == 'm' && sum == 14900) || (per == 'y' && sum == 149000)))
+        || (p == 'biz' && ((per == 'm' && sum == 29900) || (per == 'y' && sum == 299000)))
+        || (p == 'net' && ((per == 'm' && sum == 49900) || (per == 'y' && sum == 499000)));
+    }
+    match /payReqs/{id} {
+      allow get, list: if isCreator() || (request.auth != null && resource.data.uid == request.auth.uid);
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['shop','shopName','plan','per','sum','kphone','uid','email','ts','st'])
+        && request.resource.data.uid == request.auth.uid && request.resource.data.st == 'new'
+        && request.resource.data.shop is string && request.resource.data.kphone is string
+        && request.resource.data.kphone.size() >= 10 && request.resource.data.kphone.size() <= 20
+        && priceOk(request.resource.data.plan, request.resource.data.per, request.resource.data.sum)
+        && shopOwnerOf(request.resource.data.shop);
+      allow update: if isCreator() || (request.auth != null && resource.data.uid == request.auth.uid
+        && resource.data.st in ['new','inv']
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st','paidAt'])
+        && request.resource.data.st in ['paid','cancel']);
+      allow delete: if isCreator();
+    }
+
     // Справочник «аккаунт → магазин». Сотрудник Mirflowers записи не имеет (его профиль в корне — он важнее записи здесь).
     // Запись создаёт создатель или админ магазина при добавлении сотрудника; чужую запись не перезаписать.
     match /members/{uid} {
@@ -426,7 +485,13 @@ service cloud.firestore {
       allow list: if isCreator();
       allow create: if request.auth != null && (isCreator() || (request.resource.data.keys().hasOnly(['shop','ts','by'])
         && request.resource.data.shop is string && request.resource.data.by == request.auth.uid
-        && shopAdminOf(request.resource.data.shop)));
+        && shopAdminOf(request.resource.data.shop))
+        // свой магазин с сайта: запись о себе вместе с новой карточкой магазина
+        || (uid == request.auth.uid && request.resource.data.keys().hasOnly(['shop','ts','by'])
+          && request.resource.data.by == request.auth.uid && request.resource.data.shop is string
+          && !exists(/databases/$(database)/documents/shops/$(request.resource.data.shop))
+          && getAfter(/databases/$(database)/documents/shops/$(request.resource.data.shop)).data.createdBy == request.auth.uid
+          && getAfter(/databases/$(database)/documents/shops/$(request.resource.data.shop)).data.self == true));
       allow update: if isCreator();
       allow delete: if isCreator() || (request.auth != null && shopAdminOf(resource.data.shop));
     }
@@ -436,7 +501,9 @@ service cloud.firestore {
       // карточка магазина (название, владелец): видят создатель и сотрудники этого магазина, меняет только создатель
       allow get: if isCreator() || (request.auth != null && exists(/databases/$(database)/documents/shops/$(shop)/staff/$(request.auth.uid)));
       allow list: if isCreator();
-      allow write: if isCreator();
+      // создаёт создатель или сам будущий владелец, когда регистрирует магазин на сайте (selfShop); менять тариф и всё остальное — только создатель
+      allow create: if isCreator() || selfShop(shop);
+      allow update, delete: if isCreator();
 
       // Владелец (tilegen615@gmail.com) и главный админ (nash0082008@icloud.com)
       function ownerMailS() { return 'tilegen615@gmail.com'; }
@@ -480,6 +547,8 @@ service cloud.firestore {
           && !(resource.data.get('role','') in ['admin','owner'])
           && !(request.resource.data.get('role','') in ['admin','owner']));
         allow delete: if isOwnerS() || (isAdminS() && !(resource.data.get('role','') in ['admin','owner']));
+        // новый магазин с сайта: самый первый сотрудник — сам владелец, в той же записи, что и карточка магазина (selfShop)
+        allow create: if request.auth != null && uid == request.auth.uid && selfOwnerDoc(shop);
       }
 
       // Расстановка главной: у каждого своя (id = uid); владелец и админ могут править любую (расстановки ролей)

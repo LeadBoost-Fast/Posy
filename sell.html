@@ -62,7 +62,9 @@ section{padding:56px 0}
 .plan ul{list-style:none;margin:16px 0 0;padding:0}.plan li{padding:7px 0 7px 22px;position:relative;font-size:16px}
 .plan li::before{content:"";position:absolute;left:0;top:15px;width:10px;height:10px;border-radius:50%;background:var(--tulip)}
 .plan.mid li::before{background:var(--sun)}
-@media(min-width:860px){.plans{grid-template-columns:repeat(3,1fr);align-items:start}.plan.mid{margin-top:-16px;padding-bottom:34px}}
+.plink{display:inline-block;padding:10px 0;font-weight:700;color:var(--leaf)}
+@media(min-width:640px){.plans{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1000px){.plans{grid-template-columns:repeat(4,1fr);align-items:start}.plan.mid{margin-top:-16px;padding-bottom:34px}}
 .note{margin-top:22px;font-size:15px;color:var(--mut)}
 /* вопросы */
 details{border-top:1px solid var(--line);padding:2px 0}details:last-of-type{border-bottom:1px solid var(--line)}
@@ -122,14 +124,15 @@ footer{padding:26px 0 calc(34px + env(safe-area-inset-bottom));font-size:14px;co
 </ol></div></section>
 
 <section id="plans"><div class="wrap">
-<div class="sec-h"><h2 data-kk="Бағалар">Стоимость</h2><p data-kk="Ай сайынғы төлем және бір реттік қосылу. Дүкеніңізге қарай тарифті бірге таңдаймыз.">Ежемесячная оплата и разовое подключение. Тариф подберём вместе под ваш магазин.</p></div>
+<div class="sec-h"><h2 data-kk="Бағалар">Стоимость</h2><p data-kk="Тегін бастаңыз: барлық мүмкіндіктер бір ай тегін. Кейін дүкен өскенде төлейсіз.">Начните бесплатно: месяц всех возможностей без оплаты. Платите, когда магазин вырастет.</p></div>
 <div class="plans" id="plansBox">
-<div class="plan"><h3 data-kk="Базалық">Базовый</h3><p class="pr"><span data-p="base">—</span> <small data-kk="₸ / ай">₸ в месяц</small></p><p class="mut" style="margin:6px 0 0"><span data-kk="Қосылу:">Подключение:</span> <span data-s="base">—</span> ₸</p><ul><li data-kk="Тапсырыстар, қойма, клиенттер">Заказы, склад, клиенты</li><li data-kk="Онлайн-витрина">Онлайн-витрина</li><li data-kk="Қызметкерлерге рөлдер бойынша қолжетімділік">Доступ сотрудникам по ролям</li><li data-kk="Анықтама орысша және қазақша">Справка на русском и казахском</li></ul></div>
-<div class="plan mid"><h3 data-kk="Стандарт">Стандарт</h3><p class="pr"><span data-p="std">—</span> <small data-kk="₸ / ай">₸ в месяц</small></p><p style="margin:6px 0 0;opacity:.8"><span data-kk="Қосылу:">Подключение:</span> <span data-s="std">—</span> ₸</p><ul><li data-kk="Базалықтағының бәрі">Всё из «Базового»</li><li data-kk="WhatsApp және Instagram чаттары">Чаты WhatsApp и Instagram</li><li data-kk="Клиентке тапсырыс күйі туралы хабарлама">Сообщения клиентам о статусе заказа</li><li data-kk="Мәміле воронкалары, чаттан мәміле">Воронки сделок, сделка из чата</li><li data-kk="Гүлге жазылым, мерекелер">Подписка на цветы, праздники</li><li data-kk="Қолдау">Поддержка</li></ul></div>
-<div class="plan"><h3 data-kk="Про">Про</h3><p class="pr"><span data-p="pro">—</span> <small data-kk="₸ / ай">₸ в месяц</small></p><p class="mut" style="margin:6px 0 0"><span data-kk="Қосылу:">Подключение:</span> <span data-s="pro">—</span> ₸</p><ul><li data-kk="Стандарттағының бәрі">Всё из «Стандарта»</li><li data-kk="Бірнеше нүкте">Несколько точек</li><li data-kk="Өз түсіңіз және атауыңыз">Свой цвет и название</li><li data-kk="Басымдықты қолдау">Приоритетная поддержка</li></ul></div>
+<div class="plan"><h3 data-kk="Тегін">Бесплатный</h3><p class="pr"><span data-p="free">0</span> <small data-kk="₸ мәңгі">₸ навсегда</small></p><ul><li data-kk="1 нүкте, 2 қызметкер">1 точка, 2 сотрудника</li><li data-kk="Айына 60 тапсырыс">60 заказов в месяц</li><li data-kk="Тапсырыстар, қойма, клиенттер">Заказы, склад, клиенты</li></ul></div>
+<div class="plan"><h3>Старт</h3><p class="pr"><span data-p="start">—</span> <small data-kk="₸ / ай">₸ в месяц</small></p><ul><li data-kk="Тапсырыс шектеусіз">Без лимита заказов</li><li data-kk="Онлайн-витрина">Онлайн-витрина</li><li data-kk="Ауысымдар, кесте, жалақы">Смены, график, зарплаты</li></ul></div>
+<div class="plan mid"><h3>Бизнес</h3><p class="pr"><span data-p="biz">—</span> <small data-kk="₸ / ай">₸ в месяц</small></p><ul><li data-kk="WhatsApp және Instagram чаттары">Чаты WhatsApp и Instagram</li><li data-kk="Мәміле воронкалары">Воронки сделок</li><li data-kk="2 нүкте, 15 қызметкер">2 точки, 15 сотрудников</li></ul></div>
+<div class="plan"><h3 data-kk="Желі">Сеть</h3><p class="pr"><span data-p="net">—</span> <small data-kk="₸ / ай">₸ в месяц</small></p><ul><li data-kk="Нүктелер шектеусіз">Точки без ограничений</li><li data-kk="Нүктелерді салыстыру">Сравнение точек</li><li data-kk="Жедел көмек">Срочная помощь</li></ul></div>
 </div>
-<p class="note" data-kk="WhatsApp және Instagram чаттары ресми түрде Meta сіздің бизнесіңізді тексергеннен кейін қосылады, әдетте бірнеше апта өтеді. Тексеру кезінде дүкен WhatsApp сілтемелері арқылы жұмыс істейді.">Чаты WhatsApp и Instagram включаются официально после проверки вашего бизнеса в Meta, обычно это несколько недель. Пока идёт проверка, магазин работает через ссылки WhatsApp.</p>
-<p class="note" data-kk="WhatsApp хабарламаларына Meta өз тарифі бойынша тікелей ақы алады. Шағын дүкен үшін бұл әдетте айына бірнеше мың теңге.">За сообщения WhatsApp Meta берёт плату напрямую по своим тарифам. Для небольшого магазина это обычно несколько тысяч тенге в месяц.</p>
+<p class="note"><a class="plink" href="prices.html" data-kk="Барлық бағалар және тарифтерді салыстыру">Все цены и сравнение тарифов</a> · <a class="plink" href="index.html#signup" data-kk="Тегін байқап көру">Попробовать бесплатно</a></p>
+<p class="note" data-kk="WhatsApp хабарламаларына Meta өз тарифі бойынша тікелей ақы алады.">За сообщения WhatsApp Meta берёт плату напрямую по своим тарифам.</p>
 </div></section>
 
 <section class="band"><div class="wrap">
@@ -152,14 +155,12 @@ var SELL={
  brand:"Posy",               /* название сервиса, например «Флорист CRM» (если пусто, стоит описание) */
  wa:"77071362009",     /* WhatsApp для заявок, только цифры */
  email:"",               /* почта для заявок (пусто: кнопка почты скрыта, заявки идут в WhatsApp) */
- prices:{base:18000,std:32000,pro:45000},      /* ₸ в месяц, расчёт в docs/CENA.md */
- setup:{base:100000,std:125000,pro:150000}     /* ₸ разовое подключение, расчёт в docs/CENA.md */
+ prices:{free:0,start:14900,biz:29900,net:49900}      /* ₸ в месяц, утверждено 29.11.2026; все цены — prices.html */
 };
 (function(){
 var KK=false,fmt=function(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g," ")},msg={ru:"Здравствуйте! Хочу подключить CRM для цветочного магазина. Расскажите подробнее.",kk:"Сәлеметсіз бе! Гүл дүкеніме CRM қосқым келеді. Толығырақ айтыңыз."};
 document.querySelectorAll("[data-kk]").forEach(function(e){e.setAttribute("data-ru",e.textContent)});
-document.querySelectorAll("[data-p]").forEach(function(e){var v=SELL.prices[e.getAttribute("data-p")];e.textContent=v?fmt(v):"[цена]";if(!v)e.className="todo"});
-document.querySelectorAll("[data-s]").forEach(function(e){var v=SELL.setup[e.getAttribute("data-s")];e.textContent=v?fmt(v):"[цена]";if(!v)e.className="todo"});
+document.querySelectorAll("[data-p]").forEach(function(e){var v=SELL.prices[e.getAttribute("data-p")];e.textContent=v!=null?fmt(v):"[цена]";if(v==null)e.className="todo"});
 if(SELL.brand)document.getElementById("brand").textContent=SELL.brand;
 function contacts(){document.querySelectorAll("[data-wa]").forEach(function(a){if(SELL.wa){a.href="https://wa.me/"+SELL.wa+"?text="+encodeURIComponent(msg[KK?"kk":"ru"]);a.classList.remove("todo")}else{a.href="#contacts";a.classList.add("todo");a.title="Укажите номер WhatsApp в SELL.wa"}});
  document.querySelectorAll("[data-mail]").forEach(function(a){if(SELL.email){a.href="mailto:"+SELL.email+"?subject="+encodeURIComponent(KK?"CRM гүл дүкеніне":"CRM для цветочного магазина")}else{a.style.display="none"}})}
