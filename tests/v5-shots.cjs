@@ -17,7 +17,7 @@ async function visit(pg, t) {
     if (typeof tabViews === "function" && !tabViews()[t]) return null;
     tab = t; draw(); scrollTo(0, 0);
     await new Promise(r => setTimeout(r, 650));
-    const keys = [...document.querySelectorAll("#v [data-a], #v [data-t], nav [data-t], nav [data-a]")].map(e => (e.dataset.a || "") + ":" + (e.dataset.t || "")).sort();
+    const keys = [...document.querySelectorAll("#v [data-a], #v [data-t], nav [data-t], nav [data-a]")].filter(e => e.getClientRects().length > 0).map(e => (e.dataset.a || "") + ":" + (e.dataset.t || "")).sort();
     return { keys, v5: document.documentElement.dataset.v5 || "", tabNow: tab };
   }, t);
 }
@@ -44,10 +44,12 @@ async function visit(pg, t) {
       if (!css) bad(d, "файл стилей не загрузился");
       for (const t of size === "phone" ? TABS : WIDE) {
         const e0 = errors.length;
+        let ref = null;
+        if (size === "phone") { await pg.evaluate(() => setV5("")); const b = await visit(pg, t); ref = b && b.keys.join("|"); await pg.evaluate(k => setV5(k), d); await pg.waitForFunction(k => document.documentElement.dataset.v5 === k, d, { timeout: 8000 }).catch(() => {}); }
         const r = await visit(pg, t);
         if (!r) continue;
         if (r.v5 !== d) bad(d, t + ": дизайн сбросился");
-        if (size === "phone" && base[t] != null && r.keys.join("|") !== base[t]) bad(d, t + ": набор кнопок отличается от Bento");
+        if (size === "phone" && ref != null && r.keys.join("|") !== ref) bad(d, t + ": набор кнопок отличается от Bento");
         const li = await layoutIssues(pg);
         if (li.some(x => /горизонтальная прокрутка/.test(x))) bad(d, t + " (" + size + "): " + li.join("; "));
         if (errors.length > e0) bad(d, t + " (" + size + "): ошибки JS: " + errors.slice(e0, e0 + 2).join(" | "));
@@ -69,6 +71,24 @@ async function visit(pg, t) {
     const r = await pg.evaluate(async () => { const th = thGet(); th.v5 = "noct"; STO.set("th", JSON.stringify(th)); applyTheme(); tab = "set"; draw(); await new Promise(r => setTimeout(r, 600)); return { v5: document.documentElement.dataset.v5 || "", pick: !!document.querySelector(".v5pk"), file: !!document.getElementById("v5s-noct") }; });
     if (r.v5 || r.pick || r.file) bad("оператор", "видит V5: " + JSON.stringify(r)); else rep.ok++;
     await ctx.close();
+  }
+  // сводные листы: телефон, по дизайну; печатаются в журнал запуска как base64 (V5SHEET), чтобы их можно было посмотреть без вложений
+  if (process.env.V5_SHEETS !== "0") {
+    const pg = await (await br.newContext({ viewport: { width: 1200, height: 800 } })).newPage();
+    for (const d of DES) for (const part of [0, 1]) {
+      const list = TABS.filter(t => fs.existsSync(path.join(OUT, `${d}-phone-${t}.png`))).concat(["sheet"]).slice(part * 13, part * 13 + 13);
+      if (!list.length) continue;
+      const imgs = list.map(t => `<figure><img src="data:image/png;base64,${fs.readFileSync(path.join(OUT, `${d}-phone-${t}.png`)).toString("base64")}"><figcaption>${t}</figcaption></figure>`).join("");
+      await pg.setContent(`<style>body{margin:0;background:#222;display:flex;flex-wrap:wrap;gap:6px;padding:6px;width:1188px;font:12px sans-serif;color:#fff}figure{margin:0}img{width:180px;height:390px;object-fit:cover;object-position:top;display:block}</style>${imgs}`);
+      await pg.waitForTimeout(300);
+      const b64 = (await pg.screenshot({ type: "jpeg", quality: 58, fullPage: true })).toString("base64");
+      for (let i = 0; i < b64.length; i += 6000) console.log(`V5SHEET ${d}-${part} ${i / 6000} ${b64.slice(i, i + 6000)}`);
+    }
+    for (const t of WIDE) { const f = path.join(OUT, `atel-laptop-${t}.png`); if (!fs.existsSync(f)) continue; }
+    const wide = DES.map(d => `<figure><img style="width:580px;height:362px" src="data:image/png;base64,${fs.readFileSync(path.join(OUT, `${d}-laptop-home.png`)).toString("base64")}"><figcaption>${d}</figcaption></figure>`).join("");
+    await pg.setContent(`<style>body{margin:0;background:#222;display:flex;flex-wrap:wrap;gap:6px;padding:6px;width:1188px;font:12px sans-serif;color:#fff}figure{margin:0}img{object-fit:cover;object-position:top;display:block}</style>${wide}`);
+    const w64 = (await pg.screenshot({ type: "jpeg", quality: 58, fullPage: true })).toString("base64");
+    for (let i = 0; i < w64.length; i += 6000) console.log(`V5SHEET laptop-0 ${i / 6000} ${w64.slice(i, i + 6000)}`);
   }
   await br.close();
   fs.writeFileSync(path.join(OUT, "report.json"), JSON.stringify(rep, null, 1));
