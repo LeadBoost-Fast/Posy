@@ -157,10 +157,11 @@ const today = () => new Date().toLocaleDateString("sv-SE");
   const lo = await c.pg.evaluate(() => ({ login: !!document.querySelector("#lf"), tb: !!document.getElementById("tb"), bar: !!document.querySelector(".crbar"), toast: (document.getElementById("toast") || {}).hidden === false ? document.getElementById("toast").textContent : "" }));
   ok(lo.login && !lo.tb && !lo.bar && !/Недостаточно прав/.test(lo.toast), "4.7 после «Выйти из аккаунта» — чистый экран входа", JSON.stringify(lo));
   // новый экран входа Posy и «Добро пожаловать» для нового сотрудника
-  await c.pg.waitForTimeout(1600);
+  await c.pg.waitForTimeout(2800);
   const lg = await c.pg.evaluate(() => ({ logo: !!document.querySelector(".lglogo"), form: !!document.querySelector(".lgf #em"), note: /владелец вашего магазина/.test(document.body.innerText) }));
   { const b = (await c.pg.screenshot({ type: "jpeg", quality: 60 })).toString("base64"); for (let i = 0; i < b.length; i += 6000) console.log(`SHOPSHEET login ${i / 6000} ${b.slice(i, i + 6000)}`); }
   ok(lg.logo && lg.form && lg.note, "4.8 экран входа Posy: знак, форма, подсказка", JSON.stringify(lg));
+  await c.pg.evaluate(() => localStorage.removeItem("wlSkip"));
   await c.pg.fill("#em", "new@allium.test"); await c.pg.fill("#pw", "secret12"); await c.pg.locator(".lgbtn").click();
   await c.pg.waitForSelector(".wlw", { timeout: 20000 }).catch(() => {}); await c.pg.waitForTimeout(3200);
   const wl = await c.pg.evaluate(() => ({ on: !!document.querySelector(".wlw"), t: (document.querySelector(".wlw") || {}).innerText || "" }));
