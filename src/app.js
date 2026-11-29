@@ -357,7 +357,9 @@ const invT={};document.addEventListener("input",e=>{if(e.target&&e.target.classL
 /* Компьютер: чат и список чатов помещаются в окно целиком, строка ввода всегда видна.
    Почему: раньше высота считалась от всего окна, и на ноутбуке низ чата уходил за экран — колесо крутило страницу, а не переписку. */
 function chDesk(){const w=document.querySelector(".chw");if(!w)return;const top=w.getBoundingClientRect().top+scrollY,h=Math.max(360,Math.round(innerHeight-top-16)),c=w.querySelector(".chc"),l=w.querySelector(".chl");
- if(c){c.style.setProperty("height",h+"px","important");c.style.setProperty("top",Math.max(8,Math.min(84,top))+"px","important")}if(l)l.style.setProperty("max-height",h+"px","important")}
+ if(c){c.style.setProperty("height",h+"px","important");c.style.setProperty("top",Math.max(8,Math.min(84,top))+"px","important")}if(l)l.style.setProperty("max-height",h+"px","important");
+ /* отступы страницы под чатом: если всё равно появилась прокрутка — ужимаем на её величину */
+ const over=document.documentElement.scrollHeight-innerHeight;if(over>0){const h2=Math.max(360,h-over);if(c)c.style.setProperty("height",h2+"px","important");if(l)l.style.setProperty("max-height",h2+"px","important")}}
 function chFit(){if(innerWidth>=900){chDesk();return}document.querySelectorAll(".chw .chc,.chw .chl").forEach(e=>{e.style.removeProperty("top");e.style.removeProperty("max-height");e.style.removeProperty("height")});const c=document.querySelector(".chw.open .chc");if(!c)return;
  const n=document.querySelector("nav"),pl=n&&n.querySelector(".plus"),nb=n&&!n.hidden&&getComputedStyle(n).position==="fixed"?Math.min(n.getBoundingClientRect().top,pl?pl.getBoundingClientRect().top:innerHeight):innerHeight;
  c.style.height=Math.max(320,Math.round(nb-(c.getBoundingClientRect().top+scrollY)-10))+"px"}

@@ -1247,10 +1247,17 @@ body.lb-open{overflow:hidden}
    чтобы не спорить с анимациями появления. В лёгком режиме, без анимаций и при «меньше движения» — только подсветка. */
 @media (hover:hover) and (pointer:fine){
 #v [data-a]:not(button):not(a){cursor:pointer}
-:root:not(.lite):not(.noanim) #v :is(.tile,.card,.bt,.wgt,.kpi)[data-a]{transition:translate .15s cubic-bezier(.16,1,.3,1),box-shadow .15s ease,border-color .15s ease}
-:root:not(.lite):not(.noanim) #v :is(.tile,.card,.bt,.wgt,.kpi)[data-a]:hover{translate:0 -2px;box-shadow:0 12px 26px -16px color-mix(in srgb,var(--ink) 45%,transparent)}
 #v :is(.li,.ln,.tdi,.row,.tr,.rr,.otr)[data-a]{transition:background-color .15s ease}
 #v :is(.li,.ln,.tdi,.row,.tr,.rr,.otr)[data-a]:hover{background-color:color-mix(in srgb,var(--ink) 5%,transparent)}
-#v :is(.tile,.card,.bt,.wgt,.kpi)[data-a]:active{translate:0 0}
 }
-@media (prefers-reduced-motion:reduce){:root:not(.mvon) #v :is(.tile,.card,.bt,.wgt,.kpi)[data-a]:hover{translate:none}}
+/* подъём карточки: обычный случай и «меньше движения», если анимации включены вручную (mvon) */
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+:root:not(.lite):not(.noanim) #v :is(.tile,.card,.bt,.wgt,.kpi)[data-a]{transition:translate .15s cubic-bezier(.16,1,.3,1),box-shadow .15s ease,border-color .15s ease}
+:root:not(.lite):not(.noanim) #v :is(.tile,.card,.bt,.wgt,.kpi)[data-a]:hover{translate:0 -2px;box-shadow:0 12px 26px -16px color-mix(in srgb,var(--ink) 45%,transparent)}
+:root:not(.lite):not(.noanim) #v :is(.tile,.card,.bt,.wgt,.kpi)[data-a]:active{translate:0 0}
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:reduce){
+:root.mvon:not(.lite):not(.noanim) #v :is(.tile,.card,.bt,.wgt,.kpi)[data-a]{transition:translate .15s cubic-bezier(.16,1,.3,1),box-shadow .15s ease,border-color .15s ease}
+:root.mvon:not(.lite):not(.noanim) #v :is(.tile,.card,.bt,.wgt,.kpi)[data-a]:hover{translate:0 -2px;box-shadow:0 12px 26px -16px color-mix(in srgb,var(--ink) 45%,transparent)}
+:root.mvon:not(.lite):not(.noanim) #v :is(.tile,.card,.bt,.wgt,.kpi)[data-a]:active{translate:0 0}
+}
