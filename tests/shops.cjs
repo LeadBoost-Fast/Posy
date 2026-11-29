@@ -65,6 +65,10 @@ const today = () => new Date().toLocaleDateString("sv-SE");
 
   // 4. создатель Posy: Mirflowers по умолчанию, заходит в Allium и обратно
   const c = await run("mainadmin");
+  const c00 = await c.pg.evaluate(() => ({ tab, cont: (document.querySelector(".crcont") || {}).textContent || "" }));
+  ok(c00.tab === "shops" && /Продолжить/.test(c00.cont), "4.0 создатель после входа видит список магазинов и «Продолжить» там, где остановился", JSON.stringify(c00));
+  await c.pg.locator(".crcont [data-a=cr_go]").click(); await c.pg.waitForTimeout(800);
+  ok(await c.pg.evaluate(() => tab !== "shops"), "4.0a «Продолжить» возвращает в магазин");
   const c0 = await c.pg.evaluate(() => ({ sid: SID, own: !!S.own }));
   ok(c0.sid === "" && c0.own, "4.1 создатель по умолчанию в Mirflowers, как раньше", JSON.stringify(c0));
   const bars = [await c.pg.locator(".crbar").count(), await m.pg.locator(".crbar").count(), await f.pg.locator(".crbar").count()];
@@ -73,6 +77,10 @@ const today = () => new Date().toLocaleDateString("sv-SE");
   const ow = await run("owner");
   const owb = await ow.pg.locator(".crbar").count(), owr = await code(ow.pg, async () => { const t = p => p.then(() => "ok", e => e.code); return [await t(db.collection("shops").limit(1).get()), await t(db.collection("shops").doc("allium").collection("orders").limit(1).get())]; });
   ok(owb === 0 && Array.isArray(owr) && owr.every(x => x === "permission-denied") && await ow.pg.evaluate(() => SID === "" && !CRT), "4.1c владелец Mirflowers не видит список магазинов и папку Allium", JSON.stringify({ owb, owr }));
+  // создатель Posy не виден сотрудникам магазина: ни в команде, ни в «онлайн»
+  await ow.pg.evaluate(() => { tab = "team"; draw(); }); await ow.pg.waitForTimeout(1200);
+  const hid = await ow.pg.evaluate(() => ({ inSF: Object.values(SF).some(x => (x.email || "").toLowerCase() === "nash0082008@icloud.com"), shown: sfIds().some(id => (SF[id].email || "").toLowerCase() === "nash0082008@icloud.com"), txt: /Главный админ/.test(document.querySelector("#v").innerText) }));
+  ok(hid.inSF && !hid.shown && !hid.txt, "4.1g создателя Posy нет в команде магазина (запись есть, но не показывается)", JSON.stringify(hid));
   await ow.ctx.close();
   // окно «Точка» сверху: подпись без «итоги», внизу кнопка «Все магазины» (только у создателя)
   const pb = c.pg.locator(".tbpt").first();
