@@ -20,7 +20,7 @@ const shot = async (pg, name) => { const b = (await pg.screenshot({ type: "jpeg"
   await pg.addInitScript(() => { try { localStorage.setItem("wlSkip", "1"); } catch (e) {} });
   await pg.goto(BASE); await pg.waitForSelector("#sgup", { timeout: 20000 });
   ok(await pg.locator("#sgup").isVisible(), "1.1 на экране входа есть «Открыть свой магазин»");
-  await pg.click("#sgup"); await pg.waitForSelector("#sgn", { timeout: 15000 });
+  await pg.click("#sgup"); await pg.waitForSelector("#sgn", { timeout: 15000 }); await pg.waitForTimeout(700);
   await shot(pg, "signup1");
   await pg.click('[data-sg="next"]'); await pg.waitForTimeout(300);
   ok(/имя/i.test(await pg.locator(".sgerr").innerText().catch(() => "")), "1.2 пустая форма: просит вписать имя");
@@ -28,7 +28,7 @@ const shot = async (pg, name) => { const b = (await pg.screenshot({ type: "jpeg"
   await pg.fill("#sgn", "Айгерим"); await pg.fill("#sgp", "+7 701 222 33 44"); await pg.fill("#sge", mail); await pg.fill("#sgw", "secret123");
   await pg.click('[data-sg="next"]'); await pg.waitForSelector("#sgs", { timeout: 5000 });
   ok(await pg.locator(".sgpr i.on").count() === 2, "1.3 шаг 2: полоска заполнена на оба шага");
-  await pg.fill("#sgs", "Тест Цветы"); await pg.fill("#sgad", "мкр 14, дом 3"); await pg.fill("#sgwa", "+7 701 222 33 44");
+  await pg.fill("#sgs", "Тест Цветы"); await pg.fill("#sgad", "мкр 14, дом 3"); await pg.fill("#sgwa", "+7 701 222 33 44"); await pg.waitForTimeout(500);
   await shot(pg, "signup2");
   await pg.click('[data-sg="make"]');
   await pg.waitForFunction(() => typeof S !== "undefined" && S && typeof SHOP !== "undefined" && SHOP.plan, null, { timeout: 30000 }).catch(() => {});

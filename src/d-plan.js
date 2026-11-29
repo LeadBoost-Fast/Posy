@@ -71,7 +71,7 @@ const css=`
 @keyframes plPulse{50%{opacity:.4}}
 @keyframes plRise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 /* регистрация: цвета Posy (как экран входа) */
-.sgw{position:relative;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:max(18px,env(safe-area-inset-top)) 22px max(24px,env(safe-area-inset-bottom));box-sizing:border-box;background:#FBF7F4;color:#2B2326;overflow:hidden}
+.sgw{position:fixed;inset:0;z-index:60;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;align-items:center;padding:max(18px,env(safe-area-inset-top)) 22px max(24px,env(safe-area-inset-bottom));box-sizing:border-box;background:#FBF7F4;color:#2B2326;overflow:hidden}
 .sgw .lgb{position:absolute}
 .sgin{position:relative;width:100%;max-width:420px;display:flex;flex-direction:column;flex:1}
 .sgtop{display:flex;align-items:center;justify-content:space-between}
@@ -82,8 +82,8 @@ const css=`
 .sgpr i.on b{transform:none}
 .sgpn{display:flex;flex-direction:column;flex:1;animation:sgIn .42s cubic-bezier(.2,.8,.2,1) both}
 .sgpn.bk{animation-name:sgBack}
-.sgw h1{margin:26px 0 0;font-family:-apple-system,"SF Pro Display","Segoe UI",system-ui,Roboto,sans-serif!important;font-weight:300;font-size:32px;line-height:1.12;color:#2B2326}
-.sgw h1::before,.sgw h1::after{display:none!important}
+:root:root #v .sgw h1,.sgw h1{margin:26px 0 0;text-transform:none!important;letter-spacing:0!important;font-family:-apple-system,"SF Pro Display","Segoe UI",system-ui,Roboto,sans-serif!important;font-weight:300!important;font-size:32px;line-height:1.12;color:#2B2326}
+:root:root #v .sgw h1::before,:root:root #v .sgw h1::after,.sgw h1::before,.sgw h1::after{display:none!important}
 .sglead{margin:10px 0 0;font-size:15px;line-height:1.5;color:#5E5155}
 .sgf{display:flex;flex-direction:column;gap:14px;margin-top:22px}
 .sgf label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;color:#4A3E42;margin:0}
@@ -109,6 +109,7 @@ const css=`
 .pl-calm *,.pl-calm{animation:none!important;transition:none!important}
 :root.lite .pl-now *,:root.lite .pl-use *,:root.lite .sgw *,:root.lite .pl-steps *,:root.lite .pl-li *{animation:none!important}
 @media(prefers-reduced-motion:reduce){:root:not(.mvon) .sgpn,:root:not(.mvon) .pl-bar i,:root:not(.mvon) .pl-tr i,:root:not(.mvon) .pl-li li,:root:not(.mvon) .pl-steps *{animation:none!important}:root:not(.mvon) .sgpr i b,:root:not(.mvon) .pl-o,:root:not(.mvon) .pl-o .dot::after{transition:none!important}}
+.sgin{min-height:min-content}
 @media(min-width:900px){.sgw{justify-content:center}.sgin{flex:0 1 auto;min-height:640px}}
 `;
 if(!D.getElementById("plcss")){const s=D.createElement("style");s.id="plcss";s.textContent=css;D.head.appendChild(s)}

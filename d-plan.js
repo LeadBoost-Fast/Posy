@@ -54,7 +54,7 @@
 @keyframes plPulse{50%{opacity:.4}}
 @keyframes plRise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 /* регистрация: цвета Posy (как экран входа) */
-.sgw{position:relative;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:max(18px,env(safe-area-inset-top)) 22px max(24px,env(safe-area-inset-bottom));box-sizing:border-box;background:#FBF7F4;color:#2B2326;overflow:hidden}
+.sgw{position:fixed;inset:0;z-index:60;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;align-items:center;padding:max(18px,env(safe-area-inset-top)) 22px max(24px,env(safe-area-inset-bottom));box-sizing:border-box;background:#FBF7F4;color:#2B2326;overflow:hidden}
 .sgw .lgb{position:absolute}
 .sgin{position:relative;width:100%;max-width:420px;display:flex;flex-direction:column;flex:1}
 .sgtop{display:flex;align-items:center;justify-content:space-between}
@@ -65,8 +65,8 @@
 .sgpr i.on b{transform:none}
 .sgpn{display:flex;flex-direction:column;flex:1;animation:sgIn .42s cubic-bezier(.2,.8,.2,1) both}
 .sgpn.bk{animation-name:sgBack}
-.sgw h1{margin:26px 0 0;font-family:-apple-system,"SF Pro Display","Segoe UI",system-ui,Roboto,sans-serif!important;font-weight:300;font-size:32px;line-height:1.12;color:#2B2326}
-.sgw h1::before,.sgw h1::after{display:none!important}
+:root:root #v .sgw h1,.sgw h1{margin:26px 0 0;text-transform:none!important;letter-spacing:0!important;font-family:-apple-system,"SF Pro Display","Segoe UI",system-ui,Roboto,sans-serif!important;font-weight:300!important;font-size:32px;line-height:1.12;color:#2B2326}
+:root:root #v .sgw h1::before,:root:root #v .sgw h1::after,.sgw h1::before,.sgw h1::after{display:none!important}
 .sglead{margin:10px 0 0;font-size:15px;line-height:1.5;color:#5E5155}
 .sgf{display:flex;flex-direction:column;gap:14px;margin-top:22px}
 .sgf label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;color:#4A3E42;margin:0}
@@ -92,6 +92,7 @@
 .pl-calm *,.pl-calm{animation:none!important;transition:none!important}
 :root.lite .pl-now *,:root.lite .pl-use *,:root.lite .sgw *,:root.lite .pl-steps *,:root.lite .pl-li *{animation:none!important}
 @media(prefers-reduced-motion:reduce){:root:not(.mvon) .sgpn,:root:not(.mvon) .pl-bar i,:root:not(.mvon) .pl-tr i,:root:not(.mvon) .pl-li li,:root:not(.mvon) .pl-steps *{animation:none!important}:root:not(.mvon) .sgpr i b,:root:not(.mvon) .pl-o,:root:not(.mvon) .pl-o .dot::after{transition:none!important}}
+.sgin{min-height:min-content}
 @media(min-width:900px){.sgw{justify-content:center}.sgin{flex:0 1 auto;min-height:640px}}
 `;if(!g.getElementById("plcss")){const t=g.createElement("style");t.id="plcss",t.textContent=W,g.head.appendChild(t)}const N='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',l={uid:null,mine:[],all:[],crUid:null,sel:"",year:!1};function B(){if(!U||!SID||l.uid===U.uid)return;l.uid=U.uid;const t=db.collection("payReqs").where("uid","==",U.uid).onSnapshot(e=>{l.mine=e.docs.map(a=>({id:a.id,...a.data()})).filter(a=>a.shop===SID).sort((a,n)=>(+n.ts||0)-(+a.ts||0)),F(),tab==="set"&&dq()},e=>eLog(e));subs.push(()=>{t(),l.uid=null,l.mine=[]})}function G(){if(!U||!CRT||l.crUid===U.uid)return;l.crUid=U.uid;const t=db.collection("payReqs").where("st","in",["new","inv","paid"]).onSnapshot(e=>{l.all=e.docs.map(a=>({id:a.id,...a.data()})).sort((a,n)=>(+a.ts||0)-(+n.ts||0)),tab==="shops"&&dq()},e=>eLog(e));subs.push(()=>{t(),l.crUid=null,l.all=[]})}const I=()=>l.mine.find(t=>["new","inv","paid"].includes(t.st)),K=()=>l.mine[0];function X(){B();const t=SHOP||{},e=t.plan||{},a=plId(),n=Date.now(),s=TRF[a];let o;if(a==="full")o=`<small>Сейчас</small><b>Все возможности</b><p>${t.partner?"Партнёр Posy: всё бесплатно.":"Магазин подключён до тарифов: всё бесплатно."}</p>`;else if(+e.trial>n||e.id==="trial"&&+e.until>n){const p=+(e.trial||e.until),b=Math.max(0,Math.ceil((p-n)/z)),w=Math.min(100,Math.max(4,100-b/30*100));o=`<small>Сейчас</small><b>Пробный месяц</b><p>Осталось ${b} ${pl(b,"день","дня","дней")}, до ${k(p)}. Открыто всё, что есть в «Бизнесе».${e.id!=="trial"?" Потом — «"+c[e.id]+"» до "+k(e.until)+".":""}</p><div class="pl-tr" aria-hidden="true"><i style="width:${w}%"></i></div>`}else a==="free"?o=`<small>Сейчас</small><b>Бесплатный</b><p>${e.id&&e.id!=="free"?"Срок оплаты закончился. ":""}60 заказов в месяц, 1 точка, 2 сотрудника. Смены, чаты и воронки — на платных тарифах.</p>`:o=`<small>Сейчас</small><b>${c[a]}</b><p>Оплачен до ${k(e.until)}.${+e.until<n?" Срок прошёл — продлите за 3 дня, потом магазин перейдёт на «Бесплатный».":""}</p>`;const r=(p,b)=>b?`${p} из ${b}`:String(p),d=(p,b,w)=>b?`<div class="pl-bar" aria-hidden="true"><i class="${p>=b?"full":""}" style="width:${Math.max(4,Math.min(100,p/b*100))}%;--i:${w}"></i></div>`:"",u=sfIds().filter(p=>SF[p]&&SF[p].active!==!1).length,x=locs().length,m=plOrdN(),D=a==="full"?"":`<h2>Что занято</h2><div class="card pl-use">
   <div><div class="r"><span>Сотрудники с владельцем</span><b>${r(u,s.staff)}</b></div>${d(u,s.staff,0)}</div>
