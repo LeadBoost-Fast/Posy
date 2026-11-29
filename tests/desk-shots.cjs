@@ -48,7 +48,10 @@ async function hover(pg, sel) {
   const br = await chromium.launch();
   const looks = [["bento-light", "light", "", "Жемчуг"], ["bento-dark-sumerki", "dark", "", "Сумерки"], ["v5-herb", "light", "herb", ""], ["v5-sig", "dark", "sig", ""], ["v5-atel", "light", "atel", ""]];
   for (const [name, theme, v5, pal] of looks) {
+   const T = new Promise(r => setTimeout(() => r("timeout"), 150000));
+   const res = await Promise.race([T, (async () => {
     const { ctx, pg, errors } = await login(br, "owner", { size: "laptop", theme });
+    pg.setDefaultTimeout(8000);
     if (pal) await pg.evaluate(p => { setV5(""); setPal(p); }, pal);
     if (v5) { await pg.evaluate(k => setV5(k), v5); await pg.waitForFunction(k => document.documentElement.dataset.v5 === k, v5, { timeout: 15000 }).catch(() => {}); }
     await pg.waitForTimeout(800);
@@ -63,8 +66,10 @@ async function hover(pg, sel) {
     print(`${name}-chat-open`, await pg.screenshot({ type: "jpeg", quality: 55 }));
     r.wheelMsgs = await wheel(pg, "#cht");
     r.errors = errors.slice(0, 5);
+    console.log("DESKREPORT " + name + " " + JSON.stringify(r));
     await ctx.close();
+   })()]).catch(e => "ERR " + e.message);
+   if (res) console.log("DESKREPORT " + name + " " + JSON.stringify({ stop: res, partial: REP[name] || null }));
   }
-  console.log("DESKREPORT " + JSON.stringify(REP));
   await br.close();
 })().catch(e => { console.error("CRASH", e.message); process.exit(1); });
