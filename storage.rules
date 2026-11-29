@@ -9,6 +9,16 @@ service firebase.storage {
         && (request.resource.contentType.matches('image/.*') || request.resource.contentType == 'application/pdf');
       allow delete: if request.auth != null;
     }
+    // То же для магазинов в папках (shops/<магазин>/orders/...). Как и у Mirflowers — только вошедшие; имена файлов случайные,
+    // ссылка на файл выдаётся вместе с заказом, который видят только сотрудники этого магазина.
+    // (Проверку «сотрудник именно этого магазина» через firestore.exists не включаем: для неё нужен отдельный доступ хранилища к базе в консоли.)
+    match /shops/{shop}/orders/{file} {
+      allow read: if request.auth != null;
+      allow create, update: if request.auth != null
+        && request.resource.size < 5 * 1024 * 1024
+        && (request.resource.contentType.matches('image/.*') || request.resource.contentType == 'application/pdf');
+      allow delete: if request.auth != null;
+    }
     // Файлы переписки с клиентами (chmedia/) и резервные копии (backups/) пишет только сервер, с сайта доступа нет
     match /{allPaths=**} {
       allow read, write: if false;

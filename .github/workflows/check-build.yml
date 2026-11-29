@@ -22,3 +22,5 @@ jobs:
         run: node tools/shop.test.mjs
       - name: Проверка папки сайта для сервера PS.kz
         run: node tools/make-site.mjs --check
+      - name: Правила базы для магазинов в папках соответствуют правилам магазина
+        run: node tools/gen-rules.mjs --check

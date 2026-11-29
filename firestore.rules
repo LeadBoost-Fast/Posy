@@ -2,6 +2,10 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // ===== ПРАВИЛА МАГАЗИНА — начало =====
+    // Всё до строки «ПРАВИЛА МАГАЗИНА — конец» — правила одного магазина. Здесь они действуют для Mirflowers (корень базы),
+    // а tools/gen-rules.mjs копирует их в папку каждого другого магазина (shops/{shop}/...) — блок «ПАПКИ МАГАЗИНОВ» ниже.
+
     // Владелец (tilegen615@gmail.com) и главный админ (nash0082008@icloud.com)
     function ownerMail() { return 'tilegen615@gmail.com'; }
     function headMail()  { return 'nash0082008@icloud.com'; }
@@ -402,5 +406,433 @@ service cloud.firestore {
       allow read: if isAdmin() || isOwner();
       allow write: if false;
     }
+    // ===== ПРАВИЛА МАГАЗИНА — конец =====
+
+    // ===== ПЛАТФОРМА POSY: несколько магазинов =====
+    // Создатель Posy видит все магазины и может зайти в любой, чтобы проверить. Владельцы и сотрудники видят только свой.
+    function isCreator() { return request.auth != null && request.auth.token.email != null
+                           && request.auth.token.email.lower() == ownerMail(); }
+    // админ или владелец магазина-папки s
+    function shopAdminOf(s) {
+      return exists(/databases/$(database)/documents/shops/$(s)/staff/$(request.auth.uid))
+        && get(/databases/$(database)/documents/shops/$(s)/staff/$(request.auth.uid)).data.active == true
+        && get(/databases/$(database)/documents/shops/$(s)/staff/$(request.auth.uid)).data.role in ['admin','owner'];
+    }
+    // Справочник «аккаунт → магазин». Сотрудник Mirflowers записи не имеет (его профиль в корне — он важнее записи здесь).
+    // Запись создаёт создатель или админ магазина при добавлении сотрудника; чужую запись не перезаписать.
+    match /members/{uid} {
+      allow get: if request.auth != null && (request.auth.uid == uid || isCreator());
+      allow list: if isCreator();
+      allow create: if request.auth != null && (isCreator() || (request.resource.data.keys().hasOnly(['shop','ts','by'])
+        && request.resource.data.shop is string && request.resource.data.by == request.auth.uid
+        && shopAdminOf(request.resource.data.shop)));
+      allow update: if isCreator();
+      allow delete: if isCreator() || (request.auth != null && shopAdminOf(resource.data.shop));
+    }
+
+    // ===== ПАПКИ МАГАЗИНОВ — сгенерировано tools/gen-rules.mjs, руками не править =====
+    match /shops/{shop} {
+      // карточка магазина (название, владелец): видят создатель и сотрудники этого магазина, меняет только создатель
+      allow get: if isCreator() || (request.auth != null && exists(/databases/$(database)/documents/shops/$(shop)/staff/$(request.auth.uid)));
+      allow list: if isCreator();
+      allow write: if isCreator();
+
+      // Владелец (tilegen615@gmail.com) и главный админ (nash0082008@icloud.com)
+      function ownerMailS() { return 'tilegen615@gmail.com'; }
+      function headMailS()  { return 'nash0082008@icloud.com'; }
+      function isTopMailS(m) { return false; }
+
+      function staffDocS() {
+        return get(/databases/$(database)/documents/shops/$(shop)/staff/$(request.auth.uid)).data;
+      }
+      function isActiveS() {
+        return isCreator() || (request.auth != null
+          && exists(/databases/$(database)/documents/shops/$(shop)/staff/$(request.auth.uid))
+          && staffDocS().active == true);
+      }
+      function roleS()      { return isCreator() ? 'admin' : (staffDocS().role == 'owner' ? 'admin' : staffDocS().role); }
+      // что сотрудник может без запроса (ставит владелец или админ в «Доступ»)
+      function abilS(k)     { return isActiveS() && staffDocS().get('abil', {}).get(k, false) == true; }
+      // Владелец и главный админ: финансы, настройки, точки, всё
+      function isOwnerS()   { return isCreator() || (isActiveS() && staffDocS().role == 'owner'); }
+      // Обычный админ: работники, график, контроль качества, работа как оператор/флорист
+      function isAdminS()   { return isActiveS() && roleS() == 'admin'; }
+      function isMgrS()     { return isActiveS() && roleS() in ['admin','operator','florist','assistant']; }
+      function isWorkS()    { return isActiveS() && roleS() in ['admin','operator','florist','assistant']; }
+      // Оператор, флорист, помощник флориста, админ: оплата, приёмка, переделка, чаты, шаблоны (равные права)
+      // Доступ сотрудникам: админ и владелец могут закрыть раздел отдельному сотруднику (staff/{uid}.perms: {chats:false, crm:false}).
+      // По умолчанию всё открыто, как у роли. Закрывается чтение чатов (chats) и клиентов, заявок, сделок (crm); писать в чаты, как и раньше,
+      // могут все рабочие роли: туда уходят фото готового букета и ссылка на статус из заказа.
+      function permS(k)     { return staffDocS().get('perms', {}).get(k, true) != false; }
+      function canCrmS()    { return isAdminS() || isOwnerS() || (isMgrS() && permS('crm')); }
+      function canChatsS()  { return isAdminS() || isOwnerS() || (isMgrS() && permS('chats')); }
+      function isOpRoleS()  { return isActiveS() && roleS() in ['admin','operator','florist','assistant']; }
+      function isCourierS() { return isActiveS() && roleS() == 'courier'; }
+
+      // Сотрудники. Обычный админ управляет только не-админами, владельца и главного админа тронуть нельзя
+      // Сотрудники магазина. Админ управляет только не-админами; владельцев и админов назначает владелец (или создатель)
+      match /staff/{uid} {
+        allow get: if request.auth != null && (request.auth.uid == uid || isActiveS());
+        allow list: if isActiveS();
+        allow create: if isOwnerS() || (isAdminS() && !(request.resource.data.get('role','') in ['admin','owner']));
+        allow update: if isOwnerS() || (isAdminS()
+          && !(resource.data.get('role','') in ['admin','owner'])
+          && !(request.resource.data.get('role','') in ['admin','owner']));
+        allow delete: if isOwnerS() || (isAdminS() && !(resource.data.get('role','') in ['admin','owner']));
+      }
+
+      // Расстановка главной: у каждого своя (id = uid); владелец и админ могут править любую (расстановки ролей)
+      match /layouts/{id} {
+        allow read: if isActiveS();
+        allow create, update, delete: if isActiveS() && (id == request.auth.uid || isOwnerS() || isAdminS());
+      }
+
+      match /presence/{uid} {
+        allow read: if isActiveS();
+        allow write: if isActiveS() && request.auth.uid == uid;
+      }
+
+      // Заказы: кто что отметил. Записывать можно только себя: оплату (paidBy), приёмку (accBy), сборку (asm),
+      // взятие в работу (takenBy). «Готов» на заказе, который взял другой флорист, и приёмку своего же заказа
+      // отмечают только админ и владельцы (то же проверяет сайт). Пустая строка — сброс при переделке.
+      function setsSelfOrEmptyS(d, k, f) {
+        return !k.hasAny([f]) || d.get(f, '') == '' || d.get(f, '') == request.auth.uid;
+      }
+      // Права действий магазина (settings/main.pol): 'ok' — можно, 'mark' — можно с отметкой, 'ask' — только через запрос.
+      // Умолчания как на сайте: отмена неоплаченного и снижение цены — с отметкой, отмена оплаченного — с разрешением.
+      function polOkS(k, dflt) {
+        let p = get(/databases/$(database)/documents/shops/$(shop)/settings/main).data.get('pol', {});
+        return p.get(k, dflt) in ['ok', 'mark'];
+      }
+      function orderMarksOkS() {
+        let d = request.resource.data;
+        let r = resource.data;
+        let k = d.diff(r).affectedKeys();
+        let boss = isAdminS() || isOwnerS();
+        // номер заказа (no) выдаёт только сервер
+        return !k.hasAny(['no'])
+          && setsSelfOrEmptyS(d, k, 'paidBy')
+          && setsSelfOrEmptyS(d, k, 'accBy')
+          && setsSelfOrEmptyS(d, k, 'asm')
+          // проверку оплаты (подтвердить / не принять) ставят только админ и владелец
+          && (!k.hasAny(['pvSt','pvSig','pvBy','pvAt','pvNote']) || boss || abilS('pvOk'))
+          // взять в работу: свободный/новый заказ или передача, адресованная мне
+          && (!k.hasAny(['takenBy']) || boss
+              || (d.takenBy == request.auth.uid
+                  && (r.get('st', 0) == 0 || r.get('takenBy', '') == '' || r.get('xfTo', '') == request.auth.uid)))
+          // «Готов» (asm = я) на заказе другого флориста
+          && (!k.hasAny(['asm']) || d.get('asm', '') == '' || boss
+              || r.get('takenBy', '') == '' || r.get('takenBy', '') == request.auth.uid)
+          // приёмка своего заказа (rv: wait → ok)
+          && (!(k.hasAny(['rv']) && d.get('rv', '') == 'ok' && r.get('rv', '') == 'wait') || boss
+              || r.get('asm', '') != request.auth.uid)
+          // отмена и снижение цены — сам сотрудник только отправляет запрос (rqK); разрешает или отклоняет
+          // любой другой сотрудник (не автор запроса; курьер сюда не попадает — у него своя ветка), админ или владелец
+          && (((!(k.hasAny(['st']) && d.get('st', 0) == 5 && r.get('st', 0) != 5) || abilS('cancel')
+                 || ((r.get('paid', false) == true || r.get('pre', 0) > 0) ? polOkS('cxPaid', 'ask') : polOkS('cxNew', 'mark')))
+               && (!(k.hasAny(['p']) && d.get('p', 0) < r.get('p', 0)) || abilS('disc') || polOkS('price', 'mark'))
+               && !(k.hasAny(['rqK']) && d.get('rqBy', '') != request.auth.uid)) || boss
+              || (r.get('rqK', '') != '' && r.get('rqBy', '') != request.auth.uid && d.get('rqK', '') == ''
+                  && (!(k.hasAny(['st']) && d.get('st', 0) == 5 && r.get('st', 0) != 5) || r.get('rqK', '') == 'cx')
+                  && (!(k.hasAny(['p']) && d.get('p', 0) < r.get('p', 0)) || (r.get('rqK', '') == 'p' && d.get('p', 0) == r.get('rqP', 0)))));
+      }
+
+      match /orders/{id} {
+        // Курьер читает заказы (в интерфейсе показываем только доставки: свои и свободные)
+        allow read: if isWorkS() || isCourierS();
+        // владелец может вернуть удалённый заказ из корзины как есть
+        allow create: if isOwnerS() || isMgrS() && (request.resource.data.get('paid', false) != true || isOpRoleS())
+          && (!('pvSt' in request.resource.data) || isAdminS() || isOwnerS())
+          && request.resource.data.get('by', request.auth.uid) == request.auth.uid
+          && request.resource.data.get('paidBy', request.auth.uid) == request.auth.uid
+          && !('no' in request.resource.data);
+        allow update: if (isWorkS() && orderMarksOkS()
+            && (isOpRoleS() || !request.resource.data.diff(resource.data).affectedKeys()
+                 .hasAny(['paid','paidAt','paidBy','accBy','accAt','redoN','redoAt','redoBy','redoNote']))) ||
+          // Курьер отмечает доставку с фото
+          (isCourierS() && resource.data.courier == request.auth.uid
+            && resource.data.st == 3
+            && resource.data.get('cAcc', 0) > 0
+            && request.resource.data.st == 4
+            && request.resource.data.proof is string
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['st','updatedAt','statusBy','proof','doneAt','chk','chkBy','chkAt']))
+          // Курьер правит только чек
+          || (isCourierS() && resource.data.courier == request.auth.uid
+            && resource.data.st in [3,4]
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['chk','chkBy','chkAt','updatedAt']))
+          // Любой курьер берёт свободный заказ на доставку (статус не меняется)
+          || (isCourierS()
+            && resource.data.dv == true
+            && (!('courier' in resource.data) || resource.data.courier == null || resource.data.courier == '')
+            && resource.data.st in [0, 1, 2, 3]
+            && request.resource.data.courier == request.auth.uid
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['courier','cAcc','cBy','updatedAt','statusBy','shipAt']))
+          // Курьер забрал готовый букет: «Готов» → «В пути»
+          || (isCourierS() && resource.data.courier == request.auth.uid
+            && resource.data.get('cAcc', 0) > 0
+            && resource.data.st == 2 && request.resource.data.st == 3
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['st','shipAt','updatedAt','statusBy']))
+          // Курьер подтверждает назначенную ему доставку
+          || (isCourierS() && resource.data.courier == request.auth.uid
+            && resource.data.st in [1, 2, 3]
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['cAcc','cBy','updatedAt','statusBy']))
+          // Курьер отказывается от своей доставки (заказ становится свободным)
+          || (isCourierS() && resource.data.courier == request.auth.uid
+            && resource.data.st in [1, 2, 3]
+            && request.resource.data.courier == ''
+            && (request.resource.data.st == resource.data.st || (resource.data.st == 3 && request.resource.data.st == 2))
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['courier','cAcc','cBy','cRelAt','cRelBy','cRelNote','updatedAt','statusBy','st']));
+        allow delete: if isAdminS() || isOwnerS();
+      }
+
+      // Позиции склада: все рабочие роли двигают остатки (приход, списание, сборка, возврат): qty, qs (остаток по точкам), lt (партии),
+      // recv; фото, срок хранения и поставщика тоже можно. Название, категорию, единицу, цену продажи и минимальный остаток
+      // меняют только админ и владелец (сотрудник отправляет запрос, kind ed в stockReqs)
+      match /inventory/{id} {
+        allow read, create: if isWorkS();
+        allow update: if isAdminS() || isOwnerS() || (isWorkS() && abilS('stockEdit'))
+          || (isWorkS() && request.resource.data.diff(resource.data).affectedKeys()
+                .hasOnly(['qty','qs','lt','recv','updatedAt','img','shelf','sup','pkOpen','pkHist','pkAuto']));
+        allow delete: if isAdminS() || isOwnerS();
+      }
+      match /invcost/{id}         { allow read, write: if isOwnerS(); }
+      // Инвентаризация: начинают админ и владелец; считают все, кто работает со складом (только поле it, пока идёт);
+      // провести или отменить — админ и владелец; удалить — только владелец
+      match /invCounts/{id} {
+        allow read: if isWorkS();
+        allow create: if (isAdminS() || isOwnerS()) && request.resource.data.st == 'open' && request.resource.data.by == request.auth.uid;
+        allow update: if isAdminS() || isOwnerS()
+          || (isWorkS() && resource.data.st == 'open' && request.resource.data.st == 'open'
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['it']));
+        allow delete: if isOwnerS();
+      }
+      // История склада: только добавлять. Удалить запись может только владелец (чтобы списание нельзя было стереть)
+      match /stockMovements/{id} {
+        allow read, create: if isWorkS();
+        allow update: if false;
+        allow delete: if isOwnerS();
+      }
+      // Каталог букетов: удалять могут админы, владельцы, флористы и помощники флориста
+      match /bouquets/{id}        { allow read, create, update: if isMgrS(); allow delete: if isAdminS() || isOwnerS(); }
+      match /stockReqs/{id}       { allow read: if isActiveS(); allow create: if isActiveS() && request.resource.data.uid == request.auth.uid; allow update, delete: if isAdminS() || isOwnerS(); }
+      // Галерея: цену и состав меняют только админ и владелец (сотрудник отправляет запрос, kind gal в stockReqs)
+      match /gallery/{id}         { allow read: if isWorkS(); allow create: if isWorkS() && request.resource.data.by == request.auth.uid; allow update: if isAdminS() || isOwnerS(); allow delete: if isAdminS() || isOwnerS(); }
+      match /showcase/{id}        { allow read, create, update: if isWorkS(); allow delete: if isAdminS() || isOwnerS(); }
+      match /visits/{id}          { allow read, create, update: if isWorkS(); allow delete: if isAdminS() || isOwnerS(); }
+
+      // Сборки букетов (для статистики сотрудников)
+      match /builds/{id} {
+        allow read: if isAdminS() || isOwnerS() || (isWorkS() && resource.data.by == request.auth.uid);
+        allow create: if isWorkS() && request.resource.data.by == request.auth.uid;
+        allow update: if false;
+        allow delete: if isAdminS() || isOwnerS();
+      }
+
+      // Отчёты сотрудников (фото витрины, рабочего места, смена оператора)
+      // Отметка «отчёт по точке сдан» (рабочее место, витрина): видят все сотрудники, кто сдал — без фото
+      match /rpDone/{id} {
+        allow read: if isWorkS();
+        allow create, update: if isWorkS() && request.resource.data.by == request.auth.uid;
+        allow delete: if isAdminS() || isOwnerS();
+      }
+      match /reports/{id} {
+        allow read: if isAdminS() || isOwnerS() || abilS('woOk') || (isWorkS() && resource.data.by == request.auth.uid);
+        allow create: if isWorkS() && request.resource.data.by == request.auth.uid;
+        allow update: if isAdminS() || isOwnerS() || (isWorkS() && abilS('woOk'));
+        allow delete: if isAdminS() || isOwnerS();
+      }
+
+      match /customers/{id}       { allow read, create, update: if canCrmS(); allow delete: if isAdminS() || isOwnerS(); }
+      match /leads/{id}           { allow read, create, update: if canCrmS(); allow delete: if isAdminS() || isOwnerS(); }
+      match /deals/{id} {
+        allow read, create, update: if canCrmS();
+        allow delete: if isAdminS() || isOwnerS();
+      }
+
+      // Подписки на цветы (регулярные букеты): ведёт тот, у кого есть доступ к клиентам
+      match /subs/{id} {
+        allow read, create, update: if canCrmS();
+        allow delete: if isAdminS() || isOwnerS();
+      }
+
+      match /chats/{id} {
+        allow read: if canChatsS();
+        allow create, update: if isMgrS();
+        allow delete: if isAdminS() || isOwnerS();
+        match /msgs/{mid} {
+          allow read: if canChatsS();
+          allow create, update: if isMgrS();
+          allow delete: if isAdminS() || isOwnerS();
+        }
+      }
+
+      match /team/{id} {
+        allow read: if isActiveS();
+        allow create: if isActiveS() && request.resource.data.by == request.auth.uid;
+        allow update, delete: if isAdminS() || isOwnerS();
+      }
+
+      // Финансы: только владелец и главный админ
+      match /expenses/{id}        { allow read, write: if isOwnerS(); }
+
+      match /shifts/{id}          { allow read: if isActiveS(); allow write: if isAdminS() || isOwnerS(); }
+      // Заявки на смену: сотрудник создаёт свою, админ принимает/отклоняет
+      match /shiftRequests/{id} {
+        allow read: if isActiveS();
+        allow create: if isActiveS() && request.resource.data.uid == request.auth.uid
+          && request.resource.data.keys().hasAll(['uid','date','t','by','byName','ts','st']);
+        allow update: if isAdminS() || isOwnerS();
+        // свою ожидающую заявку сотрудник может заменить новой
+        allow delete: if isAdminS() || isOwnerS() || (isActiveS() && resource.data.uid == request.auth.uid && resource.data.st == 'wait');
+      }
+      // Переработка после конца смены по графику: сотрудник отправляет свою заявку (id = uid_день), админ принимает или отклоняет.
+      // Свою заявку админ не решает — это делает другой админ или владелец: от решения зависит оплата.
+      match /otReqs/{id} {
+        allow read: if isActiveS();
+        allow create: if isActiveS() && request.resource.data.uid == request.auth.uid
+          && id == request.auth.uid + '_' + request.resource.data.date
+          && request.resource.data.st == 'wait'
+          && request.resource.data.min is int && request.resource.data.min >= 5 && request.resource.data.min <= 720
+          && request.resource.data.note is string && request.resource.data.note.size() > 0 && request.resource.data.note.size() <= 500
+          && request.resource.data.keys().hasAll(['uid','name','date','min','note','ts','st'])
+          && request.resource.data.keys().hasOnly(['uid','name','date','min','note','plan','end','loc','ts','st']);
+        allow update: if (isOwnerS() || (isAdminS() && resource.data.uid != request.auth.uid))
+          && request.resource.data.uid == resource.data.uid && request.resource.data.date == resource.data.date
+          && request.resource.data.min == resource.data.min && request.resource.data.note == resource.data.note
+          && request.resource.data.st in ['ok','no'];
+        // ожидающую заявку сотрудник может забрать (и отправить заново); решённую удаляет только владелец
+        allow delete: if isOwnerS() || (isActiveS() && resource.data.uid == request.auth.uid && resource.data.st == 'wait');
+      }
+      // Фактические смены (кнопки «Начать / Закончить смену» на главной)
+      // Начать смену можно только сейчас (±30 мин), не задним числом: от смен зависит оплата. Сотрудник не меняет начало своей смены,
+      // закрытую смену не меняет, конец ставит не позже текущего времени. Исправления делают админ и владелец (их видно в журнале на сервере)
+      function nowMsS() { return request.time.toMillis(); }
+      match /shiftLog/{id} {
+        allow read: if isActiveS();
+        allow create: if isActiveS() && request.resource.data.uid == request.auth.uid
+          && (isAdminS() || isOwnerS() || (request.resource.data.start is number
+              && request.resource.data.start > nowMsS() - 1800000 && request.resource.data.start < nowMsS() + 1800000));
+        allow update: if isActiveS() && request.resource.data.uid == resource.data.uid
+          && (isAdminS() || isOwnerS()
+              || (resource.data.uid == request.auth.uid
+                  && request.resource.data.get('start', 0) == resource.data.get('start', 0)
+                  && (resource.data.get('end', 0) == 0 || request.resource.data.get('end', 0) == resource.data.get('end', 0))
+                  && request.resource.data.get('end', 0) <= nowMsS() + 1800000
+                  && (request.resource.data.get('end', 0) == 0 || request.resource.data.get('end', 0) >= request.resource.data.get('start', 0))));
+        allow delete: if isOwnerS();
+      }
+      // Точки: создавать и менять могут владелец и админ (техническая настройка), удалять только владелец
+      match /locations/{id}       { allow read: if isActiveS(); allow create, update: if isOwnerS() || isAdminS(); allow delete: if isOwnerS(); }
+      // Настройки магазина. Владелец и главный админ: всё. Обычный админ: все технические настройки (магазин, функции, точки, каналы связи,
+      // сообщения клиентам, витрина), но не деньги: ставки сотрудников (pay), бонусы клиентам (bonus), наценки оплаты (payRed, payRas),
+      // отсечка финансов (finFrom*). Шаблоны чата (tpls) могут менять все, кроме курьера.
+      match /settings/{id} {
+        allow read: if isActiveS();
+        allow write: if isOwnerS()
+          || (isAdminS() && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['pay','bonus','payRed','payRas','finFrom','finFromBy','finFromByName']))
+          || (isActiveS() && roleS() in ['operator','florist','assistant']
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['tpls','updatedAt']));
+      }
+
+      // Push-токены устройств: каждый сотрудник управляет только своими (читает и шлёт сервер)
+      match /pushTokens/{id} {
+        allow read, delete: if isActiveS() && resource.data.uid == request.auth.uid;
+        allow create, update: if isActiveS() && request.resource.data.uid == request.auth.uid;
+      }
+
+      // Онлайн-витрина (страница vitrina.html для клиентов): один документ pubShop/main, читать может кто угодно по адресу.
+      // Настройки, список фото и отзывы пишут владелец и админ. Здесь нет персональных данных.
+      // Заявки с каталога для клиентов (vitrina.html): создать может любой посетитель, только эти поля и короткие;
+      // читать и разбирать — сотрудники с доступом к клиентам. Сайт сам переносит их в «Заявки» / «Воронку».
+      match /webLeads/{id} {
+        allow create: if request.resource.data.keys().hasOnly(['name','phone','item','iid','price','date','time','dv','addr','wish','st','ts'])
+          && request.resource.data.st == 'new'
+          && request.resource.data.name is string && request.resource.data.name.size() <= 60
+          && request.resource.data.phone is string && request.resource.data.phone.size() <= 20
+          && request.resource.data.item is string && request.resource.data.item.size() <= 80
+          && request.resource.data.iid is string && request.resource.data.iid.size() <= 40
+          && request.resource.data.addr is string && request.resource.data.addr.size() <= 160
+          && request.resource.data.wish is string && request.resource.data.wish.size() <= 400
+          && request.resource.data.date is string && request.resource.data.date.size() <= 10
+          && request.resource.data.time is string && request.resource.data.time.size() <= 5
+          && request.resource.data.price is int && request.resource.data.dv is bool && request.resource.data.ts is int;
+        allow read, update: if canCrmS();
+        allow delete: if isAdminS() || isOwnerS();
+      }
+      match /pubShop/{id} {
+        allow get: if true;
+        allow create, update: if (isOwnerS() || isAdminS())
+          && (!('items' in request.resource.data) || request.resource.data.items.size() <= 150);
+        allow delete: if isOwnerS();
+      }
+
+      // Публичный статус заказа для клиента: читать документ по токену может любой, список нельзя, писать только сотрудники
+      match /pubOrders/{tok} {
+        allow get: if true;
+        allow list: if false;
+        allow create, update, delete: if isWorkS();
+      }
+
+      // Оценка заказа клиентом со страницы статуса: одна на заказ, только когда заказ выдан/доставлен
+      match /reviews/{tok} {
+        allow get: if true;
+        allow list: if isWorkS();
+        allow create: if tok.matches('^[a-f0-9]{24}$')
+          && exists(/databases/$(database)/documents/shops/$(shop)/pubOrders/$(tok))
+          && get(/databases/$(database)/documents/shops/$(shop)/pubOrders/$(tok)).data.st == 4
+          && request.resource.data.keys().hasOnly(['s','c'])
+          && request.resource.data.s is int && request.resource.data.s >= 1 && request.resource.data.s <= 5
+          && (!('c' in request.resource.data) || (request.resource.data.c is string && request.resource.data.c.size() <= 500));
+        allow update, delete: if false;
+      }
+
+      // Ключи каналов связи (WhatsApp, Instagram, Telegram): пишут владелец и админ (подключение каналов), с сайта читать нельзя, читает сервер
+      match /secrets/{id} {
+        allow write: if isOwnerS() || isAdminS();
+        allow read: if false;
+      }
+
+      // Журнал действий: удалить запись может только владелец (админ свои действия стереть не может)
+      match /activityLogs/{id} {
+        allow create: if isActiveS() && request.resource.data.by == request.auth.uid;
+        allow read: if isAdminS() || isOwnerS();
+        allow update: if false;
+        allow delete: if isOwnerS();
+      }
+
+      // Журнал изменений на сервере: пишет только функция (audit*), с сайта ни создать, ни изменить, ни удалить
+      // Задачи на смену: сотрудник пишет только свои отметки (документ {uid}_{день}); читают сам сотрудник, админ и владелец
+      match /checks/{id} {
+        allow read: if isAdminS() || isOwnerS() || (isActiveS() && id.matches(request.auth.uid + '_.*'));
+        allow create, update: if isActiveS() && id.matches(request.auth.uid + '_.*') && request.resource.data.uid == request.auth.uid;
+        allow delete: if isOwnerS();
+      }
+      // Корзина: копии удалённых записей, чтобы вернуть обратно
+      match /trash/{id} {
+        allow read, create, update: if isAdminS() || isOwnerS();
+        allow delete: if isOwnerS();
+      }
+      // Отметки «Проверено» в журнале «Требует внимания»: ставят админ и владелец, снять может только владелец
+      match /jrSeen/{id} {
+        allow read, create: if isAdminS() || isOwnerS();
+        allow update, delete: if isOwnerS();
+      }
+      // Счётчик номеров заказов: ведёт только сервер
+      match /counters/{id} {
+        allow read: if isActiveS();
+        allow write: if false;
+      }
+      match /audit/{id} {
+        allow read: if isAdminS() || isOwnerS();
+        allow write: if false;
+      }
+    }
+    // ===== /ПАПКИ МАГАЗИНОВ =====
   }
 }
