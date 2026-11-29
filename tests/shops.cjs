@@ -65,6 +65,10 @@ const today = () => new Date().toLocaleDateString("sv-SE");
 
   // 4. создатель Posy: Mirflowers по умолчанию, заходит в Allium и обратно
   const c = await run("mainadmin");
+  const c00 = await c.pg.evaluate(() => ({ tab, cont: (document.querySelector(".crcont") || {}).textContent || "" }));
+  ok(c00.tab === "shops" && /Продолжить/.test(c00.cont), "4.0 создатель после входа видит список магазинов и «Продолжить» там, где остановился", JSON.stringify(c00));
+  await c.pg.locator(".crcont [data-a=cr_go]").click(); await c.pg.waitForTimeout(800);
+  ok(await c.pg.evaluate(() => tab !== "shops"), "4.0a «Продолжить» возвращает в магазин");
   const c0 = await c.pg.evaluate(() => ({ sid: SID, own: !!S.own }));
   ok(c0.sid === "" && c0.own, "4.1 создатель по умолчанию в Mirflowers, как раньше", JSON.stringify(c0));
   const bars = [await c.pg.locator(".crbar").count(), await m.pg.locator(".crbar").count(), await f.pg.locator(".crbar").count()];
@@ -73,6 +77,10 @@ const today = () => new Date().toLocaleDateString("sv-SE");
   const ow = await run("owner");
   const owb = await ow.pg.locator(".crbar").count(), owr = await code(ow.pg, async () => { const t = p => p.then(() => "ok", e => e.code); return [await t(db.collection("shops").limit(1).get()), await t(db.collection("shops").doc("allium").collection("orders").limit(1).get())]; });
   ok(owb === 0 && Array.isArray(owr) && owr.every(x => x === "permission-denied") && await ow.pg.evaluate(() => SID === "" && !CRT), "4.1c владелец Mirflowers не видит список магазинов и папку Allium", JSON.stringify({ owb, owr }));
+  // создатель Posy не виден сотрудникам магазина: ни в команде, ни в «онлайн»
+  await ow.pg.evaluate(() => { tab = "team"; draw(); }); await ow.pg.waitForTimeout(1200);
+  const hid = await ow.pg.evaluate(() => ({ inSF: Object.values(SF).some(x => (x.email || "").toLowerCase() === "nash0082008@icloud.com"), shown: sfIds().some(id => (SF[id].email || "").toLowerCase() === "nash0082008@icloud.com"), txt: /Главный админ/.test(document.querySelector("#v").innerText) }));
+  ok(hid.inSF && !hid.shown && !hid.txt, "4.1g создателя Posy нет в команде магазина (запись есть, но не показывается)", JSON.stringify(hid));
   await ow.ctx.close();
   // окно «Точка» сверху: подпись без «итоги», внизу кнопка «Все магазины» (только у создателя)
   const pb = c.pg.locator(".tbpt").first();
@@ -113,10 +121,15 @@ const today = () => new Date().toLocaleDateString("sv-SE");
   await c.pg.waitForTimeout(2000);
   const tn = await c.pg.evaluate(() => ({ sid: SID, name: SH.name, locs: locs().length, ln: lname("main"), inv: INV.length, bar: (document.querySelector(".crbar") || {}).textContent || "" }));
   ok(tn.sid === "test-tsvety" && tn.name === "Тест Цветы" && tn.locs === 1 && tn.ln === "Точка 1" && tn.inv === 6 && /Тест Цветы/.test(tn.bar), "4.1e в новом магазине: его название, одна точка, 6 товаров, строка «Проверка магазина · Тест Цветы»", JSON.stringify(tn));
+  // раздел сохраняется: был в «Заказах», открыл список магазинов, зашёл в Allium — снова «Заказы»
+  await c.pg.evaluate(() => { tab = "orders"; draw(); }); await c.pg.waitForTimeout(500);
+  await c.pg.locator(".crbar").click(); await c.pg.waitForTimeout(800);
   await c.pg.evaluate(() => crGo("allium")); await c.pg.waitForTimeout(1500);
   await c.pg.waitForFunction(() => typeof S !== "undefined" && S && typeof SID !== "undefined" && SID === "allium", null, { timeout: 25000 }).catch(() => {});
   await c.pg.waitForTimeout(1500);
   const c1 = await c.pg.evaluate(() => ({ sid: SID, cr: !!S.creator, own: !!S.own, orders: O.map(o => o.id), name: SH.name }));
+  const ctab = await c.pg.evaluate(() => tab);
+  ok(ctab === "orders", "4.2a после перехода в другой магазин открыт тот же раздел («Заказы»), а не Главная", ctab);
   ok(c1.sid === "allium" && c1.cr && c1.own && c1.orders.includes("ao1") && c1.name === "Allium Flowers", "4.2 создатель зашёл в Allium: видит его заказы и настройки", JSON.stringify(c1).slice(0, 200));
   const cw = await code(c.pg, async () => { const t = p => p.then(() => "ok", e => e.code); return [await t(sdb().collection("orders").doc("ao1").update({ note: "проверил создатель" })), await t(db.collection("shops").get())]; });
   ok(Array.isArray(cw) && cw.every(x => x === "ok"), "4.3 создатель может проверить магазин: менять данные и видеть список магазинов", JSON.stringify(cw));
@@ -125,6 +138,20 @@ const today = () => new Date().toLocaleDateString("sv-SE");
   await c.pg.waitForTimeout(1200);
   const c2 = await c.pg.evaluate(() => ({ sid: SID, a: O.some(x => x.id === "ao1"), n: O.length }));
   ok(c2.sid === "" && !c2.a && c2.n > 0, "4.4 создатель вернулся в Mirflowers, заказов Allium в памяти нет", JSON.stringify(c2));
+  // профиль создателя: он не сотрудник магазина — нет точки, смены, «Моя работа» и «Мой график»
+  await c.pg.evaluate(() => { tab = "me"; draw(); scrollTo(0, 0); }); await c.pg.waitForTimeout(800);
+  const mt = await c.pg.locator("#v").innerText();
+  ok(/Владелец Posy/.test(mt) && !/Моя работа/.test(mt) && !/Мой график/.test(mt) && !/Смена сейчас/.test(mt), "4.5 профиль создателя без смены, точки, «Моя работа» и «Мой график»", mt.slice(0, 300));
+  // смена дизайна: V5 → Bento не оставляет «голую» страницу (атрибут data-v5 убран)
+  await c.pg.evaluate(() => setV5("atel")); await c.pg.waitForFunction(() => document.documentElement.dataset.v5 === "atel", null, { timeout: 15000 }).catch(() => {});
+  await c.pg.evaluate(() => setV5("")); await c.pg.waitForTimeout(800);
+  const v5 = await c.pg.evaluate(() => ({ has: document.documentElement.hasAttribute("data-v5"), font: getComputedStyle(document.body).fontFamily, bg: getComputedStyle(document.querySelector("nav")).backgroundColor }));
+  ok(!v5.has && !/^"?Times|^serif/i.test(v5.font), "4.6 после возврата в Bento нет следов V5: шрифт и фон на месте", JSON.stringify(v5));
+  // выход из аккаунта: экран входа без шапки магазина и без сообщения «Недостаточно прав»
+  await c.pg.evaluate(() => { tab = "me"; draw(); }); await c.pg.waitForTimeout(600);
+  await c.pg.locator('[data-a="out"]').click(); await c.pg.waitForTimeout(2500);
+  const lo = await c.pg.evaluate(() => ({ login: !!document.querySelector("#lf"), tb: !!document.getElementById("tb"), bar: !!document.querySelector(".crbar"), toast: (document.getElementById("toast") || {}).hidden === false ? document.getElementById("toast").textContent : "" }));
+  ok(lo.login && !lo.tb && !lo.bar && !/Недостаточно прав/.test(lo.toast), "4.7 после «Выйти из аккаунта» — чистый экран входа", JSON.stringify(lo));
 
   // 5. заказ в Allium через форму сайта попадает в папку Allium, а не в Mirflowers
   await o.pg.evaluate(() => { modal(""); tab = "orders"; draw(); }); await o.pg.waitForTimeout(500);

@@ -4,6 +4,8 @@ window.SHOP_CFG={
  name:"Mirflowers",
  city:"Актау",gisCity:"aktau",mapCenter:[51.1722,43.6481],
  ownerEmail:"tilegen615@gmail.com",headEmail:"nash0082008@icloud.com",
+ /* создатель Posy (владелец сайта): не сотрудник магазинов — его не видно в команде, графике, «онлайн» и журнале */
+ creatorEmail:"nash0082008@icloud.com",
  mainLoc:"19А мкр, 107/1",
  /* Реквизиты для страниц privacy.html, terms.html, data-deletion.html (их требует Meta). Пустое подсвечивается жёлтым, с пустыми реквизитами страницы публиковать нельзя */
  legal:{owner:"",bin:"",email:"",phone:"",address:"",storage:""},
