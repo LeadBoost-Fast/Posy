@@ -40,9 +40,9 @@ page=page.replace("{{APP_JS}}",jsName).replace("{{APP_CSS}}",cssName);
 files.set("index.html",page);
 for(const f of LAZY)files.set(f,await js(fs.readFileSync(SRC(f),"utf8")));
 // дизайны V5: стили каждого (src/v5/common.css + src/v5/<ключ>.css) и его шрифты в отдельном файле d-v5-<ключ>.js — грузится только у того, кто выбрал дизайн
-const V5=JSON.parse(fs.readFileSync(SRC("v5/designs.json"),"utf8")),V5COMMON=fs.readFileSync(SRC("v5/common.css"),"utf8");
+const V5=JSON.parse(fs.readFileSync(SRC("v5/designs.json"),"utf8")),V5COMMON=fs.readFileSync(SRC("v5/common.css"),"utf8"),V5JS=fs.readFileSync(SRC("v5/common.js"),"utf8");
 for(const [k,d] of Object.entries(V5)){const c=await css(V5COMMON+"\n"+fs.readFileSync(SRC("v5/"+k+".css"),"utf8"));
-  files.set("d-v5-"+k+".js",await js(`(function(){var d=document,h=d.head;if(!d.getElementById("v5f-${k}")){var l=d.createElement("link");l.id="v5f-${k}";l.rel="stylesheet";l.href=${JSON.stringify(d.fonts)};h.appendChild(l)}var o=d.getElementById("v5s-${k}");if(o)o.remove();var s=d.createElement("style");s.id="v5s-${k}";s.textContent=${JSON.stringify(c)};h.appendChild(s)})();`))}
+  files.set("d-v5-"+k+".js",await js(`(function(){var d=document,h=d.head;if(!d.getElementById("v5f-${k}")){var l=d.createElement("link");l.id="v5f-${k}";l.rel="stylesheet";l.href=${JSON.stringify(d.fonts)};h.appendChild(l)}var o=d.getElementById("v5s-${k}");if(o)o.remove();var s=d.createElement("style");s.id="v5s-${k}";s.textContent=${JSON.stringify(c)};h.appendChild(s)})();\n`+V5JS+"\n"+(fs.existsSync(SRC("v5/"+k+".js"))?fs.readFileSync(SRC("v5/"+k+".js"),"utf8"):"")))}
 files.set("shop.config.js",fs.readFileSync(SRC("shop.config.js"),"utf8")); // настройки магазина, не сжимаются, чтобы их можно было читать и править
 
 if(CHECK){

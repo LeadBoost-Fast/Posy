@@ -903,7 +903,7 @@ const BentoShell={id:"g",root:()=>"",nav:(T,h)=>h,home:()=>roleHome(),orders:()=
 /* h/m/k/d пока используют прежнюю разметку; свои оболочки появятся в фазах 2–6 */
 const SHELL={g:BentoShell},csPh=()=>!matchMedia("(min-width:900px)").matches;
 
-function shl(){const n=SHELL[LY()]||BentoShell;if(shl.c&&shl.c!==n){try{shl.c.destroy()}catch(e){console.warn(e)}}shl.c=n;return n}
+function shl(){const v=v5Get(),n=(v&&window.V5SH&&V5SH[v])||SHELL[LY()]||BentoShell;if(shl.c&&shl.c!==n){try{shl.c.destroy()}catch(e){console.warn(e)}}shl.c=n;return n}
 function home(){return shl().home()}
 /* ---- Профиль → Мой экран ---- */
 function msMove(k,d){const def=roleOf().home,p=hbP(),o=(p.o||[]).filter(x=>def.includes(x));def.forEach(x=>{if(!o.includes(x))o.push(x)});const i=o.indexOf(k),j=i+d;if(i<0||j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];p.o=o;hbS(p);draw()}

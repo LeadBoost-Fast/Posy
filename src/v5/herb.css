@@ -20,3 +20,16 @@
 /* статусы — листики, плитки склада — с тонкой оливковой каймой */
 :root[data-v5=herb]:not(#v5) .stl{border-left:3px solid rgba(86,103,48,.45)}
 :root[data-v5=herb]:not(#v5) h2::before{content:"";width:9px;height:9px;flex:none;border-radius:9px 2px 9px 2px;background:#6F8740;margin-right:2px}
+
+/* часть 2: стебель статусов */
+:root[data-v5=herb]:not(#v5) .v5-stem{position:relative;display:flex;flex-direction:column;padding:8px 16px;border-radius:26px;background:var(--v5-g);border:1px solid var(--v5-gb);box-shadow:var(--v5-gs);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4)}
+:root[data-v5=herb]:not(#v5) .v5-stem::before{content:"";position:absolute;left:23.5px;top:26px;bottom:26px;width:1.5px;background:rgba(86,103,48,.3)}
+:root[data-v5=herb]:not(#v5) .v5-st{display:grid;grid-template-columns:16px 1fr auto;column-gap:14px;row-gap:6px;align-items:center;min-height:56px;padding:8px 6px;margin:0 -6px;border:0;border-radius:16px;background:none;text-align:left;color:var(--v5-ink)}
+:root[data-v5=herb]:not(#v5) .v5-st.on{background:rgba(255,255,255,.5)}
+:root[data-v5=herb]:not(#v5) .v5-leaf{grid-row:1/3;position:relative;z-index:1;width:16px;height:16px;border-radius:16px 3px 16px 3px;background:linear-gradient(135deg,#9AAA62,#566730);animation:v5hLeaf .7s var(--v5-ease) backwards}
+@keyframes v5hLeaf{from{transform:scale(0) rotate(-40deg)}}
+:root[data-v5=herb]:not(#v5) .v5-st-t{font-size:15px;font-weight:600}
+:root[data-v5=herb]:not(#v5) .v5-st b{font-family:var(--v5-fh);font-size:22px;font-weight:500}
+:root[data-v5=herb]:not(#v5) .v5-st-bar{grid-column:2/4;display:block;height:5px;border-radius:5px;background:rgba(86,103,48,.14);overflow:hidden}
+:root[data-v5=herb]:not(#v5) .v5-st-bar em{background:linear-gradient(90deg,#9AAA62,#566730)}
+:root[data-v5=herb]:not(#v5) .stp i{border-radius:8px 2px 8px 2px}

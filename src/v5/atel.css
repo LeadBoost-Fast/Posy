@@ -22,3 +22,15 @@
 :root[data-v5=atel]:not(#v5) h1{font-style:italic}
 /* компьютер: тёмная стеклянная боковая панель, как на картинке владельца */
 @media (min-width:900px){:root[data-v5=atel]:not(#v5) nav{background:linear-gradient(180deg,rgba(30,22,19,.7),rgba(24,18,16,.78));border-color:rgba(255,240,232,.12)}:root[data-v5=atel]:not(#v5) nav button{color:#DCCAC1}:root[data-v5=atel]:not(#v5) nav button.on{background:rgba(255,240,232,.16);color:#FFF4EC;box-shadow:inset 0 0 0 1px rgba(255,240,232,.18)}}
+
+/* часть 2: статусы — крафтовые бирки */
+:root[data-v5=atel]:not(#v5) .v5-tags{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (min-width:700px){:root[data-v5=atel]:not(#v5) .v5-tags{grid-template-columns:repeat(4,minmax(0,1fr))}}
+:root[data-v5=atel]:not(#v5) .v5-tag{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:88px;padding:14px 14px 12px 32px;border:0;border-radius:10px 24px 24px 24px;text-align:left;color:#3F2210;background:repeating-linear-gradient(92deg,rgba(255,255,255,.08) 0 1px,transparent 1px 4px),linear-gradient(135deg,rgba(232,206,184,.7),rgba(207,172,148,.55));box-shadow:inset 1px 1.5px 0 rgba(255,255,255,.6),0 12px 24px rgba(110,66,40,.18);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transform-origin:16px 16px;animation:v5aTag .8s var(--v5-ease) backwards}
+:root[data-v5=atel]:not(#v5) .v5-tag:nth-child(2){animation-delay:.07s}:root[data-v5=atel]:not(#v5) .v5-tag:nth-child(3){animation-delay:.14s}:root[data-v5=atel]:not(#v5) .v5-tag:nth-child(4){animation-delay:.21s}
+@keyframes v5aTag{0%{opacity:0;transform:rotate(-9deg) translateY(-10px)}60%{opacity:1;transform:rotate(2deg)}100%{transform:none}}
+:root[data-v5=atel]:not(#v5) .v5-tag.on{box-shadow:inset 0 0 0 2px #7C3640,0 12px 24px rgba(110,66,40,.2)}
+:root[data-v5=atel]:not(#v5) .v5-hole{position:absolute;left:11px;top:15px;width:10px;height:10px;border-radius:50%;background:#F3D2BD;box-shadow:inset 0 2px 3px rgba(70,30,10,.45)}
+:root[data-v5=atel]:not(#v5) .v5-tag b{font-family:var(--v5-fh);font-size:28px;font-weight:600;line-height:1.1}
+:root[data-v5=atel]:not(#v5) .v5-tag span{font-size:13.5px;font-weight:600}
+:root[data-v5=atel]:not(#v5) .stp i{border-radius:4px 10px 10px 10px}

@@ -67,3 +67,18 @@
 
 /* компьютер: меню слева — скруглённая панель, кнопки прямоугольные */
 @media (min-width:900px){:root[data-v5]:not(#v5) nav{border-radius:28px;padding:10px 8px}:root[data-v5]:not(#v5) nav button{flex:0 0 auto;width:100%;height:48px;min-width:0;border-radius:16px}:root[data-v5]:not(#v5) nav .plus{flex:0 0 auto;width:52px;height:52px;margin:4px auto}}
+
+/* ===== часть 2: свои блоки Главной и «Заказов» (разметка — src/v5/<ключ>.js) ===== */
+:root[data-v5]:not(#v5) .v5-today{display:flex;flex-direction:column;gap:12px;margin:2px 0 18px}
+:root[data-v5]:not(#v5) .v5-today>h2{margin:4px 2px 0}
+:root[data-v5]:not(#v5) .v5-quick{align-self:flex-start;min-height:48px;padding:0 26px;font-weight:600}
+:root[data-v5]:not(#v5) :is(.v5-st,.v5-tag,.v5-planet,.v5-vb,.v5-lr){font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:root[data-v5]:not(#v5) .v5-board,:root[data-v5]:not(#v5) .v5-tags,:root[data-v5]:not(#v5) .v5-orbit,:root[data-v5]:not(#v5) .v5-vials,:root[data-v5]:not(#v5) .v5-ledger{margin:0 0 12px}
+@keyframes v5growX{from{transform:scaleX(0)}}
+@keyframes v5growY{from{transform:scaleY(0)}}
+:root[data-v5]:not(#v5) :is(.v5-st-bar,.v5-hair) em{display:block;height:100%;border-radius:inherit;transform-origin:left;animation:v5growX .9s .2s var(--v5-ease) backwards}
+/* окно «Новый заказ» и шаги в карточке заказа — в стекле дизайна */
+:root[data-v5]:not(#v5) .lvpk .btn.big{border-radius:var(--v5-r2);min-height:88px}
+:root[data-v5]:not(#v5) .stp i{height:8px;border-radius:8px;background:var(--v5-p2);border:1px solid var(--v5-p2b)}
+:root[data-v5]:not(#v5) .stp .on i{background:var(--v5-p1);border-color:var(--v5-p1b);animation:v5growX .6s var(--v5-ease) backwards}
+:root[data-v5]:not(#v5) .dh h1{font-family:var(--v5-fh)}

@@ -1,6 +1,6 @@
 // Проверка дизайнов V5 (Herbarium, Atelier, Signal, Tide, Nocturne) на стенде с эмуляторами.
 // Владелец включает каждый дизайн в Настройках → Оформление и проходит все разделы на телефоне и ноутбуке:
-// дизайн применился, нет ошибок JS, нет горизонтальной прокрутки и мелких кнопок, набор кнопок раздела тот же, что в Bento.
+// дизайн применился, нет ошибок JS, нет горизонтальной прокрутки, все кнопки Bento на месте, на Главной и в «Заказах» есть свой блок дизайна.
 // Сотрудник (оператор) дизайн V5 включить не может. Снимки — tests/out/v5/, отчёт — tests/out/v5/report.json.
 // Запуск (эмуляторы подняты, база залита seed.cjs, сайт собран): node tests/v5-shots.cjs
 const fs = require("fs"), path = require("path");
@@ -49,7 +49,8 @@ async function visit(pg, t) {
         const r = await visit(pg, t);
         if (!r) continue;
         if (r.v5 !== d) bad(d, t + ": дизайн сбросился");
-        if (size === "phone" && ref != null && r.keys.join("|") !== ref) bad(d, t + ": набор кнопок отличается от Bento");
+        if (size === "phone" && ref != null) { const have = new Set(r.keys), lost = [...new Set(ref.split("|").filter(Boolean))].filter(x => !have.has(x)); if (lost.length) bad(d, t + ": пропали кнопки Bento: " + lost.slice(0, 5).join(", ")); }
+        if (t === "home" || t === "orders") { const own = await pg.evaluate(t => t === "home" ? !!document.querySelector("#v .v5-today") : !!document.querySelector("#v :is(.v5-stem,.v5-tags,.v5-orbit,.v5-vials,.v5-ledger)"), t); if (!own) bad(d, t + " (" + size + "): нет своего блока дизайна"); }
         const li = await layoutIssues(pg);
         if (li.some(x => /горизонтальная прокрутка/.test(x))) bad(d, t + " (" + size + "): " + li.join("; "));
         if (errors.length > e0) bad(d, t + " (" + size + "): ошибки JS: " + errors.slice(e0, e0 + 2).join(" | "));

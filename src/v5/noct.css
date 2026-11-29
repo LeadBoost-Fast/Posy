@@ -19,3 +19,15 @@
 @media (min-width:600px){:root[data-v5=noct]:not(#v5) #b2h::before{background-size:auto 100%}}
 :root[data-v5=noct]:not(#v5) h1{background:linear-gradient(105deg,#C79F52 10%,#F8E8BC 40%,#D2A95C 62%,#F4E0AC 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
 :root[data-v5=noct]:not(#v5) .btn:not(.g):not(.r){font-weight:600}
+
+/* часть 2: статусы — книга с золотыми ромбами */
+:root[data-v5=noct]:not(#v5) .v5-ledger{display:flex;flex-direction:column;padding:6px 18px;border-radius:22px;background:var(--v5-g);border:1px solid var(--v5-gb);box-shadow:var(--v5-gs);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+:root[data-v5=noct]:not(#v5) .v5-lr{display:grid;grid-template-columns:12px 1fr auto;column-gap:14px;row-gap:6px;align-items:center;min-height:56px;padding:9px 0;border:0;border-bottom:1px solid rgba(216,178,106,.2);background:none;color:var(--v5-ink);text-align:left}
+:root[data-v5=noct]:not(#v5) .v5-lr:last-child{border-bottom:0}
+:root[data-v5=noct]:not(#v5) .v5-dia{grid-row:1/3;width:9px;height:9px;transform:rotate(45deg);background:#D8B26A;box-shadow:0 0 10px #D8B26A}
+:root[data-v5=noct]:not(#v5) .v5-lr .v5-st-t{font-size:14.5px;font-weight:600}
+:root[data-v5=noct]:not(#v5) .v5-lr b{font-family:var(--v5-fh);font-size:24px;font-weight:400;color:#F4E0AC}
+:root[data-v5=noct]:not(#v5) .v5-hair{grid-column:2/4;display:block;height:2px;background:rgba(216,178,106,.14)}
+:root[data-v5=noct]:not(#v5) .v5-hair em{background:linear-gradient(90deg,#8C6A2E,#F4E0AC);box-shadow:0 0 8px rgba(233,199,124,.6)}
+:root[data-v5=noct]:not(#v5) .v5-lr.on .v5-st-t{color:#F4E0AC}
+:root[data-v5=noct]:not(#v5) .stp i{height:3px;border-radius:0}

@@ -17,3 +17,19 @@
 @keyframes v5sNav{from{box-shadow:0 0 0 12px rgba(156,132,255,0),0 0 40px rgba(156,132,255,.8)}}
 :root[data-v5=sig]:not(#v5) :is(.pill){box-shadow:0 0 12px color-mix(in srgb,currentColor 35%,transparent)}
 :root[data-v5=sig]:not(#v5) .stl{box-shadow:inset 0 0 22px rgba(130,96,255,.18),0 0 18px rgba(100,72,230,.16)}
+
+/* часть 2: статусы — планеты на орбитах */
+:root[data-v5=sig]:not(#v5) .v5-orbit{position:relative;height:240px;border-radius:26px;background:var(--v5-g);border:1px solid var(--v5-gb);box-shadow:var(--v5-gs);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);overflow:hidden}
+:root[data-v5=sig]:not(#v5) .v5-orbit svg{position:absolute;left:0;top:20px;width:100%;height:200px;fill:none;stroke:rgba(158,142,238,.4);stroke-width:1}
+:root[data-v5=sig]:not(#v5) .v5-core{position:absolute;left:50%;top:50%;width:100px;height:100px;margin:-50px 0 0 -50px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.28),rgba(40,28,96,.55) 62%);border:1.5px solid rgba(160,140,255,.7);box-shadow:0 0 30px rgba(120,90,255,.45);animation:v5sCore 4s ease-in-out infinite}
+@keyframes v5sCore{50%{box-shadow:0 0 44px rgba(120,90,255,.7)}}
+:root[data-v5=sig]:not(#v5) .v5-core b{font-family:"Unbounded",sans-serif;font-size:28px;font-weight:600}
+:root[data-v5=sig]:not(#v5) .v5-core span{font-size:11.5px;color:var(--v5-mut)}
+:root[data-v5=sig]:not(#v5) .v5-planet{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:5px;min-width:70px;min-height:52px;padding:4px;border:0;border-radius:16px;background:none;animation:v5sPl .8s var(--v5-ease) backwards}
+@keyframes v5sPl{from{opacity:0;transform:translate(-50%,-50%) scale(.2)}}
+:root[data-v5=sig]:not(#v5) .v5-planet.k-0{color:#8FA8FF}:root[data-v5=sig]:not(#v5) .v5-planet.k-1{color:#FFB86B}:root[data-v5=sig]:not(#v5) .v5-planet.k-2{color:#D6F08A}:root[data-v5=sig]:not(#v5) .v5-planet.k-3{color:#C79BFF}
+:root[data-v5=sig]:not(#v5) .v5-pl{position:relative;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#fff,currentColor 55%);box-shadow:0 0 14px 3px currentColor}
+:root[data-v5=sig]:not(#v5) .v5-pl::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:1px solid currentColor;opacity:0;animation:v5sPing 3s ease-out infinite}
+@keyframes v5sPing{0%{opacity:.8;transform:scale(.5)}80%,100%{opacity:0;transform:scale(2)}}
+:root[data-v5=sig]:not(#v5) .v5-pl-t{font-size:12.5px;font-weight:600;color:#EDEAFF;white-space:nowrap;text-shadow:0 0 6px #07061A}
+:root[data-v5=sig]:not(#v5) .v5-planet.on{background:rgba(124,100,226,.26);box-shadow:inset 0 0 0 1px rgba(184,170,255,.5)}

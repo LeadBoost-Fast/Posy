@@ -19,3 +19,18 @@
 /* пузырь поверх фото */
 :root[data-v5=tide]:not(#v5) #b2h::after{background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.95) 0 3%,rgba(255,255,255,.12) 8%,transparent 12%) 12% 60%/120px 120px no-repeat,radial-gradient(circle at 32% 28%,rgba(255,255,255,.9) 0 3%,rgba(255,255,255,.1) 8%,transparent 12%) 84% 50%/90px 90px no-repeat;animation:v5tFloat 9s ease-in-out infinite alternate}
 @keyframes v5tFloat{to{transform:translateY(-16px)}}
+
+/* часть 2: статусы — колбы */
+:root[data-v5=tide]:not(#v5) .v5-big{display:flex;flex-direction:column;padding:18px 22px;border-radius:34px;background:var(--v5-g);border:1px solid var(--v5-gb);box-shadow:var(--v5-gs);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4)}
+:root[data-v5=tide]:not(#v5) .v5-big span{font-size:15px;font-weight:700}
+:root[data-v5=tide]:not(#v5) .v5-big b{font-size:58px;font-weight:600;line-height:1.05;letter-spacing:-.02em}
+:root[data-v5=tide]:not(#v5) .v5-vials{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+:root[data-v5=tide]:not(#v5) .v5-vb{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 4px 10px;border-radius:30px;color:var(--v5-ink);background:var(--v5-g);border:1px solid var(--v5-gb);box-shadow:var(--v5-gs);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+:root[data-v5=tide]:not(#v5) .v5-vb.on{background:rgba(255,255,255,.8)}
+:root[data-v5=tide]:not(#v5) .v5-vial{position:relative;width:34px;height:80px;border-radius:17px;background:rgba(255,255,255,.45);border:1.5px solid #fff;overflow:hidden;box-shadow:inset 0 1px 3px rgba(40,56,124,.2)}
+:root[data-v5=tide]:not(#v5) .v5-vial em{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,#C5D0FF,#4A5C98);transform-origin:bottom;animation:v5tRise 1.2s .2s var(--v5-ease) backwards}
+:root[data-v5=tide]:not(#v5) .v5-vial em::before{content:"";position:absolute;left:-20%;right:-20%;top:-4px;height:8px;border-radius:50%;background:rgba(255,255,255,.55);animation:v5tWave 2.6s ease-in-out infinite}
+@keyframes v5tRise{from{transform:scaleY(0)}}
+@keyframes v5tWave{50%{transform:translateX(12%)}}
+:root[data-v5=tide]:not(#v5) .v5-vb b{font-size:22px;font-weight:800}
+:root[data-v5=tide]:not(#v5) .v5-vb span{font-size:12px;font-weight:600}
