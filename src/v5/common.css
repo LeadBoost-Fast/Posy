@@ -1,0 +1,66 @@
+/* ===== V5: общая часть пяти дизайнов. Каждый дизайн задаёт свои переменные (--v5-*) и свои движения в src/v5/<ключ>.css.
+   Всё оформление действует только при html[data-v5=<ключ>] (дизайн выбран и его файл загрузился) поверх Bento.
+   :not(#v5) поднимает вес правил над стилями Bento без !important. Разметка, кнопки и действия CRM не меняются. ===== */
+:root[data-v5]:not(#v5){--bg:var(--v5-bgc);--card:var(--v5-cardc);--c2:var(--v5-c2c);--ink:var(--v5-ink);--mut:var(--v5-mut);--line:var(--v5-line);--ac:var(--v5-acc);--on:var(--v5-onc);--glass:var(--v5-g);--sh:var(--v5-gs);--fh:var(--v5-fh)}
+:root[data-v5]:not(#v5) body{background:var(--v5-bg);background-attachment:fixed;font-family:var(--v5-fb);color:var(--v5-ink)}
+
+/* большое фото дизайна сверху: на главной высокое, в остальных разделах — полоса */
+:root[data-v5]:not(#v5) #b2h{position:absolute;left:0;right:0;top:0;height:var(--v5-hero-h);overflow:hidden;pointer-events:none;z-index:0;background:none;opacity:1;-webkit-mask-image:linear-gradient(180deg,#000 52%,transparent);mask-image:linear-gradient(180deg,#000 52%,transparent);transition:height .5s var(--v5-ease)}
+:root[data-v5]:not([data-tab=home]):not(#v5) #b2h{height:var(--v5-hero-h2)}
+:root[data-v5]:not(#v5) #b2h>*{display:none}
+:root[data-v5]:not(#v5) #b2h::before{content:"";position:absolute;inset:0;background:var(--v5-hero) var(--v5-hero-pos)/cover no-repeat;transform-origin:70% 30%;transform:translateY(calc(var(--y,0) * -.25px));animation:v5breathe 16s ease-in-out infinite alternate}
+:root[data-v5]:not(#v5) #b2h::after{content:"";position:absolute;inset:0;background:var(--v5-hero-tint,none)}
+@keyframes v5breathe{from{scale:1}to{scale:1.07}}
+:root[data-v5]:not(#v5) #v,:root[data-v5]:not(#v5) #tb{position:relative;z-index:1}
+
+/* шапка и нижнее меню из прозрачного стекла */
+:root[data-v5]:not(#v5) #tb{background:var(--v5-g2);backdrop-filter:blur(var(--v5-blur)) saturate(1.5);-webkit-backdrop-filter:blur(var(--v5-blur)) saturate(1.5);border-bottom:1px solid var(--v5-gb);box-shadow:none;color:var(--v5-ink)}
+:root[data-v5]:not(#v5) #tb .tba{background:var(--v5-p2);border:1px solid var(--v5-gb);color:var(--v5-ink);border-radius:50%}
+:root[data-v5]:not(#v5) nav{background:var(--v5-g2);border:1px solid var(--v5-gb);border-radius:999px;box-shadow:var(--v5-gs);backdrop-filter:blur(var(--v5-blur)) saturate(1.6);-webkit-backdrop-filter:blur(var(--v5-blur)) saturate(1.6);padding:7px 10px;gap:2px}
+:root[data-v5]:not(#v5) nav button{font-size:0;min-width:52px;height:52px;flex:1 0 52px;border-radius:999px;color:var(--v5-mut);display:flex;align-items:center;justify-content:center;position:relative}
+:root[data-v5]:not(#v5) nav button i{font-size:22px;line-height:1}
+:root[data-v5]:not(#v5) nav button .nb{font-size:11px}
+:root[data-v5]:not(#v5) nav button.on{background:var(--v5-nav-on);color:var(--v5-nav-onc);box-shadow:var(--v5-nav-sh,none);font-weight:600}
+:root[data-v5]:not(#v5) nav .plus{flex:0 0 58px;height:58px;border-radius:50%;background:var(--v5-p1);color:var(--v5-p1c);border:1px solid var(--v5-p1b);box-shadow:var(--v5-p1s,none)}
+
+/* карточки, плитки, строки — стекло дизайна */
+:root[data-v5]:not(#v5) :is(.card,.kpi,.oc5,.mest>div,.vcard,.tdi){background:var(--v5-g);border:1px solid var(--v5-gb);box-shadow:var(--v5-gs);border-radius:var(--v5-r);backdrop-filter:blur(var(--v5-blur)) saturate(1.4);-webkit-backdrop-filter:blur(var(--v5-blur)) saturate(1.4)}
+:root[data-v5]:not(#v5) :is(.tile,.stl){background:var(--v5-g);border:1px solid var(--v5-gb);box-shadow:var(--v5-gs);border-radius:var(--v5-r2);backdrop-filter:blur(var(--v5-blur)) saturate(1.4);-webkit-backdrop-filter:blur(var(--v5-blur)) saturate(1.4);color:var(--v5-ink)}
+:root[data-v5]:not(#v5) :is(.chi:hover,.chi.on){background:var(--v5-g);border-radius:var(--v5-r2)}
+:root[data-v5]:not(#v5) .ln{border-bottom:var(--v5-ln,1px solid var(--v5-line))}
+:root[data-v5]:not(#v5) .mut{color:var(--v5-mut)}
+
+/* заголовки */
+:root[data-v5]:not(#v5) h1{font-family:var(--v5-fh);font-weight:var(--v5-fhw,500);font-size:var(--v5-h1,30px);letter-spacing:var(--v5-h1ls,-.01em);color:var(--v5-h1c,var(--v5-ink))}
+:root[data-v5]:not(#v5) h2{font-family:var(--v5-h2f,var(--v5-fb));color:var(--v5-h2c,var(--v5-mut));font-weight:600}
+
+/* кнопки, фильтры, вкладки, статусы, поля — прозрачные */
+:root[data-v5]:not(#v5) .btn{border-radius:var(--v5-rb);background:var(--v5-p1);color:var(--v5-p1c);border:1px solid var(--v5-p1b);box-shadow:var(--v5-p1s,none);backdrop-filter:blur(12px) saturate(1.4);-webkit-backdrop-filter:blur(12px) saturate(1.4)}
+:root[data-v5]:not(#v5) .btn.g{background:var(--v5-p2);color:var(--v5-p2c);border:1px solid var(--v5-p2b);box-shadow:none}
+:root[data-v5]:not(#v5) .btn.r{background:color-mix(in srgb,var(--bad) 14%,var(--v5-p2));color:var(--bad);border:1px solid color-mix(in srgb,var(--bad) 30%,transparent)}
+:root[data-v5]:not(#v5) .chip{border-radius:var(--v5-rc,999px);background:var(--v5-p2);color:var(--v5-p2c);border:1px solid var(--v5-p2b)}
+:root[data-v5]:not(#v5) .chip.on{background:var(--v5-p1);color:var(--v5-p1c);border:1px solid var(--v5-p1b)}
+:root[data-v5]:not(#v5) .gtab{background:var(--v5-g);border:1px solid var(--v5-gb);border-radius:var(--v5-rb)}
+:root[data-v5]:not(#v5) .gtab button{border-radius:var(--v5-rb);color:var(--v5-mut)}
+:root[data-v5]:not(#v5) .gtab button.on{background:var(--v5-p1);color:var(--v5-p1c)}
+:root[data-v5]:not(#v5) .pill{border-radius:var(--v5-rp,999px)}
+:root[data-v5]:not(#v5) :is(input,select,textarea){background:var(--v5-p2);border:1px solid var(--v5-p2b);border-radius:var(--v5-ri,14px);color:var(--v5-ink)}
+:root[data-v5]:not(#v5) .ov{background:var(--v5-scrim)}
+:root[data-v5]:not(#v5) .ov .sh{background:var(--v5-sheet);backdrop-filter:blur(28px) saturate(1.4);-webkit-backdrop-filter:blur(28px) saturate(1.4);border-top:1px solid var(--v5-gb);animation:var(--v5-sheetin) .55s var(--v5-ease) both}
+:root[data-v5]:not(#v5) #toast{background:var(--v5-toast);color:var(--v5-toastc);border:1px solid var(--v5-gb);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:var(--v5-rb)}
+
+/* движение дизайна: переход в раздел, появление карточек по очереди, нажатие, новое сообщение, появление при прокрутке */
+:root.dsin[data-v5]:not(#v5) #v>*{animation:var(--v5-in) var(--v5-int,.7s) var(--v5-ease) backwards}
+:root.dsin[data-v5]:not(#v5) #v>*:nth-child(2){animation-delay:.05s}:root.dsin[data-v5]:not(#v5) #v>*:nth-child(3){animation-delay:.1s}:root.dsin[data-v5]:not(#v5) #v>*:nth-child(4){animation-delay:.15s}:root.dsin[data-v5]:not(#v5) #v>*:nth-child(5){animation-delay:.2s}:root.dsin[data-v5]:not(#v5) #v>*:nth-child(6){animation-delay:.25s}:root.dsin[data-v5]:not(#v5) #v>*:nth-child(n+7){animation-delay:.3s}
+:root[data-v5]:not(#v5) :is(.btn,.chip,nav button,.gtab button,.stl,.oc5,.tile){transition:transform .15s ease-out,background .3s ease-out,box-shadow .3s ease-out,translate .3s var(--v5-ease)}
+:root[data-v5]:not(#v5) :is(.btn,.chip,nav button,.gtab button,.stl,.oc5,.tile):active{transform:scale(.97)}
+:root[data-v5]:not(#v5) nav button.on{animation:var(--v5-navon,none) .5s var(--v5-ease)}
+:root[data-v5]:not(#v5) .chm.dsnew{animation:var(--v5-msg) .55s var(--v5-ease) backwards}
+@supports (animation-timeline:view()){:root[data-v5]:not(.dsin):not(#v5) #v>.card:nth-child(n+4){animation:var(--v5-sr) linear both;animation-timeline:view();animation-range:entry 0% entry 40%}}
+@media (hover:hover){:root[data-v5]:not(#v5) :is(.oc5,.stl,.tile):hover{translate:0 -3px}}
+
+/* лёгкий режим и «меньше движения»: без размытия, без движущегося фона и анимаций */
+:root.lite[data-v5]:not(#v5) *,:root.noanim[data-v5]:not(#v5) *,:root.lite[data-v5]:not(#v5) #b2h::before,:root.noanim[data-v5]:not(#v5) #b2h::before{animation:none!important;transition:none!important}
+:root.lite[data-v5]:not(#v5) :is(.card,.kpi,.oc5,.mest>div,.vcard,.tdi,.tile,.stl,nav,#tb,.ov .sh,#toast){backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--v5-solid)}
+:root.lite[data-v5]:not(#v5) :is(.btn,.chip,.gtab){backdrop-filter:none;-webkit-backdrop-filter:none}
+@media (prefers-reduced-motion:reduce){:root[data-v5] *,:root[data-v5] #b2h::before{animation:none!important;transition:none!important}}
