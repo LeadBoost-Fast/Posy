@@ -55,6 +55,8 @@ if(typeof firebase==="undefined"){throw new Error("Firebase SDK не загру�
 firebase.initializeApp(cfg);try{firebase.firestore.setLogLevel("warn")}catch(e){eLog(e)}const auth=firebase.auth(),db=firebase.firestore(),TS=()=>firebase.firestore.FieldValue.serverTimestamp();
 /* Несколько магазинов в одной базе: SID — магазин, в котором работает вошедший. "" — Mirflowers (корень базы, как было), иначе папка shops/<SID>.
    Все обращения к данным магазина идут через sdb(); справочники платформы (members, shops) — через db. */
+/* второй вход Firebase — создать аккаунт сотрудника, не выходя самому; в проверках — тоже эмулятор, а не боевая база */
+const secApp=n=>{const a=firebase.initializeApp(cfg,n);if(window.__EMU)try{a.auth().useEmulator("http://127.0.0.1:9099",{disableWarnings:true})}catch(e){}return a};
 let SID="",CRT=false;/* CRT — вошёл создатель Posy: это решают правила базы (ему одному разрешено видеть список магазинов), почта в сайте не зашита */
 const sdb=()=>SID?db.collection("shops").doc(SID):db,stPath=p=>(SID?"shops/"+SID+"/":"")+p;if(window.__EMU){/* только для автоматических проверок: эмулятор вместо боевой базы */try{auth.useEmulator("http://127.0.0.1:9099",{disableWarnings:true});db.useEmulator("127.0.0.1",8080);/* файлы — через fbStor(): модуль хранилища грузится позже, поэтому эмулятор включается при первом обращении */}catch(e){}}/* Связь с базой — long polling (каждый обмен отдельным коротким запросом). Автовыбор включал потоковое соединение,
    которое на iPhone/Safari со временем «застревало»: сайт после перезахода работал, потом действия висели (разд. 29) */
@@ -559,7 +561,7 @@ function crNew(){if(!CRT)return;const first=CRS&&!CRS.list.length;
    b.set(base.collection("settings").doc("main"),{name,mainLoc:pt,addr:v("a")||pt,dayStart:"09:00",dayEnd:"21:00",fx:{},icats:["Розы","Тюльпаны","Зелень","Упаковка","Материалы"],updatedAt:TS()});
    if(f.s.checked)CRINV.forEach((x,i)=>b.set(base.collection("inventory").doc("p"+(i+1)),{name:x[0],cat:x[1],unit:x[2],qty:x[3],qs:{[loc]:x[3]},min:x[4],sell:x[5],...(x[2]==="пачка"?{pk:6}:{}),updatedAt:TS()}));
    await b.commit();
-   let ownMsg="";if(em){try{const sec=firebase.initializeApp(cfg,"cr"+now),pw=Array.from(crypto.getRandomValues(new Uint8Array(18))).map(x=>(x%36).toString(36)).join("")+"A1!";
+   let ownMsg="";if(em){try{const sec=secApp("cr"+now),pw=Array.from(crypto.getRandomValues(new Uint8Array(18))).map(x=>(x%36).toString(36)).join("")+"A1!";
      const c=await sec.auth().createUserWithEmailAndPassword(em,pw);await base.collection("staff").doc(c.user.uid).set({name:"Владелец",email:em,role:"owner",active:true,createdAt:TS()});
      await db.collection("members").doc(c.user.uid).set({shop:id,ts:Date.now(),by:U.uid});try{await sec.auth().sendPasswordResetEmail(em)}catch(x){eLog(x)}try{await sec.auth().signOut();await sec.delete()}catch(x){}ownMsg=" Владельцу отправлено письмо для пароля."}
     catch(x){ownMsg=x.code==="auth/email-already-in-use"?" Почта владельца уже занята другим аккаунтом — владельца добавьте позже.":" Владельца добавить не удалось: "+er(x)}}
@@ -1784,7 +1786,7 @@ async function detail(id){const o=O.find(x=>x.id===id)||(typeof OX!=="undefined"
 
 function bind(){const sf=$("sf");if(sf)sf.onsubmit=saveSet;const q=$("q");if(q)q.oninput=()=>{fq=q.value;clearTimeout(bind.qt);bind.qt=setTimeout(()=>{const p=q.selectionStart;draw();const n=$("q");if(n&&document.activeElement!==n){n.focus();try{n.setSelectionRange(p,p)}catch(e){}}},120)};
  const t=$("tf");if(t)t.onsubmit=e=>{e.preventDefault();const f=new FormData(t),g=k=>f.get(k).toString().trim();
-  run(async()=>{const em=g("email"),pw=g("pass"),sec=firebase.initializeApp(cfg,"sec"+Date.now());try{let c;
+  run(async()=>{const em=g("email"),pw=g("pass"),sec=secApp("sec"+Date.now());try{let c;
    try{c=await sec.auth().createUserWithEmailAndPassword(em,pw)}
    catch(e){if(e.code!=="auth/email-already-in-use")throw e;
     /* аккаунт мог создаться при прошлой неудачной попытке (без профиля): входим тем же паролем и достраиваем профиль */
