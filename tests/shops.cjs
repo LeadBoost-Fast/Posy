@@ -65,9 +65,10 @@ const today = () => new Date().toLocaleDateString("sv-SE");
 
   // 4. создатель Posy: Mirflowers по умолчанию, заходит в Allium и обратно
   const c = await run("mainadmin");
-  const c00 = await c.pg.evaluate(() => ({ tab, cont: (document.querySelector(".crcont") || {}).textContent || "" }));
-  ok(c00.tab === "shops" && /Продолжить/.test(c00.cont), "4.0 создатель после входа видит список магазинов и «Продолжить» там, где остановился", JSON.stringify(c00));
-  await c.pg.locator(".crcont [data-a=cr_go]").click(); await c.pg.waitForTimeout(800);
+  const c00 = await c.pg.evaluate(() => ({ tab, cont: (document.querySelector(".crrow.on") || {}).textContent || "", nav: getComputedStyle(document.querySelector("nav")).display, tb: document.getElementById("tb") ? getComputedStyle(document.getElementById("tb")).display : "none", back: !!document.querySelector('#v [data-a="back"]') }));
+  { const b = (await c.pg.screenshot({ type: "jpeg", quality: 60 })).toString("base64"); for (let i = 0; i < b.length; i += 6000) console.log(`SHOPSHEET shops ${i / 6000} ${b.slice(i, i + 6000)}`); }
+  ok(c00.tab === "shops" && /Продолжить/.test(c00.cont) && /Вы остановились/.test(c00.cont) && c00.nav === "none" && c00.tb === "none" && !c00.back, "4.0 после входа — экран «Магазины» без меню и шапки магазина, у текущего «Продолжить»", JSON.stringify(c00));
+  await c.pg.locator(".crrow.on [data-a=cr_go]").click(); await c.pg.waitForTimeout(800);
   ok(await c.pg.evaluate(() => tab !== "shops"), "4.0a «Продолжить» возвращает в магазин");
   const c0 = await c.pg.evaluate(() => ({ sid: SID, own: !!S.own }));
   ok(c0.sid === "" && c0.own, "4.1 создатель по умолчанию в Mirflowers, как раньше", JSON.stringify(c0));
@@ -95,8 +96,8 @@ const today = () => new Date().toLocaleDateString("sv-SE");
   } else ok(false, "4.1ab кнопка точки сверху не найдена");
   await c.pg.locator(".crbar").click(); await c.pg.waitForTimeout(2500);
   const lt = await c.pg.locator("#v").innerText(), tb = await c.pg.evaluate(() => ({ tab, crt: CRT, shops: !!(CRS && CRS.list), err: CRS && CRS.err }));
-  if (!/Магазины на Posy/.test(lt)) console.log("отладка 4.1b:", JSON.stringify(tb), "ошибки:", errs.slice(0, 3).join(" | "));
-  ok(/Магазины на Posy/.test(lt) && /Allium Flowers/.test(lt) && /Mirflowers/.test(lt), "4.1b экран «Магазины на Posy»: Mirflowers и Allium Flowers", lt.slice(0, 200));
+  if (!/Магазины/.test(lt)) console.log("отладка 4.1b:", JSON.stringify(tb), "ошибки:", errs.slice(0, 3).join(" | "));
+  ok(/Магазины/.test(lt) && /Allium Flowers/.test(lt) && /Mirflowers/.test(lt), "4.1b экран «Магазины»: Mirflowers и Allium Flowers", lt.slice(0, 200));
   if (!(await c.pg.locator('[data-a="cr_new"]').count())) await c.pg.evaluate(() => { tab = "shops"; draw(); }), await c.pg.waitForTimeout(2500);
   await c.pg.locator('[data-a="cr_new"]').click({ timeout: 10000 }).catch(() => {}); await c.pg.waitForTimeout(600);
   await c.pg.fill("#crf [name=n]", "Тест Цветы"); await c.pg.fill("#crf [name=c]", "Актау"); await c.pg.fill("#crf [name=p]", "Точка 1"); await c.pg.fill("#crf [name=a]", "Актау, 1 мкр"); await c.pg.fill("#crf [name=o]", "own2@test.kz"); await c.pg.locator('#crk [data-k="test"]').click(); await c.pg.locator("#crf [name=s]").check();
