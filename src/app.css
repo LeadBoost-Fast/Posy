@@ -1313,3 +1313,38 @@ body.lb-open{overflow:hidden}
 .wlw.wlcalm *,:root.lite .lgw *,:root.noanim .lgw *{animation:none!important}.wlw.wlcalm .wlhalo{opacity:0}
 @media(prefers-reduced-motion:reduce){:root:not(.mvon) .lgw *,:root:not(.mvon) .wlw *{animation:none!important}:root:not(.mvon) .wlhalo{opacity:0}}
 @media(min-width:900px){.lgw{justify-content:center}.lgnote{margin-top:28px}}
+/* ===== Экран «Магазины на Posy» (макет «Создатель: магазины»): цвета Posy, а не оформление магазина ===== */
+html.crmode,html.crmode body{background:#FBF7F4!important}
+html.crmode #b2h,html.crmode #petals{display:none!important}
+html.crmode body::before{content:"";position:fixed;width:320px;height:320px;border-radius:50%;background:#F2DDE3;filter:blur(64px);opacity:.7;top:-140px;right:-120px;pointer-events:none;z-index:0}
+html.crmode #v{position:relative;z-index:1;max-width:560px;margin:0 auto;color:#2B2326;font-family:-apple-system,"SF Pro Text","Segoe UI",system-ui,Roboto,sans-serif}
+html.crmode #v .crhd{display:flex;align-items:center;gap:8px;margin:18px 0 0}
+html.crmode #v .crlogo{display:flex;align-items:center;gap:8px;font-weight:300;font-size:20px;letter-spacing:.22em;color:#2B2326}
+html.crmode #v .crlogo svg{width:20px;height:20px;fill:none;stroke:#A24E6E;stroke-width:4;stroke-linecap:round}
+html.crmode #v .crlogo svg path{stroke-width:3}
+html.crmode #v .crpill{margin-left:auto;font-size:12px;font-weight:600;color:#F6EEF0;background:#2B2326;border-radius:99px;padding:5px 10px}
+html.crmode #v .crh1{margin:22px 0 0;font-family:inherit!important;font-weight:300!important;font-size:32px;letter-spacing:0;color:#2B2326}
+html.crmode #v .crh1::before,html.crmode #v .crh1::after{display:none!important}
+html.crmode #v .crlead{margin:6px 0 16px;font-size:14px;line-height:1.5;color:#6B5E62}
+html.crmode #v .crrow{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:14px;padding:16px;margin:0 0 12px;border-radius:22px;background:#fff;border:1px solid #EDE2E4;color:#2B2326;cursor:pointer;transition:transform .2s,box-shadow .2s,border-color .2s;animation:lgRise .5s cubic-bezier(.2,.8,.2,1) both}
+html.crmode #v .crrow:nth-of-type(2){animation-delay:.05s}html.crmode #v .crrow:nth-of-type(3){animation-delay:.1s}html.crmode #v .crrow:nth-of-type(n+4){animation-delay:.15s}
+html.crmode #v .crrow:focus-visible{outline:2px solid #A24E6E;outline-offset:2px}
+html.crmode #v .crrow:active{scale:.985}
+html.crmode #v .crrow.on{border-color:#C98AA2}
+@media(hover:hover) and (pointer:fine){html.crmode #v .crrow:hover{transform:translateY(-2px);box-shadow:0 14px 36px rgba(110,47,72,.10)}}
+html.crmode #v .cric{width:48px;height:48px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:300;flex:none;background:#F2DDE3;color:#8A3F5C}
+html.crmode #v .crr1 .cric{background:#E6EADF;color:#4F5D3E}html.crmode #v .crr2 .cric{background:#F4EBCF;color:#6E5A20}
+html.crmode #v .crtx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+html.crmode #v .crnm{display:flex;align-items:center;gap:8px;flex-wrap:wrap}html.crmode #v .crnm b{font-size:17px;font-weight:600}
+html.crmode #v .crt{font-size:11px;font-weight:600;color:#6E5A20;background:#F4EBCF;border-radius:99px;padding:3px 8px}
+html.crmode #v .crsub{font-size:13px;color:#6B5E62}
+html.crmode #v .crgo{font-size:14px;font-weight:600;color:#8A3F5C}
+html.crmode #v .crnew{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;border-radius:22px;border:1.5px dashed #C98AA2;color:#8A3F5C;font-weight:600;font-size:15px;cursor:pointer;animation:lgRise .5s cubic-bezier(.2,.8,.2,1) .2s both}
+html.crmode #v .crnew svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+html.crmode #v .crfoot{display:flex;flex-direction:column;align-items:center;gap:6px;margin:28px 0 24px;font-size:12px;color:#6B5E62}
+html.crmode #v .crfoot button{all:unset;cursor:pointer;color:#8A3F5C;font-size:14px;font-weight:600;padding:10px 14px;min-height:24px}
+@media(prefers-reduced-motion:reduce){:root:not(.mvon).crmode #v .crrow,:root:not(.mvon).crmode #v .crnew{animation:none}}
+:root.lite.crmode #v .crrow,:root.lite.crmode #v .crnew{animation:none}
+/* окно «Новый магазин» в цветах Posy */
+#crf .crpre .btn{border-color:#C98AA2}
+#crf input:focus{outline:2px solid #A24E6E;outline-offset:1px}

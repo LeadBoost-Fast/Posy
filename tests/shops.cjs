@@ -71,7 +71,7 @@ const today = () => new Date().toLocaleDateString("sv-SE");
   const c00 = await c.pg.evaluate(() => ({ tab, cont: (document.querySelector(".crrow.on") || {}).textContent || "", nav: getComputedStyle(document.querySelector("nav")).display, tb: document.getElementById("tb") ? getComputedStyle(document.getElementById("tb")).display : "none", back: !!document.querySelector('#v [data-a="back"]') }));
   { const b = (await c.pg.screenshot({ type: "jpeg", quality: 60 })).toString("base64"); for (let i = 0; i < b.length; i += 6000) console.log(`SHOPSHEET shops ${i / 6000} ${b.slice(i, i + 6000)}`); }
   ok(c00.tab === "shops" && /Продолжить/.test(c00.cont) && /Вы остановились/.test(c00.cont) && c00.nav === "none" && c00.tb === "none" && !c00.back, "4.0 после входа — экран «Магазины» без меню и шапки магазина, у текущего «Продолжить»", JSON.stringify(c00));
-  await c.pg.locator(".crrow.on [data-a=cr_go]").click(); await c.pg.waitForTimeout(800);
+  await c.pg.locator(".crrow.on").click(); await c.pg.waitForTimeout(800);
   ok(await c.pg.evaluate(() => tab !== "shops"), "4.0a «Продолжить» возвращает в магазин");
   const c0 = await c.pg.evaluate(() => ({ sid: SID, own: !!S.own }));
   ok(c0.sid === "" && c0.own, "4.1 создатель по умолчанию в Mirflowers, как раньше", JSON.stringify(c0));
