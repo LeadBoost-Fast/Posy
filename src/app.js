@@ -518,8 +518,55 @@ function draw(){if(!S)return;if(!draw.ski){draw.ski=1;setTimeout(()=>{try{skIntr
  const n=$("nav");n.hidden=false;n.dataset.brand=SH.name||CFG.name||"Магазин";const wide=matchMedia("(min-width:900px)").matches,pf0=rolePins(),lab=t=>{const p=GP[t[0]];return p&&p.length>1&&p[0]===t[0]?[t[0],t[1],GHN[t[0]]||t[2]]:t},pf=[...new Set(pf0.map(k=>T.some(t=>t[0]===k)?k:hd0(k)))].filter(k=>T.some(t=>t[0]===k)),pinSet=new Set(pf),PR=wide?T.filter(t=>hd0(t[0])===t[0]||pinSet.has(t[0])).map(lab):pf.map(k=>lab(T.find(t=>t[0]===k))).filter(Boolean);MORE=wide?[]:T2.filter(t=>!pinSet.has(t[0]));{const ms=wide?null:moreSrc(),cm=ms&&ms.map(id=>T2.find(t=>t[0]===id)).filter(Boolean);if(cm&&cm.length)MORE=cm;else if(MORE.length===1){PR.push(MORE[0]);MORE=[]}}if(!wide&&MORE.length)PR.push(["more","","Ещё"])/* V5: «Ещё» внизу последней кнопкой — все остальные разделы плиткой */;
  const NV=PR/* «Ещё» — кнопка ☰ слева вверху */,inMore=tab==="more"||(!pinSet.has(tab)&&MORE.some(t=>t[0]===hd0(tab))),moreN=MORE.reduce((a,t)=>a+(+nbG(t[0])||0),0),plus=!wide&&mgr(),bdg=k=>{if(k==="more")return moreN;const g=GP[k]||[k];return(k!==g[0]||g.some(x=>x!==k&&pinSet.has(x)))?(+nbN(k)||0):nbG(k)};document.body.classList.toggle("hasplus",plus);const nbt=NV.map((t,ix)=>`<button class="${t[0]===tab||(t[0]===hd0(tab)&&!pinSet.has(tab))||(t[0]==="more"&&inMore)?"on":""}" data-t="${t[0]}"><i>${ic(t[0])}</i>${t[2]}${bdg(t[0])?`<b class="nb">${bdg(t[0])}</b>`:""}</button>`);if(plus)nbt.splice(Math.min(3,Math.floor(nbt.length/2)),0,`<button class="plus" type="button" data-a="new" aria-label="Новый заказ"><i>${ic("plus")}</i></button>`);morph(n,shl().nav(NV,nbt.join("")));tbDraw(MORE.length>0,moreN);
  n.onclick=e=>{const b=e.target.closest("button");if(b&&b.dataset.t){tab=b.dataset.t;draw();scrollTo(0,0)}};
- const cf=chFocus();if(LOC&&!locs().some(x=>x.id===LOC))LOC="";const vh=locBar()+backBar()+scoped(()=>gtab()+(f=>tab==="home"||tab==="orders"?f():shl().dense(tab,f()))(tabViews()[tab]))+(mgr()&&(tab==="home"||tab==="orders")?`<button class="btn fab" data-a="new">＋ Заказ</button>`:"");const ve=$("v");const chg=draw.tab!==tab;if(tab==="map"||chg||SCREDIT){ve.innerHTML=deco(vh);ve.__h=vh}else morph(ve,vh);draw.tab=tab;if(chg)mvEnter(ve);chFit();bind();try{scrApply()}catch(e){eLog(e)}if(!draw.ob&&S){draw.ob=1;try{obAuto()}catch(e){console.warn(e)}}if(tab==="map")mapAfter();if(tab==="chats")chBind();if(tab==="tc")tcBind();chAfter(cf);try{dsgAfter()}catch(e){}}
+ const cf=chFocus();if(LOC&&!locs().some(x=>x.id===LOC))LOC="";const vh=crBar()+locBar()+backBar()+scoped(()=>gtab()+(f=>tab==="home"||tab==="orders"?f():shl().dense(tab,f()))(tabViews()[tab]))+(mgr()&&(tab==="home"||tab==="orders")?`<button class="btn fab" data-a="new">＋ Заказ</button>`:"");const ve=$("v");const chg=draw.tab!==tab;if(tab==="map"||chg||SCREDIT){ve.innerHTML=deco(vh);ve.__h=vh}else morph(ve,vh);draw.tab=tab;if(chg)mvEnter(ve);chFit();bind();try{scrApply()}catch(e){eLog(e)}if(!draw.ob&&S){draw.ob=1;try{obAuto()}catch(e){console.warn(e)}}if(tab==="map")mapAfter();if(tab==="chats")chBind();if(tab==="tc")tcBind();chAfter(cf);try{dsgAfter()}catch(e){}}
 
+/* ===== Posy: магазины на платформе — видит только создатель (CRT) =====
+   Тёмная строка сверху: в каком магазине вы сейчас и «Все магазины ›». Экран «Магазины на Posy» (tab "shops"): список, «Зайти», «Создать тестовый магазин».
+   Магазины принадлежат своим владельцам; создатель заходит, чтобы проверить. Сотрудники и владельцы этот экран и строку не видят. */
+let CRS=null,CRL=0;
+const crName=()=>SID?(SH.name||SID):(SH.name||CFG.name||"Mirflowers"),
+ crBar=()=>!CRT||tab==="shops"?"":`<a href="#" class="crbar" data-a="cr_list"><span>Проверка магазина · <b>${esc(crName())}</b></span><span class="crgo">Все магазины ›</span></a>`;
+async function crLoad(){if(!CRT||CRL)return;CRL=1;try{const q=await db.collection("shops").get(),L=q.docs.map(d=>({id:d.id,...d.data()}));
+  const cnt=async p=>{try{return (await p.get()).size}catch(e){return null}};
+  await Promise.all(L.map(async x=>{x.locN=await cnt(db.collection("shops").doc(x.id).collection("locations"))}));
+  CRS={root:{id:"",name:CFG.name||"Mirflowers",city:"",locN:await cnt(db.collection("locations"))},list:L.sort((a,b)=>(+b.createdAt||0)-(+a.createdAt||0))}}catch(e){eLog(e);CRS={err:er(e),list:[]}}CRL=0;if(tab==="shops")draw()}
+function shopsV(){if(!CRT)return home();if(!CRS){crLoad();return `<h1>Магазины на Posy</h1><div class="card mut">Загружаю список…</div>`}
+ const row=(x,cur)=>`<div class="card crrow${cur?" on":""}"><span class="cric" aria-hidden="true">${esc(String(x.name||"?").trim().charAt(0).toUpperCase())}</span><span class="crtx"><b>${esc(x.name||x.id)}</b>${x.test?' <span class="pill crt">тестовый</span>':""}<br><span class="mut">${[x.city?esc(x.city):"",x.locN!=null?x.locN+" "+pl(x.locN,"точка","точки","точек"):""].filter(Boolean).join(" · ")||"&nbsp;"}</span></span>${cur?'<span class="mut crhere">вы здесь</span>':`<button class="btn s" type="button" data-a="cr_go" data-id="${esc(x.id)}">Зайти</button>`}</div>`;
+ return `<h1>Магазины на Posy</h1><p class="mut" style="margin-top:-4px">Магазины других владельцев. Вы можете зайти в любой и проверить, как он работает. Владельцы и сотрудники этот экран не видят.</p>
+ ${CRS.err?`<div class="card" style="color:var(--bad)">Список не загрузился: ${esc(CRS.err)}</div>`:""}
+ ${CRS.root?row(CRS.root,!SID):""}${CRS.list.map(x=>row(x,x.id===SID)).join("")}
+ <button type="button" class="crnew" data-a="cr_new">＋ Создать тестовый магазин</button>
+ <p class="mut" style="font-size:12px;text-align:center">Из магазина обратно к списку — тёмная строка сверху «Все магазины».</p>`}
+/* латиницей из названия: «Allium Flowers» → allium-flowers, «Цветы Актау» → tsvety-aktau */
+const crSlug=t=>{const M={а:"a",б:"b",в:"v",г:"g",д:"d",е:"e",ё:"e",ж:"zh",з:"z",и:"i",й:"y",к:"k",л:"l",м:"m",н:"n",о:"o",п:"p",р:"r",с:"s",т:"t",у:"u",ф:"f",х:"h",ц:"ts",ч:"ch",ш:"sh",щ:"sch",ъ:"",ы:"y",ь:"",э:"e",ю:"yu",я:"ya",ә:"a",ғ:"g",қ:"k",ң:"n",ө:"o",ұ:"u",ү:"u",һ:"h",і:"i"};
+ return String(t||"").toLowerCase().split("").map(c=>M[c]!==undefined?M[c]:c).join("").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,30)||"shop"};
+const CRINV=[["Роза красная","Розы","шт",50,20,900],["Роза белая","Розы","шт",40,20,900],["Тюльпан микс","Тюльпаны","шт",60,20,700],["Эвкалипт","Зелень","пачка",3,2,4000],["Плёнка матовая","Упаковка","шт",30,5,500],["Лента атласная","Упаковка","шт",20,5,300]];
+function crNew(){if(!CRT)return;const first=CRS&&!CRS.list.length;
+ modal(hd("Тестовый магазин")+`<form id="crf"><p class="mut" style="margin-top:0">Для проверки Posy. Настоящие магазины открывают сами владельцы.</p>
+ <label>Название</label><input name="n" required maxlength="60" value="${first?"Allium Flowers":""}">
+ <label>Город</label><input name="c" maxlength="40" value="${first?"Актау":""}">
+ <label>Первая точка</label><input name="p" required maxlength="60" value="${first?"Тестовая точка":""}" placeholder="Например: 15 мкр, 3">
+ <label>Адрес точки</label><input name="a" maxlength="120" value="${first?"Актау, тестовый адрес":""}">
+ <label>Почта владельца (можно позже)</label><input name="o" type="email" maxlength="120" placeholder="owner@mail.kz">
+ <p class="mut" style="font-size:12px;margin-top:2px">Если указать — владельцу придёт письмо, чтобы задать пароль. Он войдёт и сразу попадёт в этот магазин.</p>
+ <label class="row" style="color:var(--ink)"><span>Добавить примеры товаров на склад</span><input name="s" type="checkbox" checked style="width:26px;min-height:26px;flex:none"></label>
+ ${btns("Создать тестовый магазин")}</form>`);
+ $("crf").onsubmit=ev=>{ev.preventDefault();const f=$("crf").elements,v=k=>String(f[k].value||"").trim(),name=v("n"),pt=v("p"),em=v("o").toLowerCase();if(!name||!pt)return toast("Укажите название и первую точку");
+  run(async()=>{let id=crSlug(name),k=1;while((await db.collection("shops").doc(id).get()).exists){k++;id=crSlug(name).slice(0,27)+"-"+k}
+   const base=db.collection("shops").doc(id),b=db.batch(),now=Date.now(),loc="l1";
+   b.set(base,{name,city:v("c"),test:true,createdAt:now,createdBy:U.uid,owner:em||""});
+   b.set(base.collection("settings").doc("main"),{name,addr:v("a")||pt,dayStart:"09:00",dayEnd:"21:00",fx:{},icats:["Розы","Тюльпаны","Зелень","Упаковка","Материалы"],updatedAt:TS()});
+   b.set(base.collection("locations").doc(loc),{name:pt,addr:v("a")||pt,active:true,updatedAt:TS()});
+   if(f.s.checked)CRINV.forEach((x,i)=>b.set(base.collection("inventory").doc("p"+(i+1)),{name:x[0],cat:x[1],unit:x[2],qty:x[3],qs:{[loc]:x[3]},min:x[4],sell:x[5],...(x[2]==="пачка"?{pk:6}:{}),updatedAt:TS()}));
+   await b.commit();
+   let ownMsg="";if(em){try{const sec=firebase.initializeApp(cfg,"cr"+now),pw=Array.from(crypto.getRandomValues(new Uint8Array(18))).map(x=>(x%36).toString(36)).join("")+"A1!";
+     const c=await sec.auth().createUserWithEmailAndPassword(em,pw);await base.collection("staff").doc(c.user.uid).set({name:"Владелец",email:em,role:"owner",active:true,createdAt:TS()});
+     await db.collection("members").doc(c.user.uid).set({shop:id,ts:Date.now(),by:U.uid});try{await sec.auth().sendPasswordResetEmail(em)}catch(x){eLog(x)}try{await sec.auth().signOut();await sec.delete()}catch(x){}ownMsg=" Владельцу отправлено письмо для пароля."}
+    catch(x){ownMsg=x.code==="auth/email-already-in-use"?" Почта владельца уже занята другим аккаунтом — владельца добавьте позже.":" Владельца добавить не удалось: "+er(x)}}
+   modal("");CRS=null;toast("Магазин «"+name+"» создан."+ownMsg);draw()})}}
+document.addEventListener("click",e=>{const b=e.target.closest('[data-a="cr_list"],[data-a="cr_go"],[data-a="cr_new"]');if(!b||!S||!CRT)return;e.preventDefault();const a=b.dataset.a;
+ if(a==="cr_list"){CRS=null;tab="shops";draw();scrollTo(0,0)}else if(a==="cr_new")crNew();else{const id=b.dataset.id||"";if(id===SID){tab="home";draw()}else crGo(id)}});
+(function(){const s=document.createElement("style");s.textContent=".crbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;padding:10px 14px;min-height:44px;box-sizing:border-box;border-radius:14px;background:#2B2326;color:#F6EEF0;font-size:13px;text-decoration:none}.crbar b{font-weight:600}.crbar .crgo{font-weight:600;color:#F2C9D6;white-space:nowrap}.crrow{display:flex;align-items:center;gap:12px}.crrow.on{border-color:var(--ac)}.cric{width:44px;height:44px;border-radius:14px;flex:none;display:grid;place-items:center;font-size:20px;background:color-mix(in srgb,var(--ac) 14%,var(--card));color:var(--ac)}.crtx{flex:1;min-width:0;overflow-wrap:anywhere}.crt{font-size:11px}.crhere{font-size:13px}.crnew{display:block;width:100%;min-height:52px;margin:6px 0 10px;border-radius:18px;border:1.5px dashed color-mix(in srgb,var(--ac) 60%,transparent);background:none;color:var(--ac);font:inherit;font-weight:600;cursor:pointer}";document.head.appendChild(s)})();
 /* доставка: сотрудник выставляет заказ (dvPost) → любой курьер принимает → забирает («Забрал, еду», st 3) → «Доставлено» */
 /* Окно работы: собирать и отдавать курьеру можно не раньше чем за WINH часов до срока («Сделать до» или время клиента) */
 const WINH=10,isFresh=o=>(o.date||today())<=today()||soonOk(o),/* свежие: на сегодня, просроченные и те, до срока которых ≤ 10 ч (например, 00:22 ночью) */dueMs=o=>{const m=mkOf(o)||(o.date?o.date+"T"+((o.time||"23:59").slice(0,5)):"");const t=m?new Date(m).getTime():NaN;return isNaN(t)?0:t},
@@ -829,7 +876,7 @@ function flipRun(snap,sel,key){if(mvOff()||!snap.size)return;document.querySelec
 const flipWg=e=>e.dataset.wg||"",flipScr=e=>e.dataset.scrb?e.dataset.scrb+":"+[...e.parentNode.children].indexOf(e):e.dataset.scrbBar?"bar:"+e.dataset.scrbBar:"";
 const flipDo=(sel,key,f)=>{const sn=flipSnap(sel,key);f();flipRun(sn,sel,key)};
 /* ===== Конструктор экранов: видите экран как есть, расставляете блоки и выбираете, для кого ===== */
-const tabViews=()=>({home,orders:()=>shl().orders(),team,me,set:setV,rep:repV,st:stV,ctrl:ctrlV,pv:pvV,live:liveV,cur:curV,fl:homeFl,tpl:tplV,stock,show:vit,bq:bqV,gal:galV,crm,chats,tc,leads,fin:own()?fin:home,sched,jr:logv,help:helpV,todo:todoV,more:moreV,map:mapV,deals:dealsV,an:own()?anV:home}),
+const tabViews=()=>({home,shops:shopsV,orders:()=>shl().orders(),team,me,set:setV,rep:repV,st:stV,ctrl:ctrlV,pv:pvV,live:liveV,cur:curV,fl:homeFl,tpl:tplV,stock,show:vit,bq:bqV,gal:galV,crm,chats,tc,leads,fin:own()?fin:home,sched,jr:logv,help:helpV,todo:todoV,more:moreV,map:mapV,deals:dealsV,an:own()?anV:home}),
  STSKIP=["home","map","chats","tc","more","help","set","me"];
 let STD=null;
 const audName=a=>a==="me"?"Для меня":a==="all"?"Все сотрудники":a.startsWith("role_")?(RL[a.slice(5)]||a):((TT().find(x=>"title_"+x.id===a)||{}).name||a),
