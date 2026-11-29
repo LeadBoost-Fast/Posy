@@ -32,6 +32,11 @@ jobs:
         run: |
           npx --prefix tests firebase emulators:exec --only firestore,auth,storage,functions --project mirflowersbase \
             "node tests/seed.cjs && node tests/audit-flow.cjs && node tests/seed.cjs && node tests/audit-click.cjs operator"
+      - name: Несколько магазинов (папка Allium и Mirflowers не видят друг друга)
+        if: always()
+        run: |
+          npx --prefix tests firebase emulators:exec --only firestore,auth,storage,functions --project mirflowersbase \
+            "node tests/seed.cjs && node tests/shops.cjs"
       - name: Дизайны V5 (все разделы, телефон и ноутбук)
         if: always()
         run: |

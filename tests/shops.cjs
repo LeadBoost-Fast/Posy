@@ -1,0 +1,105 @@
+// Несколько магазинов в одной базе: магазин в папке (shops/allium) и Mirflowers (корень) не видят данные друг друга,
+// сотрудник попадает в свой магазин, создатель Posy заходит в любой. Запуск: эмуляторы + node tests/seed.cjs, затем node tests/shops.cjs
+const fs = require("fs"), path = require("path"), { chromium, login, OUT } = require("./audit-lib.cjs");
+const PRJ = "mirflowersbase", FS = `http://127.0.0.1:8080/v1/projects/${PRJ}/databases/(default)/documents`, AUTH = "http://127.0.0.1:9099";
+const H = { "content-type": "application/json", Authorization: "Bearer owner" };
+const N = [], ok = (c, m, extra) => { N.push({ ok: !!c, m, extra }); console.log(new Date().toISOString().slice(11, 19) + " " + (c ? "OK   " : "FAIL ") + m + (extra && !c ? " — " + extra : "")); };
+const val = v => v === null ? { nullValue: null } : typeof v === "boolean" ? { booleanValue: v } : typeof v === "number" ? (Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v }) : typeof v === "string" ? { stringValue: v } : Array.isArray(v) ? { arrayValue: { values: v.map(val) } } : { mapValue: { fields: Object.fromEntries(Object.entries(v).map(([k, x]) => [k, val(x)])) } };
+const put = async (p, d) => { const r = await fetch(`${FS}/${p}`, { method: "PATCH", headers: H, body: JSON.stringify({ fields: val(d).mapValue.fields }) }); if (!r.ok) throw new Error("put " + p + " " + r.status); };
+const get = async p => { const r = await fetch(`${FS}/${p}`, { headers: H }); return r.ok ? r.json() : null; };
+async function user(email) {
+  const b = JSON.stringify({ email, password: "secret12", returnSecureToken: true });
+  const r = await (await fetch(`${AUTH}/identitytoolkit.googleapis.com/v1/accounts:signUp?key=x`, { method: "POST", headers: { "content-type": "application/json" }, body: b })).json();
+  if (r.localId) return r.localId;
+  return (await (await fetch(`${AUTH}/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=x`, { method: "POST", headers: { "content-type": "application/json" }, body: b })).json()).localId;
+}
+const today = () => new Date().toLocaleDateString("sv-SE");
+
+(async () => {
+  // тестовый магазин Allium Flowers в папке shops/allium
+  const own = await user("owner@allium.test"), fl = await user("fl@allium.test");
+  await put("shops/allium", { name: "Allium Flowers", city: "Актау", test: true, owner: "owner@allium.test", createdAt: Date.now() });
+  await put(`shops/allium/staff/${own}`, { name: "Владелец Allium", email: "owner@allium.test", role: "owner", active: true });
+  await put(`shops/allium/staff/${fl}`, { name: "Флорист Allium", email: "fl@allium.test", role: "florist", active: true, loc: "a1" });
+  await put(`members/${own}`, { shop: "allium", ts: Date.now(), by: "seed" });
+  await put(`members/${fl}`, { shop: "allium", ts: Date.now(), by: "seed" });
+  await put("shops/allium/settings/main", { name: "Allium Flowers", addr: "Актау, тестовый адрес", dayStart: "09:00", dayEnd: "22:00", fx: {} });
+  await put("shops/allium/locations/a1", { name: "Тестовая точка", addr: "Актау, тестовый адрес", active: true });
+  await put("shops/allium/orders/ao1", { bn: "Букет Allium", client: "Клиент Allium", phone: "+7 701 000 00 01", st: 0, date: today(), time: "18:00", p: 15000, loc: "a1", ts: Date.now(), by: own });
+
+  const br = await chromium.launch(), errs = [];
+  const run = async role => { const s = await login(br, role); s.pg.on("pageerror", e => errs.push(role + ": " + e.message)); return s; };
+  const code = (pg, fn, arg) => pg.evaluate(fn, arg).catch(e => "ERR " + e.message);
+
+  // 1. флорист Allium попадает в свой магазин и видит только его данные
+  const f = await run("fl@allium.test");
+  const fi = await f.pg.evaluate(() => ({ sid: SID, role: S.role, own: !!S.own, name: SH.name, orders: O.map(o => o.id), path: stPath("orders/") }));
+  ok(fi.sid === "allium" && fi.role === "florist" && !fi.own, "1.1 флорист Allium вошёл в свой магазин (папка allium), не владелец", JSON.stringify(fi));
+  ok(fi.name === "Allium Flowers", "1.2 название магазина из его настроек", fi.name);
+  ok(fi.orders.length === 1 && fi.orders[0] === "ao1", "1.3 видит только заказы Allium", fi.orders.slice(0, 5).join(","));
+  ok(fi.path === "shops/allium/orders/", "1.4 фото заказов идут в папку магазина", fi.path);
+  const fd = await code(f.pg, async () => { const t = p => p.then(() => "ok", e => e.code); return [await t(db.collection("orders").limit(1).get()), await t(db.collection("settings").doc("main").get()), await t(db.collection("members").doc("zz").set({ shop: "allium", ts: 1, by: U.uid })), await t(db.collection("shops").doc("allium").update({ name: "x" }))]; });
+  ok(Array.isArray(fd) && fd.every(x => x === "permission-denied"), "1.5 правила: флорист Allium не читает заказы и настройки Mirflowers, не пишет справочник и карточку магазина", JSON.stringify(fd));
+
+  // 2. владелец Allium: владелец своего магазина, но не Mirflowers
+  const o = await run("owner@allium.test");
+  const oi = await o.pg.evaluate(() => ({ sid: SID, own: !!S.own, role: S.role }));
+  ok(oi.sid === "allium" && oi.own && oi.role === "admin", "2.1 владелец Allium вошёл как владелец своего магазина", JSON.stringify(oi));
+  const od = await code(o.pg, async uid => { const t = p => p.then(() => "ok", e => e.code); return {
+    staff: await t(sdb().collection("staff").doc("tNew").set({ name: "Новый", role: "operator", active: true })),
+    mem: await t(db.collection("members").doc("tNew").set({ shop: "allium", ts: Date.now(), by: U.uid })),
+    memOther: await t(db.collection("members").doc("tNew2").set({ shop: "other", ts: Date.now(), by: U.uid })),
+    memOver: await t(db.collection("members").doc("tNew").set({ shop: "allium", ts: Date.now() + 1, by: U.uid })),
+    set: await t(sdb().collection("settings").doc("main").set({ name: "Allium Flowers" }, { merge: true })),
+    root: await t(db.collection("orders").limit(1).get()), rootStaff: await t(db.collection("staff").limit(1).get()) }; });
+  ok(od.staff === "ok" && od.mem === "ok" && od.set === "ok", "2.2 владелец Allium добавляет сотрудника (профиль + справочник) и меняет настройки", JSON.stringify(od));
+  ok(od.memOther === "permission-denied" && od.memOver === "permission-denied", "2.3 справочник: нельзя записать сотрудника в чужой магазин и перезаписать запись", JSON.stringify(od));
+  ok(od.root === "permission-denied" && od.rootStaff === "permission-denied", "2.4 владелец Allium не видит заказы и сотрудников Mirflowers", JSON.stringify(od));
+
+  // 3. сотрудник Mirflowers работает как раньше и не видит Allium
+  const m = await run("operator");
+  const mi = await m.pg.evaluate(() => ({ sid: SID, n: O.length, a: O.some(x => x.id === "ao1") }));
+  ok(mi.sid === "" && mi.n > 0 && !mi.a, "3.1 оператор Mirflowers в Mirflowers (корень базы), заказов Allium нет", JSON.stringify(mi));
+  const md = await code(m.pg, async () => { const t = p => p.then(() => "ok", e => e.code); return [await t(db.collection("shops").doc("allium").collection("orders").limit(1).get()), await t(db.collection("shops").doc("allium").get()), await t(db.collection("shops").get())]; });
+  ok(Array.isArray(md) && md.every(x => x === "permission-denied"), "3.2 правила: оператор Mirflowers не читает папку Allium и список магазинов", JSON.stringify(md));
+
+  // 4. создатель Posy: Mirflowers по умолчанию, заходит в Allium и обратно
+  const c = await run("owner");
+  const c0 = await c.pg.evaluate(() => ({ sid: SID, own: !!S.own }));
+  ok(c0.sid === "" && c0.own, "4.1 создатель по умолчанию в Mirflowers, как раньше", JSON.stringify(c0));
+  await c.pg.evaluate(() => crGo("allium")); await c.pg.waitForTimeout(1500);
+  await c.pg.waitForFunction(() => typeof S !== "undefined" && S && typeof SID !== "undefined" && SID === "allium", null, { timeout: 25000 }).catch(() => {});
+  await c.pg.waitForTimeout(1500);
+  const c1 = await c.pg.evaluate(() => ({ sid: SID, cr: !!S.creator, own: !!S.own, orders: O.map(o => o.id), name: SH.name }));
+  ok(c1.sid === "allium" && c1.cr && c1.own && c1.orders.includes("ao1") && c1.name === "Allium Flowers", "4.2 создатель зашёл в Allium: видит его заказы и настройки", JSON.stringify(c1).slice(0, 200));
+  const cw = await code(c.pg, async () => { const t = p => p.then(() => "ok", e => e.code); return [await t(sdb().collection("orders").doc("ao1").update({ note: "проверил создатель" })), await t(db.collection("shops").get())]; });
+  ok(Array.isArray(cw) && cw.every(x => x === "ok"), "4.3 создатель может проверить магазин: менять данные и видеть список магазинов", JSON.stringify(cw));
+  await c.pg.evaluate(() => crGo("")); await c.pg.waitForTimeout(1500);
+  await c.pg.waitForFunction(() => typeof S !== "undefined" && S && SID === "", null, { timeout: 25000 }).catch(() => {});
+  await c.pg.waitForTimeout(1200);
+  const c2 = await c.pg.evaluate(() => ({ sid: SID, a: O.some(x => x.id === "ao1"), n: O.length }));
+  ok(c2.sid === "" && !c2.a && c2.n > 0, "4.4 создатель вернулся в Mirflowers, заказов Allium в памяти нет", JSON.stringify(c2));
+
+  // 5. заказ в Allium через форму сайта попадает в папку Allium, а не в Mirflowers
+  await o.pg.evaluate(() => { modal(""); tab = "orders"; draw(); }); await o.pg.waitForTimeout(500);
+  let opened = false;
+  for (let k = 0; k < 3 && !opened; k++) {
+    await o.pg.locator('[data-a="new"]:visible').first().click().catch(() => {}); await o.pg.waitForTimeout(800);
+    if (await o.pg.locator("#of [name=phone]").count()) opened = true;
+    else { const ch = o.pg.locator("#m button, #m [data-a]").filter({ hasText: /^Заказ/ }).first(); if (await ch.count()) { await ch.click(); await o.pg.waitForTimeout(900); opened = !!(await o.pg.locator("#of [name=phone]").count()); } }
+  }
+  if (opened) {
+    const nm = "Allium " + Date.now() % 100000;
+    await o.pg.fill("#of [name=phone]", "+7 701 555 77 66"); await o.pg.click("#of [name=client]"); await o.pg.keyboard.type(nm, { delay: 15 });
+    await o.pg.evaluate(() => { const e = document.querySelector("#of [name=bn]"); if (e) e.value = "Тест Allium 9 роз"; const p = document.querySelector("#of .bqp"); if (p) { p.value = "12000"; p.dispatchEvent(new Event("input", { bubbles: true })); } });
+    await o.pg.locator("#of .acts .btn:not(.g)").last().click(); await o.pg.waitForTimeout(2500);
+    const q = async col => (await (await fetch(`${FS}${col}:runQuery`, { method: "POST", headers: H, body: JSON.stringify({ structuredQuery: { from: [{ collectionId: "orders" }], where: { fieldFilter: { field: { fieldPath: "client" }, op: "EQUAL", value: { stringValue: nm } } } } }) })).json()).filter(x => x.document).length;
+    const inA = await q("/shops/allium"), inRoot = await q("");
+    ok(inA === 1 && inRoot === 0, "5.1 заказ из формы Allium записан в папку Allium, в Mirflowers его нет", "в Allium " + inA + ", в корне " + inRoot);
+  } else ok(false, "5.1 форма заказа у владельца Allium не открылась");
+
+  ok(!errs.length, "ошибок JS: " + errs.length, errs.slice(0, 3).join(" | "));
+  fs.writeFileSync(path.join(OUT, "shops.json"), JSON.stringify({ N, errs }, null, 1));
+  const failed = N.filter(x => !x.ok).length; console.log(failed ? "ИТОГ: не прошло " + failed + " из " + N.length : "ИТОГ: все " + N.length + " проверок прошли");
+  await br.close(); process.exit(failed ? 1 : 0);
+})().catch(e => { console.error("CRASH", e.message); process.exit(1); });
