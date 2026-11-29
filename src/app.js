@@ -569,7 +569,7 @@ function draw(){if(!S)return;if(!draw.ski){draw.ski=1;setTimeout(()=>{try{skIntr
    Магазины принадлежат своим владельцам; создатель заходит, чтобы проверить. Сотрудники и владельцы этот экран и строку не видят. */
 let CRS=null,CRL=0;ICO.shops="M4 10h16l-1.6-5H5.6zM5 10v10h14V10M10 20v-5h4v5";
 const crName=()=>SID?(SH.name||SID):(SH.name||CFG.name||"Mirflowers"),
- crBar=()=>!CRT||tab==="shops"?"":`<button type="button" class="crbar" data-a="cr_list"><span>Проверка магазина · <b>${esc(crName())}</b></span><span class="crgo">Все магазины ›</span></button>`;
+ crBar=()=>""/* тёмную строку «Проверка магазина» убрали по просьбе владельца сайта: к списку — «Магазины на Posy» в меню или «Все магазины» в окне «Точка» */;
 async function crLoad(){if(!CRT||CRL)return;CRL=1;try{const q=await db.collection("shops").get(),L=q.docs.map(d=>({id:d.id,...d.data()}));
   /* точек = основная (в настройках, mainLoc) + дополнительные в locations */const cnt=async p=>{try{return 1+(await p.get()).docs.filter(d=>d.data().active!==false).length}catch(e){return null}};
   await Promise.all(L.map(async x=>{x.locN=await cnt(db.collection("shops").doc(x.id).collection("locations"))}));

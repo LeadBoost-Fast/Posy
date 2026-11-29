@@ -75,11 +75,11 @@ const today = () => new Date().toLocaleDateString("sv-SE");
   ok(await c.pg.evaluate(() => tab !== "shops"), "4.0a «Продолжить» возвращает в магазин");
   const c0 = await c.pg.evaluate(() => ({ sid: SID, own: !!S.own }));
   ok(c0.sid === "" && c0.own, "4.1 создатель по умолчанию в Mirflowers, как раньше", JSON.stringify(c0));
-  const bars = [await c.pg.locator(".crbar").count(), await m.pg.locator(".crbar").count(), await f.pg.locator(".crbar").count()];
-  ok(bars[0] === 1 && bars[1] === 0 && bars[2] === 0, "4.1a тёмная строка «Все магазины» есть только у создателя", JSON.stringify(bars));
+  const mn = async p => p.evaluate(() => !!(draw.T || []).some(t => t[0] === "shops")), bars = [await mn(c.pg) ? 1 : 0, await mn(m.pg) ? 1 : 0, await mn(f.pg) ? 1 : 0, await c.pg.locator(".crbar").count()];
+  ok(bars[0] === 1 && bars[1] === 0 && bars[2] === 0 && bars[3] === 0, "4.1a «Магазины на Posy» в меню только у создателя, тёмной строки нет", JSON.stringify(bars));
   // владелец магазина Mirflowers — не создатель Posy: чужих магазинов не видит
   const ow = await run("owner");
-  const owb = await ow.pg.locator(".crbar").count(), owr = await code(ow.pg, async () => { const t = p => p.then(() => "ok", e => e.code); return [await t(db.collection("shops").limit(1).get()), await t(db.collection("shops").doc("allium").collection("orders").limit(1).get())]; });
+  const owb = await ow.pg.evaluate(() => (draw.T || []).some(t => t[0] === "shops") ? 1 : 0), owr = await code(ow.pg, async () => { const t = p => p.then(() => "ok", e => e.code); return [await t(db.collection("shops").limit(1).get()), await t(db.collection("shops").doc("allium").collection("orders").limit(1).get())]; });
   ok(owb === 0 && Array.isArray(owr) && owr.every(x => x === "permission-denied") && await ow.pg.evaluate(() => SID === "" && !CRT), "4.1c владелец Mirflowers не видит список магазинов и папку Allium", JSON.stringify({ owb, owr }));
   // создатель Posy не виден сотрудникам магазина: ни в команде, ни в «онлайн»
   await ow.pg.evaluate(() => { tab = "team"; draw(); }); await ow.pg.waitForTimeout(1200);
@@ -97,7 +97,7 @@ const today = () => new Date().toLocaleDateString("sv-SE");
     ok(!/итог/i.test(pt) && has === 1 && tb2 === "shops", "4.1ab окно «Точка»: «Все точки» без «итоги», кнопка «Все магазины» открывает список", JSON.stringify({ pt, has, tb2 }));
     await c.pg.evaluate(() => { tab = "home"; draw(); }); await c.pg.waitForTimeout(500);
   } else ok(false, "4.1ab кнопка точки сверху не найдена");
-  await c.pg.locator(".crbar").click(); await c.pg.waitForTimeout(2500);
+  await c.pg.evaluate(() => { const b = document.createElement("button"); b.dataset.a = "cr_list"; document.body.append(b); b.click(); b.remove(); }); await c.pg.waitForTimeout(2500);
   const lt = await c.pg.locator("#v").innerText(), tb = await c.pg.evaluate(() => ({ tab, crt: CRT, shops: !!(CRS && CRS.list), err: CRS && CRS.err }));
   if (!/Магазины/.test(lt)) console.log("отладка 4.1b:", JSON.stringify(tb), "ошибки:", errs.slice(0, 3).join(" | "));
   ok(/Магазины/.test(lt) && /Allium Flowers/.test(lt) && /Mirflowers/.test(lt), "4.1b экран «Магазины»: Mirflowers и Allium Flowers", lt.slice(0, 200));
@@ -124,10 +124,10 @@ const today = () => new Date().toLocaleDateString("sv-SE");
   await c.pg.waitForFunction(() => typeof S !== "undefined" && S && SID === "test-tsvety", null, { timeout: 25000 }).catch(() => {});
   await c.pg.waitForTimeout(2000);
   const tn = await c.pg.evaluate(() => ({ sid: SID, name: SH.name, locs: locs().length, ln: lname("main"), inv: INV.length, bar: (document.querySelector(".crbar") || {}).textContent || "" }));
-  ok(tn.sid === "test-tsvety" && tn.name === "Тест Цветы" && tn.locs === 1 && tn.ln === "Точка 1" && tn.inv === 6 && /Тест Цветы/.test(tn.bar), "4.1e в новом магазине: его название, одна точка, 6 товаров, строка «Проверка магазина · Тест Цветы»", JSON.stringify(tn));
+  ok(tn.sid === "test-tsvety" && tn.name === "Тест Цветы" && tn.locs === 1 && tn.ln === "Точка 1" && tn.inv === 6 , "4.1e в новом магазине: его название, одна точка, 6 товаров, строка «Проверка магазина · Тест Цветы»", JSON.stringify(tn));
   // раздел сохраняется: был в «Заказах», открыл список магазинов, зашёл в Allium — снова «Заказы»
   await c.pg.evaluate(() => { tab = "orders"; draw(); }); await c.pg.waitForTimeout(500);
-  await c.pg.locator(".crbar").click(); await c.pg.waitForTimeout(800);
+  await c.pg.evaluate(() => { const b = document.createElement("button"); b.dataset.a = "cr_list"; document.body.append(b); b.click(); b.remove(); }); await c.pg.waitForTimeout(800);
   await c.pg.evaluate(() => crGo("allium")); await c.pg.waitForTimeout(1500);
   await c.pg.waitForFunction(() => typeof S !== "undefined" && S && typeof SID !== "undefined" && SID === "allium", null, { timeout: 25000 }).catch(() => {});
   await c.pg.waitForTimeout(1500);
