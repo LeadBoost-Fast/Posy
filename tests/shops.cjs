@@ -69,6 +69,17 @@ const today = () => new Date().toLocaleDateString("sv-SE");
   ok(c0.sid === "" && c0.own, "4.1 создатель по умолчанию в Mirflowers, как раньше", JSON.stringify(c0));
   const bars = [await c.pg.locator(".crbar").count(), await m.pg.locator(".crbar").count(), await f.pg.locator(".crbar").count()];
   ok(bars[0] === 1 && bars[1] === 0 && bars[2] === 0, "4.1a тёмная строка «Все магазины» есть только у создателя", JSON.stringify(bars));
+  // окно «Точка» сверху: подпись без «итоги», внизу кнопка «Все магазины» (только у создателя)
+  const pb = c.pg.locator(".tbpt").first();
+  if (await pb.count()) {
+    const pt = (await pb.innerText()).trim();
+    await pb.click(); await c.pg.waitForTimeout(600);
+    const am = c.pg.locator('button.btn[data-a="cr_list"]').first(), has = await am.count();
+    if (has) { await am.click(); await c.pg.waitForTimeout(1500); }
+    const tb2 = await c.pg.evaluate(() => tab);
+    ok(!/итог/i.test(pt) && has === 1 && tb2 === "shops", "4.1ab окно «Точка»: «Все точки» без «итоги», кнопка «Все магазины» открывает список", JSON.stringify({ pt, has, tb2 }));
+    await c.pg.evaluate(() => { tab = "home"; draw(); }); await c.pg.waitForTimeout(500);
+  } else ok(false, "4.1ab кнопка точки сверху не найдена");
   await c.pg.locator(".crbar").click(); await c.pg.waitForTimeout(2500);
   const lt = await c.pg.locator("#v").innerText(), tb = await c.pg.evaluate(() => ({ tab, crt: CRT, shops: !!(CRS && CRS.list), err: CRS && CRS.err }));
   if (!/Магазины на Posy/.test(lt)) console.log("отладка 4.1b:", JSON.stringify(tb), "ошибки:", errs.slice(0, 3).join(" | "));
