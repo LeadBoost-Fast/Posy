@@ -738,6 +738,8 @@ details .prr{grid-template-columns:repeat(4,minmax(70px,1fr));min-width:0}
 .spi img,.spi .th{width:40px;height:40px;border-radius:10px;object-fit:cover;flex:none}
 .spcart{display:flex;flex-direction:column;gap:6px}
 .spc{display:grid;grid-template-columns:minmax(0,1fr) 40px 72px 40px 32px;gap:6px;align-items:center;padding:8px 10px;border-radius:14px;background:var(--s2,rgba(127,127,127,.08))}
+/* срок годности в поставке: можно поправить для этой партии */
+.spshl{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:12px;color:var(--mut)}.spshl input{width:56px;min-height:36px;padding:4px 6px;text-align:center;font-size:16px}
 .spc>span{display:flex;flex-direction:column;min-width:0}
 .spc>span b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .spc input{min-height:40px;text-align:center;font-weight:700;padding:0 4px}
