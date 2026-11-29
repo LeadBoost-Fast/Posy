@@ -410,8 +410,9 @@ service cloud.firestore {
 
     // ===== ПЛАТФОРМА POSY: несколько магазинов =====
     // Создатель Posy видит все магазины и может зайти в любой, чтобы проверить. Владельцы и сотрудники видят только свой.
+    // создатель Posy — владелец сайта (главный администратор), а не владелец магазина Mirflowers
     function isCreator() { return request.auth != null && request.auth.token.email != null
-                           && request.auth.token.email.lower() == ownerMail(); }
+                           && request.auth.token.email.lower() == headMail(); }
     // админ или владелец магазина-папки s
     function shopAdminOf(s) {
       return exists(/databases/$(database)/documents/shops/$(s)/staff/$(request.auth.uid))
