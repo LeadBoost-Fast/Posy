@@ -64,11 +64,16 @@ const today = () => new Date().toLocaleDateString("sv-SE");
   ok(Array.isArray(md) && md.every(x => x === "permission-denied"), "3.2 правила: оператор Mirflowers не читает папку Allium и список магазинов", JSON.stringify(md));
 
   // 4. создатель Posy: Mirflowers по умолчанию, заходит в Allium и обратно
-  const c = await run("owner");
+  const c = await run("mainadmin");
   const c0 = await c.pg.evaluate(() => ({ sid: SID, own: !!S.own }));
   ok(c0.sid === "" && c0.own, "4.1 создатель по умолчанию в Mirflowers, как раньше", JSON.stringify(c0));
   const bars = [await c.pg.locator(".crbar").count(), await m.pg.locator(".crbar").count(), await f.pg.locator(".crbar").count()];
   ok(bars[0] === 1 && bars[1] === 0 && bars[2] === 0, "4.1a тёмная строка «Все магазины» есть только у создателя", JSON.stringify(bars));
+  // владелец магазина Mirflowers — не создатель Posy: чужих магазинов не видит
+  const ow = await run("owner");
+  const owb = await ow.pg.locator(".crbar").count(), owr = await code(ow.pg, async () => { const t = p => p.then(() => "ok", e => e.code); return [await t(db.collection("shops").limit(1).get()), await t(db.collection("shops").doc("allium").collection("orders").limit(1).get())]; });
+  ok(owb === 0 && Array.isArray(owr) && owr.every(x => x === "permission-denied") && await ow.pg.evaluate(() => SID === "" && !CRT), "4.1c владелец Mirflowers не видит список магазинов и папку Allium", JSON.stringify({ owb, owr }));
+  await ow.ctx.close();
   // окно «Точка» сверху: подпись без «итоги», внизу кнопка «Все магазины» (только у создателя)
   const pb = c.pg.locator(".tbpt").first();
   if (await pb.count()) {
