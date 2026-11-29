@@ -1348,3 +1348,4 @@ html.crmode #v .crfoot button{all:unset;cursor:pointer;color:#8A3F5C;font-size:1
 /* окно «Новый магазин» в цветах Posy */
 #crf .crpre .btn{border-color:#C98AA2}
 #crf input:focus{outline:2px solid #A24E6E;outline-offset:1px}
+html.crmode #v .scr-ic,html.crmode #v .scr-top,html.crmode #v .scr-bar{display:none!important}
