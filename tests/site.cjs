@@ -952,6 +952,12 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   const lw=await pg.locator('#v .sklow').innerText().catch(()=>"");ok(/Заканчиваются \d+/.test(lw),"«Склад»: строка «Заканчиваются N позиций»: "+lw.replace(/\n/g," "));
   await pg.locator('#v .skact [data-a=s_sup]').click();await pg.waitForTimeout(800);ok(await pg.evaluate(()=>!!document.querySelector("#m")&&document.querySelector("#m").innerText.length>20),"«＋ Поставка» открывает окно поставки");
   await pg.evaluate(()=>modal(""));await pg.locator('#v .sklow').click();await pg.waitForTimeout(800);ok(/Заканчивается/.test(await pg.evaluate(()=>document.querySelector("#m").innerText)),"«Заканчиваются» открывает список");
+  await pg.evaluate(()=>{modal("");tab="stock";sv="i";draw()});await pg.waitForTimeout(900);
+  const sr=await pg.evaluate(()=>{const r=document.querySelector('#v .str[data-sko]');return {n:document.querySelectorAll('#v .str').length,t:r?r.innerText.replace(/\n/g," | "):"",tiles:document.querySelectorAll('#v .stl').length,sum:(document.querySelector('#v .sksum')||{}).textContent||""}});
+  ok(sr.n>=3&&sr.tiles===0&&/\d/.test(sr.t)&&/позици/.test(sr.sum),"склад: позиции строками (фото, название, цена или свежесть, остаток), сверху «N позиций»: "+sr.t.slice(0,80)+" · "+sr.sum);
+  await pg.locator('#v .str[data-sko]').first().click();await pg.waitForTimeout(800);ok(await pg.evaluate(()=>!!document.querySelector("#m")&&/Приход/.test(document.querySelector("#m").innerText)),"нажатие на строку открывает позицию: приход, списание, пересчёт");
+  await pg.evaluate(()=>modal(""));
+  if(await pg.locator('#v [data-a=sk_attn]').count()){await pg.locator('#v [data-a=sk_attn]').click();await pg.waitForTimeout(600);ok(/Требует внимания/.test(await pg.evaluate(()=>document.querySelector("#m").innerText)),"«требуют внимания» открывает список")}
   await pg.context().close()}
  /* 12. Сотрудники в общем поиске */
  {const pg=await lg("tilegen615@gmail.com");await pg.waitForTimeout(600);
