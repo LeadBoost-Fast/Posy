@@ -914,7 +914,7 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   ok(r.pre===true&&/До открытия|скоро откроется/.test(r.preH)&&/Сегодня 2 заказа/.test(r.preH)&&/Первые заказы/.test(r.preH)&&/Розы 51/.test(r.preH),"главная до открытия: сколько до открытия, «Сегодня 2 заказа», первые заказы");
   ok(r.day===false&&/dn-tile/.test(r.dayH)&&/собрать/.test(r.dayH)&&/Горит/.test(r.dayH)&&/Розы 51 — к \d\d:\d\d, не собран/.test(r.dayH),"главная днём: плитки и «Горит» (заказ через 20 минут не собран)");
   ok(/dn-q/.test(r.soloH)&&/Собрать/.test(r.soloH)&&!/dn-tile/.test(r.soloH),"«Я один»: на главной одна лента дел");
-  ok(!/(^|,)(team|sched|ctrl|jr)(,|$)/.test(r.tabs)&&/(^|,)orders(,|$)/.test(r.tabs),"«Я один»: разделов команды нет: "+r.tabs.slice(0,120));
+  ok(!/(^|,)(team|sched|ctrl|jr|tc)(,|$)/.test(r.tabs)&&/(^|,)orders(,|$)/.test(r.tabs),"«Я один»: разделов команды нет: "+r.tabs.slice(0,120));
   await pg.evaluate(()=>{tab="set";SETS="team";draw()});await pg.waitForTimeout(700);
   ok(await pg.locator('[data-a=solo_set]').count()===2,"Настройки → Команда: «Как вы работаете» — «Я один» и «С командой»");
   await pg.locator('[data-a=solo_set][data-id="1"]').click();await pg.waitForTimeout(1500);
@@ -924,8 +924,8 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   await pg.context().close()}
  {const fl=await lg("fl@x.kz");await fl.waitForTimeout(600);
   const h=await fl.evaluate(()=>{const keep={SLG,SHL},t=wDay(),n=Date.now(),hh=x=>String(x).padStart(2,"0"),d0=new Date(n-60*6e4),to=hh(d0.getHours())+":"+hh(d0.getMinutes()),st=n-5*36e5;let s="";
-   try{SLG=[{id:"x",uid:U.uid,start:st,loc:"main"}];SHL=[...SHL.filter(z=>!(z.uid===U.uid&&z.date===dayOfMs(st))),{id:"y",uid:U.uid,date:dayOfMs(st),t:"work",from:"08:00",to}];s=shiftCard0()}finally{SLG=keep.SLG;SHL=keep.SHL}return s});
-  ok(/По графику до/.test(h)&&/Вы работаете ещё/.test(h)&&/data-a="sh_end"/.test(h),"смена по графику закончилась час назад: карточка сразу, с «Закончить смену»"+(/ot_new/.test(h)?" и «Добавить часы»":""));
+   const old=STO.get("shf");try{STO.set("shf",JSON.stringify({uid:U.uid,start:st,loc:"main"}));SLG=[{id:U.uid+"_"+st,uid:U.uid,start:st,loc:"main"}];SHL=[...SHL.filter(z=>!(z.uid===U.uid&&z.date===dayOfMs(st))),{id:"y",uid:U.uid,date:dayOfMs(st),t:"work",from:"08:00",to}];s=shiftCard0()}finally{SLG=keep.SLG;SHL=keep.SHL;STO.set("shf",old||"")}return s});
+  ok(/По графику до/.test(h)&&/Вы работаете ещё/.test(h)&&/data-a="sh_end"/.test(h),"смена по графику закончилась час назад: карточка сразу, с «Закончить смену»"+(/ot_new/.test(h)?" и «Добавить часы»":"")+" "+h.replace(/<[^>]+>/g," ").replace(/\s+/g," ").slice(0,160));
   await fl.context().close()}
  /* 7. демо */
  {const ctx=await br.newContext({...devices["iPhone 13"]}),pg=await ctx.newPage();pg.on("pageerror",x=>errs.push("demo: "+x.message));await pg.goto("http://127.0.0.1:5078/vitrina.html?demo=1");await pg.waitForTimeout(1500);ok(await pg.locator("#main .it").count()===6,"демо: 6 карточек");await pg.screenshot({path:OUT+"/v-demo.png",fullPage:true});
