@@ -118,10 +118,10 @@ const CK='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L1
 /* ---------- оплаты: свои (владелец) и все ожидающие (создатель) ---------- */
 const PS={uid:null,mine:[],all:[],crUid:null,sel:"",year:false};
 function subMine(){if(!U||!SID||PS.uid===U.uid)return;PS.uid=U.uid;
- const un=db.collection("payReqs").where("uid","==",U.uid).onSnapshot(q=>{PS.mine=q.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.shop===SID).sort((a,b)=>(+b.ts||0)-(+a.ts||0));payRefresh();if(tab==="set")dq()},e=>eLog(e));
+ const un=db.collection("payReqs").where("uid","==",U.uid).onSnapshot(q=>{PS.mine=q.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.shop===SID).sort((a,b)=>(+b.ts||0)-(+a.ts||0));payRefresh();if(tab==="set")dq()},e=>{eLog(e);PS.uid=null;setTimeout(()=>{if(tab==="set")dq()},3000)});
  subs.push(()=>{un();PS.uid=null;PS.mine=[]})}
 function subAll(){if(!U||!CRT||PS.crUid===U.uid)return;PS.crUid=U.uid;
- const un=db.collection("payReqs").where("st","in",["new","inv","paid"]).onSnapshot(q=>{PS.all=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(+a.ts||0)-(+b.ts||0));if(tab==="shops")dq()},e=>eLog(e));
+ const un=db.collection("payReqs").where("st","in",["new","inv","paid"]).onSnapshot(q=>{PS.all=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(+a.ts||0)-(+b.ts||0));if(tab==="shops")dq()},e=>{eLog(e);PS.crUid=null;setTimeout(()=>{if(tab==="shops")dq()},3000)}/* подписка оборвалась (например, вход ещё не готов) — через 3 с подписаться заново, иначе список оплат так и останется пустым */);
  subs.push(()=>{un();PS.crUid=null;PS.all=[]})}
 const open=()=>PS.mine.find(x=>["new","inv","paid"].includes(x.st)),last=()=>PS.mine[0];
 
