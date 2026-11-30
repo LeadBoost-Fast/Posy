@@ -257,7 +257,7 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   const fl=await lg("fl@x.kz");await fl.evaluate(()=>{tab="home";draw()});await fl.waitForTimeout(1500);
   ok(await fl.evaluate(()=>document.querySelectorAll(".ckc .cki").length===8),"флорист видит задачи на смену своей профессии (список магазина)");
   ok(await fl.evaluate(()=>{const x=(document.querySelector(".prc")||{}).textContent||"",r=premRev(wDay(),premLocOf(myLoc())),i=premIdx(r);return r>=550000&&x.includes(M(r))&&(i<0||x.includes(M(premAmt(U.uid,i))))}),"план дня: выручка за день и премия по ступени");
-  await fl.locator(".cki").first().click();await fl.waitForTimeout(1500);
+  if(await fl.locator(".cki").count())await fl.locator(".cki").first().click();else ok(false,"ПРОПУСК: задач на смену нет на экране — дальше без нажатия");await fl.waitForTimeout(1500);
   ok(await fl.evaluate(()=>CKME&&CKME.n===1&&document.querySelectorAll(".cki.on").length===1),"задача отмечается одним нажатием");
   await ow.evaluate(()=>{tab="ctrl";draw()});await ow.waitForTimeout(1500);
   ok(await ow.evaluate(()=>/1 из 8/.test((document.querySelector(".ckl")||{}).textContent||"")&&[...document.querySelectorAll("#v h2")].some(h=>/План дня и премия/.test(h.textContent))),"владелец видит в «Сейчас», кто сколько задач выполнил, и план дня");
