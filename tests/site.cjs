@@ -965,6 +965,34 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   await pg.evaluate(()=>{gsOpen()});await pg.waitForTimeout(300);await pg.locator("#gsq").fill("флорист");await pg.waitForTimeout(400);await pg.locator('#gsr [data-a=gs_sf]').first().click();await pg.waitForTimeout(600);
   ok(/За 7 дней/.test(await pg.locator("#m").innerText()),"из поиска открывается карточка сотрудника");
   await pg.context().close()}
+ /* 13. Формы: один выбор оплаты в заказе, «Продажа в магазине» с витриной и «Частями» */
+ {/* put() пишет только простые поля: без массивов */const scr=await put("showcase","scx1",{name:"Розы тест",price:18000,st:"in",loc:"main",made:Date.now(),ts:Date.now()});ok(scr.ok,"тестовый букет на витрине записан: "+scr.status);
+  const pg=await lg("tilegen615@gmail.com");await pg.waitForTimeout(900);
+  await pg.evaluate(()=>{modal("");form()});await pg.waitForTimeout(700);
+  const a=await pg.evaluate(()=>{const f=document.getElementById("of"),t=f.innerText;return {tiles:[...f.querySelectorAll(".pmt b")].map(x=>x.textContent),old:/Заказ полностью оплачен/.test(t),prew:document.getElementById("prew").hidden,secs:[...f.querySelectorAll(".ofs")].map(x=>x.textContent),emo:/🧾|📄/.test(f.innerHTML)}});
+  ok(a.tiles.join("|")==="Не оплачен|Предоплата|Оплачен"&&!a.old&&a.prew&&!a.emo,"новый заказ: оплата одним выбором «Не оплачен / Предоплата / Оплачен», без галочки и смайликов "+JSON.stringify(a));
+  ok(["Клиент","Букет","Когда и как","Оплата"].every(x=>a.secs.includes(x)),"новый заказ: форма разбита на разделы: "+a.secs.join("|"));
+  await pg.locator('#of .pmt:has([value=pre])').click();await pg.waitForTimeout(200);
+  const b=await pg.evaluate(()=>{const f=document.getElementById("of");return {prew:document.getElementById("prew").hidden,paid:f.elements.paid.checked,lbl:document.getElementById("pyl").textContent}});
+  ok(!b.prew&&!b.paid&&b.lbl==="Способ оплаты","«Предоплата» показывает поле суммы и не ставит «оплачен» "+JSON.stringify(b));
+  await pg.locator('#of [name=pre]').fill("5000");await pg.locator('#of .pmt:has([value=full])').click();await pg.waitForTimeout(200);
+  const c=await pg.evaluate(()=>{const f=document.getElementById("of");return {prew:document.getElementById("prew").hidden,paid:f.elements.paid.checked}});
+  ok(c.prew&&c.paid,"«Оплачен» отмечает заказ оплаченным и прячет сумму предоплаты "+JSON.stringify(c));
+  await pg.locator('#of .pmt:has([value=no])').click();await pg.waitForTimeout(200);
+  const d=await pg.evaluate(()=>{const f=document.getElementById("of");return {paid:f.elements.paid.checked,pre:f.elements.pre.value,lbl:document.getElementById("pyl").textContent}});
+  ok(!d.paid&&d.pre===""&&d.lbl==="Как заплатит","«Не оплачен» снимает оплату и предоплату "+JSON.stringify(d));
+  await pg.evaluate(()=>{modal("");const o=O.find(x=>x.id==="fz1");if(o)form(o)});await pg.waitForTimeout(700);
+  const e2=await pg.evaluate(()=>{const f=document.getElementById("of");if(!f)return null;const r=f.querySelector("[name=pmode]:checked");return {m:r&&r.value,pre:f.elements.pre.value,prew:document.getElementById("prew").hidden}});
+  ok(e2&&e2.m==="pre"&&e2.pre==="50000"&&!e2.prew,"изменение заказа с предоплатой: выбрано «Предоплата», сумма на месте "+JSON.stringify(e2));
+  await pg.evaluate(()=>{modal("");lvForm()});await pg.waitForTimeout(800);
+  const w=await pg.evaluate(()=>{const m=document.getElementById("m");return {t:(m.querySelector("h1")||{}).textContent,cards:m.querySelectorAll(".lvg [data-lvs]").length,sp:!!m.querySelector("#lvp #lvsp")}});
+  ok(w.t==="Продажа в магазине"&&w.cards>=1&&w.sp,"«Продажа в магазине»: витрина карточками и «Частями» среди способов оплаты "+JSON.stringify(w));
+  await pg.locator('#lvf [data-lvs="scx1"]').click();await pg.waitForTimeout(300);
+  const x=await pg.evaluate(()=>{const f=document.getElementById("lvf");return {bq:f.elements.bq.value,p:f.elements.p.value,on:f.querySelector('[data-lvs="scx1"]').classList.contains("on")}});
+  ok(x.bq==="s:scx1"&&x.p==="18000"&&x.on,"нажатие на карточку витрины выбирает букет и цену "+JSON.stringify(x));
+  await pg.locator('#lvsp').click();await pg.waitForTimeout(200);
+  ok(await pg.evaluate(()=>!document.getElementById("lvp2w").hidden&&document.getElementById("lvsp").classList.contains("on")),"«Частями» открывает второй способ оплаты");
+  await pg.evaluate(()=>modal(""));await pg.context().close()}
  /* 7. демо */
  {const ctx=await br.newContext({...devices["iPhone 13"]}),pg=await ctx.newPage();pg.on("pageerror",x=>errs.push("demo: "+x.message));await pg.goto("http://127.0.0.1:5078/vitrina.html?demo=1");await pg.waitForTimeout(1500);ok(await pg.locator("#main .it").count()===6,"демо: 6 карточек");await pg.screenshot({path:OUT+"/v-demo.png",fullPage:true});
   const c2=await br.newContext({viewport:{width:1280,height:860}}),p2=await c2.newPage();await p2.goto("http://127.0.0.1:5078/vitrina.html?demo=1");await p2.waitForTimeout(1200);await p2.screenshot({path:OUT+"/v-demo-desk.png"});await ctx.close();await c2.close()}
