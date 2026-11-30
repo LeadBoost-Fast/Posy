@@ -942,6 +942,14 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   const row=await pg.locator('.chi[data-id="wa_77770001234"]').innerText().catch(()=>"");ok(/ждёт 1[4-6] мин/.test(row),"в списке чатов видно, сколько клиент ждёт ответа: "+row.replace(/\n/g," | ").slice(0,90));
   ok(/Ждут ответа · \d+/.test(await pg.locator(".chfl").innerText()),"у фильтра «Ждут ответа» есть число");
   await pg.context().close()}
+ /* 11. Товары: «＋ Поставка» сверху и строка «Заканчиваются» */
+ {await put("inventory","lowx",{name:"Эвкалипт тест",cat:"Зелень",unit:"ветка",qty:1,min:10,sell:500,buy:200});
+  const pg=await lg("tilegen615@gmail.com");await pg.evaluate(()=>{tab="stock";sv="i";draw()});await pg.waitForTimeout(1200);
+  ok(await pg.locator('#v .skact [data-a=s_sup]').count()===1,"«Склад»: сверху кнопка «＋ Поставка»");
+  const lw=await pg.locator('#v .sklow').innerText().catch(()=>"");ok(/Заканчиваются \d+/.test(lw),"«Склад»: строка «Заканчиваются N позиций»: "+lw.replace(/\n/g," "));
+  await pg.locator('#v .skact [data-a=s_sup]').click();await pg.waitForTimeout(800);ok(await pg.evaluate(()=>!!document.querySelector("#m")&&document.querySelector("#m").innerText.length>20),"«＋ Поставка» открывает окно поставки");
+  await pg.evaluate(()=>modal(""));await pg.locator('#v .sklow').click();await pg.waitForTimeout(800);ok(/Заканчивается/.test(await pg.evaluate(()=>document.querySelector("#m").innerText)),"«Заканчиваются» открывает список");
+  await pg.context().close()}
  /* 7. демо */
  {const ctx=await br.newContext({...devices["iPhone 13"]}),pg=await ctx.newPage();pg.on("pageerror",x=>errs.push("demo: "+x.message));await pg.goto("http://127.0.0.1:5078/vitrina.html?demo=1");await pg.waitForTimeout(1500);ok(await pg.locator("#main .it").count()===6,"демо: 6 карточек");await pg.screenshot({path:OUT+"/v-demo.png",fullPage:true});
   const c2=await br.newContext({viewport:{width:1280,height:860}}),p2=await c2.newPage();await p2.goto("http://127.0.0.1:5078/vitrina.html?demo=1");await p2.waitForTimeout(1200);await p2.screenshot({path:OUT+"/v-demo-desk.png"});await ctx.close();await c2.close()}
