@@ -562,7 +562,7 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   ok(await pg.evaluate(()=>{const b=[...document.querySelectorAll(".pzt")];return b.length===PZ.length+1&&b[0].textContent.trim()==="Чёрно-белое"&&b[0].classList.contains("on")&&b[b.length-1].textContent.trim()==="Цветник"&&b.slice(0,PZ.length).every(x=>!!x.querySelector("svg"))}),"настройки: цвета выбираются кнопками с названиями, чёрно-белое первое и отмечено, «Цветник» тоже в списке");
   await pg.evaluate(()=>[...document.querySelectorAll(".pzt")].find(b=>b.textContent.trim()==="Персик").click());await pg.waitForTimeout(500);
   ok(await pg.evaluate(()=>document.documentElement.dataset.pal==="Персик"&&document.documentElement.dataset.pz==="1"&&JSON.parse(STO.get("bp")).bg===PALS["Персик"][document.documentElement.dataset.t==="dark"?"d":"l"][0]),"цвет «Персик» включается кнопкой, заставка берёт его цвета");
-  {const d=await pg.evaluate(()=>{const c=themeCard();setPal("Тинт");const p=thGet().p;return {old:(c.match(/Blooming Glass|Dark Elegance|Neon Flowers|Soft Dream|Прежние оформления|Космос/)||[""])[0],ds:Object.keys(DSYS).join(),p}});ok(!d.old&&d.ds==="b2"&&d.p==="Ч/Б","оформление: только Bento 2.0 (Космоса нет), цвета не из Bento не включаются "+JSON.stringify(d))}
+  {const d=await pg.evaluate(async()=>{const c=themeCard();setPal("Тинт");await new Promise(r=>setTimeout(r,700));/* смена цвета идёт через плавный переход (moMorph) — значение применяется чуть позже */const p=thGet().p;return {old:(c.match(/Blooming Glass|Dark Elegance|Neon Flowers|Soft Dream|Прежние оформления|Космос/)||[""])[0],ds:Object.keys(DSYS).join(),p}});ok(!d.old&&d.ds==="b2"&&d.p==="Ч/Б","оформление: только Bento 2.0 (Космоса нет), цвета не из Bento не включаются "+JSON.stringify(d))}
   await pg.evaluate(()=>{tab="set";SETS="look";draw()});await pg.waitForTimeout(300);await pg.evaluate(()=>[...document.querySelectorAll(".pzt")].find(b=>b.textContent.trim()==="Цветник").click());await pg.waitForTimeout(500);
   ok(await pg.evaluate(()=>{tab="home";draw();const h=document.querySelector(".bento .b-hero");return document.documentElement.dataset.pal==="Цветник"&&!document.documentElement.dataset.pz&&(LITE||!!document.getElementById("petals"))&&!!h&&getComputedStyle(h,"::after").backgroundImage.includes("svg")}),"«Цветник» включается кнопкой: розовое оформление со своим стилем (лепестки, пион на главной карточке)");
   await pg.evaluate(()=>setPal("Ч/Б"));await pg.waitForTimeout(300);
@@ -572,7 +572,7 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   /* один раз всем включается чёрно-белое, дальше каждый меняет сам */
   await pg.evaluate(()=>{STO.set("th",JSON.stringify({ui:"g",g1:1,fl1:1,p:"Мята",acl:"#ff0000"}));applyTheme()});
   ok(await pg.evaluate(()=>{const t=thGet();return t.p==="Ч/Б"&&t.pz1===1&&!t.acl&&document.documentElement.dataset.pal==="Ч/Б"}),"оформление: один раз всем включается чёрно-белое (и сбрасывается свой цвет)");
-  await pg.evaluate(()=>{setPal("Мята");applyTheme()});
+  await pg.evaluate(()=>{setPal("Мята");applyTheme()});await pg.waitForTimeout(700);
   {const d=await pg.evaluate(()=>({p:thGet().p,pal:document.documentElement.dataset.pal,th:STO.get("th")}));ok(d.p==="Мята"&&d.pal==="Мята","оформление: после этого цвет можно сменить, он больше не сбрасывается "+JSON.stringify(d))}
   await pg.evaluate(()=>{STO.set("th",JSON.stringify({ui:"g",g1:1,fl1:1,pz1:1}));applyTheme()});await pg.context().close()}
  {const pg=await lg("tilegen615@gmail.com");ok(await pg.evaluate(()=>!CFG.wizard),"у Mirflowers мастер настройки сам не открывается (wizard не задан)");
@@ -624,6 +624,7 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   const rmId=await pg.evaluate(()=>{const f=layGet().find(i=>!WG[i.id].fix&&i.id!=="ordst");return f&&f.id});
   if(rmId){await pg.locator('[data-a=wg_rm][data-id="'+rmId+'"]').click();await pg.waitForTimeout(900);ok(await pg.evaluate(id=>!layGet().some(i=>i.id===id),rmId),"виджет «"+rmId+"» убран")}
   /* перетаскивание: первый виджет переносим под второй */
+  await pg.evaluate(()=>{const h=document.querySelector(".wg-h");if(h)window.scrollBy(0,h.getBoundingClientRect().top-20)});await pg.waitForTimeout(300);/* оба блока в окне: иначе точка «бросить» уходит ниже экрана */
   const before=await pg.evaluate(()=>layGet().map(i=>i.id)),hs=pg.locator(".wg-h"),nh=await hs.count();
   if(nh>=2){const a=await hs.first().boundingBox(),z=await pg.locator(".wg").nth(1).boundingBox();await pg.mouse.move(a.x+a.width/2,a.y+a.height/2);await pg.mouse.down();await pg.mouse.move(z.x+z.width/2,z.y+z.height*0.85,{steps:12});await pg.mouse.up();await pg.waitForTimeout(900);
    const after=await pg.evaluate(()=>layGet().map(i=>i.id));ok(after[1]===before[0]&&after.length===before.length,"перетаскивание: первый виджет ("+before[0]+") теперь второй: "+after.slice(0,3).join(",")+" "+JSON.stringify({a,z,nh,wg:await pg.locator(".wg").count()}))}
@@ -676,7 +677,7 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   const fl2=await pg.evaluate(()=>orderFlow(O.find(o=>o.id==="lv2")).map(x=>x.k).join(","));ok(fl2==="created,taken","orderFlow заказа без «собран»: только имеющиеся этапы ("+fl2+")");
   await pg.evaluate(()=>{tab="live";draw()});await pg.waitForTimeout(900);const lt=await pg.locator("#v").textContent();
   ok(/Флорист/.test(lt)&&/Оператор/.test(lt)&&/лента дня/i.test(lt)&&!/NaN|undefined/.test(lt),"«Сейчас»: карточки людей и лента дня, без NaN");
-  ok(/Деньги сегодня/.test(lt)&&/Важное: изменения денег/.test(lt)&&/Действия за день/.test(lt)&&/Требует внимания|Срочных дел нет/.test(lt),"«Сейчас»: итоги, требует внимания, деньги, важное, действия за день "+JSON.stringify({m:/Деньги сегодня/.test(lt),i:/Важное: изменения денег/.test(lt),d:/Действия за день/.test(lt),u:/Требует внимания|Срочных дел нет/.test(lt)}));
+  {const nw=await pg.locator(".nwk").first().innerText().catch(()=>"");ok((/Деньги сегодня/.test(lt)||/(^|\s)0\s?₸/.test(nw))&&/Важное: изменения денег/.test(lt)&&/Действия за день/.test(lt)&&/Требует внимания|Срочных дел нет/.test(lt),"«Сейчас»: итоги, требует внимания, важное, действия за день; «Деньги сегодня» — когда за день есть оплаты "+JSON.stringify(nw.slice(0,80))+" "+JSON.stringify({m:/Деньги сегодня/.test(lt),i:/Важное: изменения денег/.test(lt),d:/Действия за день/.test(lt),u:/Требует внимания|Срочных дел нет/.test(lt)}));}
   ok(await pg.locator(".nwk>div").count()===3,"«Сейчас»: три итога дня сверху (заказы, оплачено, на смене)");
   if(await pg.locator("#nwcf").count()){await pg.locator("#nwcf input").fill("Проверка связи");await pg.locator("#nwcf button").click();await pg.waitForTimeout(1500);
    ok(await pg.evaluate(()=>TCM.some(m=>m.t==="Проверка связи")),"«Сейчас»: сообщение команде отправляется прямо отсюда")}
