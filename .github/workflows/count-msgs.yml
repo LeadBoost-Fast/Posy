@@ -1,0 +1,22 @@
+name: Подсчёт сообщений Mirflowers (только чтение)
+on:
+  push:
+    branches: [claude/count-msgs]
+  workflow_dispatch:
+jobs:
+  count:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --prefix tools --no-audit --no-fund
+      - name: Ключ
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+      - name: Подсчёт
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/sa.json
+        run: NODE_PATH=tools/node_modules node tools/count-msgs.cjs --project mirflowersbase --months 6
