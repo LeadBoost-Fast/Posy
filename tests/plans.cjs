@@ -95,7 +95,8 @@ const shot = async (pg, name) => { const b = (await pg.screenshot({ type: "jpeg"
   const c = await login(br, "mainadmin"); c.pg.on("pageerror", e => errs.push("creator: " + e.message));
   await c.pg.evaluate(() => { tab = "shops"; CRS = null; draw(); }); await c.pg.waitForSelector(".pl-pay article", { timeout: 20000 }).catch(() => {});
   const art = c.pg.locator(".pl-pay article").filter({ hasText: "Тест Цветы" });
-  ok(await art.count() === 1 && /\+77012223344/.test(await art.innerText()), "5.1 создатель видит оплату «Тест Цветы» и номер для счёта Kaspi");
+  {const n1 = await art.count(), dg = n1 ? "" : JSON.stringify(await c.pg.evaluate(async () => { let q = ""; try { q = (await db.collection("payReqs").where("st", "in", ["new", "inv", "paid"]).get()).size } catch (e) { q = "ERR " + e.code } return { CRT: !!CRT, tab, plx: !!window.PLX, q, pay: ((document.querySelector(".pl-pay") || {}).innerText || "").slice(0, 120) } }));
+  ok(n1 === 1 && /\+77012223344/.test(await art.innerText()), "5.1 создатель видит оплату «Тест Цветы» и номер для счёта Kaspi " + dg);}
   await shot(c.pg, "creator");
   await art.locator('[data-pl="cr_ok"]').click(); await c.pg.waitForTimeout(2500);
   const sd = await get(`shops/${SIDN}`), rq = await get(`payReqs/${req[0] && req[0].id}`);
