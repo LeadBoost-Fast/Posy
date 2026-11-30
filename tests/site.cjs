@@ -158,7 +158,10 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   await put("orders","pp1",{client:"Тест",phone:"+7 700 111 22 33",bn:"Б",st:1,loc:"main",by:"x",date:new Date().toLocaleDateString("sv-SE"),ts:Date.now()});await put("orders","pp2",{client:"Тест2",phone:"+7 777 999 00 01",bn:"Б",st:1,loc:"main",by:"x",date:new Date().toLocaleDateString("sv-SE"),ts:Date.now()});
   const pg=await lg("adm@x.kz");await pg.evaluate(()=>{tab="team";draw()});await pg.waitForTimeout(1500);
   const flId=await pg.evaluate(()=>Object.keys(SF).find(i=>SF[i].email==="fl@x.kz")),opId=await pg.evaluate(()=>Object.keys(SF).find(i=>SF[i].email==="op@x.kz")),ownId=await pg.evaluate(()=>Object.keys(SF).find(i=>SF[i].email==="tilegen615@gmail.com"));
-  ok(await pg.locator('[data-a=t_perm]').count()>=2,"в «Команде» у сотрудников есть кнопка «Доступ»");ok(await pg.locator('[data-a=t_perm][data-id="'+ownId+'"]').count()===0,"у владельца и админов кнопки «Доступ» нет");
+  ok(await pg.locator('#v [data-a=sf_open]').count()>=4&&await pg.locator('#v [data-a=t_perm]').count()===0,"«Команда»: короткий список сотрудников, настройки — в карточке");
+  await pg.evaluate(id=>sfCard(id),ownId);await pg.waitForTimeout(300);ok(await pg.locator('#m [data-a=t_perm]').count()===0,"у владельца и админов кнопки «Доступ» нет");
+  await pg.locator('#v [data-a=sf_open][data-id="'+flId+'"]').click({force:true}).catch(()=>{});await pg.evaluate(id=>sfCard(id),flId);await pg.waitForTimeout(400);
+  ok(await pg.locator('#m [data-a=t_perm]').count()===1&&/За 7 дней/.test(await pg.locator("#m").innerText())&&/Настройки/.test(await pg.locator("#m").innerText()),"карточка сотрудника: статистика за 7 дней сверху, настройки снизу, «Доступ к разделам»");
   await pg.locator('[data-a=t_perm][data-id="'+flId+'"]').click();await pg.waitForTimeout(500);
   /* в окне есть галочки разделов и галочки особых прав (ab_…, по умолчанию выключены); считаем только разделы. Что закрыто по умолчанию, берём из правил сайта (PROFF) */
   const pexp=await pg.evaluate(()=>{const b=[...document.querySelectorAll('#tpf input[type=checkbox]')].filter(x=>!x.name.startsWith("ab_")),off=(typeof PROFF!=="undefined"&&PROFF.florist)||[];return {n:b.length,on:b.filter(x=>!off.includes(x.name)).length,ch:b.filter(x=>x.checked).length}});
@@ -167,7 +170,7 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   await pg.locator('#tpf [name=chats]').uncheck();await pg.locator('#tpf [name=crm]').uncheck();await pg.locator('#tpf [name=stock]').uncheck();await pg.locator('#tpf button').last().click();await pg.waitForTimeout(1800);
   const sf=(await(await fetch(FS+"/staff/"+flId,{headers:{Authorization:"Bearer owner"}})).json()).fields;const pf=(sf.perms&&sf.perms.mapValue&&sf.perms.mapValue.fields)||{};
   ok(pf.chats&&pf.chats.booleanValue===false&&pf.crm&&pf.crm.booleanValue===false&&pf.stock&&pf.stock.booleanValue===false&&!pf.rep,"сохранено: закрыты чаты, клиенты, склад; отчёты открыты");
-  await pg.evaluate(()=>{tab="team";draw()});await pg.waitForTimeout(800);ok((await pg.locator("#v").textContent()).includes("Закрыто: Чаты, Клиенты, Склад"),"в карточке сотрудника пометка «Закрыто: Чаты, Клиенты, Склад»");
+  await pg.evaluate(id=>sfCard(id),flId);await pg.waitForTimeout(500);ok((await pg.locator("#m").textContent()).includes("Закрыто: Чаты, Клиенты, Склад"),"в карточке сотрудника пометка «Закрыто: Чаты, Клиенты, Склад»");
   const bad=await pg.evaluate(async id=>{try{await db.collection("staff").doc(id).update({perms:{chats:false}});return "прошло"}catch(e){return e.code}},ownId);ok(bad==="permission-denied","админ не может менять доступ владельцу/админу: "+bad);
   await pg.context().close()}
  {const pg=await lg("fl@x.kz");
@@ -199,12 +202,12 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   ok(await pg.locator("#ttf").count()===1,"в «Команде» есть карточка «Профессии»");
   await pg.evaluate(()=>document.querySelectorAll('details.tfnew').forEach(d=>d.open=true));/* форма «Добавить профессию» свёрнута */await pg.locator('#ttf [name=tn]').fill("Декоратор");await pg.locator('#ttf [name=tb]').selectOption("florist");await pg.locator('#ttf [name=stock]').uncheck();await pg.locator('#ttf button').last().click();await pg.waitForTimeout(1500);
   const tt=await pg.evaluate(()=>TT().map(t=>t.name+"|"+t.base+"|"+JSON.stringify(t.perms)));ok(tt.length===1&&tt[0]==='Декоратор|florist|{"stock":false}',"профессия «Декоратор» сохранена с закрытым складом: "+tt.join(";"));
-  const opId=await pg.evaluate(()=>Object.keys(SF).find(i=>SF[i].email==="op@x.kz"));await pg.evaluate(()=>{tab="team";draw()});await pg.waitForTimeout(800);
+  const opId=await pg.evaluate(()=>Object.keys(SF).find(i=>SF[i].email==="op@x.kz"));await pg.evaluate(id=>sfCard(id),opId);await pg.waitForTimeout(800);
   ok(await pg.locator('[data-a=role][data-id="'+opId+'"] optgroup option').count()===1,"в списке роли сотрудника появилась «Декоратор»");
   const tid=await pg.evaluate(()=>TT()[0].id);await pg.locator('[data-a=role][data-id="'+opId+'"]').selectOption("t:"+tid);await pg.waitForTimeout(1500);
   let sf=(await(await fetch(FS+"/staff/"+opId,{headers:{Authorization:"Bearer owner"}})).json()).fields;ok(sf.role.stringValue==="florist"&&sf.title.stringValue===tid&&((sf.perms.mapValue.fields||{}).stock||{}).booleanValue===false,"у сотрудника роль florist, профессия и закрытый склад записаны");
-  await pg.evaluate(()=>{tab="team";draw()});await pg.waitForTimeout(800);ok((await pg.locator("#v").textContent()).includes("Декоратор"),"в «Команде» у сотрудника подпись «Декоратор»");
-  await pg.locator('[data-a=role][data-id="'+opId+'"]').selectOption("r:operator");await pg.waitForTimeout(1500);
+  await pg.evaluate(()=>{modal("");tab="team";draw()});await pg.waitForTimeout(800);ok((await pg.locator("#v").textContent()).includes("Декоратор"),"в «Команде» у сотрудника подпись «Декоратор»");
+  await pg.evaluate(id=>sfCard(id),opId);await pg.waitForTimeout(500);await pg.locator('[data-a=role][data-id="'+opId+'"]').selectOption("r:operator");await pg.waitForTimeout(1500);
   sf=(await(await fetch(FS+"/staff/"+opId,{headers:{Authorization:"Bearer owner"}})).json()).fields;ok(sf.role.stringValue==="operator"&&(sf.title||{}).stringValue==="","возврат на обычную роль «Оператор» убрал профессию");
   /* свои курьеры выключены: нет роли и экрана «Курьер», доставка (inDrive / Яндекс) остаётся */
   await pg.evaluate(()=>db.collection("settings").doc("main").set({fx:{...(SH.fx||{}),couriers:false}},{merge:true}));await pg.waitForTimeout(1500);
@@ -949,6 +952,12 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   const lw=await pg.locator('#v .sklow').innerText().catch(()=>"");ok(/Заканчиваются \d+/.test(lw),"«Склад»: строка «Заканчиваются N позиций»: "+lw.replace(/\n/g," "));
   await pg.locator('#v .skact [data-a=s_sup]').click();await pg.waitForTimeout(800);ok(await pg.evaluate(()=>!!document.querySelector("#m")&&document.querySelector("#m").innerText.length>20),"«＋ Поставка» открывает окно поставки");
   await pg.evaluate(()=>modal(""));await pg.locator('#v .sklow').click();await pg.waitForTimeout(800);ok(/Заканчивается/.test(await pg.evaluate(()=>document.querySelector("#m").innerText)),"«Заканчиваются» открывает список");
+  await pg.context().close()}
+ /* 12. Сотрудники в общем поиске */
+ {const pg=await lg("tilegen615@gmail.com");await pg.waitForTimeout(600);
+  const h=await pg.evaluate(()=>gsRes("флорист"));ok(/Сотрудники/.test(h)&&/data-a="gs_sf"/.test(h),"общий поиск находит сотрудников (по роли «флорист»)");
+  await pg.evaluate(()=>{gsOpen()});await pg.waitForTimeout(300);await pg.locator("#gsq").fill("флорист");await pg.waitForTimeout(400);await pg.locator('#gsr [data-a=gs_sf]').first().click();await pg.waitForTimeout(600);
+  ok(/За 7 дней/.test(await pg.locator("#m").innerText()),"из поиска открывается карточка сотрудника");
   await pg.context().close()}
  /* 7. демо */
  {const ctx=await br.newContext({...devices["iPhone 13"]}),pg=await ctx.newPage();pg.on("pageerror",x=>errs.push("demo: "+x.message));await pg.goto("http://127.0.0.1:5078/vitrina.html?demo=1");await pg.waitForTimeout(1500);ok(await pg.locator("#main .it").count()===6,"демо: 6 карточек");await pg.screenshot({path:OUT+"/v-demo.png",fullPage:true});
