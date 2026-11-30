@@ -274,6 +274,11 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   /* проверка оплат и квитанция */
   await ow.evaluate(()=>{tab="pv";draw()});await ow.waitForTimeout(600);
   ok(await ow.evaluate(()=>/Проверка оплат/.test(document.getElementById("v").textContent)),"раздел «Проверка оплат» на месте");
+  ok(await ow.evaluate(()=>{const v=document.getElementById("v");return /Оплаты/.test(v.querySelector("h1").textContent)&&/оплачено сегодня/.test(v.textContent)&&/наличными сегодня/.test(v.textContent)}),"«Оплаты»: сверху сколько оплачено сегодня и наличными");
+  await ow.evaluate(()=>{tab="set";SETS="chn";draw()});await ow.waitForTimeout(700);
+  ok(await ow.evaluate(()=>{const b=[...document.querySelectorAll("#v [data-a=wa_mode] b")].map(x=>x.textContent).join("|");return b==="По QR-коду|Официально через Meta"&&/Не делайте рассылок/.test(document.getElementById("v").textContent)}),"WhatsApp: способ подключения плитками и правила без блокировки");
+  await ow.locator('#v [data-a=wa_mode][data-id=meta]').click();await ow.waitForTimeout(200);
+  ok(await ow.evaluate(()=>document.querySelector('#v [data-a=wa_mode][data-id=meta]').classList.contains("on")&&document.getElementById("wa_evo").hidden),"WhatsApp: выбор «Официально через Meta» переключает поля");
   await ow.evaluate(()=>{detail("fz1")});await ow.waitForTimeout(800);await ow.evaluate(()=>{const d=document.querySelector("#m details.dact");if(d)d.open=true});await ow.locator("[data-a=o_rcpt]").first().click();await ow.waitForTimeout(500);
   ok(await ow.evaluate(()=>{const x=(document.querySelector(".rcpt")||{}).textContent||"";return /Предоплата:\s50\s000/.test(x)&&/К оплате при получении:\s250\s000/.test(x)}),"квитанция клиенту: предоплата и остаток к оплате");
   /* форма заказа */
@@ -919,11 +924,19 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   ok(/dn-q/.test(r.soloH)&&/Собрать/.test(r.soloH)&&!/dn-tile/.test(r.soloH),"«Я один»: на главной одна лента дел");
   ok(!/(^|,)(team|sched|ctrl|jr|tc)(,|$)/.test(r.tabs)&&/(^|,)orders(,|$)/.test(r.tabs),"«Я один»: разделов команды нет: "+r.tabs.slice(0,120));
   await pg.evaluate(()=>{tab="set";SETS="team";draw()});await pg.waitForTimeout(700);
-  ok(await pg.locator('[data-a=solo_set]').count()===2,"Настройки → Команда: «Как вы работаете» — «Я один» и «С командой»");
-  await pg.locator('[data-a=solo_set][data-id="1"]').click();await pg.waitForTimeout(1500);
-  const sv=(await(await fetch(FS+"/settings/main",{headers:{Authorization:"Bearer owner"}})).json()).fields||{};ok(sv.solo&&sv.solo.booleanValue===true,"«Я один» записано в настройки магазина");
-  await pg.locator('[data-a=solo_set][data-id="0"]').click();await pg.waitForTimeout(1200);
-  const sv2=(await(await fetch(FS+"/settings/main",{headers:{Authorization:"Bearer owner"}})).json()).fields||{};ok(sv2.solo&&sv2.solo.booleanValue===false,"«С командой» возвращает разделы команды");
+  const fx0=await pg.evaluate(()=>JSON.stringify(Object.fromEntries(["delivery","couriers","clientChat","teamChat","rvOn","ckl"].map(k=>[k,FX(k)]))));
+  const hw=await pg.evaluate(()=>{const f=document.getElementById("howf");return f?{t:[...f.querySelectorAll(".hwt b")].map(x=>x.textContent).join("|"),n:f.querySelectorAll(".hwf input").length}:null});
+  ok(hw&&hw.t==="Я один|Небольшая команда|Большой магазин|Сеть"&&hw.n===7,"Настройки: «Как вы работаете» — 4 вида магазина и что включено "+JSON.stringify(hw));
+  await pg.locator('#howf .hwt:has([value=solo])').click();await pg.waitForTimeout(200);
+  const pr=await pg.evaluate(()=>{const e=document.getElementById("howf").elements;return {staff:e.staff.checked,cour:e.couriers.checked,del:e.delivery.checked}});
+  ok(!pr.staff&&!pr.cour&&pr.del,"«Я один» выключает сотрудников и своих курьеров, доставка остаётся "+JSON.stringify(pr));
+  await pg.locator('#howf .acts .btn').click();await pg.waitForTimeout(1500);
+  const sv=(await(await fetch(FS+"/settings/main",{headers:{Authorization:"Bearer owner"}})).json()).fields||{};ok(sv.solo&&sv.solo.booleanValue===true&&sv.size&&sv.size.stringValue==="solo","«Я один» записано в настройки магазина");
+  ok(await pg.evaluate(()=>!(window.TALL||[]).some(x=>x[0]==="team")),"после «Я один» раздела «Команда» в меню нет");
+  await pg.evaluate(()=>{tab="set";SETS="shop";draw()});await pg.waitForTimeout(700);
+  await pg.locator('#howf .hwt:has([value=small])').click();await pg.waitForTimeout(200);await pg.locator('#howf .acts .btn').click();await pg.waitForTimeout(1500);
+  const sv2=(await(await fetch(FS+"/settings/main",{headers:{Authorization:"Bearer owner"}})).json()).fields||{};ok(sv2.solo&&sv2.solo.booleanValue===false&&sv2.size.stringValue==="small","«Небольшая команда» возвращает разделы команды (Настройки → Магазин)");
+  await pg.evaluate(async f=>{await sdb().collection("settings").doc("main").set({fx:JSON.parse(f)},{merge:true})},fx0);await pg.waitForTimeout(800);
   await pg.context().close()}
  {const fl=await lg("fl@x.kz");await fl.waitForTimeout(600);
   const h=await fl.evaluate(()=>{const keep={SLG,SHL},t=wDay(),n=Date.now(),hh=x=>String(x).padStart(2,"0"),d0=new Date(n-60*6e4),to=hh(d0.getHours())+":"+hh(d0.getMinutes()),st=n-5*36e5;let s="";
