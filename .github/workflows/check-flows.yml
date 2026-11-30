@@ -88,5 +88,6 @@ jobs:
           npx --prefix tests playwright install --with-deps chromium
       - name: Сайт целиком (site.cjs)
         run: |
+          set -o pipefail
           npx --prefix tests firebase emulators:exec --only firestore,auth,storage,functions --project mirflowersbase "node tests/site.cjs" | tee site.log
-          ! grep -q "^FAIL " site.log
+          ! grep -q -E "^(FAIL |CRASH)" site.log
