@@ -16,7 +16,7 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
 (async()=>{
  const N=globalThis.N=[],errs=globalThis.E=[];const ok=(c,m)=>N.push((c?"OK   ":"FAIL ")+m);
  for(const [e,role,nm] of [["tilegen615@gmail.com","admin","Владелец"],["adm@x.kz","admin","Админ"],["fl@x.kz","florist","Флорист"],["op@x.kz","operator","Оператор"],["co@x.kz","courier","Курьер"]]){const id=await sign(e);await put("staff",id,{role,active:true,email:e,name:nm})}
- await put("settings","main",{name:"Mirflowers",phone:"777 102 72 92 · +7 706 707 36 22"});
+ await put("settings","main",{name:"Mirflowers",phone:"777 102 72 92 · +7 706 707 36 22",dayStart:"00:00"});/* день открыт с полуночи: иначе до 10:00 по умолчанию «до открытия» скрывает план и задачи, и проверка зависит от времени запуска */
  await put("gallery","g1",{img:"https://example.com/g1.jpg",name:"Розы нежные",price:18000,by:"x",at:Date.now(),loc:"main"});
  await put("gallery","g2",{img:"https://example.com/g2.jpg",name:"Белое облако",price:24000,by:"x",at:Date.now(),loc:"main"});
  const br=await chromium.launch();
@@ -224,7 +224,7 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   ok(/Роза красная;Цветы;шт;12;(0;)*900;400;4800/.test(txt.replace(/\r?\n/g,"\n")),"выгрузка склада: 12 шт × 400 = 4800 в строке")}
  /* Склад и букеты: каталог в «Букетах», в складе «Контроль» с потерями и правками */
  {const pg=await lg("tilegen615@gmail.com");await pg.waitForTimeout(800);
-  ok(await pg.evaluate(()=>JSON.stringify(GP.show||[])==='["show","bq","gal"]'&&GLB.bq==="Каталог"&&GHN.show==="Букеты"),"«Букеты» в одном месте: Витрина | Каталог | Фото");
+  ok(await pg.evaluate(()=>JSON.stringify(GP.show||[])==='["stock","show","bq","gal"]'&&GLB.bq==="Каталог"&&GHD.stock==="Товары"),"«Товары» в одном месте: Склад | Витрина | Каталог | Фото");
   await pg.evaluate(()=>{tab="stock";sv="i";draw()});await pg.waitForTimeout(500);
   ok(await pg.evaluate(()=>{const c=[...document.querySelectorAll('#v [data-a=s_sv]')].map(b=>b.textContent.trim());return /^Товары\|Закупка\|Инвентаризация\|Контроль/.test(c.join("|"))}),"склад: вкладки Товары | Закупка | Инвентаризация | Контроль (каталога букетов здесь больше нет)");
   ok(await pg.evaluate(()=>{sv="b";draw();return sv==="i"}),"старая ссылка на «Склад → Букеты» открывает товары, а не пустой экран");
@@ -358,10 +358,10 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   ok(await pg.locator('.chtabs [data-a=ch_v][data-id=fun]').count()===0&&await pg.evaluate(()=>chV==="list"),"в чатах вкладки «Воронка» больше нет (старое значение переключается на «Диалоги»)");
   {const ct=await pg.evaluate(()=>[...document.querySelectorAll(".chtabs .chip")].map(b=>b.textContent.replace(/\s*·.*$/,"").trim()).join("|"));ok(ct==="Диалоги|Статистика|Каналы|Шаблоны","вкладки чатов у владельца: "+ct)}
   await pg.evaluate(()=>{tab="orders";draw()});await pg.waitForTimeout(700);
-  {const g=(await pg.locator(".gtab button").allTextContents()).map(x=>x.replace(/\d+/g,"").trim());ok(g[0]==="Заказы"&&g[1]==="Воронка"&&g.includes("Сборка"),"«Заказы»: вкладки Заказы, Воронка, Сборка… "+g.join("|"))}
+  {const g=(await pg.locator(".gtab button").allTextContents()).map(x=>x.replace(/\d+/g,"").trim());ok(g[0]==="Заказы"&&g.includes("Сборка")&&!g.includes("Воронка"),"«Заказы»: вкладки Заказы, Сборка… (Воронка теперь в «Клиентах») "+g.join("|"))}
   await pg.evaluate(()=>{tab="deals";draw()});await pg.waitForTimeout(700);
-  {const tx=await pg.evaluate(()=>document.getElementById("v").innerText.slice(0,260));ok(/Воронка/.test(tx)&&/новая сделка/i.test(tx),"«Заказы → Воронка»: доска сделок открывается ["+tx.replace(/\n/g," | ").slice(0,120)+"]")}
-  ok(await pg.evaluate(()=>!(GP.crm||[]).includes("deals")&&!(window.TALL||[]).some(x=>x[0]==="leads")),"в «Клиентах» нет отдельных «Сделок» и «Заявок»");
+  {const tx=await pg.evaluate(()=>document.getElementById("v").innerText.slice(0,260));ok(/Воронка/.test(tx)&&/новая сделка/i.test(tx),"«Клиенты → Воронка»: доска сделок открывается ["+tx.replace(/\n/g," | ").slice(0,120)+"]")}
+  ok(await pg.evaluate(()=>(GP.deals||[]).includes("chats")&&(GP.deals||[]).includes("crm")&&!(window.TALL||[]).some(x=>x[0]==="leads")),"«Воронка» в разделе «Клиенты» вместе с чатами и базой; отдельных «Заявок» нет");
   /* заявка: видна в «Воронке» сверху и одним нажатием становится сделкой */
   const lid=await pg.evaluate(async()=>{const r=await db.collection("leads").add({loc:"main",src:"Instagram",name:"Сауле",phone:"+7 701 222 33 44",want:"Пионы 15 шт",budget:20000,note:"",st:"new",resp:"",by:U.uid,ts:Date.now()});return r.id});await pg.waitForTimeout(1500);
   await pg.evaluate(()=>{tab="deals";draw()});await pg.waitForTimeout(700);
@@ -695,7 +695,7 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   ok(await ow.evaluate(()=>chnHome()===""),"скрытые каналы больше не показываются на главной");
   await ow.evaluate(async()=>{await db.collection("settings").doc("main").set({chnHide:[]},{merge:true})});
   ok(await ow.evaluate(()=>{STO.set(tdChatKey(),"");const a=tdChatOn();STO.set(tdChatKey(),"1");const b=tdChatOn();STO.set(tdChatKey(),"");return a&&!b}),"чаты в «Нужно сделать» убираются и возвращаются");
-  await ow.evaluate(()=>{tab="fin";draw()});await ow.waitForTimeout(800);{const g3=(await ow.locator(".gtab button").allTextContents()).map(x=>x.trim()).join("|");ok(g3==="Финансы|Аналитика","владелец: «Деньги» — Финансы и Аналитика: "+g3)}
+  await ow.evaluate(()=>{tab="fin";draw()});await ow.waitForTimeout(800);{const g3=(await ow.locator(".gtab button").allTextContents()).map(x=>x.trim()).join("|");ok(g3==="Оплаты|Финансы|Аналитика|Статистика","владелец: «Деньги» — Оплаты, Финансы, Аналитика, Статистика: "+g3)}
   ok(await ow.evaluate(()=>{const v=document.getElementById("v").textContent;return !/Источники заказов/.test(v)&&!/Сохранить наценки/i.test(v)}),"в «Финансах» нет повторов из «Аналитики» и настроек оплаты");
   await ow.evaluate(()=>{tab="team";draw()});await ow.waitForTimeout(600);
   ok(await ow.evaluate(()=>{const p=document.getElementById("tfpv");return !!p&&/Что увидит сотрудник/.test(p.textContent)}),"при создании сотрудника видно, что он увидит в меню");
@@ -750,10 +750,10 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
  {const pg=await lg("adm@x.kz");
   ok(await pg.evaluate(()=>!/изменить/.test(wdHint())),"на главной вместо «изменить» ссылка «настройки»");
   const cnt=await pg.evaluate(()=>[(window.HPL||[]).length,(window.TALL||[]).length]);ok(cnt[0]<=cnt[1]-5,"в меню меньше кнопок, чем разделов: "+cnt[0]+" из "+cnt[1]);
-  await pg.evaluate(()=>{tab="orders";draw()});await pg.waitForTimeout(700);const g1=(await pg.locator(".gtab button").allTextContents()).join("|");ok(/Заказы/.test(g1)&&/Воронка/.test(g1)&&/Сборка/.test(g1)&&/Доставка/.test(g1),"«Заказы» собраны с «Воронкой», «Сборкой» и «Доставкой»: "+g1);
+  await pg.evaluate(()=>{tab="orders";draw()});await pg.waitForTimeout(700);const g1=(await pg.locator(".gtab button").allTextContents()).join("|");ok(/Заказы/.test(g1)&&!/Воронка/.test(g1)&&/Сборка/.test(g1)&&/Доставка/.test(g1),"«Заказы» собраны со «Сборкой» и «Доставкой»: "+g1);
   ok(await pg.locator("#q").count()===1,"в «Заказах» свой отдельный поиск остался");
-  await pg.evaluate(()=>{tab="team";draw()});await pg.waitForTimeout(700);const g2=(await pg.locator(".gtab button").allTextContents()).map(x=>x.replace(/\d+/g,"").trim()).join("|");ok(/^Сейчас\|Сотрудники\|График\|.*Отчёты\|Статистика\|Журнал/.test(g2),"«Команда»: Сейчас, Сотрудники, График, Отчёты, Статистика, Журнал: "+g2);
-  ok(await pg.evaluate(()=>JSON.stringify(GR.find(g=>g[0]==="fin"))==='["fin","an"]'&&!(window.TALL||[]).some(t=>t[0]==="fin")),"«Деньги»: только Финансы и Аналитика (у админа без прав владельца раздела нет)");
+  await pg.evaluate(()=>{tab="team";draw()});await pg.waitForTimeout(700);const g2=(await pg.locator(".gtab button").allTextContents()).map(x=>x.replace(/\d+/g,"").trim()).join("|");ok(/^Сейчас\|Сотрудники\|График\|.*Отчёты\|Журнал/.test(g2)&&!/Статистика/.test(g2),"«Команда»: Сейчас, Сотрудники, График, Отчёты, Журнал (Статистика — в «Деньгах»): "+g2);
+  ok(await pg.evaluate(()=>JSON.stringify(GR.find(g=>g.includes("fin")))==='["pv","fin","an","st"]'&&!(window.TALL||[]).some(t=>t[0]==="fin")),"«Деньги»: Оплаты, Финансы, Аналитика, Статистика (у админа без прав владельца Финансов нет)");
   await pg.evaluate(()=>{tab="live";draw()});await pg.waitForTimeout(600);ok(await pg.evaluate(()=>tab==="ctrl"&&/кто что делает сегодня/i.test(document.getElementById("v").textContent)),"«Живая картина» теперь внутри «Команда → Сейчас»");
   await pg.evaluate(()=>{tab="set";SETS="sec";draw()});await pg.waitForTimeout(700);ok(await pg.locator('#v [data-a=set_go]').count()>=6,"«Разделы» в настройках: кнопки к настройкам других разделов");
   await pg.locator('#v [data-a=set_go][data-s=shop]').first().click();await pg.waitForTimeout(500);ok(await pg.evaluate(()=>SETS==="shop"&&tab==="set"),"кнопка ведёт в нужную настройку");
