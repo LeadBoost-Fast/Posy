@@ -625,9 +625,10 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   if(rmId){await pg.locator('[data-a=wg_rm][data-id="'+rmId+'"]').click();await pg.waitForTimeout(900);ok(await pg.evaluate(id=>!layGet().some(i=>i.id===id),rmId),"виджет «"+rmId+"» убран")}
   /* перетаскивание: первый виджет переносим под второй */
   await pg.evaluate(()=>{const h=document.querySelector(".wg-h");if(h)window.scrollBy(0,h.getBoundingClientRect().top-20)});await pg.waitForTimeout(300);/* оба блока в окне: иначе точка «бросить» уходит ниже экрана */
+  await pg.evaluate(()=>{window.__dg=[];["pointerdown","pointermove","pointerup","pointercancel"].forEach(n=>document.addEventListener(n,e=>{if(window.__dg.length<40){const t=document.elementFromPoint(e.clientX,e.clientY),o=t&&t.closest(".wg");window.__dg.push(n[7]+":"+Math.round(e.clientY)+":"+(typeof WGDRAG!=="undefined"&&WGDRAG?WGDRAG.dataset.wg:"-")+":"+(o?o.dataset.wg:"no")+":"+(typeof LAYEDIT!=="undefined"?LAYEDIT:"?"))}},true))});
   const before=await pg.evaluate(()=>layGet().map(i=>i.id)),hs=pg.locator(".wg-h"),nh=await hs.count();
   if(nh>=2){const a=await hs.first().boundingBox(),z=await pg.locator(".wg").nth(1).boundingBox();await pg.mouse.move(a.x+a.width/2,a.y+a.height/2);await pg.mouse.down();await pg.mouse.move(z.x+z.width/2,z.y+z.height*0.85,{steps:12});await pg.mouse.up();await pg.waitForTimeout(900);
-   const after=await pg.evaluate(()=>layGet().map(i=>i.id));ok(after[1]===before[0]&&after.length===before.length,"перетаскивание: первый виджет ("+before[0]+") теперь второй: "+after.slice(0,3).join(",")+" "+JSON.stringify({a,z,nh,wg:await pg.locator(".wg").count()}))}
+   const after=await pg.evaluate(()=>layGet().map(i=>i.id));ok(after[1]===before[0]&&after.length===before.length,"перетаскивание: первый виджет ("+before[0]+") теперь второй: "+after.slice(0,3).join(",")+" "+JSON.stringify({a,z,nh,wg:await pg.locator(".wg").count(),dg:await pg.evaluate(()=>(window.__dg||[]).filter((x,i,A)=>i<3||i>A.length-5).join(" "))}))}
   const doc=(await(await fetch(FS+"/layouts/"+uid,{headers:{Authorization:"Bearer owner"}})).json()).fields||{},vs=((doc.items||{}).arrayValue||{}).values||[];
   ok(vs.length>=3&&vs.every(v=>v.mapValue.fields.id&&v.mapValue.fields.s),"расстановка записана на сервер: "+vs.length+" виджетов");
   const ids1=await pg.evaluate(()=>layGet().map(i=>i.id));
