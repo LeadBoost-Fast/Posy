@@ -271,7 +271,7 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   /* проверка оплат и квитанция */
   await ow.evaluate(()=>{tab="pv";draw()});await ow.waitForTimeout(600);
   ok(await ow.evaluate(()=>/Проверка оплат/.test(document.getElementById("v").textContent)),"раздел «Проверка оплат» на месте");
-  await ow.evaluate(()=>{detail("fz1")});await ow.waitForTimeout(800);await ow.locator("[data-a=o_rcpt]").first().click();await ow.waitForTimeout(500);
+  await ow.evaluate(()=>{detail("fz1")});await ow.waitForTimeout(800);await ow.evaluate(()=>{const d=document.querySelector("#m details.dact");if(d)d.open=true});await ow.locator("[data-a=o_rcpt]").first().click();await ow.waitForTimeout(500);
   ok(await ow.evaluate(()=>{const x=(document.querySelector(".rcpt")||{}).textContent||"";return /Предоплата:\s50\s000/.test(x)&&/К оплате при получении:\s250\s000/.test(x)}),"квитанция клиенту: предоплата и остаток к оплате");
   /* форма заказа */
   await ow.evaluate(()=>{modal("");form()});await ow.waitForTimeout(600);
@@ -927,6 +927,14 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
    const old=STO.get("shf");try{STO.set("shf",JSON.stringify({uid:U.uid,start:st,loc:"main"}));SLG=[{id:U.uid+"_"+st,uid:U.uid,start:st,loc:"main"}];SHL=[...SHL.filter(z=>!(z.uid===U.uid&&z.date===dayOfMs(st))),{id:"y",uid:U.uid,date:dayOfMs(st),t:"work",from:"08:00",to}];s=shiftCard0()}finally{SLG=keep.SLG;SHL=keep.SHL;STO.set("shf",old||"")}return s});
   ok(/По графику до/.test(h)&&/Вы работаете ещё/.test(h)&&/data-a="sh_end"/.test(h),"смена по графику закончилась час назад: карточка сразу, с «Закончить смену»"+(/ot_new/.test(h)?" и «Добавить часы»":"")+" "+h.replace(/<[^>]+>/g," ").replace(/\s+/g," ").slice(0,160));
   await fl.context().close()}
+ /* 9. заказ сохранён: плашка внизу с «Открыть», без заставки; в карточке заказа «Ещё действия» свёрнуты */
+ {const pg=await lg("tilegen615@gmail.com");await pg.waitForTimeout(600);
+  const r=await pg.evaluate(async()=>{window.LASTOID="fz1";toast("Заказ создан");await new Promise(z=>setTimeout(z,350));const e=document.getElementById("toast");return {tok:e.classList.contains("tok"),open:!!e.querySelector('[data-a=det][data-id=fz1]'),bloom:!!document.querySelector(".skbloom")}});
+  ok(r.tok&&r.open&&!r.bloom,"заказ создан: плашка с галочкой и «Открыть», заставки на весь экран нет "+JSON.stringify(r));
+  await pg.locator('#toast [data-a=det]').click();await pg.waitForTimeout(900);
+  ok(await pg.evaluate(()=>!!document.querySelector('#m [data-det="fz1"]')),"«Открыть» в плашке открывает заказ");
+  ok(await pg.evaluate(()=>{const d=document.querySelector("#m details.dact");return !!d&&!d.open&&!!d.querySelector("[data-a=o_print]")&&!!document.querySelector("#m .dmain, #m .stp")}),"в карточке заказа: главное сверху, остальные действия свёрнуты в «Ещё действия»");
+  await pg.context().close()}
  /* 7. демо */
  {const ctx=await br.newContext({...devices["iPhone 13"]}),pg=await ctx.newPage();pg.on("pageerror",x=>errs.push("demo: "+x.message));await pg.goto("http://127.0.0.1:5078/vitrina.html?demo=1");await pg.waitForTimeout(1500);ok(await pg.locator("#main .it").count()===6,"демо: 6 карточек");await pg.screenshot({path:OUT+"/v-demo.png",fullPage:true});
   const c2=await br.newContext({viewport:{width:1280,height:860}}),p2=await c2.newPage();await p2.goto("http://127.0.0.1:5078/vitrina.html?demo=1");await p2.waitForTimeout(1200);await p2.screenshot({path:OUT+"/v-demo-desk.png"});await ctx.close();await c2.close()}
