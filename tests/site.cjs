@@ -966,7 +966,7 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   ok(/За 7 дней/.test(await pg.locator("#m").innerText()),"из поиска открывается карточка сотрудника");
   await pg.context().close()}
  /* 13. Формы: один выбор оплаты в заказе, «Продажа в магазине» с витриной и «Частями» */
- {await put("showcase","scx1",{name:"Розы тест",price:18000,st:"in",loc:"main",items:[],made:Date.now(),ts:Date.now()});
+ {/* put() пишет только простые поля: без массивов */const scr=await put("showcase","scx1",{name:"Розы тест",price:18000,st:"in",loc:"main",made:Date.now(),ts:Date.now()});ok(scr.ok,"тестовый букет на витрине записан: "+scr.status);
   const pg=await lg("tilegen615@gmail.com");await pg.waitForTimeout(900);
   await pg.evaluate(()=>{modal("");form()});await pg.waitForTimeout(700);
   const a=await pg.evaluate(()=>{const f=document.getElementById("of"),t=f.innerText;return {tiles:[...f.querySelectorAll(".pmt b")].map(x=>x.textContent),old:/Заказ полностью оплачен/.test(t),prew:document.getElementById("prew").hidden,secs:[...f.querySelectorAll(".ofs")].map(x=>x.textContent),emo:/🧾|📄/.test(f.innerHTML)}});
