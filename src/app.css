@@ -1483,7 +1483,7 @@ html.lite .sfr,html.lite .sft .tile{animation:none!important}
 html.lite .str,html.lite .str-b i{animation:none!important}
 
 /* формы заказа и продажи в магазине: разделы, один выбор оплаты, витрина карточками */
-#of .ofs,#lvf .ofs{margin:20px 2px 6px;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--mut)}
+#of .ofs,#lvf .ofs,#howf .ofs{margin:20px 2px 6px;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--mut)}
 #of .ofs:first-of-type{margin-top:6px}
 .pmo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .pmt{position:relative;display:flex;flex-direction:column;gap:2px;min-height:64px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);cursor:pointer;transition:border-color .15s ease-out,box-shadow .15s ease-out}
@@ -1498,7 +1498,7 @@ html.lite .str,html.lite .str-b i{animation:none!important}
 .lvg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:6px}
 .lvc{display:flex;flex-direction:column;gap:4px;padding:6px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer;min-width:0;transition:border-color .15s ease-out,box-shadow .15s ease-out}
 .lvc.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
-.lvi{display:grid;place-items:center;aspect-ratio:1;border-radius:12px;overflow:hidden;background:color-mix(in srgb,var(--ac) 10%,var(--card));color:var(--ac)}
+.lvi{width:100%;display:grid;place-items:center;aspect-ratio:1;border-radius:12px;overflow:hidden;background:color-mix(in srgb,var(--ac) 10%,var(--card));color:var(--ac)}
 .lvi img{width:100%;height:100%;object-fit:cover;display:block}
 .lvi .ei{width:28px;height:28px}
 .lvc b{font-size:13px;font-weight:600;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1518,7 +1518,8 @@ html.lite .str,html.lite .str-b i{animation:none!important}
 .hwt:has(input:checked) i{border:6px solid var(--ink)}
 .hwt:has(input:focus-visible){outline:2px solid var(--ac);outline-offset:2px}
 .hwl{border:1px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden}
-.hwf{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;margin:0;padding:6px 14px;border-bottom:1px solid var(--line);color:var(--ink);font-size:15px;cursor:pointer}
+.hwf{font-weight:500!important;text-transform:none!important;letter-spacing:0!important;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;margin:0;padding:6px 14px;border-bottom:1px solid var(--line);color:var(--ink);font-size:15px;cursor:pointer}
+.hwf span{font-size:15px;font-weight:500;line-height:1.3}
 .hwf:last-child{border-bottom:0}
 .hwf input{appearance:none;-webkit-appearance:none;flex:none;position:relative;width:44px!important;height:26px!important;min-height:26px!important;margin:0;padding:0;border:0!important;border-radius:99px;background:color-mix(in srgb,var(--ink) 18%,transparent);cursor:pointer;transition:background .15s ease-out}
 .hwf input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--card);box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .15s ease-out}
@@ -1534,4 +1535,4 @@ button.pmt{font:inherit;text-align:left}
 .pnum{margin-bottom:12px}
 @media(max-width:420px){.wam{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.hwt,.hwt i,.hwf input,.hwf input::after{transition:none}}
-.pnum{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.pnum{grid-template-columns:repeat(2,minmax(0,1fr))}.pnum>div:nth-child(3){grid-column:1/-1}.pnum span,.pnum small{white-space:normal}
