@@ -904,6 +904,29 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
  {await putm("pubShop","main",{wa:"777102729277067073622"});const ctx=await br.newContext({...devices["iPhone 13"]}),pg=await ctx.newPage();await ctx.route("https://example.com/**",r=>r.fulfill({body:PNG,contentType:"image/png"}));await pg.goto("http://127.0.0.1:5078/vitrina.html");await pg.waitForTimeout(1500);ok(await pg.locator('a[href*="wa.me"]').count()===0,"испорченный номер: ссылок wa.me нет");await pg.locator(".it").first().click();await pg.waitForTimeout(300);ok(await pg.locator("#of").count()===0,"испорченный номер: формы заказа нет (вместо неё просьба позвонить)");await ctx.close();await putm("pubShop","main",{wa:"77771234567"})}
  /* 6. выключена */
  {await putm("pubShop","main",{on:false});const ctx=await br.newContext({...devices["iPhone 13"]}),pg=await ctx.newPage();await pg.goto("http://127.0.0.1:5078/vitrina.html");await pg.waitForTimeout(1500);ok((await pg.locator("#h1").innerText()).includes("скоро"),"выключенная: «Витрина скоро откроется»");ok(await pg.locator(".it").count()===0,"выключенная: карточек нет");await ctx.close()}
+ /* 8. главная по времени дня, «Я один», часы после графика */
+ {const pg=await lg("tilegen615@gmail.com");await pg.waitForTimeout(600);
+  const r=await pg.evaluate(()=>{const keep={O,SLG,OX,ds:SH.dayStart,de:SH.dayEnd,so:SH.solo},t=wDay(),n=new Date(),hh=x=>String(x).padStart(2,"0"),at=m=>{const d=new Date(Date.now()+m*6e4);return d.toLocaleDateString("sv-SE")===t?hh(d.getHours())+":"+hh(d.getMinutes()):"23:59"};
+   const out={};try{O=[{id:"dn1",bn:"Розы 51",time:at(20),date:t,st:0,dv:1,addr:"14 мкр",paid:false,p:32000},{id:"dn2",bn:"Тюльпаны",time:at(90),date:t,st:1,paid:true,p:9000}];SLG=[];OX=new Map();SH.solo=false;
+    SH.dayEnd="00:00";SH.dayStart="23:59";out.pre=dayPre();out.preH=dayNow();
+    SH.dayEnd="00:00";SH.dayStart="00:00";out.day=dayPre();out.dayH=dayNow();
+    SH.solo=true;out.soloH=dayNow();tab="home";draw();out.tabs=(window.TALL||[]).map(x=>x[0]).join(",")}finally{O=keep.O;SLG=keep.SLG;OX=keep.OX;SH.dayStart=keep.ds;SH.dayEnd=keep.de;SH.solo=keep.so;draw()}return out});
+  ok(r.pre===true&&/До открытия|скоро откроется/.test(r.preH)&&/Сегодня 2 заказа/.test(r.preH)&&/Первые заказы/.test(r.preH)&&/Розы 51/.test(r.preH),"главная до открытия: сколько до открытия, «Сегодня 2 заказа», первые заказы");
+  ok(r.day===false&&/dn-tile/.test(r.dayH)&&/собрать/.test(r.dayH)&&/Горит/.test(r.dayH)&&/Розы 51 — к \d\d:\d\d, не собран/.test(r.dayH),"главная днём: плитки и «Горит» (заказ через 20 минут не собран)");
+  ok(/dn-q/.test(r.soloH)&&/Собрать/.test(r.soloH)&&!/dn-tile/.test(r.soloH),"«Я один»: на главной одна лента дел");
+  ok(!/(^|,)(team|sched|ctrl|jr)(,|$)/.test(r.tabs)&&/(^|,)orders(,|$)/.test(r.tabs),"«Я один»: разделов команды нет: "+r.tabs.slice(0,120));
+  await pg.evaluate(()=>{tab="set";SETS="team";draw()});await pg.waitForTimeout(700);
+  ok(await pg.locator('[data-a=solo_set]').count()===2,"Настройки → Команда: «Как вы работаете» — «Я один» и «С командой»");
+  await pg.locator('[data-a=solo_set][data-id="1"]').click();await pg.waitForTimeout(1500);
+  const sv=(await(await fetch(FS+"/settings/main",{headers:{Authorization:"Bearer owner"}})).json()).fields||{};ok(sv.solo&&sv.solo.booleanValue===true,"«Я один» записано в настройки магазина");
+  await pg.locator('[data-a=solo_set][data-id="0"]').click();await pg.waitForTimeout(1200);
+  const sv2=(await(await fetch(FS+"/settings/main",{headers:{Authorization:"Bearer owner"}})).json()).fields||{};ok(sv2.solo&&sv2.solo.booleanValue===false,"«С командой» возвращает разделы команды");
+  await pg.context().close()}
+ {const fl=await lg("fl@x.kz");await fl.waitForTimeout(600);
+  const h=await fl.evaluate(()=>{const keep={SLG,SHL},t=wDay(),n=Date.now(),hh=x=>String(x).padStart(2,"0"),d0=new Date(n-60*6e4),to=hh(d0.getHours())+":"+hh(d0.getMinutes()),st=n-5*36e5;let s="";
+   try{SLG=[{id:"x",uid:U.uid,start:st,loc:"main"}];SHL=[...SHL.filter(z=>!(z.uid===U.uid&&z.date===dayOfMs(st))),{id:"y",uid:U.uid,date:dayOfMs(st),t:"work",from:"08:00",to}];s=shiftCard0()}finally{SLG=keep.SLG;SHL=keep.SHL}return s});
+  ok(/По графику до/.test(h)&&/Вы работаете ещё/.test(h)&&/data-a="sh_end"/.test(h),"смена по графику закончилась час назад: карточка сразу, с «Закончить смену»"+(/ot_new/.test(h)?" и «Добавить часы»":""));
+  await fl.context().close()}
  /* 7. демо */
  {const ctx=await br.newContext({...devices["iPhone 13"]}),pg=await ctx.newPage();pg.on("pageerror",x=>errs.push("demo: "+x.message));await pg.goto("http://127.0.0.1:5078/vitrina.html?demo=1");await pg.waitForTimeout(1500);ok(await pg.locator("#main .it").count()===6,"демо: 6 карточек");await pg.screenshot({path:OUT+"/v-demo.png",fullPage:true});
   const c2=await br.newContext({viewport:{width:1280,height:860}}),p2=await c2.newPage();await p2.goto("http://127.0.0.1:5078/vitrina.html?demo=1");await p2.waitForTimeout(1200);await p2.screenshot({path:OUT+"/v-demo-desk.png"});await ctx.close();await c2.close()}
