@@ -1407,3 +1407,6 @@ html.lite .dn-hero,html.lite .dn-l,html.lite .dn-hot,html.lite .oth,html.lite .d
 .dact[open]>.agrid{animation:dnIn .35s cubic-bezier(.34,1.3,.64,1) both}
 @media (max-width:899px){.ocnt{display:none}}
 @media (prefers-reduced-motion:reduce){#toast.tok,.dact[open]>.agrid{animation:none!important}}
+/* чаты: сколько клиент ждёт ответа */
+.chi .chwt{font-size:12px;font-weight:600;color:color-mix(in srgb,#c0392b 70%,var(--ink));white-space:nowrap;animation:dnIn .35s cubic-bezier(.34,1.3,.64,1) both}
+@media (prefers-reduced-motion:reduce){.chi .chwt{animation:none}}
