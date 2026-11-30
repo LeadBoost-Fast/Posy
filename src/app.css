@@ -1438,3 +1438,46 @@ html.lite .dn-hero,html.lite .dn-l,html.lite .dn-hot,html.lite .oth,html.lite .d
 .sfset select{width:100%}
 @media (prefers-reduced-motion:reduce){.sfr,.sft .tile{animation:none!important}}
 html.lite .sfr,html.lite .sft .tile{animation:none!important}
+/* ===== Склад (Bento): строки вместо плиток, короткая шапка, запросы свёрнуты ===== */
+.sksum{margin:-4px 2px 8px;font-size:13px}
+.skact .skchip{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 13px;border-radius:999px;border:1px solid var(--gb,rgba(0,0,0,.1));background:var(--gl,var(--card));color:var(--ink);font:inherit;font-size:13px;cursor:pointer;animation:dnIn .4s cubic-bezier(.34,1.3,.64,1) both}
+.skact .skchip b{padding:0 6px;border-radius:9px;background:color-mix(in srgb,var(--ac) 30%,var(--card));font-size:12px}
+.skact .skchip.at{border-color:color-mix(in srgb,#d14b4b 30%,var(--card));background:color-mix(in srgb,#d14b4b 7%,var(--card));color:color-mix(in srgb,#c0392b 70%,var(--ink))}
+.skact .skchip i,.sklow i{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.sklow{flex:0 1 auto;border-radius:999px;min-height:40px;font-size:13px;justify-content:flex-start}
+.sqd{margin:0 0 12px;border:1px solid var(--gb,rgba(0,0,0,.1));border-radius:16px;background:var(--gl,var(--card));padding:0 14px}
+.sqd>summary{min-height:48px;display:flex;align-items:center;font-weight:600;font-size:14px;cursor:pointer;list-style:none}
+.sqd>summary::-webkit-details-marker{display:none}
+.sqd>summary::after{content:"›";margin-left:auto;font-size:20px;transition:transform .2s}
+.sqd[open]>summary::after{transform:rotate(90deg)}
+.sqd>.card{border:0!important;background:none!important;box-shadow:none!important;padding:0 0 12px!important;margin:0!important}
+.bstk .sksec{background:var(--gl,var(--card));border:1px solid var(--gb,rgba(0,0,0,.08));border-radius:20px;padding:4px 14px 6px;margin-top:12px}
+.bstk .skch{margin:10px 2px 2px}
+.bstk .sksh{margin:8px 2px 2px}
+.bstk .sksh small{margin-left:6px}
+.bstk .stg{display:flex;flex-direction:column;gap:0}
+.bstk .skplus{width:34px;height:34px;min-height:34px;padding:0;border-radius:50%;display:grid;place-items:center;font-size:18px;line-height:1}
+.str{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 0;border:0;border-top:1px solid var(--gb,rgba(0,0,0,.07));background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;animation:dnIn .4s cubic-bezier(.34,1.3,.64,1) both}
+.stg>.skw:first-child .str{border-top:0}
+.stg>.skw:nth-child(2) .str{animation-delay:.03s}.stg>.skw:nth-child(3) .str{animation-delay:.06s}.stg>.skw:nth-child(n+4) .str{animation-delay:.09s}
+.str:active{transform:scale(.985);transition:transform .15s}
+.str-ph{flex:none;width:44px;height:44px;border-radius:12px;overflow:hidden;display:grid;place-items:center;background:color-mix(in srgb,var(--ac) 10%,var(--card))}
+.str-ph img,.str-ph svg{max-width:100%;max-height:100%}
+.str-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.str-n{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.str-n i{width:8px;height:8px;border-radius:50%;flex:none}
+.str-m{font-size:12px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.str-m em{font-style:normal;font-weight:600}
+.str-m em.warn{color:color-mix(in srgb,#b07a1a 70%,var(--ink))}
+.str-m em.bad{color:color-mix(in srgb,#c0392b 75%,var(--ink))}
+.str-q{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:5px;min-width:64px}
+.str-q b{font-family:var(--fh,inherit);font-weight:600;font-size:19px;line-height:1;font-variant-numeric:tabular-nums}
+.str-q small{font-family:inherit;font-size:11px;font-weight:500;color:var(--mut)}
+.str-b{width:60px;height:4px;border-radius:4px;background:color-mix(in srgb,var(--ink) 8%,transparent);overflow:hidden}
+.str-b i{display:block;height:100%;border-radius:4px;background:var(--ink);transform-origin:left;animation:b2grow .7s cubic-bezier(.34,1.3,.64,1) .2s both}
+.str.lo .str-b i{background:#c88a1e}
+.str.z .str-q b{color:color-mix(in srgb,#c0392b 75%,var(--ink))}
+.str.sel{background:color-mix(in srgb,var(--ac) 10%,transparent);border-radius:12px}
+@keyframes b2grow{from{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){.str,.str-b i,.skact .skchip{animation:none!important}}
+html.lite .str,html.lite .str-b i{animation:none!important}
