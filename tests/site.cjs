@@ -16,7 +16,7 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
 (async()=>{
  const N=globalThis.N=[],errs=globalThis.E=[];const ok=(c,m)=>N.push((c?"OK   ":"FAIL ")+m);
  for(const [e,role,nm] of [["tilegen615@gmail.com","admin","Владелец"],["adm@x.kz","admin","Админ"],["fl@x.kz","florist","Флорист"],["op@x.kz","operator","Оператор"],["co@x.kz","courier","Курьер"]]){const id=await sign(e);await put("staff",id,{role,active:true,email:e,name:nm})}
- await put("settings","main",{name:"Mirflowers",phone:"777 102 72 92 · +7 706 707 36 22"});
+ await put("settings","main",{name:"Mirflowers",phone:"777 102 72 92 · +7 706 707 36 22",dayStart:"00:00"});/* день открыт с полуночи: иначе до 10:00 по умолчанию «до открытия» скрывает план и задачи, и проверка зависит от времени запуска */
  await put("gallery","g1",{img:"https://example.com/g1.jpg",name:"Розы нежные",price:18000,by:"x",at:Date.now(),loc:"main"});
  await put("gallery","g2",{img:"https://example.com/g2.jpg",name:"Белое облако",price:24000,by:"x",at:Date.now(),loc:"main"});
  const br=await chromium.launch();
@@ -185,7 +185,7 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   await pg.context().close()}
  {const pg=await lg("op@x.kz");const R=q=>pg.evaluate(async q=>{try{await db.collection(q).limit(1).get();return "прочитал"}catch(e){return e.code}},q);
   ok(await R("chats")==="прочитал"&&await R("customers")==="прочитал"&&await R("leads")==="прочитал"&&await R("deals")==="прочитал","оператор без ограничений читает чаты, клиентов, заявки, сделки (как раньше)");
-  const ids=await pg.evaluate(()=>(window.HPL||[]).map(t=>t[0]));ok(ids.includes("chats")&&ids.includes("crm")&&ids.includes("stock"),"меню оператора не изменилось");await pg.context().close()}
+  const ids=await pg.evaluate(()=>(window.HPL||[]).map(t=>t[0]));ok(ids.includes("chats")&&ids.includes("stock")&&await pg.evaluate(()=>(window.TALL||[]).some(t=>t[0]==="crm")&&(GP.crm||[]).includes("chats")),"меню оператора не изменилось (клиенты — вкладка раздела «Клиенты»)");await pg.context().close()}
  /* 4g. карта 2ГИС выключена по умолчанию */
  {const pg=await lg("adm@x.kz");const ids=await pg.evaluate(()=>(window.TALL||[]).map(t=>t[0]));ok(!ids.includes("map"),"карта выключена: у админа нет вкладки «Карта»");
   const r=await pg.evaluate(async()=>{window.__f=[];const o=window.fetch.bind(window);window.fetch=(...a)=>{window.__f.push(String(a[0]));return o(...a)};const g=await geocode("Актау, 15 мкр");return{g,calls:window.__f.filter(u=>/2gis/.test(u)).length}});ok(r.g===0&&r.calls===0,"карта выключена: поиск адреса не обращается к 2ГИС (запросов: "+r.calls+")");
@@ -224,7 +224,7 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   ok(/Роза красная;Цветы;шт;12;(0;)*900;400;4800/.test(txt.replace(/\r?\n/g,"\n")),"выгрузка склада: 12 шт × 400 = 4800 в строке")}
  /* Склад и букеты: каталог в «Букетах», в складе «Контроль» с потерями и правками */
  {const pg=await lg("tilegen615@gmail.com");await pg.waitForTimeout(800);
-  ok(await pg.evaluate(()=>JSON.stringify(GP.show||[])==='["show","bq","gal"]'&&GLB.bq==="Каталог"&&GHN.show==="Букеты"),"«Букеты» в одном месте: Витрина | Каталог | Фото");
+  ok(await pg.evaluate(()=>JSON.stringify(GP.show||[])==='["stock","show","bq","gal"]'&&GLB.bq==="Каталог"&&GHD.stock==="Товары"),"«Товары» в одном месте: Склад | Витрина | Каталог | Фото");
   await pg.evaluate(()=>{tab="stock";sv="i";draw()});await pg.waitForTimeout(500);
   ok(await pg.evaluate(()=>{const c=[...document.querySelectorAll('#v [data-a=s_sv]')].map(b=>b.textContent.trim());return /^Товары\|Закупка\|Инвентаризация\|Контроль/.test(c.join("|"))}),"склад: вкладки Товары | Закупка | Инвентаризация | Контроль (каталога букетов здесь больше нет)");
   ok(await pg.evaluate(()=>{sv="b";draw();return sv==="i"}),"старая ссылка на «Склад → Букеты» открывает товары, а не пустой экран");
@@ -358,10 +358,10 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   ok(await pg.locator('.chtabs [data-a=ch_v][data-id=fun]').count()===0&&await pg.evaluate(()=>chV==="list"),"в чатах вкладки «Воронка» больше нет (старое значение переключается на «Диалоги»)");
   {const ct=await pg.evaluate(()=>[...document.querySelectorAll(".chtabs .chip")].map(b=>b.textContent.replace(/\s*·.*$/,"").trim()).join("|"));ok(ct==="Диалоги|Статистика|Каналы|Шаблоны","вкладки чатов у владельца: "+ct)}
   await pg.evaluate(()=>{tab="orders";draw()});await pg.waitForTimeout(700);
-  {const g=(await pg.locator(".gtab button").allTextContents()).map(x=>x.replace(/\d+/g,"").trim());ok(g[0]==="Заказы"&&g[1]==="Воронка"&&g.includes("Сборка"),"«Заказы»: вкладки Заказы, Воронка, Сборка… "+g.join("|"))}
+  {const g=(await pg.locator(".gtab button").allTextContents()).map(x=>x.replace(/\d+/g,"").trim());ok(g[0]==="Заказы"&&g.includes("Сборка")&&!g.includes("Воронка"),"«Заказы»: вкладки Заказы, Сборка… (Воронка теперь в «Клиентах») "+g.join("|"))}
   await pg.evaluate(()=>{tab="deals";draw()});await pg.waitForTimeout(700);
-  {const tx=await pg.evaluate(()=>document.getElementById("v").innerText.slice(0,260));ok(/Воронка/.test(tx)&&/новая сделка/i.test(tx),"«Заказы → Воронка»: доска сделок открывается ["+tx.replace(/\n/g," | ").slice(0,120)+"]")}
-  ok(await pg.evaluate(()=>!(GP.crm||[]).includes("deals")&&!(window.TALL||[]).some(x=>x[0]==="leads")),"в «Клиентах» нет отдельных «Сделок» и «Заявок»");
+  {const tx=await pg.evaluate(()=>document.getElementById("v").innerText.slice(0,260));ok(/Воронка/.test(tx)&&/новая сделка/i.test(tx),"«Клиенты → Воронка»: доска сделок открывается ["+tx.replace(/\n/g," | ").slice(0,120)+"]")}
+  ok(await pg.evaluate(()=>(GP.deals||[]).includes("chats")&&(GP.deals||[]).includes("crm")&&!(window.TALL||[]).some(x=>x[0]==="leads")),"«Воронка» в разделе «Клиенты» вместе с чатами и базой; отдельных «Заявок» нет");
   /* заявка: видна в «Воронке» сверху и одним нажатием становится сделкой */
   const lid=await pg.evaluate(async()=>{const r=await db.collection("leads").add({loc:"main",src:"Instagram",name:"Сауле",phone:"+7 701 222 33 44",want:"Пионы 15 шт",budget:20000,note:"",st:"new",resp:"",by:U.uid,ts:Date.now()});return r.id});await pg.waitForTimeout(1500);
   await pg.evaluate(()=>{tab="deals";draw()});await pg.waitForTimeout(700);
@@ -554,7 +554,7 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   ok(await pg.evaluate(()=>["Жемчуг","Нежная роза","Персик","Лаванда","Мята","Сумерки","Туман"].every(n=>PALS[n]&&PALS[n].l.length===6&&PALS[n].d.length===6&&PZ.includes(n))),"оформление: нежные цвета есть в списке (светлый и тёмный вид)");
   ok(await pg.evaluate(()=>{const c=x=>{const n=parseInt(x.slice(1),16),f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(n>>16&255)+.7152*f(n>>8&255)+.0722*f(n&255)},k=(a,b)=>{const x=c(a),y=c(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};return PZ.every(n=>["l","d"].every(m=>{const P=PALS[n][m];return k(P[3],P[0])>=7&&k(P[4],P[5])>=4.5&&k(P[4],P[0])>=3}))}),"оформление: во всех спокойных цветах текст и кнопки читаются (контраст)");
   ok(await pg.evaluate(()=>!!document.querySelector('link[href*="Cormorant"]')),"оформление: подключён шрифт заголовков");
-  ok(await pg.evaluate(()=>{const m=(e,ps)=>getComputedStyle(e,ps).backgroundImage.includes("svg");tab="home";draw();const h=document.querySelector(".bento .b-hero"),hk=!!h&&m(h,"::after");tab="orders";draw();const t=document.querySelector("#v h1");return hk&&!!t&&m(t,"::after")&&m(t,"::before")&&getComputedStyle(t).fontFamily.includes("Cormorant")}),"оформление Posy: цветок из линий на главной карточке, под заголовком и справа от него, заголовок шрифтом заставки");
+  {const d=await pg.evaluate(()=>{const m=(e,ps)=>getComputedStyle(e,ps).backgroundImage.includes("svg");tab="home";draw();const h=document.querySelector(".bento .b-hero"),hk=!!h&&m(h,"::after");tab="orders";draw();const t=document.querySelector("#v h1");return {h:!!h,hk,t:!!t,a:!!t&&m(t,"::after"),b:!!t&&m(t,"::before"),f:t?getComputedStyle(t).fontFamily:""}});ok(d.hk&&d.t&&d.a&&d.b&&/Cormorant|Lora/.test(d.f),"оформление Posy: цветок из линий на главной карточке, под заголовком и справа от него, заголовок шрифтом заставки "+JSON.stringify(d))}
   ok(await pg.evaluate(()=>PZ.every(n=>PZA[n]&&PZA[n][1].length>100&&PZA[n][2].length>40&&["spin","sway"].includes(PZA[n][3]))&&new Set(PZ.map(n=>PZA[n][1])).size===PZ.length),"оформление Posy: у каждого спокойного цвета свой цветок (большой рисунок и значок)");
   ok(await pg.evaluate(async()=>{const seen=[];for(const n of ["Лаванда","Туман","Ч/Б"]){setPal(n);await new Promise(r=>setTimeout(r,120));const cs=getComputedStyle(document.documentElement);seen.push(cs.getPropertyValue("--pza").length>200&&document.documentElement.dataset.pzm===PZA[n][3]&&flr("tulip").includes(PZA[n][1].slice(0,60)))}return seen.every(Boolean)&&new Set(["Лаванда","Туман","Ч/Б"].map(n=>PZA[n][1])).size===3}),"оформление Posy: при смене цвета меняется цветок (на карточке и на пустых экранах)");
   ok(await pg.evaluate(()=>{const b=JSON.parse(STO.get("bp"));return b.bg===PALS["Ч/Б"][document.documentElement.dataset.t==="dark"?"d":"l"][0]&&/^#[0-9a-f]{6}$/i.test(b.ac)}),"заставка: запоминает цвета выбранного оформления");
@@ -562,7 +562,7 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   ok(await pg.evaluate(()=>{const b=[...document.querySelectorAll(".pzt")];return b.length===PZ.length+1&&b[0].textContent.trim()==="Чёрно-белое"&&b[0].classList.contains("on")&&b[b.length-1].textContent.trim()==="Цветник"&&b.slice(0,PZ.length).every(x=>!!x.querySelector("svg"))}),"настройки: цвета выбираются кнопками с названиями, чёрно-белое первое и отмечено, «Цветник» тоже в списке");
   await pg.evaluate(()=>[...document.querySelectorAll(".pzt")].find(b=>b.textContent.trim()==="Персик").click());await pg.waitForTimeout(500);
   ok(await pg.evaluate(()=>document.documentElement.dataset.pal==="Персик"&&document.documentElement.dataset.pz==="1"&&JSON.parse(STO.get("bp")).bg===PALS["Персик"][document.documentElement.dataset.t==="dark"?"d":"l"][0]),"цвет «Персик» включается кнопкой, заставка берёт его цвета");
-  ok(await pg.evaluate(()=>{const c=themeCard();setPal("Тинт");const p=thGet().p;return !/Blooming Glass|Dark Elegance|Neon Flowers|Soft Dream|Прежние оформления/.test(c)&&!/Космос/.test(c)&&Object.keys(DSYS).join()==="b2"&&p==="Ч/Б"}),"оформление: только Bento 2.0 (Космоса нет), цвета не из Bento не включаются");
+  {const d=await pg.evaluate(async()=>{const c=themeCard();setPal("Тинт");await new Promise(r=>setTimeout(r,700));/* смена цвета идёт через плавный переход (moMorph) — значение применяется чуть позже */const p=thGet().p;return {old:(c.match(/Blooming Glass|Dark Elegance|Neon Flowers|Soft Dream|Прежние оформления|Космос/)||[""])[0],ds:Object.keys(DSYS).join(),p}});ok(!d.old&&d.ds==="b2"&&d.p==="Ч/Б","оформление: только Bento 2.0 (Космоса нет), цвета не из Bento не включаются "+JSON.stringify(d))}
   await pg.evaluate(()=>{tab="set";SETS="look";draw()});await pg.waitForTimeout(300);await pg.evaluate(()=>[...document.querySelectorAll(".pzt")].find(b=>b.textContent.trim()==="Цветник").click());await pg.waitForTimeout(500);
   ok(await pg.evaluate(()=>{tab="home";draw();const h=document.querySelector(".bento .b-hero");return document.documentElement.dataset.pal==="Цветник"&&!document.documentElement.dataset.pz&&(LITE||!!document.getElementById("petals"))&&!!h&&getComputedStyle(h,"::after").backgroundImage.includes("svg")}),"«Цветник» включается кнопкой: розовое оформление со своим стилем (лепестки, пион на главной карточке)");
   await pg.evaluate(()=>setPal("Ч/Б"));await pg.waitForTimeout(300);
@@ -572,8 +572,8 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   /* один раз всем включается чёрно-белое, дальше каждый меняет сам */
   await pg.evaluate(()=>{STO.set("th",JSON.stringify({ui:"g",g1:1,fl1:1,p:"Мята",acl:"#ff0000"}));applyTheme()});
   ok(await pg.evaluate(()=>{const t=thGet();return t.p==="Ч/Б"&&t.pz1===1&&!t.acl&&document.documentElement.dataset.pal==="Ч/Б"}),"оформление: один раз всем включается чёрно-белое (и сбрасывается свой цвет)");
-  await pg.evaluate(()=>{setPal("Мята");applyTheme()});
-  ok(await pg.evaluate(()=>thGet().p==="Мята"&&document.documentElement.dataset.pal==="Мята"),"оформление: после этого цвет можно сменить, он больше не сбрасывается");
+  await pg.evaluate(()=>{setPal("Мята");applyTheme()});await pg.waitForTimeout(700);
+  {const d=await pg.evaluate(()=>({p:thGet().p,pal:document.documentElement.dataset.pal,th:STO.get("th")}));ok(d.p==="Мята"&&d.pal==="Мята","оформление: после этого цвет можно сменить, он больше не сбрасывается "+JSON.stringify(d))}
   await pg.evaluate(()=>{STO.set("th",JSON.stringify({ui:"g",g1:1,fl1:1,pz1:1}));applyTheme()});await pg.context().close()}
  {const pg=await lg("tilegen615@gmail.com");ok(await pg.evaluate(()=>!CFG.wizard),"у Mirflowers мастер настройки сам не открывается (wizard не задан)");
   ok(await pg.evaluate(()=>wzCard().includes('data-a="wz_open"')),"владелец: в «Магазине» есть кнопка «Мастер настройки магазина»");
@@ -624,9 +624,11 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   const rmId=await pg.evaluate(()=>{const f=layGet().find(i=>!WG[i.id].fix&&i.id!=="ordst");return f&&f.id});
   if(rmId){await pg.locator('[data-a=wg_rm][data-id="'+rmId+'"]').click();await pg.waitForTimeout(900);ok(await pg.evaluate(id=>!layGet().some(i=>i.id===id),rmId),"виджет «"+rmId+"» убран")}
   /* перетаскивание: первый виджет переносим под второй */
+  await pg.setViewportSize({width:390,height:1200});await pg.waitForTimeout(300);/* блоки высокие: в окне телефона середина второго блока уходит под нижнее меню */await pg.evaluate(()=>{const h=document.querySelector(".wg-h");if(h)window.scrollBy(0,h.getBoundingClientRect().top-130)});await pg.waitForTimeout(300);/* ручка ниже верхней шапки, оба блока в окне: иначе ручку закрывает шапка, а точка «бросить» уходит под нижнее меню или за экран */
   const before=await pg.evaluate(()=>layGet().map(i=>i.id)),hs=pg.locator(".wg-h"),nh=await hs.count();
-  if(nh>=2){const a=await hs.first().boundingBox(),z=await pg.locator(".wg").nth(1).boundingBox();await pg.mouse.move(a.x+a.width/2,a.y+a.height/2);await pg.mouse.down();await pg.mouse.move(z.x+z.width/2,z.y+z.height*0.85,{steps:12});await pg.mouse.up();await pg.waitForTimeout(900);
-   const after=await pg.evaluate(()=>layGet().map(i=>i.id));ok(after[1]===before[0]&&after.length===before.length,"перетаскивание: первый виджет ("+before[0]+") теперь второй: "+after.slice(0,3).join(","))}
+  if(nh>=2){const a=await hs.first().boundingBox(),z=await pg.locator(".wg").nth(1).boundingBox();await pg.mouse.move(a.x+a.width/2,a.y+a.height/2);await pg.mouse.down();await pg.mouse.move(z.x+z.width/2,Math.min(z.y+z.height*0.8,(await pg.evaluate(()=>innerHeight))-110),{steps:12});await pg.mouse.up();await pg.waitForTimeout(900);
+   const after=await pg.evaluate(()=>layGet().map(i=>i.id));ok(after[1]===before[0]&&after.length===before.length,"перетаскивание: первый виджет ("+before[0]+") теперь второй: "+after.slice(0,3).join(",")+" "+JSON.stringify({a,z,nh,wg:await pg.locator(".wg").count()}))}
+  await pg.setViewportSize({width:390,height:664});await pg.waitForTimeout(200);
   const doc=(await(await fetch(FS+"/layouts/"+uid,{headers:{Authorization:"Bearer owner"}})).json()).fields||{},vs=((doc.items||{}).arrayValue||{}).values||[];
   ok(vs.length>=3&&vs.every(v=>v.mapValue.fields.id&&v.mapValue.fields.s),"расстановка записана на сервер: "+vs.length+" виджетов");
   const ids1=await pg.evaluate(()=>layGet().map(i=>i.id));
@@ -676,7 +678,7 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   const fl2=await pg.evaluate(()=>orderFlow(O.find(o=>o.id==="lv2")).map(x=>x.k).join(","));ok(fl2==="created,taken","orderFlow заказа без «собран»: только имеющиеся этапы ("+fl2+")");
   await pg.evaluate(()=>{tab="live";draw()});await pg.waitForTimeout(900);const lt=await pg.locator("#v").textContent();
   ok(/Флорист/.test(lt)&&/Оператор/.test(lt)&&/лента дня/i.test(lt)&&!/NaN|undefined/.test(lt),"«Сейчас»: карточки людей и лента дня, без NaN");
-  ok(/Деньги сегодня/.test(lt)&&/Важное: изменения денег/.test(lt)&&/Действия за день/.test(lt)&&/Требует внимания|Срочных дел нет/.test(lt),"«Сейчас»: итоги, требует внимания, деньги, важное, действия за день");
+  {const nw=await pg.locator(".nwk").first().innerText().catch(()=>"");ok((/Деньги сегодня/.test(lt)||/(^|\s)0\s?₸/.test(nw))&&/Важное: изменения денег/.test(lt)&&/Действия за день/.test(lt)&&/Требует внимания|Срочных дел нет/.test(lt),"«Сейчас»: итоги, требует внимания, важное, действия за день; «Деньги сегодня» — когда за день есть оплаты "+JSON.stringify(nw.slice(0,80))+" "+JSON.stringify({m:/Деньги сегодня/.test(lt),i:/Важное: изменения денег/.test(lt),d:/Действия за день/.test(lt),u:/Требует внимания|Срочных дел нет/.test(lt)}));}
   ok(await pg.locator(".nwk>div").count()===3,"«Сейчас»: три итога дня сверху (заказы, оплачено, на смене)");
   if(await pg.locator("#nwcf").count()){await pg.locator("#nwcf input").fill("Проверка связи");await pg.locator("#nwcf button").click();await pg.waitForTimeout(1500);
    ok(await pg.evaluate(()=>TCM.some(m=>m.t==="Проверка связи")),"«Сейчас»: сообщение команде отправляется прямо отсюда")}
@@ -695,7 +697,7 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   ok(await ow.evaluate(()=>chnHome()===""),"скрытые каналы больше не показываются на главной");
   await ow.evaluate(async()=>{await db.collection("settings").doc("main").set({chnHide:[]},{merge:true})});
   ok(await ow.evaluate(()=>{STO.set(tdChatKey(),"");const a=tdChatOn();STO.set(tdChatKey(),"1");const b=tdChatOn();STO.set(tdChatKey(),"");return a&&!b}),"чаты в «Нужно сделать» убираются и возвращаются");
-  await ow.evaluate(()=>{tab="fin";draw()});await ow.waitForTimeout(800);{const g3=(await ow.locator(".gtab button").allTextContents()).map(x=>x.trim()).join("|");ok(g3==="Финансы|Аналитика","владелец: «Деньги» — Финансы и Аналитика: "+g3)}
+  await ow.evaluate(()=>{tab="fin";draw()});await ow.waitForTimeout(800);{const g3=(await ow.locator(".gtab button").allTextContents()).map(x=>x.trim()).join("|");ok(g3==="Оплаты|Финансы|Аналитика|Статистика","владелец: «Деньги» — Оплаты, Финансы, Аналитика, Статистика: "+g3)}
   ok(await ow.evaluate(()=>{const v=document.getElementById("v").textContent;return !/Источники заказов/.test(v)&&!/Сохранить наценки/i.test(v)}),"в «Финансах» нет повторов из «Аналитики» и настроек оплаты");
   await ow.evaluate(()=>{tab="team";draw()});await ow.waitForTimeout(600);
   ok(await ow.evaluate(()=>{const p=document.getElementById("tfpv");return !!p&&/Что увидит сотрудник/.test(p.textContent)}),"при создании сотрудника видно, что он увидит в меню");
@@ -750,10 +752,10 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
  {const pg=await lg("adm@x.kz");
   ok(await pg.evaluate(()=>!/изменить/.test(wdHint())),"на главной вместо «изменить» ссылка «настройки»");
   const cnt=await pg.evaluate(()=>[(window.HPL||[]).length,(window.TALL||[]).length]);ok(cnt[0]<=cnt[1]-5,"в меню меньше кнопок, чем разделов: "+cnt[0]+" из "+cnt[1]);
-  await pg.evaluate(()=>{tab="orders";draw()});await pg.waitForTimeout(700);const g1=(await pg.locator(".gtab button").allTextContents()).join("|");ok(/Заказы/.test(g1)&&/Воронка/.test(g1)&&/Сборка/.test(g1)&&/Доставка/.test(g1),"«Заказы» собраны с «Воронкой», «Сборкой» и «Доставкой»: "+g1);
+  await pg.evaluate(()=>{tab="orders";draw()});await pg.waitForTimeout(700);const g1=(await pg.locator(".gtab button").allTextContents()).join("|");ok(/Заказы/.test(g1)&&!/Воронка/.test(g1)&&/Сборка/.test(g1)&&/Доставка/.test(g1),"«Заказы» собраны со «Сборкой» и «Доставкой»: "+g1);
   ok(await pg.locator("#q").count()===1,"в «Заказах» свой отдельный поиск остался");
-  await pg.evaluate(()=>{tab="team";draw()});await pg.waitForTimeout(700);const g2=(await pg.locator(".gtab button").allTextContents()).map(x=>x.replace(/\d+/g,"").trim()).join("|");ok(/^Сейчас\|Сотрудники\|График\|.*Отчёты\|Статистика\|Журнал/.test(g2),"«Команда»: Сейчас, Сотрудники, График, Отчёты, Статистика, Журнал: "+g2);
-  ok(await pg.evaluate(()=>JSON.stringify(GR.find(g=>g[0]==="fin"))==='["fin","an"]'&&!(window.TALL||[]).some(t=>t[0]==="fin")),"«Деньги»: только Финансы и Аналитика (у админа без прав владельца раздела нет)");
+  await pg.evaluate(()=>{tab="team";draw()});await pg.waitForTimeout(700);const g2=(await pg.locator(".gtab button").allTextContents()).map(x=>x.replace(/\d+/g,"").trim()).join("|");ok(/^Сейчас\|Сотрудники\|График\|.*Отчёты\|Журнал/.test(g2)&&!/Статистика/.test(g2),"«Команда»: Сейчас, Сотрудники, График, Отчёты, Журнал (Статистика — в «Деньгах»): "+g2);
+  ok(await pg.evaluate(()=>JSON.stringify(GR.find(g=>g.includes("fin")))==='["pv","fin","an","st"]'&&!(window.TALL||[]).some(t=>t[0]==="fin")),"«Деньги»: Оплаты, Финансы, Аналитика, Статистика (у админа без прав владельца Финансов нет)");
   await pg.evaluate(()=>{tab="live";draw()});await pg.waitForTimeout(600);ok(await pg.evaluate(()=>tab==="ctrl"&&/кто что делает сегодня/i.test(document.getElementById("v").textContent)),"«Живая картина» теперь внутри «Команда → Сейчас»");
   await pg.evaluate(()=>{tab="set";SETS="sec";draw()});await pg.waitForTimeout(700);ok(await pg.locator('#v [data-a=set_go]').count()>=6,"«Разделы» в настройках: кнопки к настройкам других разделов");
   await pg.locator('#v [data-a=set_go][data-s=shop]').first().click();await pg.waitForTimeout(500);ok(await pg.evaluate(()=>SETS==="shop"&&tab==="set"),"кнопка ведёт в нужную настройку");

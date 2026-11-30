@@ -36,7 +36,7 @@ async function hoverLift(pg) {
     // 2. Отклик на курсор (анимации включены вручную)
     await go(pg, () => { tab = "home"; draw(); scrollTo(0, 0); });
     const h = await hoverLift(pg);
-    ok(h.found && h.a !== h.b && /-2px/.test(h.b), `${name}: карточка приподнимается при наведении`, h);
+    ok(h.found && h.a !== h.b && Math.abs(parseFloat(String(h.b).split(" ")[1]) + 2) < 0.1, `${name}: карточка приподнимается при наведении`, h);/* -1.99966px в середине перехода тоже считается */
     // без ручного включения при «меньше движения» — без сдвига
     await pg.evaluate(() => setMo(0)); await pg.waitForTimeout(500);
     const h2 = await hoverLift(pg);

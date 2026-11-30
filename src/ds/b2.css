@@ -27,7 +27,7 @@
 :root[data-ds=b2] .chip{border-radius:999px}
 :root[data-ds=b2] .gtab{border-radius:999px;padding:4px}
 :root[data-ds=b2] .gtab button{border-radius:999px}
-:root[data-ds=b2] h2{letter-spacing:.06em}
+:root[data-ds=b2] h2{letter-spacing:0}
 :root[data-ds=b2] nav{border-radius:26px}
 :root[data-ds=b2] nav button{border-radius:16px;text-transform:none;letter-spacing:0;font-size:11px;font-weight:700}
 :root[data-ds=b2] nav button.on{background:color-mix(in srgb,var(--ac) 14%,transparent);box-shadow:none}
