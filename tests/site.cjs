@@ -356,7 +356,7 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   /* воронка теперь рядом с заказами, а не в чатах */
   await pg.evaluate(()=>{tab="chats";chV="fun";draw()});await pg.waitForTimeout(800);
   ok(await pg.locator('.chtabs [data-a=ch_v][data-id=fun]').count()===0&&await pg.evaluate(()=>chV==="list"),"в чатах вкладки «Воронка» больше нет (старое значение переключается на «Диалоги»)");
-  {const ct=await pg.evaluate(()=>[...document.querySelectorAll(".chtabs .chip")].map(b=>b.textContent.replace(/\s*·.*$/,"").trim()).join("|"));ok(ct==="Диалоги|Статистика|Каналы|Шаблоны","вкладки чатов у владельца: "+ct)}
+  {const ct=await pg.evaluate(()=>[...document.querySelectorAll(".chtabs .chip")].map(b=>b.textContent.replace(/\s*·.*$/,"").trim()).join("|"));ok(ct==="Диалоги|Статистика|Каналы","вкладки чатов у владельца: "+ct)}
   await pg.evaluate(()=>{tab="orders";draw()});await pg.waitForTimeout(700);
   {const g=(await pg.locator(".gtab button").allTextContents()).map(x=>x.replace(/\d+/g,"").trim());ok(g[0]==="Заказы"&&g.includes("Сборка")&&!g.includes("Воронка"),"«Заказы»: вкладки Заказы, Сборка… (Воронка теперь в «Клиентах») "+g.join("|"))}
   await pg.evaluate(()=>{tab="deals";draw()});await pg.waitForTimeout(700);
@@ -934,6 +934,13 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   await pg.locator('#toast [data-a=det]').click();await pg.waitForTimeout(900);
   ok(await pg.evaluate(()=>!!document.querySelector('#m [data-det="fz1"]')),"«Открыть» в плашке открывает заказ");
   ok(await pg.evaluate(()=>{const d=document.querySelector("#m details.dact");return !!d&&!d.open&&!!d.querySelector("[data-a=o_print]")&&!!document.querySelector("#m .dmain, #m .stp")}),"в карточке заказа: главное сверху, остальные действия свёрнуты в «Ещё действия»");
+  await pg.context().close()}
+ /* 10. Клиенты: вкладки раздела в чатах, «ждёт N мин», счётчик «Ждут ответа» */
+ {await put("chats","wa_77770001234",{ch:"wa",name:"Сауле тест",phone:"+77770001234",last:"Можно пионы к 16:00?",lastDir:"in",lastTs:Date.now()-15*6e4,unread:2,st:"open",loc:"main"});
+  const pg=await lg("tilegen615@gmail.com");await pg.evaluate(()=>{tab="chats";chF="all";draw()});await pg.waitForTimeout(1200);
+  const g=(await pg.locator(".gtab button").allTextContents()).map(x=>x.replace(/\d+/g,"").trim());ok(g.includes("Чаты")&&g.includes("Воронка")&&g.includes("База клиентов")&&g.includes("Шаблоны"),"«Клиенты»: вкладки Чаты, Воронка, База клиентов, Шаблоны: "+g.join("|"));
+  const row=await pg.locator('.chi[data-id="wa_77770001234"]').innerText().catch(()=>"");ok(/ждёт 1[4-6] мин/.test(row),"в списке чатов видно, сколько клиент ждёт ответа: "+row.replace(/\n/g," | ").slice(0,90));
+  ok(/Ждут ответа · \d+/.test(await pg.locator(".chfl").innerText()),"у фильтра «Ждут ответа» есть число");
   await pg.context().close()}
  /* 7. демо */
  {const ctx=await br.newContext({...devices["iPhone 13"]}),pg=await ctx.newPage();pg.on("pageerror",x=>errs.push("demo: "+x.message));await pg.goto("http://127.0.0.1:5078/vitrina.html?demo=1");await pg.waitForTimeout(1500);ok(await pg.locator("#main .it").count()===6,"демо: 6 карточек");await pg.screenshot({path:OUT+"/v-demo.png",fullPage:true});
