@@ -219,3 +219,34 @@ html.mo-vt::view-transition-new(root){animation:mo-vt-new .42s cubic-bezier(.16,
 :root[data-ds=b2]:not([data-v5]) #v b[data-mc]{font-variant-numeric:tabular-nums}
 :root.lite[data-ds=b2]:not([data-v5]) #v .rv,:root.noanim[data-ds=b2]:not([data-v5]) #v .rv{opacity:1;translate:none}
 @media(prefers-reduced-motion:reduce){:root:not(.mvon)[data-ds=b2]:not([data-v5]) #v .rv{opacity:1;translate:none}:root:not(.mvon)[data-ds=b2]:not([data-v5]) #v :is(.card,.tile,.li,.wgt,.kpi)[data-a]:active{scale:none}}
+
+/* ===== Матовое стекло (утверждено 06.12): карточки и меню — стекло, за ними размытые пятна цвета палитры,
+   крупный знак палитры и узор из точек. Лёгкий режим и «меньше движения» — без размытия и движения. ===== */
+:root[data-ds=b2]{--gk:56%;--gbg:color-mix(in srgb,var(--ink) 10%,transparent);--gh:rgba(255,255,255,.66)}
+:root[data-ds=b2][data-t=dark]{--gk:40%;--gbg:rgba(255,255,255,.12);--gh:rgba(255,255,255,.07)}
+#b2g{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#b2g b{position:absolute;border-radius:50%;filter:blur(64px);will-change:transform}
+#b2g b:nth-child(1){width:70vmax;height:70vmax;left:-28vmax;top:-22vmax;background:color-mix(in srgb,var(--ac) 46%,transparent);animation:b2gf 19s ease-in-out infinite}
+#b2g b:nth-child(2){width:60vmax;height:60vmax;right:-26vmax;top:28vh;background:color-mix(in srgb,var(--ac) 32%,transparent);animation:b2gf 23s ease-in-out infinite reverse}
+#b2g b:nth-child(3){width:54vmax;height:54vmax;left:10vw;bottom:-30vmax;background:color-mix(in srgb,var(--ac) 26%,transparent);animation:b2gf 27s ease-in-out infinite}
+#b2g u{position:absolute;right:-18vmin;top:34vh;width:86vmin;height:86vmin;background:var(--pza,none) center/contain no-repeat;opacity:.2;animation:b2spin 170s linear infinite}
+:root[data-pzm=sway] #b2g u{animation:b2sway 9s ease-in-out infinite;transform-origin:50% 92%}
+#b2g s{position:absolute;inset:0;background-image:radial-gradient(circle,color-mix(in srgb,var(--ink) 24%,transparent) 1.1px,transparent 1.6px);background-size:22px 22px;-webkit-mask-image:radial-gradient(80% 50% at 85% 10%,#000 0%,transparent 75%);mask-image:radial-gradient(80% 50% at 85% 10%,#000 0%,transparent 75%);opacity:.7}
+@keyframes b2gf{50%{transform:translate(6vmax,7vmax) scale(1.07)}}
+@media(min-width:900px){#b2g u{right:2vw;top:22vh;width:62vmin;height:62vmin}}
+:root[data-ds=b2]:not([data-v5]):not(.lite) #b2h{background:none}
+:root[data-ds=b2]:not([data-v5]):not(.lite) #b2h i{display:none}
+:root[data-ds=b2]:not([data-v5]):not(.lite) body{background:var(--bg)}
+:root[data-ds=b2]:not([data-v5]):not(.lite) :is(.card,.tile,.kpi){background:color-mix(in srgb,var(--card) var(--gk),transparent);-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);border:1px solid var(--gbg)!important;box-shadow:0 16px 36px -22px color-mix(in srgb,#000 38%,transparent),inset 0 1px 0 var(--gh)!important}
+:root[data-ds=b2]:not([data-v5]):not(.lite) :is(.card,.tile,.kpi) :is(.card,.tile,.kpi){-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 1px 0 var(--gh)!important}
+:root[data-ds=b2]:not([data-v5]):not(.lite) details.adv>.card,:root[data-ds=b2]:not([data-v5]):not(.lite) details.adv>form.card{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;border:0!important;box-shadow:none!important}
+:root[data-ds=b2]:not([data-v5]):not(.lite) nav,:root[data-ds=b2]:not([data-v5]):not(.lite) #tb{background:color-mix(in srgb,var(--card) var(--gk),transparent);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);border-color:var(--gbg)}
+:root[data-ds=b2]:not([data-v5]):not(.lite) nav{box-shadow:0 18px 40px -20px color-mix(in srgb,#000 45%,transparent),inset 0 1px 0 var(--gh)}
+@media(hover:hover){:root[data-ds=b2]:not([data-v5]):not(.lite) #v :is(.tile,.kpi,.oc){transition:transform .35s var(--b2s),box-shadow .35s ease-out}:root[data-ds=b2]:not([data-v5]):not(.lite) #v :is(.tile,.kpi,.oc):hover{transform:translateY(-2px)}}
+/* вход в раздел: блоки выплывают из размытия по очереди */
+@keyframes b2gin{from{opacity:0;transform:translateY(14px) scale(.985);filter:blur(7px)}}
+:root.dsin[data-ds=b2]:not([data-v5]):not(.lite) #v>:is(.card,h1,h2,.chips,.nwk,.dn,.sksum,.skact):nth-child(-n+12){animation:b2gin .62s cubic-bezier(.2,.8,.2,1) both}
+:root.dsin[data-ds=b2]:not([data-v5]):not(.lite) #v>:nth-child(2){animation-delay:40ms}:root.dsin[data-ds=b2]:not([data-v5]):not(.lite) #v>:nth-child(3){animation-delay:80ms}:root.dsin[data-ds=b2]:not([data-v5]):not(.lite) #v>:nth-child(4){animation-delay:120ms}:root.dsin[data-ds=b2]:not([data-v5]):not(.lite) #v>:nth-child(5){animation-delay:160ms}:root.dsin[data-ds=b2]:not([data-v5]):not(.lite) #v>:nth-child(6){animation-delay:200ms}:root.dsin[data-ds=b2]:not([data-v5]):not(.lite) #v>:nth-child(n+7){animation-delay:240ms}
+html.lite #b2g,:root[data-v5] #b2g{display:none}
+:root.noanim #b2g *{animation:none!important}
+@media(prefers-reduced-motion:reduce){:root:not(.mvon) #b2g *{animation:none!important}:root.dsin[data-ds=b2] #v>*{animation:none!important;filter:none!important}}
