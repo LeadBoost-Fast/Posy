@@ -1480,6 +1480,53 @@ html.lite .sfr,html.lite .sft .tile{animation:none!important}
 .str.sel{background:color-mix(in srgb,var(--ac) 10%,transparent);border-radius:12px}
 @keyframes b2grow{from{transform:scaleX(0)}}
 @media (prefers-reduced-motion:reduce){.str,.str-b i,.skact .skchip{animation:none!important}}
+/* Склад компактно: шапка в 3 строки, меню «⋯», «Списать» с выбором, «Все точки» по точкам */
+.skt{display:flex;align-items:center;gap:8px;margin:-4px 0 10px}
+.skt .sksum{flex:1;min-width:0;margin:0 2px}
+.sklnk{border:0;background:none;padding:0;color:inherit;font:inherit;text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}
+.sktb{display:flex;gap:6px;flex:none}
+.skib,.sksort{position:relative;flex:none;width:44px;height:44px;display:inline-grid;place-items:center;padding:0;border-radius:50%;border:1px solid var(--gb,var(--line));background:var(--gl,var(--card));color:var(--ink);cursor:pointer}
+.skib svg,.sksort svg{width:20px;height:20px;pointer-events:none}
+.skib.on{background:var(--ac);border-color:transparent;color:var(--on)}
+#v .skact{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}
+#v .skact .btn{width:100%;min-height:48px;margin:0}
+.skst{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -2px 6px;padding:2px}
+.skst::-webkit-scrollbar{display:none}
+.skst>button{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;margin:0;padding:0 13px;border-radius:999px;border:1px solid var(--gb,rgba(0,0,0,.1));background:var(--gl,var(--card));color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
+.skst>button b{font-weight:800}
+.skst>button i{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.skst>.sklow{border-color:color-mix(in srgb,#e0a030 35%,var(--card));background:color-mix(in srgb,#e0a030 12%,var(--card));color:color-mix(in srgb,#b07a1a 55%,var(--ink))}
+.skst>.at{border-color:color-mix(in srgb,#d14b4b 30%,var(--card));background:color-mix(in srgb,#d14b4b 7%,var(--card));color:color-mix(in srgb,#c0392b 70%,var(--ink))}
+.skst>.rq.on{background:var(--ac);border-color:transparent;color:var(--on)}
+.skallp{font-size:12px;margin:2px 2px 8px}
+.skback{display:flex;align-items:center;gap:10px;margin:-2px 0 12px}
+.skback b{flex:1;font-size:17px}
+.skcr{display:flex;align-items:center;gap:6px}
+.skcr>.skc2,.skcr>.ftypes{flex:1;min-width:0}
+.skcr>.skc2{margin:4px -2px 2px}
+.sksort{margin:0 0 6px}
+.sksort select{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;padding:0;border:0;opacity:0;cursor:pointer}
+.str-lp{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.str-lp i{display:inline-flex;align-items:baseline;gap:5px;font-style:normal;font-size:12px;line-height:1.4;padding:1px 8px;border-radius:999px;background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--mut)}
+.str-lp b{color:var(--ink);font-weight:700}
+.str-lp i.z{opacity:.55}
+.skmn{display:flex;flex-direction:column;margin:0 0 6px}
+.skmi{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 4px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.skmi:last-child{border-bottom:0}
+.skmic{width:38px;height:38px;flex:none;display:grid;place-items:center;border-radius:12px;background:color-mix(in srgb,var(--ac) 14%,transparent)}
+.skmic .ei{width:20px;height:20px;margin:0}
+.skmt{display:flex;flex-direction:column;min-width:0}
+.skmt small{color:var(--mut);font-size:12px}
+.skmi.on b{color:var(--ac)}
+#wos{margin:0 0 6px}
+.wol{max-height:56vh;overflow:auto;margin:0 0 6px}
+.wor{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:52px;padding:8px 4px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.wor[hidden]{display:none}
+.wor small{display:block;color:var(--mut);font-size:12px}
+.wor b{flex:none}
+.skpl{display:flex;flex-direction:column;gap:8px;margin:0 0 6px}
+.skpi{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:54px;padding:0 16px;border-radius:14px;border:1px solid var(--line);background:var(--gl,var(--card));color:var(--ink);font:inherit;cursor:pointer}
+.fvtr{width:100%;margin-top:8px}
 html.lite .str,html.lite .str-b i{animation:none!important}
 
 /* формы заказа и продажи в магазине: разделы, один выбор оплаты, витрина карточками */
