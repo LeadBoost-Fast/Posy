@@ -143,7 +143,7 @@ async function newOrder(pg) {
     if (await im.count()) { await im.scrollIntoViewIfNeeded(); await im.click(); await pg.waitForTimeout(600);
       const hit = await pg.evaluate(() => ["lbx", "lbd"].every(id => { const b = document.getElementById(id); if (!b) return false; const q = b.getBoundingClientRect(), e = document.elementFromPoint(q.x + q.width / 2, q.y + q.height / 2); return e === b || b.contains(e); }));
       ok(hit, "Р5.1 фото в чате: кнопки просмотра видны и нажимаются поверх панели ввода");
-      await pg.keyboard.press("Escape"); await pg.waitForTimeout(500); ok(!(await pg.locator("#lb").count()), "Р5.3 просмотр фото закрывается (Escape)");
+      await pg.keyboard.press("Escape"); /* закрытие идёт с анимацией: ждём до 2 с */ await pg.waitForSelector("#lb", { state: "detached", timeout: 2000 }).catch(() => {}); ok(!(await pg.locator("#lb").count()), "Р5.3 просмотр фото закрывается (Escape)");
     } else ok(false, "Р5.1 в тестовом чате нет фото");
     const by = await pg.evaluate(() => [...document.querySelectorAll(".chby")].map(x => x.textContent));
     ok(by.some(t => /Оператор/.test(t)), "Р5.4 сообщение сотрудника подписано: имя и роль", by.join(" | "));
