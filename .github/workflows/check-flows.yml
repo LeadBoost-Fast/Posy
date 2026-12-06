@@ -91,3 +91,10 @@ jobs:
           set -o pipefail
           npx --prefix tests firebase emulators:exec --only firestore,auth,storage,functions --project mirflowersbase "node tests/site.cjs" | tee site.log
           ! grep -q -E "^(FAIL |CRASH)" site.log
+      - name: Снимки экранов сайта
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-shots
+          path: tests/out/*.png
+          if-no-files-found: ignore
