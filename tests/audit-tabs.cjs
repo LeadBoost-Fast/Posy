@@ -1,17 +1,22 @@
-// Разбор: какие элементы шире экрана телефона (ветка разбора, не в main).
+// Снимки «как сейчас» для предложений (ветка разбора, не в main). Ширина снимка = ширина страницы.
 const { chromium, serve, login } = require("./audit-lib.cjs");
+const shot = async (pg, name, H) => {
+  const w = await pg.evaluate(() => innerWidth), h = await pg.evaluate(H => Math.min(H || 1700, document.documentElement.scrollHeight), H);
+  const b = (await pg.screenshot({ type: "jpeg", quality: 62, clip: { x: 0, y: 0, width: w, height: h }, fullPage: true })).toString("base64");
+  for (let i = 0; i < b.length; i += 6000) console.log(`AUDITSHEET ${name} ${i / 6000} ${b.slice(i, i + 6000)}`);
+};
+const go = (pg, f) => pg.evaluate(async f => { modal(""); eval(f); draw(); scrollTo(0, 0); await new Promise(r => setTimeout(r, 1300)); }, f);
 (async () => {
   serve(); const br = await chromium.launch();
-  for (const role of ["owner", "florist"]) {
-    const { ctx, pg } = await login(br, role, { size: "phone" });
-    for (const t of ["home", "orders", "stock", "set", "chats", "pv", "more", "team"]) {
-      const r = await pg.evaluate(async t => { try { modal(""); tab = t; draw(); scrollTo(0, 0); await new Promise(r => setTimeout(r, 900)); } catch (e) { return "err " + e.message; }
-        const de = document.documentElement, vw = innerWidth, out = [];
-        document.querySelectorAll("body *").forEach(e => { const b = e.getBoundingClientRect(); if (b.width && b.right > vw + 1) { let p = e.parentElement, inScroll = false; while (p && p !== document.body) { const cs = getComputedStyle(p); if (/(auto|scroll|hidden|clip)/.test(cs.overflowX)) { inScroll = true; break } p = p.parentElement } if (!inScroll) out.push((e.id ? "#" + e.id : e.tagName.toLowerCase()) + "." + [...e.classList].slice(0, 3).join(".") + " r=" + Math.round(b.right) + " w=" + Math.round(b.width)) } });
-        return { tab, vw, cw: de.clientWidth, sw: de.scrollWidth, bw: document.body.scrollWidth, n: out.length, top: out.slice(0, 12) } }, t);
-      console.log("WIDTH", role, t, JSON.stringify(r));
-    }
-    await ctx.close();
-  }
+  { const { ctx, pg } = await login(br, "owner", { size: "phone" });
+    await go(pg, 'LOC="";tab="stock";sv="i"'); await shot(pg, "stock-all");
+    await go(pg, 'LOC="p10";tab="stock";sv="i"'); await shot(pg, "stock-one");
+    await go(pg, 'LOC="";tab="show"'); await shot(pg, "show");
+    await go(pg, 'tab="bq"'); await shot(pg, "bq");
+    await go(pg, 'tab="chats"'); await shot(pg, "chats");
+    await go(pg, 'tab="orders"'); await pg.evaluate(async () => { const o = (O || []).find(x => +x.st < 4) || O[0]; detail(o.id); await new Promise(r => setTimeout(r, 1000)); }); await shot(pg, "detail", 1300);
+    await go(pg, 'LOC="";tab="home"'); await shot(pg, "home");
+    await ctx.close(); }
+  for (const role of ["florist", "courier"]) { const { ctx, pg } = await login(br, role, { size: "phone" }); await go(pg, 'tab="home"'); await shot(pg, role + "-home"); await ctx.close(); }
   await br.close(); process.exit(0);
 })().catch(e => { console.error("CRASH", e.message); process.exit(1); });
