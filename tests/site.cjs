@@ -965,7 +965,7 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
  {await put("inventory","lowx",{name:"Эвкалипт тест",cat:"Зелень",unit:"ветка",qty:1,min:10,sell:500,buy:200});
   const pg=await lg("tilegen615@gmail.com");await pg.evaluate(()=>{tab="stock";sv="i";draw()});await pg.waitForTimeout(1200);
   ok(await pg.locator('#v .skact [data-a=s_sup]').count()===1,"«Склад»: сверху кнопка «＋ Поставка»");
-  const lw=await pg.locator('#v .sklow').innerText().catch(()=>"");ok(/\d+ мало/.test(lw),"«Склад»: в полосе под «Поставкой» — «N мало»: "+lw.replace(/\n/g," "));
+  const lw=await pg.locator('#v .sklow').innerText().catch(()=>"");ok(/\d+\s+мало/.test(lw),"«Склад»: в полосе под «Поставкой» — «N мало»: "+lw.replace(/\n/g," "));
   await pg.locator('#v .skact [data-a=s_sup]').click();await pg.waitForTimeout(800);ok(await pg.evaluate(()=>!!document.querySelector("#m")&&document.querySelector("#m").innerText.length>20),"«＋ Поставка» открывает окно поставки");
   await pg.evaluate(()=>modal(""));await pg.locator('#v .sklow').click();await pg.waitForTimeout(800);ok(/Заканчивается/.test(await pg.evaluate(()=>document.querySelector("#m").innerText)),"«Заканчиваются» открывает список");
   await pg.evaluate(()=>{modal("");tab="stock";sv="i";draw()});await pg.waitForTimeout(900);
@@ -1026,7 +1026,7 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
  /* 15. Склад компактно: шапка в 3 строки, «⋯», «Списать» с выбором, «Все точки» по точкам */
  {const pg=await lg("tilegen615@gmail.com");await pg.waitForTimeout(900);
   await pg.evaluate(async()=>{await db.collection("locations").doc("p3").set({name:"Точка 3 тест",active:true,createdAt:Date.now()},{merge:true})});await pg.waitForTimeout(1500);
-  await pg.evaluate(()=>{LOC="main";modal("");tab="stock";sv="i";SKQS=0;SKQ="";SKCAT="";draw()});await pg.waitForTimeout(900);
+  await pg.evaluate(()=>{locSave("main");modal("");tab="stock";sv="i";SKQS=0;SKQ="";SKCAT="";draw()});await pg.waitForTimeout(900);
   const h=await pg.evaluate(()=>({srch:!!document.querySelector("#v #skq"),fsort:document.querySelectorAll("#v .fsort").length,tabs:document.querySelectorAll("#v [data-a=s_sv]").length,act:[...document.querySelectorAll("#v .skact button")].map(b=>b.textContent.trim()),sort:!!document.querySelector("#v #sksort")}));
   ok(!h.srch&&h.fsort===0&&h.tabs===0&&h.act.join("|")==="＋ Поставка|Списать"&&h.sort,"склад: шапка компактная — «＋ Поставка | Списать», поиск по значку, сортировка значком, разделы склада в «⋯» "+JSON.stringify(h));
   await pg.screenshot({path:OUT+"/stock-one.png"});
@@ -1040,7 +1040,7 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   await pg.locator('#v .skact [data-a=sk_wo]').click();await pg.waitForTimeout(500);await pg.locator("#wos").fill("Эвкалипт тест");await pg.waitForTimeout(200);
   const wv=await pg.evaluate(()=>[...document.querySelectorAll("#wol .wor")].filter(b=>!b.hidden).map(b=>b.dataset.wo));ok(wv.includes("lowx")&&wv.length<=3,"«Списать»: поиск позиции в списке "+JSON.stringify(wv));
   await pg.locator('#wol .wor[data-wo="lowx"]').click();await pg.waitForTimeout(500);ok(await pg.evaluate(()=>!!document.getElementById("mf")&&/Списание/.test(document.querySelector("#m").innerText)),"выбор позиции открывает списание");
-  await pg.evaluate(()=>{modal("");LOC="";SKQS=0;SKQ="";SKCAT="";draw()});await pg.waitForTimeout(900);
+  await pg.evaluate(()=>{modal("");locSave("");SKQS=0;SKQ="";SKCAT="";draw()});await pg.waitForTimeout(900);
   const lp=await pg.evaluate(()=>{const r=document.querySelector('#v .str[data-sko="lowx"]');return r?[...r.querySelectorAll(".str-lp i")].map(x=>x.textContent):null});
   ok(lp&&lp.some(t=>/Точка 3 тест\s*7/.test(t)),"«Все точки»: под позицией видно, сколько на каждой точке "+JSON.stringify(lp));
   await pg.screenshot({path:OUT+"/stock-all.png"});
@@ -1050,7 +1050,7 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   await pg.locator('#fvl .fvr[data-l="p3"] input').fill("3");await pg.waitForTimeout(300);await pg.screenshot({path:OUT+"/stock-all-sheet.png"});await pg.locator("#fsave").click();await pg.waitForTimeout(2200);
   const iv=(await(await fetch(FS+"/inventory/lowx",{headers:{Authorization:"Bearer owner"}})).json()).fields||{},qs=((iv.qs||{}).mapValue||{}).fields||{},p3=+((qs.p3||{}).integerValue||(qs.p3||{}).doubleValue||0);
   ok(p3===10,"приход в «Все точки» ушёл на точку из окна позиции: 7 + 3 = "+p3);
-  await pg.evaluate(async()=>{await db.collection("locations").doc("p3").update({active:false})});
+  await pg.evaluate(async()=>{locSave("main");await db.collection("locations").doc("p3").update({active:false})});
   await pg.evaluate(()=>modal(""));await pg.context().close()}
  /* 7. демо */
  {const ctx=await br.newContext({...devices["iPhone 13"]}),pg=await ctx.newPage();pg.on("pageerror",x=>errs.push("demo: "+x.message));await pg.goto("http://127.0.0.1:5078/vitrina.html?demo=1");await pg.waitForTimeout(1500);ok(await pg.locator("#main .it").count()===6,"демо: 6 карточек");await pg.screenshot({path:OUT+"/v-demo.png",fullPage:true});
