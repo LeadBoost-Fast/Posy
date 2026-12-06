@@ -1029,12 +1029,12 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   await pg.evaluate(()=>{locSave("main");modal("");tab="stock";sv="i";SKQS=0;SKQ="";SKCAT="";draw()});await pg.waitForTimeout(900);
   const h=await pg.evaluate(()=>({srch:!!document.querySelector("#v #skq"),fsort:document.querySelectorAll("#v .fsort").length,tabs:document.querySelectorAll("#v [data-a=s_sv]").length,act:[...document.querySelectorAll("#v .skact button")].map(b=>b.textContent.trim()),sort:!!document.querySelector("#v #sksort")}));
   ok(!h.srch&&h.fsort===0&&h.tabs===0&&h.act.join("|")==="＋ Поставка|Списать"&&h.sort,"склад: шапка компактная — «＋ Поставка | Списать», поиск по значку, сортировка значком, разделы склада в «⋯» "+JSON.stringify(h));
-  await pg.screenshot({path:OUT+"/stock-one.png"});
+  await pg.screenshot({path:OUT+"/stock-one.jpg",type:"jpeg",quality:45});
   await pg.locator('#v [data-a=sk_qs]').click();await pg.waitForTimeout(400);ok(await pg.locator("#v #skq").count()===1,"значок поиска открывает строку поиска");
   await pg.selectOption("#sksort","az");await pg.waitForTimeout(400);ok(await pg.evaluate(()=>SKS==="az"),"сортировка значком: «А–Я»");await pg.selectOption("#sksort","low");await pg.waitForTimeout(300);
   await pg.locator('#v [data-a=sk_more]').first().click();await pg.waitForTimeout(400);
   const mi=await pg.evaluate(()=>[...document.querySelectorAll("#m [data-a=sk_go]")].map(b=>b.dataset.id).join("|"));ok(/z\|v\|k\|sel/.test(mi)&&/setup/.test(mi)&&/trash/.test(mi),"меню «⋯»: Закупка, Инвентаризация, Контроль, Выбрать несколько, Разделы, Удалённые: "+mi);
-  await pg.screenshot({path:OUT+"/stock-menu.png"});
+  await pg.screenshot({path:OUT+"/stock-menu.jpg",type:"jpeg",quality:45});
   await pg.locator('#m [data-a=sk_go][data-id=z]').click();await pg.waitForTimeout(700);ok(await pg.evaluate(()=>sv==="z"&&!!document.querySelector("#v .skback [data-a=s_sv][data-id=i]")),"«Закупка» из меню; сверху «‹» назад к товарам");
   await pg.locator('#v .skback [data-a=s_sv]').click();await pg.waitForTimeout(600);
   await pg.locator('#v .skact [data-a=sk_wo]').click();await pg.waitForTimeout(500);await pg.locator("#wos").fill("Эвкалипт тест");await pg.waitForTimeout(200);
@@ -1043,11 +1043,11 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   await pg.evaluate(()=>{modal("");locSave("");SKQS=0;SKQ="";SKCAT="";draw()});await pg.waitForTimeout(900);
   const lp=await pg.evaluate(()=>{const r=document.querySelector('#v .str[data-sko="lowx"]');return r?[...r.querySelectorAll(".str-lp i")].map(x=>x.textContent):null});
   ok(lp&&lp.some(t=>/Точка 3 тест\s*7/.test(t)),"«Все точки»: под позицией видно, сколько на каждой точке "+JSON.stringify(lp));
-  await pg.screenshot({path:OUT+"/stock-all.png"});
+  await pg.screenshot({path:OUT+"/stock-all.jpg",type:"jpeg",quality:45});
   await pg.locator('#v .str[data-sko="lowx"]').click();await pg.waitForTimeout(700);
   const sh=await pg.evaluate(()=>({rows:[...document.querySelectorAll("#fvl .fvr")].map(r=>r.dataset.l),tr:!!document.querySelector("#m .fvtr")}));
   ok(sh.rows.includes("main")&&sh.rows.includes("p3")&&sh.tr,"«Все точки»: в окне позиции строка на каждую точку и «Передать между точками» "+JSON.stringify(sh));
-  await pg.locator('#fvl .fvr[data-l="p3"] input').fill("3");await pg.waitForTimeout(300);await pg.screenshot({path:OUT+"/stock-all-sheet.png"});await pg.locator("#fsave").click();await pg.waitForTimeout(2200);
+  await pg.locator('#fvl .fvr[data-l="p3"] input').fill("3");await pg.waitForTimeout(300);await pg.screenshot({path:OUT+"/stock-all-sheet.jpg",type:"jpeg",quality:45});await pg.locator("#fsave").click();await pg.waitForTimeout(2200);
   const iv=(await(await fetch(FS+"/inventory/lowx",{headers:{Authorization:"Bearer owner"}})).json()).fields||{},qs=((iv.qs||{}).mapValue||{}).fields||{},p3=+((qs.p3||{}).integerValue||(qs.p3||{}).doubleValue||0);
   ok(p3===10,"приход в «Все точки» ушёл на точку из окна позиции: 7 + 3 = "+p3);
   await pg.evaluate(async()=>{locSave("main");await db.collection("locations").doc("p3").update({active:false})});

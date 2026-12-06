@@ -94,11 +94,11 @@ jobs:
       - name: Снимки склада в журнал (временно)
         if: always()
         run: |
-          for f in tests/out/stock*.png; do [ -f "$f" ] || continue; convert "$f" -resize 60% -quality 55 /tmp/x.jpg; echo "IMGBEGIN $(basename $f)"; base64 -w 3000 /tmp/x.jpg | sed 's/^/IMGL /'; echo "IMGEND"; done
+          for f in tests/out/stock*.jpg; do [ -f "$f" ] || continue; echo "IMGBEGIN $(basename $f)"; base64 -w 3000 "$f" | sed 's/^/IMGL /'; echo "IMGEND"; done
       - name: Снимки экранов сайта
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: site-shots
-          path: tests/out/*.png
+          path: tests/out/*.[pj][np]g
           if-no-files-found: ignore
