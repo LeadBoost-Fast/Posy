@@ -1080,6 +1080,20 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   ok(!dt.broken.length&&dt.qa>=2&&dt.qah<=60,"карточка заказа: подписи в одну строку, связь — компактной строкой "+JSON.stringify(dt));
   await pg.screenshot({path:OUT+"/c2-detail.jpg",type:"jpeg",quality:45});
   await pg.evaluate(()=>modal(""));await pg.context().close()}
+ /* 17. Матовое стекло на кнопках, выборе, переключателях и окнах */
+ {const pg=await lg("tilegen615@gmail.com");await pg.waitForTimeout(900);
+  await pg.evaluate(()=>{locSave("main");modal("");tab="set";SETS="shop";draw()});await pg.waitForTimeout(1500);
+  const g=await pg.evaluate(()=>{const cs=s=>{const e=document.querySelector(s);if(!e)return null;const c=getComputedStyle(e);return {bg:c.backgroundColor,bf:c.backdropFilter||c.webkitBackdropFilter||""}};return {ds:document.documentElement.dataset.ds,hwt:cs("#v .hwt"),chip:cs("#v .chip:not(.on)"),sw:(e=>e?getComputedStyle(e).width:"")(document.querySelector("#v .hwf input"))}});
+  const tr=x=>!!x&&/rgba\(.*,\s*0?\.\d+\)|color\(|oklab|transparent/.test(x.bg);
+  ok(g.ds!=="b2"||(tr(g.hwt)&&g.sw==="52px"),"стекло: варианты «Как вы работаете» полупрозрачные, переключатели крупные "+JSON.stringify(g));
+  await pg.screenshot({path:OUT+"/c3-set.jpg",type:"jpeg",quality:45});
+  await pg.evaluate(()=>{const h=document.querySelector("#v .hwl");if(h)h.scrollIntoView({block:"center"})});await pg.waitForTimeout(500);await pg.screenshot({path:OUT+"/c3-set2.jpg",type:"jpeg",quality:45});
+  await pg.evaluate(()=>{scrollTo(0,0);tab="stock";sv="i";draw()});await pg.waitForTimeout(900);await pg.screenshot({path:OUT+"/c3-stock.jpg",type:"jpeg",quality:45});
+  await pg.locator('#v [data-a=sk_more]').first().click();await pg.waitForTimeout(700);
+  const sh=await pg.evaluate(()=>{const e=document.querySelector("#m .sh");if(!e)return null;const c=getComputedStyle(e);return {bg:c.backgroundColor,bf:c.backdropFilter||c.webkitBackdropFilter||""}});
+  ok(g.ds!=="b2"||(tr(sh)&&/blur/.test(sh.bf)),"стекло: всплывающее окно полупрозрачное с размытием "+JSON.stringify(sh));
+  await pg.screenshot({path:OUT+"/c3-sheet.jpg",type:"jpeg",quality:45});
+  await pg.evaluate(()=>modal(""));await pg.context().close()}
  /* 7. демо */
  {const ctx=await br.newContext({...devices["iPhone 13"]}),pg=await ctx.newPage();pg.on("pageerror",x=>errs.push("demo: "+x.message));await pg.goto("http://127.0.0.1:5078/vitrina.html?demo=1");await pg.waitForTimeout(1500);ok(await pg.locator("#main .it").count()===6,"демо: 6 карточек");await pg.screenshot({path:OUT+"/v-demo.png",fullPage:true});
   const c2=await br.newContext({viewport:{width:1280,height:860}}),p2=await c2.newPage();await p2.goto("http://127.0.0.1:5078/vitrina.html?demo=1");await p2.waitForTimeout(1200);await p2.screenshot({path:OUT+"/v-demo-desk.png"});await ctx.close();await c2.close()}
