@@ -1583,3 +1583,27 @@ button.pmt{font:inherit;text-align:left}
 @media(max-width:420px){.wam{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.hwt,.hwt i,.hwf input,.hwf input::after{transition:none}}
 .pnum{grid-template-columns:repeat(2,minmax(0,1fr))}.pnum>div:nth-child(3){grid-column:1/-1}.pnum span,.pnum small{white-space:normal}
+/* Карточка заказа компактно: подписи без переносов по слогам, длинное значение под подписью, связь — одной строкой, главное действие прилипает сверху */
+.card.dk .ln>span:first-child{flex:none;white-space:nowrap}
+.card.dk .ln>span:last-child{flex:1;min-width:0;overflow-wrap:break-word}
+.card.dk .ln.lnv{flex-direction:column;gap:2px}
+.card.dk .ln.lnv>span:last-child{text-align:left!important}
+.dh .qa{gap:6px;margin-top:10px}
+.dh .qa .qb{flex-direction:row;justify-content:center;gap:6px;min-height:48px;padding:8px 6px;border-radius:14px;font-size:13px}
+.dh .qa .qb>*:first-child{flex:none}
+.dmain{position:sticky;top:0;z-index:3;margin:10px -4px;padding:6px 4px;border-radius:20px;background:color-mix(in srgb,var(--bg,#fff) 72%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+/* Чаты: поиск и фильтр одной строкой */
+.chtop{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+.chtop .chq2{flex:1;min-width:0;margin:0}
+.chfb.on::after{content:"";position:absolute;top:8px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--bad,#e5484d)}
+.chcf{display:inline-flex;align-items:center;gap:6px;min-height:36px;margin:0 0 8px;padding:0 12px;border-radius:999px;border:0;background:var(--ac);color:var(--on);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.chfch{flex-wrap:wrap}
+/* Витрина и каталог: одна кнопка на карточке, остальное — в «⋯»; итог одной строкой */
+.vph{position:relative}
+.vph .vdots{position:absolute;top:8px;right:8px;z-index:2;background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.vsum b{color:var(--ink);font-weight:700}
+.vsum .vsoon,.vsum .vsoon b{color:var(--bad,#e5484d)}
+.vbody .vsell{width:100%;min-height:44px}
+.bqa{display:flex;align-items:center;gap:8px}
+.bqa .btn{flex:1;min-height:44px}
+.skmi[disabled]{opacity:.5;cursor:default}

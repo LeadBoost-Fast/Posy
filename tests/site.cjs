@@ -1052,6 +1052,34 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   ok(p3===10,"приход в «Все точки» ушёл на точку из окна позиции: 7 + 3 = "+p3);
   await pg.evaluate(async()=>{locSave("main");await db.collection("locations").doc("p3").update({active:false})});
   await pg.evaluate(()=>modal(""));await pg.context().close()}
+ /* 16. Компактно: витрина и каталог — одна кнопка и «⋯», чаты — поиск и фильтр одной строкой, карточка заказа без переносов */
+ {const pg=await lg("tilegen615@gmail.com");await pg.waitForTimeout(900);
+  await pg.evaluate(()=>{locSave("main");modal("");tab="show";vv="s";draw()});await pg.waitForTimeout(900);
+  const vs=await pg.evaluate(()=>({tiles:document.querySelectorAll("#v .tiles .tile").length,sum:(document.querySelector("#v .vsum")||{}).textContent||"",add:!!document.querySelector("#v .vsumr [data-a=v_add]"),btns:(c=>c?[...c.querySelectorAll(".vbody button")].map(b=>b.textContent.trim()):null)(document.querySelector("#v .vcard")),dots:!!document.querySelector("#v .vcard .vdots")}));
+  ok(vs.tiles===0&&/готов/.test(vs.sum)&&vs.add&&(!vs.btns||vs.btns.join("|")==="Продать"&&vs.dots),"витрина: итог одной строкой, «＋» значком, на карточке «Продать» и «⋯» "+JSON.stringify(vs));
+  await pg.screenshot({path:OUT+"/c2-show.jpg",type:"jpeg",quality:45});
+  if(vs.btns){await pg.locator("#v .vcard .vdots").first().click();await pg.waitForTimeout(500);
+   const vm=await pg.evaluate(()=>[...document.querySelectorAll("#m .vmn [data-a]")].map(b=>b.dataset.a).join("|"));ok(/v_on/.test(vm)&&/v_ed/.test(vm)&&/v_dis/.test(vm),"«⋯» на фото букета: в заказ, изменить, разобрать: "+vm);
+   await pg.screenshot({path:OUT+"/c2-show-menu.jpg",type:"jpeg",quality:45});await pg.evaluate(()=>modal(""));await pg.waitForTimeout(300)}
+  await pg.evaluate(()=>{tab="bq";draw()});await pg.waitForTimeout(700);
+  if(await pg.evaluate(()=>BQ.length>0)){const bc=await pg.evaluate(()=>{const c=document.querySelector("#v .bqa");return c?[...c.querySelectorAll("button")].map(b=>b.dataset.a).join("|"):""});ok(bc==="q_bo|bq_more","каталог: на карточке «Оформить заказ» и «⋯»: "+bc);
+   await pg.locator("#v .bqa [data-a=bq_more]").first().click();await pg.waitForTimeout(400);const bm=await pg.evaluate(()=>[...document.querySelectorAll("#m .vmn [data-a]")].map(b=>b.dataset.a).join("|"));ok(/s_bd/.test(bm)&&/s_bs/.test(bm)&&/s_be/.test(bm),"«⋯» в каталоге: собрать, на витрину, изменить: "+bm);await pg.evaluate(()=>modal(""));await pg.waitForTimeout(300)}
+  await pg.evaluate(async()=>{await db.collection("chats").doc("chig1").set({name:"Инста тест",ch:"ig",handle:"insta_t",last:"Есть пионы?",lastTs:Date.now()-3e5,lastDir:"in",st:"open",unread:0,loc:"main"})});await pg.waitForTimeout(1200);
+  await pg.evaluate(()=>{tab="chats";chV="list";chF="all";chC="";draw()});await pg.waitForTimeout(800);
+  const cr=await pg.evaluate(()=>({top:!!document.querySelector("#v .chtop #q")&&!!document.querySelector("#v .chtop [data-a=ch_flt]"),chan:document.querySelectorAll("#v .chfl [data-a=ch_c]").length,sug:document.querySelectorAll("#v .chsugs").length}));
+  ok(cr.top&&cr.chan===0&&cr.sug===0,"чаты: поиск и фильтр одной строкой, каналы и «Похожие клиенты» — в фильтре "+JSON.stringify(cr));
+  await pg.screenshot({path:OUT+"/c2-chats.jpg",type:"jpeg",quality:45});
+  await pg.locator("#v [data-a=ch_flt]").click();await pg.waitForTimeout(400);
+  const ch=await pg.evaluate(()=>[...document.querySelectorAll("#m [data-a=ch_cf]")].map(b=>b.dataset.id));ok(ch.includes("ig")&&ch.includes("wa"),"фильтр чатов: каналы "+JSON.stringify(ch));
+  await pg.locator('#m [data-a=ch_cf][data-id=ig]').click();await pg.waitForTimeout(600);
+  const ig=await pg.evaluate(()=>({c:chC,n:[...document.querySelectorAll("#v .chi")].map(x=>x.dataset.id),chip:!!document.querySelector("#v .chcf")}));ok(ig.c==="ig"&&ig.n.includes("chig1")&&!ig.n.includes("chq1")&&ig.chip,"фильтр «Instagram»: в списке только Instagram, сверху метка с ✕ "+JSON.stringify(ig));
+  await pg.locator("#v .chcf").click();await pg.waitForTimeout(500);ok(await pg.evaluate(()=>chC===""),"метка ✕ снимает фильтр канала");
+  const td=await pg.evaluate(()=>today());await put("orders","cmp16",{bn:"Красная классика тест",client:"Асель",phone:"+77126915429",date:td,time:"17:45",p:16000,st:1,loc:"main",comp:"Тюльпан красный ×15, Коробка шляпная ×1, Корзина малая ×1",ts:Date.now()});const oid="cmp16";await pg.waitForTimeout(1500);
+  await pg.evaluate(id=>detail(id),oid);await pg.waitForTimeout(900);
+  const dt=await pg.evaluate(()=>{const rows=[...document.querySelectorAll("#m .card.dk .ln")];const lab=rows.map(r=>{const s=r.firstElementChild,g=document.createRange();g.selectNodeContents(s);return {t:s.textContent,n:new Set([...g.getClientRects()].map(x=>Math.round(x.top))).size}});return {broken:lab.filter(x=>x.n>1).map(x=>x.t),qa:document.querySelectorAll("#m .dh .qa .qb").length,qah:(document.querySelector("#m .dh .qa .qb")||{getBoundingClientRect:()=>({height:0})}).getBoundingClientRect().height}});
+  ok(!dt.broken.length&&dt.qa>=2&&dt.qah<=60,"карточка заказа: подписи в одну строку, связь — компактной строкой "+JSON.stringify(dt));
+  await pg.screenshot({path:OUT+"/c2-detail.jpg",type:"jpeg",quality:45});
+  await pg.evaluate(()=>modal(""));await pg.context().close()}
  /* 7. демо */
  {const ctx=await br.newContext({...devices["iPhone 13"]}),pg=await ctx.newPage();pg.on("pageerror",x=>errs.push("demo: "+x.message));await pg.goto("http://127.0.0.1:5078/vitrina.html?demo=1");await pg.waitForTimeout(1500);ok(await pg.locator("#main .it").count()===6,"демо: 6 карточек");await pg.screenshot({path:OUT+"/v-demo.png",fullPage:true});
   const c2=await br.newContext({viewport:{width:1280,height:860}}),p2=await c2.newPage();await p2.goto("http://127.0.0.1:5078/vitrina.html?demo=1");await p2.waitForTimeout(1200);await p2.screenshot({path:OUT+"/v-demo-desk.png"});await ctx.close();await c2.close()}
