@@ -1006,6 +1006,20 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   await pg.locator('#lvsp').click();await pg.waitForTimeout(200);
   ok(await pg.evaluate(()=>!document.getElementById("lvp2w").hidden&&document.getElementById("lvsp").classList.contains("on")),"«Частями» открывает второй способ оплаты");
   await pg.evaluate(()=>modal(""));await pg.context().close()}
+ /* 14. Поставка при «Все точки»: можно выбрать, на какую точку */
+ {const pg=await lg("tilegen615@gmail.com");await pg.waitForTimeout(900);
+  await pg.evaluate(async()=>{await db.collection("locations").doc("p3").set({name:"Точка 3 тест",active:true,createdAt:Date.now()})});await pg.waitForTimeout(1500);
+  await pg.evaluate(()=>{LOC="";modal("");supForm()});await pg.waitForTimeout(700);
+  const opts=await pg.evaluate(()=>{const s=document.getElementById("sploc");return s?[...s.options].map(o=>o.value):null});
+  ok(opts&&opts.includes("p3")&&opts.includes("main"),"поставка при «Все точки»: есть выбор точки "+JSON.stringify(opts));
+  await pg.selectOption("#sploc","p3");await pg.locator("#spq").fill("Эвкалипт тест");await pg.waitForTimeout(300);
+  await pg.locator('#spres .spi[data-id="lowx"]').first().click();await pg.waitForTimeout(300);
+  await pg.locator('#spcart .spc[data-id="lowx"] input[data-k="q"]').fill("7");await pg.waitForTimeout(200);
+  await pg.locator('#spf .acts .btn:not(.g)').click();await pg.waitForTimeout(2000);
+  const iv=(await(await fetch(FS+"/inventory/lowx",{headers:{Authorization:"Bearer owner"}})).json()).fields||{},qs=((iv.qs||{}).mapValue||{}).fields||{},p3=+((qs.p3||{}).integerValue||(qs.p3||{}).doubleValue||0);
+  ok(p3===7,"поставка ушла на выбранную точку «Точка 3 тест»: +7 (остаток там "+p3+")");
+  await pg.evaluate(async()=>{await db.collection("locations").doc("p3").update({active:false})});
+  await pg.evaluate(()=>modal(""));await pg.context().close()}
  /* 7. демо */
  {const ctx=await br.newContext({...devices["iPhone 13"]}),pg=await ctx.newPage();pg.on("pageerror",x=>errs.push("demo: "+x.message));await pg.goto("http://127.0.0.1:5078/vitrina.html?demo=1");await pg.waitForTimeout(1500);ok(await pg.locator("#main .it").count()===6,"демо: 6 карточек");await pg.screenshot({path:OUT+"/v-demo.png",fullPage:true});
   const c2=await br.newContext({viewport:{width:1280,height:860}}),p2=await c2.newPage();await p2.goto("http://127.0.0.1:5078/vitrina.html?demo=1");await p2.waitForTimeout(1200);await p2.screenshot({path:OUT+"/v-demo-desk.png"});await ctx.close();await c2.close()}
