@@ -1083,9 +1083,9 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
  /* 17. Матовое стекло на кнопках, выборе, переключателях и окнах */
  {const pg=await lg("tilegen615@gmail.com");await pg.waitForTimeout(900);
   await pg.evaluate(()=>{locSave("main");modal("");tab="set";SETS="shop";draw()});await pg.waitForTimeout(1500);
-  const g=await pg.evaluate(()=>{const cs=s=>{const e=document.querySelector(s);if(!e)return null;const c=getComputedStyle(e);return {bg:c.backgroundColor,bf:c.backdropFilter||c.webkitBackdropFilter||""}};return {ds:document.documentElement.dataset.ds,hwt:cs("#v .hwt"),chip:cs("#v .chip:not(.on)"),sw:(e=>e?getComputedStyle(e).width:"")(document.querySelector("#v .hwf input"))}});
+  const g=await pg.evaluate(()=>{const cs=s=>{const e=document.querySelector(s);if(!e)return null;const c=getComputedStyle(e);return {bg:c.backgroundColor,bf:c.backdropFilter||c.webkitBackdropFilter||""}};return {ds:document.documentElement.dataset.ds,hwt:cs("#v .hws"),chip:cs("#v .chip:not(.on)"),sw:(e=>e?getComputedStyle(e).width:"")(document.querySelector("#v .hwf input"))}});
   const tr=x=>!!x&&/rgba\(.*,\s*0?\.\d+\)|color\(|oklab|transparent/.test(x.bg);
-  ok(g.ds!=="b2"||(tr(g.hwt)&&g.sw==="52px"),"стекло: варианты «Как вы работаете» полупрозрачные, переключатели крупные "+JSON.stringify(g));
+  ok(g.ds!=="b2"||(tr(g.hwt)&&g.sw==="52px"),"стекло: выбор «Как вы работаете» полупрозрачный, переключатели крупные "+JSON.stringify(g));
   await pg.screenshot({path:OUT+"/c3-set.jpg",type:"jpeg",quality:45});
   await pg.evaluate(()=>{const h=document.querySelector("#v .hwl");if(h)h.scrollIntoView({block:"center"})});await pg.waitForTimeout(500);await pg.screenshot({path:OUT+"/c3-set2.jpg",type:"jpeg",quality:45});
   await pg.evaluate(()=>{scrollTo(0,0);tab="stock";sv="i";draw()});await pg.waitForTimeout(900);await pg.screenshot({path:OUT+"/c3-stock.jpg",type:"jpeg",quality:45});
@@ -1096,6 +1096,25 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   /* дизайн V5: палитры Bento не показываются, при возврате в Bento — снова видны */
   const pv=await pg.evaluate(async()=>{const k=Object.keys(V5)[0];setV5(k);tab="set";SETS="look";draw();await new Promise(z=>setTimeout(z,600));const a={pal:!!document.querySelector("#v .pzl"),note:!!document.querySelector("#v .v5pal")};setV5("");draw();await new Promise(z=>setTimeout(z,600));return {k,v5:a,bento:{pal:!!document.querySelector("#v .pzl"),note:!!document.querySelector("#v .v5pal")}}});
   ok(!pv.v5.pal&&pv.v5.note&&pv.bento.pal&&!pv.bento.note,"оформление: при дизайне V5 палитры Bento спрятаны, в Bento снова видны "+JSON.stringify(pv));
+  await pg.context().close()}
+ /* 18. Настройки карточками: ручка у каждой карточки, порядок запоминается; «Как вы работаете» одной строкой */
+ {const pg=await lg("tilegen615@gmail.com");await pg.waitForTimeout(900);
+  await pg.evaluate(()=>{STO.set("stc_shop","");modal("");tab="set";SETS="shop";draw()});await pg.waitForTimeout(1200);
+  const a=await pg.evaluate(()=>({n:document.querySelectorAll("#v .setb>.stc").length,g:document.querySelectorAll("#v .setb>.stc .stcg").length,k:[...document.querySelectorAll("#v .setb>.stc")].map(x=>x.dataset.k),seg:[...document.querySelectorAll("#howf .hwt em")].map(x=>x.textContent).join("|"),hint:(document.getElementById("hwh")||{}).textContent||""}));
+  ok(a.n>=2&&a.g===a.n,"настройки: каждая карточка с ручкой «⋮⋮» "+JSON.stringify(a.k));
+  ok(a.seg==="Один|Команда|Большой|Сеть"&&/—/.test(a.hint),"«Как вы работаете» одной строкой и подсказка под ней: "+a.seg+" · "+a.hint);
+  await pg.screenshot({path:OUT+"/c4-set.jpg",type:"jpeg",quality:45});
+  await pg.locator('#howf .hwt:has([value=big])').click();await pg.waitForTimeout(200);ok(/Большой магазин/.test(await pg.evaluate(()=>document.getElementById("hwh").textContent)),"выбор «Большой» меняет подсказку");
+  await pg.locator("#v .setb>.stc .stcg").first().focus();await pg.keyboard.press("ArrowDown");await pg.waitForTimeout(600);
+  const b=await pg.evaluate(()=>({k:[...document.querySelectorAll("#v .setb>.stc")].map(x=>x.dataset.k),sv:STO.get("stc_shop"),rs:!!document.querySelector("#v .stcr")}));
+  ok(b.k[1]===a.k[0]&&b.k[0]===a.k[1]&&/"/.test(b.sv||"")&&b.rs,"стрелка вниз на ручке переставляет карточку и запоминает порядок "+JSON.stringify(b.k.slice(0,3)));
+  await pg.evaluate(()=>{tab="home";draw();tab="set";SETS="shop";draw()});await pg.waitForTimeout(800);
+  ok(await pg.evaluate(k=>[...document.querySelectorAll("#v .setb>.stc")].map(x=>x.dataset.k)[0]===k,a.k[1]),"после выхода и возврата порядок карточек сохранён");
+  await pg.evaluate(()=>{const s=document.querySelectorAll("#v .setb>.stc")[1];s.querySelector(".stcg").scrollIntoView({block:"center"})});await pg.waitForTimeout(400);
+  const dd=await pg.evaluate(()=>{const L=document.querySelectorAll("#v .setb>.stc"),a=L[0].getBoundingClientRect(),b=L[1].getBoundingClientRect();return (a.top+a.height/2)-(b.top+b.height/2)-30});
+  const hb=await pg.locator("#v .setb>.stc .stcg").nth(1).boundingBox();if(hb){const x=hb.x+hb.width/2,y=hb.y+hb.height/2;await pg.mouse.move(x,y);await pg.mouse.down();for(let i=1;i<=16;i++){await pg.mouse.move(x,y+dd*i/16);await pg.waitForTimeout(16)}await pg.mouse.up();await pg.waitForTimeout(700);
+   ok(await pg.evaluate(k=>[...document.querySelectorAll("#v .setb>.stc")].map(x=>x.dataset.k)[0]===k,a.k[0]),"перетаскивание за ручку вверх возвращает карточку на первое место")}
+  await pg.locator("#v .stcr").click();await pg.waitForTimeout(600);ok(await pg.evaluate(()=>!STO.get("stc_shop")&&!document.querySelector("#v .stcr")),"«Вернуть обычный порядок» сбрасывает порядок");
   await pg.context().close()}
  /* 7. демо */
  {const ctx=await br.newContext({...devices["iPhone 13"]}),pg=await ctx.newPage();pg.on("pageerror",x=>errs.push("demo: "+x.message));await pg.goto("http://127.0.0.1:5078/vitrina.html?demo=1");await pg.waitForTimeout(1500);ok(await pg.locator("#main .it").count()===6,"демо: 6 карточек");await pg.screenshot({path:OUT+"/v-demo.png",fullPage:true});

@@ -257,18 +257,15 @@ html.lite #b2g,:root[data-v5] #b2g{display:none}
    Главная кнопка — сплошная (цвет палитры) с бликом; остальное — полупрозрачное стекло с тонкой рамкой и бликом сверху.
    Размытие только у того, что лежит прямо на фоне; внутри карточек — просто полупрозрачно (быстрее на телефоне). ===== */
 :root[data-ds=b2]:not([data-v5]):not(.lite){--gc:color-mix(in srgb,var(--card) calc(var(--gk) - 8%),transparent);--gsel:color-mix(in srgb,var(--card) calc(var(--gk) + 22%),transparent)}
-:root[data-ds=b2]:not([data-v5]):not(.lite) :is(.btn.g,.chip:not(.on),.gtab,.skib,.sksort,.skc2 button:not(.on),.skst>button,.chfl button:not(.on),.qb,.ab,.fmore button,.fmode,.hwt,.hwl,.wor,.skpi){background-color:var(--gc)!important;border:1px solid var(--gbg)!important;box-shadow:inset 0 1px 0 var(--gh)!important;-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5)}
-:root[data-ds=b2]:not([data-v5]):not(.lite) :is(.card,.tile,.kpi,.sh) :is(.btn.g,.chip:not(.on),.skib,.sksort,.skc2 button:not(.on),.qb,.ab,.fmore button,.fmode,.hwt,.hwl,.wor,.skpi){-webkit-backdrop-filter:none;backdrop-filter:none}
+:root[data-ds=b2]:not([data-v5]):not(.lite) :is(.btn.g,.chip:not(.on),.gtab,.skib,.sksort,.skc2 button:not(.on),.skst>button,.chfl button:not(.on),.qb,.ab,.fmore button,.fmode,.hws,.hwl,.wor,.skpi,.stcg){background-color:var(--gc)!important;border:1px solid var(--gbg)!important;box-shadow:inset 0 1px 0 var(--gh)!important;-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5)}
+:root[data-ds=b2]:not([data-v5]):not(.lite) :is(.card,.tile,.kpi,.sh) :is(.btn.g,.chip:not(.on),.skib,.sksort,.skc2 button:not(.on),.qb,.ab,.fmore button,.fmode,.hws,.hwl,.wor,.skpi,.stcg){-webkit-backdrop-filter:none;backdrop-filter:none}
 /* поля ввода и списки выбора */
 :root[data-ds=b2]:not([data-v5]):not(.lite) :is(#v,#m) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea){background-color:var(--gc)!important;border:1px solid var(--gbg)!important;box-shadow:inset 0 1px 2px color-mix(in srgb,#000 6%,transparent)}
 :root[data-ds=b2]:not([data-v5]):not(.lite) :is(#v,#m) :is(input:not([type=checkbox]):not([type=radio]),select,textarea):focus{border-color:color-mix(in srgb,var(--ac) 60%,transparent)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 18%,transparent)}
 /* главная кнопка: сплошная, блик сверху и мягкая цветная тень */
 :root[data-ds=b2]:not([data-v5]):not(.lite) .btn:not(.g):not(.r):not(.lnk){box-shadow:0 12px 26px -14px color-mix(in srgb,var(--ac) 70%,transparent),inset 0 1px 0 rgba(255,255,255,.22)}
 /* выбранная вкладка и вариант — плотнее и с рамкой цвета текста */
-:root[data-ds=b2]:not([data-v5]):not(.lite) .hwt:has(input:checked){background-color:var(--gsel)!important;border-color:var(--ink)!important;box-shadow:inset 0 0 0 1px var(--ink),0 10px 24px -16px color-mix(in srgb,#000 40%,transparent)!important}
-:root[data-ds=b2]:not([data-v5]):not(.lite) .hwt i{transition:border-width .35s var(--b2s),border-color .2s}
-:root[data-ds=b2]:not([data-v5]):not(.lite) .hwt{transition:transform .32s var(--b2s),background-color .2s,border-color .2s}
-:root[data-ds=b2]:not([data-v5]):not(.lite) .hwt:active{transform:scale(.98)}
+:root[data-ds=b2]:not([data-v5]):not(.lite) .hws .hwt:has(input:checked){box-shadow:0 8px 18px -10px color-mix(in srgb,#000 45%,transparent),inset 0 1px 0 rgba(255,255,255,.18)!important}
 /* переключатели: крупнее и с пружинкой, как на холсте; обычные галочки в строках настроек — тоже переключатели */
 :root[data-ds=b2] :is(.hwf input,label.row>input[type=checkbox]){appearance:none;-webkit-appearance:none;flex:none;position:relative;width:52px!important;height:32px!important;min-height:32px!important;margin:0 0 0 10px;padding:0;border:0!important;border-radius:99px;background:color-mix(in srgb,var(--ink) 18%,transparent)!important;cursor:pointer;transition:background-color .2s ease-out}
 :root[data-ds=b2] :is(.hwf input,label.row>input[type=checkbox])::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .35s cubic-bezier(.34,1.5,.64,1)}
