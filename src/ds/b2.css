@@ -245,7 +245,7 @@ html.mo-vt::view-transition-new(root){animation:mo-vt-new .42s cubic-bezier(.16,
 @media(hover:hover){:root[data-ds=b2]:not([data-v5]):not(.lite) #v :is(.tile,.kpi,.oc){transition:transform .35s var(--b2s),box-shadow .35s ease-out}:root[data-ds=b2]:not([data-v5]):not(.lite) #v :is(.tile,.kpi,.oc):hover{transform:translateY(-2px)}}
 /* вход в раздел: блоки выплывают из размытия по очереди */
 @keyframes b2gin{from{opacity:0;transform:translateY(14px) scale(.985);filter:blur(7px)}}
-:root.dsin[data-ds=b2]:not([data-v5]):not(.lite) #v>:is(.card,h1,h2,.chips,.nwk,.dn,.sksum,.skact):nth-child(-n+12){animation:b2gin .62s cubic-bezier(.2,.8,.2,1) both}
+:root.dsin[data-ds=b2]:not([data-v5]):not(.lite) #v>:is(.card,h1,h2,.chips,.nwk,.dn,.skt,.skact,.skst):nth-child(-n+12){animation:b2gin .62s cubic-bezier(.2,.8,.2,1) both}
 :root.dsin[data-ds=b2]:not([data-v5]):not(.lite) #v>:nth-child(2){animation-delay:40ms}:root.dsin[data-ds=b2]:not([data-v5]):not(.lite) #v>:nth-child(3){animation-delay:80ms}:root.dsin[data-ds=b2]:not([data-v5]):not(.lite) #v>:nth-child(4){animation-delay:120ms}:root.dsin[data-ds=b2]:not([data-v5]):not(.lite) #v>:nth-child(5){animation-delay:160ms}:root.dsin[data-ds=b2]:not([data-v5]):not(.lite) #v>:nth-child(6){animation-delay:200ms}:root.dsin[data-ds=b2]:not([data-v5]):not(.lite) #v>:nth-child(n+7){animation-delay:240ms}
 /* полосы (план дня, задачи на смену, остатки, отчёты) «рисуются» слева направо при входе в раздел */
 @keyframes b2bar{from{transform:scaleX(0)}}
