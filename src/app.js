@@ -1914,7 +1914,7 @@ function stcHtml(html,key){stcHtml.k=key;let T;try{T=document.createElement("tem
  const blocks=[];let cur=null;kids.forEach(e=>{const isEl=e.nodeType===1;if(!cur||(isEl&&(hasH?e.tagName==="H2":e.matches(".card,form.card")))){cur={els:[e]};blocks.push(cur)}else cur.els.push(e)});
  if(blocks.length<2)return html;
  const used={};blocks.forEach((b,i)=>{const f=b.els.find(e=>e.nodeType===1)||{},h=f.tagName==="H2"?f:null,t=((h?h.textContent:((f.querySelector&&f.querySelector("b,h3"))||{}).textContent)||"").trim();let k=t.slice(0,40)||"b"+i;while(used[k])k+="·";used[k]=1;b.k=k;b.t=t||"Карточка"});
- const sv=(()=>{try{return JSON.parse(STO.get(STCK(key))||"[]")}catch(e){return[]}})(),has=new Set(blocks.map(b=>b.k)),q=sv.filter(k=>has.has(k)),inS=new Set(q),order=blocks.map(b=>inS.has(b.k)?blocks.find(x=>x.k===q.shift()):b);
+ const sv=(()=>{try{return JSON.parse(STO.get(STCK(key))||"[]")}catch(e){return[]}})(),has=new Set(blocks.map(b=>b.k)),q=sv.filter(k=>has.has(k)),inS=new Set(q),order=blocks.map(b=>{if(!inS.has(b.k))return b;const nk=q.shift();return blocks.find(x=>x.k===nk)||b});
  const g=t=>`<button type="button" class="stcg" aria-label="Переставить: ${esc(t)} (тяните или стрелки вверх и вниз)" title="Перетащить"><i></i><i></i><i></i><i></i><i></i><i></i></button>`;
  return order.map(b=>{const f=b.els.find(e=>e.nodeType===1);let inner=b.els.map(e=>e.nodeType===1?e.outerHTML:esc(e.textContent)).join("");
   if(f&&f.tagName==="H2"){f.classList.add("stch");f.insertAdjacentHTML("beforeend",g(b.t));inner=b.els.map(e=>e.nodeType===1?e.outerHTML:esc(e.textContent)).join("")}else inner=g(b.t)+inner;
