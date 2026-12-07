@@ -1690,3 +1690,20 @@ button.pmt{font:inherit;text-align:left}
 .crmeta .crbt{background:color-mix(in srgb,#e5484d 14%,transparent);color:#c0392b;font-weight:600}
 .crmeta .crnw{background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--ink);font-weight:600}
 .crblk{margin-left:auto;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
+/* Настройки → Вид → Оформление: один порядок для любого дизайна (Дизайн → Тема → Цвет → Анимации → Ещё) */
+.lkc{display:grid;gap:14px}.lkc>details{margin-top:0!important}
+.lkb{display:grid;gap:8px}.lkh{font-size:13px;font-weight:600;color:var(--mut);letter-spacing:.01em}
+.lkn{margin:0;font-size:13px;line-height:1.45}
+.lkseg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;padding:3px;border-radius:999px;background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.lkseg .chip{margin:0;min-height:40px;justify-content:center;border:0!important;border-radius:999px;background:transparent!important;box-shadow:none!important;color:var(--ink);font-weight:600;transition:background-color .2s ease-out,color .2s ease-out}
+.lkseg .chip.on{background:var(--ink)!important;color:var(--bg)}
+.lkr{color:var(--ink);margin:0 2px;justify-content:space-between;font-size:15px}
+.lkd{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.lkt{position:relative;min-height:0;padding:10px 10px 12px;border-radius:16px;border:1px solid var(--line)!important;background:var(--card)!important;color:var(--ink);box-shadow:none!important}
+.lkt.on{border-color:var(--ink)!important;box-shadow:inset 0 0 0 1px var(--ink)!important}
+.lkt b{font-size:14px}.lkt small{font-size:12px}
+.lks{display:block;width:100%;height:34px;border-radius:10px;background:var(--b);border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);position:relative;overflow:hidden;margin-bottom:4px}
+.lks s{position:absolute;right:8px;bottom:8px;width:16px;height:16px;border-radius:50%;background:var(--a)}
+@media (prefers-reduced-motion:reduce){.lkseg .chip{transition:none}}
+[data-v5] .lkseg .chip.on{background:var(--v5-ink,var(--ink))!important;color:var(--v5-bgc,var(--bg))}
+@media (max-width:600px){.lkd{grid-template-columns:repeat(3,minmax(0,1fr))}.lkt{padding:8px 8px 10px}.lkt small{display:none}.lks{height:26px}.lks s{width:12px;height:12px;right:6px;bottom:6px}}

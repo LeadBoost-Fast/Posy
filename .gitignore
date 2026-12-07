@@ -10,3 +10,4 @@ tests/package*.json
 build/node_modules
 dist/
 tools/node_modules/
+node_modules
