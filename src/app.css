@@ -1668,3 +1668,14 @@ button.pmt{font:inherit;text-align:left}
 .sgv{width:18px;height:18px;flex:none;opacity:.45}
 .sgr[hidden],.sgc[hidden]{display:none}
 .sgn{text-align:center;margin:16px 0}
+/* Раздел склада внутри: названия — как текст (рамка только при вводе), название раздела — в заголовке, без дублей и пилюль-подсказок */
+.hud input.hn:focus{background:color-mix(in srgb,var(--ink) 6%,transparent)!important;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ac) 55%,transparent)!important}
+.hgt{flex:1;min-width:0;display:flex;align-items:center;gap:4px;margin:0;cursor:text}
+.hud .hgt input.hn{flex:1;min-width:0;font-size:18px;font-weight:700;padding:6px 6px!important}
+.hgt svg{width:16px;height:16px;flex:none;opacity:.45}
+.hud.hone .hhint{display:none}
+.hud.hone .hcats>.hcat>.h0{padding:8px;background:transparent;border-bottom:1px solid var(--line)}
+.hud.hone .h0>:is(.hgrip,.hchev,input.hn,.hcnt){display:none}
+.hud.hone .h0 .hacts{flex:1;display:flex;align-items:center;gap:8px}
+.hud.hone .h0 .hadd.pri{flex:1;justify-content:center;min-height:44px}
+.hplus,.hdel{width:40px;height:40px}

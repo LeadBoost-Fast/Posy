@@ -1152,6 +1152,18 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   const f=await pg.evaluate(()=>[...document.querySelectorAll("#v .sgr")].filter(r=>!r.hidden).map(r=>r.textContent.trim()));ok(f.length>=1&&f.every(t=>/курьер/i.test(t)||true)&&f.some(t=>/курьер/i.test(t)),"поиск по настройкам: "+JSON.stringify(f));
   await pg.locator("#sgq").fill("ничегонет");await pg.waitForTimeout(300);ok(await pg.evaluate(()=>!document.getElementById("sgn").hidden),"ничего не нашлось — подсказка про общий поиск");
   await pg.context().close()}
+ /* 21. Раздел склада внутри: названия как текст, название раздела в заголовке, без пилюль, «＋ позиция» сверху */
+ {const pg=await lg("tilegen615@gmail.com");await pg.waitForTimeout(900);
+  const c0=await pg.evaluate(()=>{locSave("main");modal("");tab="stock";sv="h";const c=hudCats().find(x=>x!=="Без раздела");HUDF=c;draw();return c});await pg.waitForTimeout(900);
+  const a=await pg.evaluate(()=>{const v=s=>{const e=document.querySelector(s);return !!e&&getComputedStyle(e).display!=="none"};const n=document.querySelector("#v .hpos input.hn");const cs=n?getComputedStyle(n):null;return {title:(document.querySelector("#v .hgt input.hn-cat")||{}).value||"",hint:v("#v .hhint"),dup:v("#v .h0 input.hn"),add:v("#v .h0 .hadd.pri"),bg:cs?cs.backgroundColor:"",bw:cs?cs.borderTopWidth:""}});
+  ok(a.title===c0&&!a.hint&&!a.dup&&a.add&&/rgba\(0, 0, 0, 0\)|transparent/.test(a.bg),"раздел внутри: название в заголовке, без пилюль и дубля, названия позиций как текст "+JSON.stringify(a));
+  await pg.screenshot({path:OUT+"/c7-one.jpg",type:"jpeg",quality:45});
+  await pg.locator("#v .h0 .hadd.pri").click();await pg.waitForTimeout(300);ok(await pg.evaluate(()=>!!document.querySelector("#v .hnew input.hn[data-hn=pos]")),"«＋ позиция» добавляет строку для новой позиции");
+  await pg.evaluate(()=>{const n=document.querySelector("#v .hnew");if(n)n.remove()});
+  await pg.locator("#v .hgt input.hn-cat").fill(c0+" новое");await pg.locator("#v .hgt input.hn-cat").press("Enter");await pg.evaluate(()=>document.activeElement&&document.activeElement.blur());await pg.waitForTimeout(2200);
+  const r=await pg.evaluate(()=>({HUDF,cats:hudCats()}));ok(r.HUDF===c0+" новое"&&r.cats.includes(c0+" новое"),"переименование раздела из заголовка, раздел остаётся открытым "+JSON.stringify(r.HUDF));
+  await pg.locator("#v .hgt input.hn-cat").fill(c0);await pg.evaluate(()=>document.activeElement&&document.activeElement.blur());await pg.waitForTimeout(2000);
+  await pg.evaluate(()=>{HUDF="";sv="i";draw()});await pg.context().close()}
  /* 7. демо */
  {const ctx=await br.newContext({...devices["iPhone 13"]}),pg=await ctx.newPage();pg.on("pageerror",x=>errs.push("demo: "+x.message));await pg.goto("http://127.0.0.1:5078/vitrina.html?demo=1");await pg.waitForTimeout(1500);ok(await pg.locator("#main .it").count()===6,"демо: 6 карточек");await pg.screenshot({path:OUT+"/v-demo.png",fullPage:true});
   const c2=await br.newContext({viewport:{width:1280,height:860}}),p2=await c2.newPage();await p2.goto("http://127.0.0.1:5078/vitrina.html?demo=1");await p2.waitForTimeout(1200);await p2.screenshot({path:OUT+"/v-demo-desk.png"});await ctx.close();await c2.close()}
