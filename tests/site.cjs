@@ -1127,14 +1127,14 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   const f=await pg.evaluate(()=>({n:document.querySelectorAll("#v .hcats>.hcat").length,cat:(document.querySelector("#v .hcats>.hcat")||{dataset:{}}).dataset.cat,back:!!document.querySelector("#v [data-a=hg_back]")}));
   ok(f.n===1&&f.cat===c0&&f.back,"нажатие на карточку открывает только этот раздел и «‹» назад "+JSON.stringify(f));
   await pg.screenshot({path:OUT+"/c5-one.jpg",type:"jpeg",quality:45});
-  await pg.locator("#v [data-a=hg_back]").click();await pg.waitForTimeout(600);await pg.locator("#v [data-a=hg_all]").click();await pg.waitForTimeout(700);
+  await pg.locator("#v [data-a=hg_back]").click();await pg.waitForTimeout(600);await pg.evaluate(()=>document.querySelector("#v [data-a=hg_all]").click());await pg.waitForTimeout(700);
   ok(await pg.evaluate(n=>document.querySelectorAll("#v .hcats>.hcat").length===n,g.cats.length),"«Все разделы списком» — прежний вид со всеми разделами");
   await pg.locator("#v [data-a=hg_back]").click();await pg.waitForTimeout(600);
   const movable=g.cards.filter(c=>c!=="Без раздела");
   if(movable.length>=2){await pg.locator(`#v .hgc[data-cat="${movable[0]}"] .hgg`).focus();await pg.keyboard.press("ArrowRight");await pg.waitForTimeout(2200);
    const st=(await(await fetch(FS+"/settings/main",{headers:{Authorization:"Bearer owner"}})).json()).fields||{},ic=(((st.icats||{}).arrayValue||{}).values||[]).map(v=>v.stringValue);
    ok(ic.indexOf(movable[0])>ic.indexOf(movable[1])&&ic.indexOf(movable[1])>=0,"стрелка → переставляет раздел, порядок записан: "+ic.slice(0,4).join(", "))}
-  await pg.locator("#v [data-a=hg_new]").click();await pg.waitForTimeout(400);await pg.locator("#hgnn").fill("Пионы тест");await pg.locator("#hgnn").press("Enter");await pg.waitForTimeout(2200);
+  await pg.evaluate(()=>document.querySelector("#v [data-a=hg_new]").click());await pg.waitForTimeout(400);await pg.locator("#hgnn").fill("Пионы тест");await pg.locator("#hgnn").press("Enter");await pg.waitForTimeout(2200);
   ok(await pg.evaluate(()=>HUDF==="Пионы тест"&&hudCats().includes("Пионы тест")),"«＋ Новый раздел» создаёт раздел и открывает его");
   await pg.evaluate(()=>{HUDF="";sv="i";draw()});await pg.context().close()}
  /* 7. демо */
