@@ -1127,7 +1127,11 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   const f=await pg.evaluate(()=>({n:document.querySelectorAll("#v .hcats>.hcat").length,cat:(document.querySelector("#v .hcats>.hcat")||{dataset:{}}).dataset.cat,back:!!document.querySelector("#v [data-a=hg_back]")}));
   ok(f.n===1&&f.cat===c0&&f.back,"нажатие на карточку открывает только этот раздел и «‹» назад "+JSON.stringify(f));
   await pg.screenshot({path:OUT+"/c5-one.jpg",type:"jpeg",quality:45});
-  await pg.locator("#v [data-a=hg_back]").click();await pg.waitForTimeout(600);await pg.evaluate(()=>document.querySelector("#v [data-a=hg_all]").click());await pg.waitForTimeout(700);
+  await pg.locator("#v [data-a=hg_back]").click();await pg.waitForTimeout(700);
+  const bk=await pg.evaluate(()=>({HUDF,sv,tab,grid:!!document.querySelector("#v .hgv"),hone:!!document.querySelector("#v .hud.hone"),backs:document.querySelectorAll("[data-a=hg_back]").length,top:(()=>{const b=document.querySelector("#v [data-a=hg_back]");if(!b)return null;const r=b.getBoundingClientRect();const el=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return el?(el.className&&el.className.baseVal!==undefined?"svg":el.tagName+"."+el.className):null})()}));
+  ok(bk.grid,"«‹» из раздела возвращает к карточкам "+JSON.stringify(bk));
+  if(!bk.grid){await pg.evaluate(()=>{HUDF="";draw()});await pg.waitForTimeout(500)}
+  await pg.evaluate(()=>document.querySelector("#v [data-a=hg_all]").click());await pg.waitForTimeout(700);
   ok(await pg.evaluate(n=>document.querySelectorAll("#v .hcats>.hcat").length===n,g.cats.length),"«Все разделы списком» — прежний вид со всеми разделами");
   await pg.locator("#v [data-a=hg_back]").click();await pg.waitForTimeout(600);
   const movable=g.cards.filter(c=>c!=="Без раздела");
