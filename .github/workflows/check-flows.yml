@@ -98,3 +98,28 @@ jobs:
           name: site-shots
           path: tests/out/*.[pj][np]g
           if-no-files-found: ignore
+
+  # ВРЕМЕННО: диагностика экрана «Вид» (убрать перед слиянием)
+  diag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: deps
+        run: |
+          npm ci --prefix functions
+          npm i --prefix tests --no-save --no-audit --no-fund firebase@12.19.0 firebase-tools@15.35.0 playwright@1.63.0
+          npx --prefix tests playwright install --with-deps chromium
+      - name: diag
+        run: |
+          npx --prefix tests firebase emulators:exec --only firestore,auth,storage,functions --project mirflowersbase "node tests/diag-look.cjs"
+      - name: shots
+        if: always()
+        run: for f in tests/out/c-*.jpg; do echo "SHOT $f"; base64 -w0 "$f"; echo; echo "ENDSHOT"; done
