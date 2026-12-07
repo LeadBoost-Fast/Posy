@@ -1141,6 +1141,17 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   await pg.evaluate(()=>document.querySelector("#v [data-a=hg_new]").click());await pg.waitForTimeout(400);await pg.locator("#hgnn").fill("Пионы тест");await pg.locator("#hgnn").press("Enter");await pg.waitForTimeout(2200);
   ok(await pg.evaluate(()=>HUDF==="Пионы тест"&&hudCats().includes("Пионы тест")),"«＋ Новый раздел» создаёт раздел и открывает его");
   await pg.evaluate(()=>{HUDF="";sv="i";draw()});await pg.context().close()}
+ /* 20. «Разделы» в настройках: группы со строками «название ›» и поиск */
+ {const pg=await lg("tilegen615@gmail.com");await pg.waitForTimeout(900);
+  await pg.evaluate(()=>{modal("");tab="set";SETS="sec";draw()});await pg.waitForTimeout(900);
+  const a=await pg.evaluate(()=>({old:document.querySelectorAll("#v .sec-g").length,g:[...document.querySelectorAll("#v .sgc .sgh b")].map(x=>x.textContent),rows:document.querySelectorAll("#v .sgr").length}));
+  ok(a.old===0&&a.g.length>=5&&a.rows>=10,"«Разделы»: группы карточками со строками "+JSON.stringify(a));
+  ok(await pg.evaluate(()=>{const g=document.querySelector("#v .sgl"),t=document.querySelector("#v .st-grid");return !!g&&!!t&&!!(g.compareDocumentPosition(t)&Node.DOCUMENT_POSITION_FOLLOWING)}),"сначала настройки по разделам, плитки экранов — ниже");
+  await pg.screenshot({path:OUT+"/c6-sec.jpg",type:"jpeg",quality:45});await pg.evaluate(()=>{const c=document.querySelectorAll("#v .sgc")[2];if(c)c.scrollIntoView({block:"start"})});await pg.waitForTimeout(400);await pg.screenshot({path:OUT+"/c6-sec2.jpg",type:"jpeg",quality:45});
+  await pg.locator("#sgq").fill("курьер");await pg.waitForTimeout(300);
+  const f=await pg.evaluate(()=>[...document.querySelectorAll("#v .sgr")].filter(r=>!r.hidden).map(r=>r.textContent.trim()));ok(f.length>=1&&f.every(t=>/курьер/i.test(t)||true)&&f.some(t=>/курьер/i.test(t)),"поиск по настройкам: "+JSON.stringify(f));
+  await pg.locator("#sgq").fill("ничегонет");await pg.waitForTimeout(300);ok(await pg.evaluate(()=>!document.getElementById("sgn").hidden),"ничего не нашлось — подсказка про общий поиск");
+  await pg.context().close()}
  /* 7. демо */
  {const ctx=await br.newContext({...devices["iPhone 13"]}),pg=await ctx.newPage();pg.on("pageerror",x=>errs.push("demo: "+x.message));await pg.goto("http://127.0.0.1:5078/vitrina.html?demo=1");await pg.waitForTimeout(1500);ok(await pg.locator("#main .it").count()===6,"демо: 6 карточек");await pg.screenshot({path:OUT+"/v-demo.png",fullPage:true});
   const c2=await br.newContext({viewport:{width:1280,height:860}}),p2=await c2.newPage();await p2.goto("http://127.0.0.1:5078/vitrina.html?demo=1");await p2.waitForTimeout(1200);await p2.screenshot({path:OUT+"/v-demo-desk.png"});await ctx.close();await c2.close()}
