@@ -1651,3 +1651,20 @@ button.pmt{font:inherit;text-align:left}
 .hgadd svg{width:22px;height:22px}
 .hgv .hfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .hud .skback .btn{flex:none}
+/* «Разделы» в настройках: группы-карточки со строками «название ›», поиск; плитки экранов компактнее */
+.sgp{font-size:13px;margin:-4px 2px 8px}
+.st-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.st-tile{min-height:80px;padding:10px 4px;gap:6px;border-radius:18px;font-size:12px;line-height:1.25;text-align:center;overflow-wrap:anywhere}
+.sgq{margin:0 0 10px}
+.sgl .sgc{padding:2px 0;overflow:hidden}
+.sgh{display:flex;align-items:center;gap:10px;padding:10px 14px 8px}
+.sgi{width:34px;height:34px;flex:none;border-radius:11px;display:grid;place-items:center;color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,transparent)}
+.sgi svg,.sgi .ei{width:18px;height:18px;margin:0}
+.sgh b{flex:1;font-size:16px;font-weight:600}
+.sgh small{min-width:24px;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;text-align:center;color:var(--mut);background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.sgr{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;margin:0;padding:0 14px;border:0;border-top:1px solid var(--line);border-radius:0;background:none;color:var(--ink);font:inherit;font-size:15px;text-align:left;cursor:pointer;transition:background-color .15s ease-out}
+.sgr span{flex:1;min-width:0}
+.sgr:active{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.sgv{width:18px;height:18px;flex:none;opacity:.45}
+.sgr[hidden],.sgc[hidden]{display:none}
+.sgn{text-align:center;margin:16px 0}
