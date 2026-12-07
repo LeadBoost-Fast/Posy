@@ -19,10 +19,12 @@ const FN = {
   staffDoc: `function staffDoc() {
       return get(${DOC}shops/$(shop)/staff/$(request.auth.uid)).data;
     }`,
+  // заблокированный создателем магазин (shops/{shop}.blocked): сотрудники ничего не читают и не пишут, создатель — может
   isActive: `function isActive() {
       return isCreator() || (request.auth != null
         && exists(${DOC}shops/$(shop)/staff/$(request.auth.uid))
-        && staffDoc().active == true);
+        && staffDoc().active == true
+        && get(${DOC}shops/$(shop)).data.get('blocked', false) != true);
     }`,
   // владелец магазина хранится как роль «owner»; для остальных правил он админ
   role: `function role()      { return isCreator() ? 'admin' : (staffDoc().role == 'owner' ? 'admin' : staffDoc().role); }`,

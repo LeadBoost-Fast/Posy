@@ -28,9 +28,26 @@ const shot = async (pg, name) => { const b = (await pg.screenshot({ type: "jpeg"
   await pg.fill("#sgn", "Айгерим"); await pg.fill("#sgp", "+7 701 222 33 44"); await pg.fill("#sge", mail); await pg.fill("#sgw", "secret123");
   await pg.click('[data-sg="next"]'); await pg.waitForSelector("#sgs", { timeout: 5000 });
   ok(await pg.locator(".sgpr i.on").count() === 2, "1.3 шаг 2: полоска заполнена на оба шага");
+  await pg.fill("#sgs", "Цветы www.spam.kz"); await pg.waitForTimeout(3200); await pg.click('[data-sg="make"]'); await pg.waitForTimeout(400);
+  ok(/ссылок/.test(await pg.locator(".sgerr").innerText().catch(() => "")), "1.3а в названии нельзя ссылку: понятная ошибка");
   await pg.fill("#sgs", "Тест Цветы"); await pg.fill("#sgad", "мкр 14, дом 3"); await pg.fill("#sgwa", "+7 701 222 33 44"); await pg.waitForTimeout(500);
   await shot(pg, "signup2");
   await pg.click('[data-sg="make"]');
+  // подтверждение почты: сначала письмо, магазин ещё не создан
+  await pg.waitForSelector('[data-sg="vok"]', { timeout: 20000 }).catch(() => {});
+  const pv = await pg.evaluate(async () => { const u = auth.currentUser; const t = p => p.then(() => "ok", e => e.code || String(e)); const id = "nover-" + Date.now() % 1e5, b = db.batch();
+    b.set(db.collection("shops").doc(id), { name: "Без письма", city: "", phone: "", test: false, createdAt: Date.now(), createdBy: u.uid, owner: String(u.email).toLowerCase(), plan: { id: "trial", until: Date.now() + 864e5 }, self: true });
+    b.set(db.collection("shops").doc(id).collection("staff").doc(u.uid), { name: "x", email: String(u.email).toLowerCase(), role: "owner", active: true, createdAt: 1, phone: "" });
+    b.set(db.collection("members").doc(u.uid), { shop: id, ts: Date.now(), by: u.uid });
+    return { uid: u && u.uid, ver: u && u.emailVerified, txt: (document.querySelector(".sgpn h1") || {}).textContent || "", direct: await t(b.commit()) }; });
+  ok(pv.uid && !pv.ver && /Подтвердите почту/.test(pv.txt), "1.3б после «Открыть магазин» — экран «Подтвердите почту»", JSON.stringify(pv));
+  ok(pv.direct === "permission-denied" && !(await get(`members/${pv.uid}`)), "1.3в без подтверждения почты магазин не создать (правила базы)", JSON.stringify(pv));
+  await shot(pg, "verify");
+  const oob = await (await fetch(`http://127.0.0.1:9099/emulator/v1/projects/${PRJ}/oobCodes`)).json().catch(() => ({}));
+  const vc = (oob.oobCodes || []).filter(x => x.email === mail && x.requestType === "VERIFY_EMAIL").pop();
+  ok(!!vc, "1.3г письмо с подтверждением отправлено на " + mail);
+  if (vc) await fetch(vc.oobLink).catch(() => {});
+  await Promise.all([pg.waitForNavigation({ timeout: 30000 }).catch(() => {}), pg.click('[data-sg="vok"]')]);
   await pg.waitForFunction(() => typeof S !== "undefined" && S && typeof SHOP !== "undefined" && SHOP.plan, null, { timeout: 30000 }).catch(() => {});
   await pg.waitForTimeout(1500);
   const me = await pg.evaluate(() => ({ sid: SID, own: !!(S && S.own), plan: (SHOP.plan || {}).id, pid: plId(), set: (SH || {}).name, err: (document.querySelector(".sgerr") || {}).textContent || "" }));
@@ -109,6 +126,43 @@ const shot = async (pg, name) => { const b = (await pg.screenshot({ type: "jpeg"
   // 6. Mirflowers и магазины без тарифа — всё как раньше
   const op = await login(br, "operator"); op.pg.on("pageerror", e => errs.push("op: " + e.message));
   ok(await op.pg.evaluate(() => plId() === "full" && !plLock("chats")), "6.1 Mirflowers: все разделы открыты, тарифы его не касаются");
+
+  // 7. одна почта — один магазин: понятные подсказки
+  {const c2 = await br.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }); const p2 = await c2.newPage(); p2.on("pageerror", e => errs.push("sg2: " + e.message));
+   await p2.addInitScript(() => { try { localStorage.setItem("wlSkip", "1"); } catch (e) {} });
+   await p2.goto(BASE); await p2.waitForSelector("#sgup", { timeout: 20000 }); await p2.click("#sgup"); await p2.waitForSelector("#sgn", { timeout: 15000 });
+   await p2.fill("#sgn", "Аружан"); await p2.fill("#sge", "op1@x.kz"); await p2.fill("#sgw", "secret12"); await p2.click('[data-sg="next"]'); await p2.waitForSelector("#sgs", { timeout: 5000 });
+   await p2.fill("#sgs", "Мой магазин"); await p2.waitForTimeout(3200); await p2.click('[data-sg="make"]');
+   await p2.waitForFunction(() => /работает в магазине/.test((document.querySelector(".sgerr") || {}).textContent || ""), null, { timeout: 20000 }).catch(() => {});
+   const t2 = await p2.evaluate(() => (document.querySelector(".sgerr") || {}).textContent || "");
+   ok(/уже работает в магазине «Mirflowers»/.test(t2) && /другую почту/.test(t2), "7.1 сотрудник Mirflowers открывает свой магазин той же почтой — понятная подсказка", t2);
+   await c2.close();}
+  {await pg.evaluate(() => { modal(""); tab = "team"; draw(); }); await pg.waitForTimeout(900);
+   const has = await pg.evaluate(() => !!document.getElementById("tf"));
+   if (has) { await pg.evaluate(() => { const d = document.querySelector(".tfnew"); if (d) d.open = true; const f = document.getElementById("tf"); f.name.value = "Чужой"; f.email.value = "op2@x.kz"; f.pass.value = "secret12"; f.requestSubmit ? f.requestSubmit() : f.dispatchEvent(new Event("submit", { cancelable: true })); });
+    await pg.waitForTimeout(4000);
+    const tt = await pg.evaluate(async () => ({ toast: [...document.querySelectorAll(".toast,#toast,[role=status]")].map(x => x.textContent).join(" | "), staff: (await sdb().collection("staff").where("email", "==", "op2@x.kz").get()).size }));
+    ok(/другом магазине/.test(tt.toast) && tt.staff === 0, "7.2 сотрудника из другого магазина не добавить: подсказка, профиль не создан", JSON.stringify(tt)); }
+   else ok(false, "7.2 форма «Новый сотрудник» не найдена");}
+
+  // 8. блокировка магазина создателем
+  await c.pg.evaluate(() => { tab = "shops"; CRS = null; draw(); }); await c.pg.waitForSelector(`[data-a="cr_blk"][data-id="${SIDN}"]`, { timeout: 15000 }).catch(() => {});
+  ok(await c.pg.locator(`[data-a="cr_blk"][data-id="${SIDN}"]`).count() === 1, "8.1 в «Магазинах на Posy» у магазина есть «Заблокировать»");
+  await c.pg.locator(`[data-a="cr_blk"][data-id="${SIDN}"]`).click(); await c.pg.waitForTimeout(2500);
+  ok((await get(`shops/${SIDN}`) || {}).blocked === true, "8.2 магазин заблокирован в базе");
+  await pg.waitForFunction(() => !S, null, { timeout: 15000 }).catch(() => {}); await pg.waitForTimeout(1200);
+  const bl = await pg.evaluate(() => ({ S: !!S, msg: document.body.innerText.slice(0, 2000) }));
+  ok(!bl.S, "8.3 владелец заблокированного магазина вышел из сайта", JSON.stringify(bl).slice(0, 200));
+  {const c3 = await br.newContext({ viewport: { width: 390, height: 844 } }); const p3 = await c3.newPage(); await p3.addInitScript(() => { try { localStorage.setItem("wlSkip", "1"); } catch (e) {} });
+   await p3.goto(BASE); await p3.waitForTimeout(900); await p3.locator("input[type=email]").first().fill(mail); await p3.locator("input[type=password]").first().fill("secret123");
+   await p3.locator("form button[type=submit]").first().click(); await p3.waitForTimeout(5000);
+   const r3 = await p3.evaluate(async () => ({ S: typeof S !== "undefined" && !!S, txt: document.body.innerText.slice(0, 3000) }));
+   ok(!r3.S && /заблокирован/.test(r3.txt), "8.4 войти в заблокированный магазин нельзя: «Магазин временно заблокирован»", JSON.stringify(r3).slice(0, 240));
+   const rr3 = await p3.evaluate(async ([m, sid]) => { await auth.signInWithEmailAndPassword(m, "secret123"); return db.collection("shops").doc(sid).collection("settings").doc("main").get({ source: "server" }).then(() => "ok", e => e.code || String(e)); }, [mail, SIDN]);
+   ok(rr3 === "permission-denied", "8.4а правила базы: данные заблокированного магазина не читаются", rr3);
+   await c3.close();}
+  await c.pg.locator(`[data-a="cr_blk"][data-id="${SIDN}"]`).click().catch(() => {}); await c.pg.waitForTimeout(2500);
+  ok((await get(`shops/${SIDN}`) || {}).blocked === false, "8.5 «Разблокировать» снимает блокировку");
 
   ok(!errs.length, "ошибок JS: " + errs.length, errs.slice(0, 3).join(" | "));
   fs.writeFileSync(path.join(OUT, "plans.json"), JSON.stringify({ N, errs }, null, 1));

@@ -199,12 +199,12 @@ function crBox(s){const p=s.plan||{};return`<div class="pl-cr"><b>Только �
  <div class="acts"><button type="button" class="btn s" data-pl="cr_set">Включить</button><button type="button" class="btn g s" data-pl="cr_part">${s.partner?"Убрать «партнёр»":"Партнёр: всё бесплатно"}</button></div></div>`}
 
 /* ---------- регистрация своего магазина ---------- */
-const SG={step:1,name:"",phone:"",email:"",pw:"",agree:true,show:false,shop:"",city:"Актау",cityO:"",addr:"",wa:"",err:"",busy:false};
-function signup(){sgDraw(false)}
+const SG={step:1,name:"",phone:"",email:"",pw:"",agree:true,show:false,shop:"",city:"Актау",cityO:"",addr:"",wa:"",err:"",busy:false,vf:false,vsent:0,t0:0};
+function signup(){if(!SG.t0)SG.t0=Date.now();sgDraw(false)}
 function sgDraw(back){const v=$("v");if(!v)return;const until=dt(Date.now()+30*DAY);
  const head=`<div class="sgtop"><button type="button" class="sgbk" data-sg="back" aria-label="${SG.step===1?"Назад ко входу":"Назад к шагу 1"}">‹</button><span class="sgst">Шаг ${SG.step} из 2</span></div><div class="sgpr" aria-hidden="true"><i class="on"><b></b></i><i class="${SG.step===2?"on":""}"><b></b></i></div>`;
  const p1=`<div class="sgpn${back?" bk":""}"><h1>Создайте аккаунт владельца</h1><p class="sglead">Месяц всех возможностей бесплатно. Карта не нужна.</p>
-  <form class="sgf" id="sg1" novalidate><label>Ваше имя<input id="sgn" autocomplete="name" maxlength="60" placeholder="Айгерим" value="${esc(SG.name)}" required></label>
+  <form class="sgf" id="sg1" novalidate><label class="sghp" aria-hidden="true">Сайт<input id="sghp" name="website" tabindex="-1" autocomplete="off"></label><label>Ваше имя<input id="sgn" autocomplete="name" maxlength="60" placeholder="Айгерим" value="${esc(SG.name)}" required></label>
   <label>Телефон<input id="sgp" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="+7 700 000 00 00" value="${esc(SG.phone)}"></label>
   <label>Почта<input id="sge" type="email" autocomplete="email" maxlength="120" placeholder="shop@mail.kz" value="${esc(SG.email)}" required></label>
   <label>Пароль<span class="sgpw"><input id="sgw" type="${SG.show?"text":"password"}" autocomplete="new-password" minlength="8" placeholder="Не меньше 8 знаков" value="${esc(SG.pw)}" required><button type="button" data-sg="eye" aria-label="${SG.show?"Скрыть пароль":"Показать пароль"}">${SG.show?"Скрыть":"Показать"}</button></span></label>
@@ -221,20 +221,40 @@ function sgDraw(back){const v=$("v");if(!v)return;const until=dt(Date.now()+30*D
   <div class="sgtri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg><span><b>Пробный месяц до ${until}.</b> Открыто всё из «Бизнеса». Потом магазин сам перейдёт на «Бесплатный», если не выберете тариф. Данные сохранятся.</span></div>
   ${SG.err?`<p class="sgerr" role="alert">${esc(SG.err)}</p>`:""}
   <div class="sggo"><button type="button" class="btn" data-sg="make" ${SG.busy?"disabled":""}>${SG.busy?"Создаю магазин…":"Открыть магазин"}</button></div></div>`;
- v.innerHTML=`<div class="sgw${mo()?"":" pl-calm"}"><i class="lgb lgb1" aria-hidden="true"></i><i class="lgb lgb2" aria-hidden="true"></i><div class="sgin">${head}${SG.step===1?p1:p2}</div></div>`;
+ /* подтверждение почты: магазин открывается только после ссылки из письма (правила базы проверяют email_verified) */
+ const pv=`<div class="sgpn"><h1>Подтвердите почту</h1><p class="sglead">Мы отправили письмо на <b>${esc(SG.email)}</b>. Откройте его и нажмите ссылку, потом вернитесь сюда. Письма нет — загляните в «Спам».</p>
+  ${SG.err?`<p class="sgerr" role="alert">${esc(SG.err)}</p>`:""}
+  <div class="sggo"><button type="button" class="btn" data-sg="vok" ${SG.busy?"disabled":""}>${SG.busy?"Проверяю…":"Я подтвердил — открыть магазин"}</button><p><button type="button" data-sg="vre">Отправить письмо ещё раз</button> · <button type="button" data-sg="vout">Другая почта</button></p></div></div>`;
+ v.innerHTML=`<div class="sgw${mo()?"":" pl-calm"}"><i class="lgb lgb1" aria-hidden="true"></i><i class="lgb lgb2" aria-hidden="true"></i><div class="sgin">${SG.vf?"":head}${SG.vf?pv:SG.step===1?p1:p2}</div></div>`;
  try{history.replaceState(null,"","#signup")}catch(e){}
  const f=v.querySelector("input");if(f&&!back)setTimeout(()=>{try{f.focus({preventScroll:true})}catch(e){}},mo()?380:0)}
 function sgRead(){const g=i=>{const e=$(i);return e?e.value:null};
- if(SG.step===1){SG.name=g("sgn")??SG.name;SG.phone=g("sgp")??SG.phone;SG.email=(g("sge")??SG.email).trim();SG.pw=g("sgw")??SG.pw;const a=$("sga");if(a)SG.agree=a.checked}
+ if(SG.step===1){const hp=$("sghp");if(hp&&hp.value)SG.hp=1;SG.name=g("sgn")??SG.name;SG.phone=g("sgp")??SG.phone;SG.email=(g("sge")??SG.email).trim();SG.pw=g("sgw")??SG.pw;const a=$("sga");if(a)SG.agree=a.checked}
  else{SG.shop=g("sgs")??SG.shop;SG.addr=g("sgad")??SG.addr;SG.wa=g("sgwa")??SG.wa;const o=g("sgco");if(o!==null)SG.cityO=o}}
-const SGE={"auth/email-already-in-use":"Эта почта уже зарегистрирована. Войдите или восстановите пароль.","auth/invalid-email":"Почта записана с ошибкой.","auth/weak-password":"Пароль слишком простой: нужно не меньше 8 знаков.","auth/wrong-password":"Эта почта уже зарегистрирована с другим паролем. Войдите или восстановите пароль.","auth/invalid-credential":"Эта почта уже зарегистрирована с другим паролем. Войдите или восстановите пароль.","auth/network-request-failed":"Нет связи. Проверьте интернет и нажмите ещё раз.","auth/operation-not-allowed":"Регистрация сейчас выключена. Напишите Posy.","permission-denied":"Этот аккаунт уже привязан к магазину. Войдите в него."};
+const SGE={"auth/email-already-in-use":"Эта почта уже зарегистрирована. Войдите или восстановите пароль.","auth/invalid-email":"Почта записана с ошибкой.","auth/weak-password":"Пароль слишком простой: нужно не меньше 8 знаков.","auth/wrong-password":"Эта почта уже зарегистрирована с другим паролем. Войдите или восстановите пароль.","auth/invalid-credential":"Эта почта уже зарегистрирована с другим паролем. Войдите или восстановите пароль.","auth/network-request-failed":"Нет связи. Проверьте интернет и нажмите ещё раз.","auth/operation-not-allowed":"Регистрация сейчас выключена. Напишите Posy.","permission-denied":"Этот аккаунт уже привязан к магазину. Войдите в него.","auth/too-many-requests":"Слишком много попыток. Подождите несколько минут и попробуйте снова.","posy/bot":"Не получилось. Обновите страницу и попробуйте ещё раз.","posy/name":"В названии магазина не должно быть ссылок, почт и номеров телефонов."};
+/* защита: в названии нет ссылок, почт и длинных номеров (то же проверяют правила базы); поле-ловушка для ботов и слишком быстрая отправка */
+const SGBAD=/(https?:|www\.|@|\d{7,}|\.(com|kz|ru|net|org|info|xyz|top)\b)/i;
 function sgMake(){sgRead();const name=SG.shop.trim(),city=(SG.city==="Другой"?SG.cityO:SG.city).trim(),wa=SG.wa.trim()?(typeof vtWa==="function"?vtWa(SG.wa):kph(SG.wa)):"";
  if(!name){SG.err="Впишите название магазина.";return sgDraw()}
+ if(SGBAD.test(name)||SGBAD.test(SG.name)){SG.err=SGE["posy/name"];return sgDraw()}
+ const hp=$("sghp");if((hp&&hp.value)||SG.hp||(SG.t0&&Date.now()-SG.t0<3000&&!SG.vf)){SG.err=SGE["posy/bot"];return sgDraw()}
  if(SG.wa.trim()&&!wa){SG.err="Номер WhatsApp не распознан. Впишите один номер, например +7 777 000 00 00";return sgDraw()}
  SG.err="";SG.busy=true;sgDraw();const em=SG.email.toLowerCase(),pw=SG.pw;
  /* вход (onAuthStateChanged) ждёт SIGNP: пока не записаны магазин и владелец, профиль не проверяем */
- W.SIGNP=(async()=>{let c;try{c=await auth.createUserWithEmailAndPassword(em,pw)}catch(e){if(e.code!=="auth/email-already-in-use")throw e;
-   /* аккаунт мог остаться от прошлой неудачной попытки: входим тем же паролем и создаём магазин */c=await auth.signInWithEmailAndPassword(em,pw)}
+ W.SIGNP=(async()=>{let c,fresh=false;try{auth.languageCode="ru"}catch(e){}
+  const cu=auth.currentUser;if(cu&&String(cu.email||"").toLowerCase()===em)c={user:cu};
+  else{try{c=await auth.createUserWithEmailAndPassword(em,pw);fresh=true}catch(e){if(e.code!=="auth/email-already-in-use")throw e;
+   /* аккаунт уже есть (прошлая попытка или сотрудник другого магазина): входим тем же паролем */c=await auth.signInWithEmailAndPassword(em,pw)}}
+  /* одна почта — один магазин: уже сотрудник или владелец где-то — понятное объяснение вместо «нет доступа» */
+  if(!fresh){const u0=c.user.uid,rs=await db.collection("staff").doc(u0).get().catch(()=>null);let where="",own=false;
+   if(rs&&rs.exists){where=(W.SHOP_CFG&&W.SHOP_CFG.name)||"Mirflowers";own=rs.data().role==="owner"}
+   else{const m=await db.collection("members").doc(u0).get().catch(()=>null);if(m&&m.exists){const sid=String(m.data().shop||"");const sd=sid?await db.collection("shops").doc(sid).get().catch(()=>null):null,st=sid?await db.collection("shops").doc(sid).collection("staff").doc(u0).get().catch(()=>null):null;where=(sd&&sd.exists&&sd.data().name)||"другом магазине";own=!!(st&&st.exists&&st.data().role==="owner")}}
+   if(where){const x=new Error("has-shop");x.code="posy/has-shop";x.msg=own?`У этой почты уже есть свой магазин «${where}». Войдите в него. Для ещё одного магазина нужна другая почта.`:`Эта почта уже работает в магазине «${where}» как сотрудник. Один аккаунт — один магазин: для своего магазина возьмите другую почту.`;throw x}}
+  if(!c.user.emailVerified){try{await c.user.reload()}catch(e){}}
+  if(!auth.currentUser||!auth.currentUser.emailVerified){if(!SG.vsent||Date.now()-SG.vsent>60000){try{await auth.currentUser.sendEmailVerification();SG.vsent=Date.now()}catch(e){if(e.code!=="auth/too-many-requests")throw e}}
+   const x=new Error("verify");x.code="posy/verify";throw x}
+  try{await auth.currentUser.getIdToken(true)}catch(e){}
+  c={user:auth.currentUser};
   const uid=c.user.uid,mail=String(c.user.email||em).toLowerCase(),now=Date.now(),ph=SG.phone.trim().slice(0,20);let id="",last=null;
   for(let k=0;k<4;k++){id=crSlug(name).slice(0,30).replace(/-+$/,"")+"-"+Math.random().toString(36).slice(2,6);if(!/^[a-z0-9]/.test(id))id="shop-"+id.replace(/^[^a-z0-9]+/,"");
    const base=db.collection("shops").doc(id),b=db.batch();
@@ -247,9 +267,13 @@ function sgMake(){sgRead();const name=SG.shop.trim(),city=(SG.city==="Друго
   b2.set(base.collection("settings").doc("main"),{name,mainLoc:addr?addr.slice(0,40):"Основная точка",addr,phone:ph,city,hours,dayStart:"09:00",dayEnd:"21:00",fx:{},icats:["Розы","Тюльпаны","Зелень","Упаковка","Материалы"],updatedAt:TS()});
   if(wa)b2.set(base.collection("pubShop").doc("main"),{on:false,name,wa,ig:"",addr,hours,city,updatedAt:TS()});
   try{await b2.commit()}catch(e){eLog(e)}
-  try{history.replaceState(null,"",location.pathname)}catch(e){}})();
+  try{history.replaceState(null,"",location.pathname)}catch(e){}
+  if(SG.vf){SG.vf=false;setTimeout(()=>location.replace(location.pathname),50)}})();
  /* ошибка: выходим из нового аккаунта; экран входа сам откроет регистрацию снова (адрес #signup) — с текстом ошибки */
- W.SIGNP.then(()=>{SG.busy=false;SG.pw="";SG.step=1},e=>{SG.busy=false;SG.err=SGE[e.code]||"Не получилось: "+(typeof er==="function"?er(e):e.message);login.sg=0;if(auth.currentUser)auth.signOut().catch(()=>{});else sgDraw()}).finally(()=>{setTimeout(()=>{W.SIGNP=null},0)})}
+ W.SIGNP.then(()=>{SG.busy=false;SG.pw="";SG.step=1},e=>{SG.busy=false;
+  /* почта не подтверждена: остаёмся в аккаунте и ждём ссылку из письма */
+  if(e.code==="posy/verify"){SG.vf=true;SG.err=SG.vchk?"Почта ещё не подтверждена. Нажмите ссылку в письме и попробуйте снова.":"";SG.vchk=false;sgDraw();return}
+  SG.vf=false;SG.err=e.code==="posy/has-shop"?e.msg:SGE[e.code]||"Не получилось: "+(typeof er==="function"?er(e):e.message);if(e.code==="posy/has-shop")SG.step=1;login.sg=0;if(auth.currentUser)auth.signOut().catch(()=>{});else sgDraw()}).finally(()=>{setTimeout(()=>{W.SIGNP=null},0)})}
 
 /* ---------- нажатия ---------- */
 D.addEventListener("click",e=>{const b=e.target.closest("[data-sg]");if(!b)return;e.preventDefault();const a=b.dataset.sg;
@@ -258,7 +282,10 @@ D.addEventListener("click",e=>{const b=e.target.closest("[data-sg]");if(!b)retur
  else if(a==="back"){sgRead();SG.step=1;SG.err="";sgDraw(true)}
  else if(a==="next"){sgRead();SG.err="";const em=SG.email;SG.err=!SG.name.trim()?"Впишите ваше имя.":!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)?"Впишите почту, например shop@mail.kz":SG.pw.length<8?"Пароль — не меньше 8 знаков.":!SG.agree?"Нужно согласие с условиями.":"";if(SG.err)return sgDraw();SG.step=2;sgDraw()}
  else if(a==="city"){sgRead();SG.city=b.dataset.v;sgDraw();if(SG.city==="Другой"){const o=$("sgco");if(o)o.focus()}}
- else if(a==="make"&&!SG.busy)sgMake()});
+ else if(a==="make"&&!SG.busy)sgMake()
+ else if(a==="vok"&&!SG.busy){SG.vchk=true;sgMake()}
+ else if(a==="vre"){const u=auth.currentUser;if(!u)return;if(SG.vsent&&Date.now()-SG.vsent<60000){SG.err="Письмо уже отправлено. Повторно — через минуту.";return sgDraw()}u.sendEmailVerification().then(()=>{SG.vsent=Date.now();SG.err="";if(typeof toast==="function")toast("Письмо отправлено ещё раз")},x=>{SG.err=SGE[x.code]||"Не получилось отправить письмо.";sgDraw()})}
+ else if(a==="vout"){SG.vf=false;SG.step=1;SG.err="";SG.pw="";login.sg=0;auth.signOut().catch(()=>{})}});
 D.addEventListener("submit",e=>{if(e.target&&(e.target.id==="sg1"||e.target.id==="sg2")){e.preventDefault();const b=D.querySelector(e.target.id==="sg1"?'[data-sg="next"]':'[data-sg="make"]');if(b)b.click()}},true);
 D.addEventListener("click",e=>{const b=e.target.closest("[data-pl]");if(!b||!S)return;e.preventDefault();const a=b.dataset.pl,id=b.dataset.id;
  if(a==="per"){PS.year=b.dataset.v==="y";D.querySelectorAll('[data-pl="per"]').forEach(x=>x.setAttribute("aria-pressed",String((x.dataset.v==="y")===PS.year)));PL.forEach(x=>{const e2=D.querySelector('[data-pr="'+x[0]+'"]');if(e2)e2.textContent=fmt(sum(x[0],PS.year))});D.querySelectorAll("[data-pe]").forEach(x=>x.textContent=PS.year?"за год":"в месяц");const c=$("plbuy");if(c)c.textContent=ctaTxt()}
