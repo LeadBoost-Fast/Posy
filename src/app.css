@@ -1607,3 +1607,22 @@ button.pmt{font:inherit;text-align:left}
 .bqa{display:flex;align-items:center;gap:8px}
 .bqa .btn{flex:1;min-height:44px}
 .skmi[disabled]{opacity:.5;cursor:default}
+/* Настройки карточками: ручка «⋮⋮» у каждой карточки, перетаскивание с подъёмом */
+.stc{position:relative}
+.stc.dg{z-index:6;transition:none}
+.stc.dg>:is(.card,form.card,details){box-shadow:0 30px 60px -26px color-mix(in srgb,#000 55%,transparent)!important}
+.stch{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.stcg{flex:none;width:44px;height:44px;display:grid;grid-template-columns:repeat(2,4px);gap:3px;place-content:center;padding:0;border:1px solid transparent;border-radius:14px;background:none;color:var(--ink);cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
+.stcg i{width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.55}
+.stc.dg .stcg{cursor:grabbing}
+.stc>.stcg{position:absolute;right:8px;top:8px;z-index:2}
+.stcr{display:block;margin:14px auto 4px}
+/* «Как вы работаете» — одной строкой: Один · Команда · Большой · Сеть, подсказка под ней */
+.hws{grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:3px;border-radius:999px;background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.hws .hwt{min-height:42px;padding:0 4px;gap:0;justify-content:center;border:0!important;border-radius:999px;background:transparent!important;box-shadow:none!important;transition:background-color .25s ease-out}
+.hws .hwt i,.hws .hwt span{display:none}
+.hwt em{font-style:normal;font-size:13px;font-weight:600;color:var(--mut);white-space:nowrap;transition:color .25s ease-out}
+.hws .hwt:has(input:checked){background:var(--ink)!important}
+.hws .hwt:has(input:checked) em{color:var(--bg)}
+.hwh{margin:8px 2px 0;font-size:13px;color:var(--mut)}
+@media(prefers-reduced-motion:reduce){.hws .hwt,.hwt em{transition:none}}
