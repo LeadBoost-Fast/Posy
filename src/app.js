@@ -2332,7 +2332,8 @@ function hudGrid(cats,IV){const tot=IV.length,lowN=IV.filter(i=>+i.min>0&&hQ(i)<
 <div class="hbar"><input id="hgq" type="search" placeholder="Найти раздел или цветок" autocomplete="off" enterkeyhint="search" aria-label="Найти раздел или цветок"></div>
 <div class="hgcards">${cats.map(card).join("")}<button type="button" class="hgadd" data-a="hg_new">${HIC.plus}<span>Новый раздел</span></button></div>
 <div class="hfoot"><button type="button" class="chlnk" data-a="hg_all">Все разделы списком</button><button type="button" class="btn g s" data-a="tr_open">Корзина удалённых</button></div></div>`}
-document.addEventListener("click",e=>{const b=e.target.closest("[data-hgo],[data-a='hg_all'],[data-a='hg_back'],[data-a='hg_new']");if(!b||!S||!sad())return;e.preventDefault();
+/* stopImmediatePropagation: после draw() та же кнопка может стать «s_sv» (перерисовка переиспользует узлы) — другие обработчики этого нажатия не должны сработать */
+document.addEventListener("click",e=>{const b=e.target.closest("[data-hgo],[data-a='hg_all'],[data-a='hg_back'],[data-a='hg_new']");if(!b||!S||!sad())return;e.preventDefault();e.stopImmediatePropagation();
  if(b.dataset.hgo!=null){HUDF=b.dataset.hgo;HUDX="";draw();scrollTo(0,0);return}
  const a=b.dataset.a;if(a==="hg_all"){HUDF="*";draw();scrollTo(0,0);return}if(a==="hg_back"){HUDF="";draw();scrollTo(0,0);return}
  if(a==="hg_new"){modal(hd("Новый раздел")+`<form id="hgnf"><label for="hgnn">Название раздела</label><input id="hgnn" name="n" maxlength="40" required autocomplete="off" enterkeyhint="done" placeholder="Например, Пионы">${btns("Создать")}</form>`);const f=$("hgnf");setTimeout(()=>{const n=$("hgnn");if(n)n.focus()},60);
