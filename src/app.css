@@ -1679,6 +1679,17 @@ button.pmt{font:inherit;text-align:left}
 .hud.hone .h0 .hacts{flex:1;display:flex;align-items:center;gap:8px}
 .hud.hone .h0 .hadd.pri{flex:1;justify-content:center;min-height:44px}
 .hplus,.hdel{width:40px;height:40px}
+/* регистрация: поле-ловушка для ботов спрятано от людей и экранного диктора */
+.sghp{position:absolute!important;left:-9999px!important;width:1px!important;height:1px!important;overflow:hidden!important}
+/* «Магазины на Posy»: строка магазина + блокировка */
+.crw{display:block;margin:0 0 10px}
+.crw>.crrow{margin-bottom:4px}
+.crw.crbl>.crrow{opacity:.55}
+.crmeta{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:0 6px}
+.crmeta span{font-size:12px;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--mut)}
+.crmeta .crbt{background:color-mix(in srgb,#e5484d 14%,transparent);color:#c0392b;font-weight:600}
+.crmeta .crnw{background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--ink);font-weight:600}
+.crblk{margin-left:auto;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
 /* Настройки → Вид → Оформление: один порядок для любого дизайна (Дизайн → Тема → Цвет → Анимации → Ещё) */
 .lkc{display:grid;gap:14px}.lkc>details{margin-top:0!important}
 .lkb{display:grid;gap:8px}.lkh{font-size:13px;font-weight:600;color:var(--mut);letter-spacing:.01em}

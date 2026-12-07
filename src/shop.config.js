@@ -7,6 +7,8 @@ window.SHOP_CFG={
  /* создатель Posy (владелец сайта): не сотрудник магазинов — его не видно в команде, графике, «онлайн» и журнале */
  creatorEmail:"nash0082008@icloud.com",
  mainLoc:"19А мкр, 107/1",
+ /* защита от ботов: открытый «ключ сайта» reCAPTCHA v3 из консоли Firebase → App Check (это не пароль, он виден в коде страницы). Пусто — выключено */
+ appCheck:"",
  /* Реквизиты для страниц privacy.html, terms.html, data-deletion.html (их требует Meta). Пустое подсвечивается жёлтым, с пустыми реквизитами страницы публиковать нельзя */
  legal:{owner:"",bin:"",email:"",phone:"",address:"",storage:""},
  links:[["Instagram","https://www.instagram.com/mir_flowers_aktau"],["2ГИС · 19А мкр, 107/1","https://2gis.kz/aktau/firm/70000001100232006"],["2ГИС · 10 мкр, 10/2","https://2gis.kz/aktau/firm/70000001117708431"],["WhatsApp · 19А мкр","https://wa.me/77771027292"],["WhatsApp · 10 мкр","https://wa.me/77067073622"]],
