@@ -1097,6 +1097,29 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   const pv=await pg.evaluate(async()=>{const k=Object.keys(V5)[0];setV5(k);tab="set";SETS="look";draw();await new Promise(z=>setTimeout(z,600));const a={pal:!!document.querySelector("#v .pzl"),note:!!document.querySelector("#v .v5pal")};setV5("");draw();await new Promise(z=>setTimeout(z,600));return {k,v5:a,bento:{pal:!!document.querySelector("#v .pzl"),note:!!document.querySelector("#v .v5pal")}}});
   ok(!pv.v5.pal&&pv.v5.note&&pv.bento.pal&&!pv.bento.note,"оформление: при дизайне V5 палитры Bento спрятаны, в Bento снова видны "+JSON.stringify(pv));
   await pg.context().close()}
+ /* 17б. Настройки → Вид на компьютере: кнопки работают настоящими нажатиями, страница остаётся на месте, у V5 вместо кнопок темы — пояснение */
+ {const ctx=await br.newContext({viewport:{width:1280,height:860}}),pg=await ctx.newPage();pg.on("pageerror",x=>errs.push("look: "+x.message));
+  await pg.goto("http://127.0.0.1:5078/");await pg.waitForTimeout(1200);await pg.locator('input[type=email]').first().fill("tilegen615@gmail.com");await pg.locator('input[type=password]').first().fill("secret12");await pg.locator('button:has-text("Войти")').first().click();await pg.waitForFunction(()=>typeof S!=="undefined"&&S,null,{timeout:20000});await pg.waitForTimeout(2000);await pg.evaluate(()=>{locSave("main");STO.set("uiz","");uizApply();tab="set";SETS="look";draw()});await pg.waitForTimeout(600);
+  const here=()=>pg.evaluate(()=>tab==="set"&&SETS==="look");
+  ok(await pg.evaluate(()=>!document.querySelector("#v").innerText.includes("Разноцветные")),"Вид: «Разноцветные карточки» убраны");
+  ok(await pg.evaluate(()=>{const b=[...document.querySelectorAll(".lkc .lkh")].map(x=>x.textContent);return b.join(",")==="Дизайн,Тема,Цвет"}),"Вид: один порядок блоков — Дизайн, Тема, Цвет");
+  await pg.locator('.lkseg .chip[onclick="setTh(\'dark\')"]').click();await pg.waitForTimeout(700);
+  ok(await pg.evaluate(()=>document.documentElement.dataset.t==="dark")&&await here(),"Вид: «Тёмная» включает тёмную тему, остаёмся в настройках");
+  await pg.locator('.lkseg .chip[onclick="setTh(\'light\')"]').click();await pg.waitForTimeout(700);
+  ok(await pg.evaluate(()=>document.documentElement.dataset.t==="light")&&await here(),"Вид: «Светлая» возвращает светлую");
+  ok(await pg.evaluate(()=>uizGet()==="n"&&!document.documentElement.style.zoom),"размер интерфейса на компьютере: по умолчанию «Обычный»");
+  await pg.locator('.chip[onclick="uizSet(\'s\')"]').click();await pg.waitForTimeout(500);
+  ok(await pg.evaluate(()=>document.documentElement.style.zoom==="0.8")&&await here(),"размер интерфейса на компьютере: «Мельче» уменьшает страницу (80%)");
+  await pg.locator('.chip[onclick="uizSet(\'n\')"]').click();await pg.waitForTimeout(400);ok(await pg.evaluate(()=>!document.documentElement.style.zoom),"размер интерфейса: «Обычный» возвращает 100%");
+  await pg.evaluate(()=>{const e=document.querySelector(".v5pk");if(e)e.scrollIntoView({block:"center"})});await pg.waitForTimeout(300);const y0=await pg.evaluate(()=>scrollY);
+  await pg.locator('.lkt:has-text("Signal")').click();await pg.waitForFunction(()=>document.documentElement.dataset.v5==="sig",null,{timeout:15000}).catch(()=>{});await pg.waitForTimeout(900);
+  const v=await pg.evaluate(()=>({v5:document.documentElement.dataset.v5||"",chips:document.querySelectorAll(".lkseg .chip[onclick^=setTh]").length,note:!!document.querySelector(".v5pal"),pal:!!document.querySelector("#v .pzl"),y:scrollY,on:(document.querySelector(".lkt.on b")||{}).textContent}));
+  ok(v.v5==="sig"&&v.chips===0&&v.note&&!v.pal&&v.on==="Signal"&&await here(),"Вид: в дизайне Signal вместо кнопок темы и палитр — пояснение, плитка отмечена "+JSON.stringify(v));
+  ok(Math.abs(v.y-y0)<120,"Вид: после выбора дизайна страница не прыгает наверх (было "+y0+", стало "+v.y+")");
+  await pg.screenshot({path:OUT+"/look-sig.png"});
+  await pg.locator('.lkt:has-text("Bento")').click();await pg.waitForTimeout(900);
+  ok(await pg.evaluate(()=>!document.documentElement.dataset.v5&&document.querySelectorAll(".lkseg .chip[onclick^=setTh]").length===3&&!!document.querySelector("#v .pzl"))&&await here(),"Вид: в Bento снова кнопки темы и палитры");
+  await ctx.close()}
  /* 18. Настройки карточками: ручка у каждой карточки, порядок запоминается; «Как вы работаете» одной строкой */
  {const pg=await lg("tilegen615@gmail.com");await pg.waitForTimeout(900);
   await pg.evaluate(()=>{STO.set("stc_shop","");modal("");tab="set";SETS="shop";draw()});await pg.waitForTimeout(1200);
