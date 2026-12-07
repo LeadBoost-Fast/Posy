@@ -1694,3 +1694,5 @@ button.pmt{font:inherit;text-align:left}
 .lks{display:block;width:100%;height:34px;border-radius:10px;background:var(--b);border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);position:relative;overflow:hidden;margin-bottom:4px}
 .lks s{position:absolute;right:8px;bottom:8px;width:16px;height:16px;border-radius:50%;background:var(--a)}
 @media (prefers-reduced-motion:reduce){.lkseg .chip{transition:none}}
+[data-v5] .lkseg .chip.on{background:var(--v5-ink,var(--ink))!important;color:var(--v5-bgc,var(--bg))}
+@media (max-width:600px){.lkd{grid-template-columns:repeat(3,minmax(0,1fr))}.lkt{padding:8px 8px 10px}.lkt small{display:none}.lks{height:26px}.lks s{width:12px;height:12px;right:6px;bottom:6px}}
