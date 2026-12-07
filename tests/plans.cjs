@@ -155,7 +155,7 @@ const shot = async (pg, name) => { const b = (await pg.screenshot({ type: "jpeg"
   ok(!bl.S, "8.3 владелец заблокированного магазина вышел из сайта", JSON.stringify(bl).slice(0, 200));
   {const c3 = await br.newContext({ viewport: { width: 390, height: 844 } }); const p3 = await c3.newPage(); await p3.addInitScript(() => { try { localStorage.setItem("wlSkip", "1"); } catch (e) {} });
    await p3.goto(BASE); await p3.waitForTimeout(900); await p3.locator("input[type=email]").first().fill(mail); await p3.locator("input[type=password]").first().fill("secret123");
-   await p3.locator("form button[type=submit]").first().click(); await p3.waitForTimeout(5000);
+   await p3.locator("form button[type=submit], button:has-text('Войти')").first().click(); await p3.waitForTimeout(5000);
    const r3 = await p3.evaluate(async () => ({ S: typeof S !== "undefined" && !!S, txt: document.body.innerText.slice(0, 3000) }));
    ok(!r3.S && /заблокирован/.test(r3.txt), "8.4 войти в заблокированный магазин нельзя: «Магазин временно заблокирован»", JSON.stringify(r3).slice(0, 240));
    const rr3 = await p3.evaluate(async ([m, sid]) => { await auth.signInWithEmailAndPassword(m, "secret123"); return db.collection("shops").doc(sid).collection("settings").doc("main").get({ source: "server" }).then(() => "ok", e => e.code || String(e)); }, [mail, SIDN]);
