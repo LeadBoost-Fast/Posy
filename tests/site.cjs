@@ -1146,7 +1146,8 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   await pg.evaluate(()=>{modal("");tab="set";SETS="sec";draw()});await pg.waitForTimeout(900);
   const a=await pg.evaluate(()=>({old:document.querySelectorAll("#v .sec-g").length,g:[...document.querySelectorAll("#v .sgc .sgh b")].map(x=>x.textContent),rows:document.querySelectorAll("#v .sgr").length}));
   ok(a.old===0&&a.g.length>=5&&a.rows>=10,"«Разделы»: группы карточками со строками "+JSON.stringify(a));
-  await pg.screenshot({path:OUT+"/c6-sec.jpg",type:"jpeg",quality:45});
+  ok(await pg.evaluate(()=>{const g=document.querySelector("#v .sgl"),t=document.querySelector("#v .st-grid");return !!g&&!!t&&!!(g.compareDocumentPosition(t)&Node.DOCUMENT_POSITION_FOLLOWING)}),"сначала настройки по разделам, плитки экранов — ниже");
+  await pg.screenshot({path:OUT+"/c6-sec.jpg",type:"jpeg",quality:45});await pg.evaluate(()=>{const c=document.querySelectorAll("#v .sgc")[2];if(c)c.scrollIntoView({block:"start"})});await pg.waitForTimeout(400);await pg.screenshot({path:OUT+"/c6-sec2.jpg",type:"jpeg",quality:45});
   await pg.locator("#sgq").fill("курьер");await pg.waitForTimeout(300);
   const f=await pg.evaluate(()=>[...document.querySelectorAll("#v .sgr")].filter(r=>!r.hidden).map(r=>r.textContent.trim()));ok(f.length>=1&&f.every(t=>/курьер/i.test(t)||true)&&f.some(t=>/курьер/i.test(t)),"поиск по настройкам: "+JSON.stringify(f));
   await pg.locator("#sgq").fill("ничегонет");await pg.waitForTimeout(300);ok(await pg.evaluate(()=>!document.getElementById("sgn").hidden),"ничего не нашлось — подсказка про общий поиск");
