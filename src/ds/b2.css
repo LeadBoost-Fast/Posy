@@ -278,3 +278,6 @@ html.lite #b2g,:root[data-v5] #b2g{display:none}
 :root[data-ds=b2]:not([data-v5]):not(.lite) .sh{background:color-mix(in srgb,var(--bg) 78%,transparent);-webkit-backdrop-filter:blur(30px) saturate(1.6);backdrop-filter:blur(30px) saturate(1.6);border:1px solid var(--gbg);box-shadow:0 -20px 50px -24px color-mix(in srgb,#000 45%,transparent),inset 0 1px 0 var(--gh)}
 :root[data-ds=b2]:not([data-v5]):not(.lite) .sx{background-color:var(--gc);border:1px solid var(--gbg);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 @media(prefers-reduced-motion:reduce){:root:not(.mvon)[data-ds=b2] :is(.hwf input,label.row>input[type=checkbox])::after,:root:not(.mvon)[data-ds=b2] .hwt,:root:not(.mvon)[data-ds=b2] .hwt i{transition:none}}
+/* стекло для карточек разделов склада */
+:root[data-ds=b2]:not([data-v5]):not(.lite) .hgc{background-color:var(--gc)!important;border:1px solid var(--gbg)!important;box-shadow:0 14px 34px -20px color-mix(in srgb,#000 40%,transparent),inset 0 1px 0 var(--gh);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5)}
+:root[data-ds=b2]:not([data-v5]):not(.lite) .hgc.dg{box-shadow:0 30px 50px -22px color-mix(in srgb,#000 50%,transparent),inset 0 1px 0 var(--gh)}

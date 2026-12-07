@@ -1116,6 +1116,31 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
    ok(await pg.evaluate(k=>[...document.querySelectorAll("#v .setb>.stc")].map(x=>x.dataset.k)[0]===k,a.k[0]),"перетаскивание за ручку вверх возвращает карточку на первое место")}
   await pg.locator("#v .stcr").click();await pg.waitForTimeout(600);ok(await pg.evaluate(()=>!STO.get("stc_shop")&&!document.querySelector("#v .stcr")),"«Вернуть обычный порядок» сбрасывает порядок");
   await pg.context().close()}
+ /* 19. Разделы склада карточками: сетка, нажать — раздел, стрелки/перетаскивание — порядок, новый раздел */
+ {const pg=await lg("tilegen615@gmail.com");await pg.waitForTimeout(900);
+  await pg.evaluate(()=>{locSave("main");modal("");tab="stock";sv="i";draw()});await pg.waitForTimeout(700);
+  await pg.locator('#v [data-a=sk_more]').first().click();await pg.waitForTimeout(400);await pg.locator('#m [data-a=sk_go][data-id=setup]').click();await pg.waitForTimeout(900);
+  const g=await pg.evaluate(()=>({cards:[...document.querySelectorAll("#v .hgv .hgc")].map(c=>c.dataset.cat),cats:hudCats(),add:!!document.querySelector("#v .hgadd"),old:document.querySelectorAll("#v .hcats .hcat").length}));
+  ok(g.cards.length===g.cats.length&&g.cards.length>0&&g.add&&g.old===0,"разделы склада карточками: "+g.cards.join(", "));
+  await pg.screenshot({path:OUT+"/c5-grid.jpg",type:"jpeg",quality:45});
+  const c0=g.cards.find(c=>c!=="Без раздела");await pg.locator(`#v .hgo[data-hgo="${c0}"]`).click();await pg.waitForTimeout(700);
+  const f=await pg.evaluate(()=>({n:document.querySelectorAll("#v .hcats>.hcat").length,cat:(document.querySelector("#v .hcats>.hcat")||{dataset:{}}).dataset.cat,back:!!document.querySelector("#v [data-a=hg_back]")}));
+  ok(f.n===1&&f.cat===c0&&f.back,"нажатие на карточку открывает только этот раздел и «‹» назад "+JSON.stringify(f));
+  await pg.screenshot({path:OUT+"/c5-one.jpg",type:"jpeg",quality:45});
+  await pg.locator("#v [data-a=hg_back]").click();await pg.waitForTimeout(700);
+  const bk=await pg.evaluate(()=>({HUDF,sv,tab,grid:!!document.querySelector("#v .hgv"),hone:!!document.querySelector("#v .hud.hone"),backs:document.querySelectorAll("[data-a=hg_back]").length,top:(()=>{const b=document.querySelector("#v [data-a=hg_back]");if(!b)return null;const r=b.getBoundingClientRect();const el=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return el?(el.className&&el.className.baseVal!==undefined?"svg":el.tagName+"."+el.className):null})()}));
+  ok(bk.grid,"«‹» из раздела возвращает к карточкам "+JSON.stringify(bk));
+  if(!bk.grid){await pg.evaluate(()=>{HUDF="";draw()});await pg.waitForTimeout(500)}
+  await pg.evaluate(()=>document.querySelector("#v [data-a=hg_all]").click());await pg.waitForTimeout(700);
+  ok(await pg.evaluate(n=>document.querySelectorAll("#v .hcats>.hcat").length===n,g.cats.length),"«Все разделы списком» — прежний вид со всеми разделами");
+  await pg.locator("#v [data-a=hg_back]").click();await pg.waitForTimeout(600);
+  const movable=g.cards.filter(c=>c!=="Без раздела");
+  if(movable.length>=2){await pg.locator(`#v .hgc[data-cat="${movable[0]}"] .hgg`).focus();await pg.keyboard.press("ArrowRight");await pg.waitForTimeout(2200);
+   const st=(await(await fetch(FS+"/settings/main",{headers:{Authorization:"Bearer owner"}})).json()).fields||{},ic=(((st.icats||{}).arrayValue||{}).values||[]).map(v=>v.stringValue);
+   ok(ic.indexOf(movable[0])>ic.indexOf(movable[1])&&ic.indexOf(movable[1])>=0,"стрелка → переставляет раздел, порядок записан: "+ic.slice(0,4).join(", "))}
+  await pg.evaluate(()=>document.querySelector("#v [data-a=hg_new]").click());await pg.waitForTimeout(400);await pg.locator("#hgnn").fill("Пионы тест");await pg.locator("#hgnn").press("Enter");await pg.waitForTimeout(2200);
+  ok(await pg.evaluate(()=>HUDF==="Пионы тест"&&hudCats().includes("Пионы тест")),"«＋ Новый раздел» создаёт раздел и открывает его");
+  await pg.evaluate(()=>{HUDF="";sv="i";draw()});await pg.context().close()}
  /* 7. демо */
  {const ctx=await br.newContext({...devices["iPhone 13"]}),pg=await ctx.newPage();pg.on("pageerror",x=>errs.push("demo: "+x.message));await pg.goto("http://127.0.0.1:5078/vitrina.html?demo=1");await pg.waitForTimeout(1500);ok(await pg.locator("#main .it").count()===6,"демо: 6 карточек");await pg.screenshot({path:OUT+"/v-demo.png",fullPage:true});
   const c2=await br.newContext({viewport:{width:1280,height:860}}),p2=await c2.newPage();await p2.goto("http://127.0.0.1:5078/vitrina.html?demo=1");await p2.waitForTimeout(1200);await p2.screenshot({path:OUT+"/v-demo-desk.png"});await ctx.close();await c2.close()}
