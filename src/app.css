@@ -1271,21 +1271,32 @@ body.lb-open{overflow:hidden}
 .lgring{stroke-dasharray:126;animation:lgRing 1.1s cubic-bezier(.3,.7,.2,1) both}
 .lgpet{stroke-width:1.6}.lgpet path{transform-origin:50px 50px;animation:lgPetal .7s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc(.5s + var(--i)*90ms)}
 .lgsub{position:relative;margin:14px 0 0;font-size:15px;color:#6B5E62;text-align:center}
-.lgf{position:relative;width:100%;max-width:400px;margin-top:44px;box-sizing:border-box;padding:24px;border-radius:24px;background:rgba(255,255,255,.72);border:1px solid #EDE2E4;box-shadow:0 12px 40px rgba(110,47,72,.07);display:flex;flex-direction:column;gap:8px}
-.lgf label{font-size:13px;font-weight:600;color:#5E5155;margin:0}.lgf label+input{margin-bottom:8px}
-.lgf input{height:50px;box-sizing:border-box;padding:0 16px;border-radius:14px!important;border:1px solid #E3D6D9!important;background:#fff!important;font-size:16px;color:#2B2326!important;width:100%;box-shadow:none!important}
-.lgf input:focus{outline:2px solid #A24E6E;outline-offset:1px;border-color:#A24E6E}
-.lgw .lgbtn{margin-top:10px;height:52px;border-radius:16px;background:#A24E6E!important;color:#fff!important;border:0!important;font-weight:600;font-size:16px;width:100%;box-shadow:0 10px 24px -14px #A24E6E}
+/* Bento 2.0: вход — матовое стекло в цветах Posy */
+.lgb3{width:260px;height:260px;background:#EADCF0;filter:blur(62px);opacity:.7;top:38%;left:58%;animation:lgDrift 11s ease-in-out -2s infinite}
+.lgg{background:rgba(255,255,255,.58);-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);border:1px solid rgba(255,255,255,.85);box-shadow:0 18px 44px -26px rgba(110,47,72,.35),inset 0 1px 0 rgba(255,255,255,.9)}
+.lgf{position:relative;width:100%;max-width:400px;margin-top:36px;box-sizing:border-box;padding:22px 22px 24px;border-radius:26px;display:flex;flex-direction:column;gap:6px}
+.lgh{margin:0 0 8px!important;font-family:-apple-system,"SF Pro Display","Segoe UI",system-ui,Roboto,sans-serif!important;font-weight:600!important;font-size:22px!important;letter-spacing:0!important;color:#2B2326!important}
+.lgh::before,.lgh::after{display:none!important}
+.lgf label{font-size:13px;font-weight:600;color:#5E5155;margin:6px 2px 0}
+.lgf input{height:50px;box-sizing:border-box;padding:0 16px;border-radius:14px!important;border:1px solid #E3D6D9!important;background:rgba(255,255,255,.9)!important;font-size:16px;color:#2B2326!important;width:100%;box-shadow:none!important;margin:0!important}
+.lgf input:focus{outline:2px solid #A24E6E;outline-offset:1px;border-color:#A24E6E!important}
+.lgpwh{display:flex;align-items:center;justify-content:space-between;margin-top:6px}.lgpwh label{margin:0 2px}
+.lgpww{position:relative}.lgpww input{padding-right:52px}
+.lgeye{position:absolute;right:3px;top:3px;width:44px;height:44px;border:0;border-radius:12px;background:none;color:#8C7E82;display:grid;place-items:center;cursor:pointer;padding:0}
+.lgeye[aria-pressed="true"]{color:#A24E6E}
+.lgw .lgbtn{margin-top:14px;height:52px;border-radius:16px;background:#2B2326!important;color:#fff!important;border:0!important;font-weight:600;font-size:16px;width:100%;box-shadow:0 12px 26px -16px rgba(43,35,38,.8)}
 .lgw .lgbtn:active{scale:.98}
-.lgfg{align-self:center;margin-top:4px;padding:12px;border:0;background:none;color:#8A3F5C;font:inherit;font-size:14px;cursor:pointer;min-height:44px}
-.lgown{position:relative;width:100%;max-width:400px;margin-top:16px;display:flex;flex-direction:column;align-items:center;gap:2px}
-.lgnew{width:100%;min-height:60px;padding:10px 16px;border-radius:18px;border:1.5px dashed #C98AA2;background:rgba(255,255,255,.55);color:#8A3F5C;font:inherit;font-weight:600;font-size:16px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:background-color .2s,border-color .2s,transform .2s cubic-bezier(.2,.8,.2,1)}
-.lgnew span{font-weight:500;font-size:13px;color:#6B5E62}
-@media(hover:hover) and (pointer:fine){.lgnew:hover{background:#fff;border-color:#A24E6E}}
+.lgfg{margin:0;padding:0 2px;min-height:44px;border:0;background:none;color:#8A3F5C;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+.lgown{position:relative;width:100%;max-width:400px;margin-top:14px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.lgnew{width:100%;min-height:68px;padding:12px 14px;border-radius:22px;color:#2B2326;font:inherit;cursor:pointer;display:flex;align-items:center;gap:12px;text-align:left}
+.lgni{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:#A24E6E;color:#fff;flex:none}
+.lgnt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.lgnt b{font-size:15.5px;font-weight:600}.lgnt small{font-size:13px;color:#6B5E62}
+.lgna{color:#8C7E82;flex:none}
+@media(hover:hover) and (pointer:fine){.lgnew:hover{background:rgba(255,255,255,.78)}}
 .lgnew:active{transform:scale(.985)}
 .lgpr{padding:12px;min-height:44px;box-sizing:border-box;font-size:14px;color:#8A3F5C}
-.lgerr{position:relative;color:#B42318;margin:14px 0 0;text-align:center;max-width:400px}
-.lgnote{position:relative;margin:auto 0 0;padding-top:28px;font-size:13px;color:#6B5E62;text-align:center;line-height:1.5}
+.lgerr{position:relative;color:#B42318;margin:10px 0 0;padding:10px 12px;border-radius:12px;background:rgba(180,35,24,.08);font-size:14px;line-height:1.4}
+.lgnote{position:relative;margin:auto 0 0;padding-top:24px;font-size:13px;color:#6B5E62;text-align:center;line-height:1.5}
 .lgr,.wlr{animation:lgRise .7s cubic-bezier(.2,.8,.2,1) both}
 @keyframes lgRing{from{stroke-dashoffset:126}to{stroke-dashoffset:0}}
 @keyframes lgPetal{from{opacity:0;transform:scale(.2) rotate(-30deg)}to{opacity:1;transform:none}}

@@ -1,0 +1,25 @@
+// Bento 2.0: снимки экранов на iPhone для проверки дизайна (временный инструмент ветки). Основа — снимки для страницы продажи (sell.html): чистые данные, без тестовых названий. Запуск: node tests/shots.cjs (эмуляторы как для site.cjs), результат в tests/out/shots/
+const fs=require("fs"),path=require("path"),http=require("http"),{chromium,devices}=require("playwright");
+const ROOT=process.env.SITE||path.resolve(__dirname,".."),NM=process.env.FB_DIR||path.join(__dirname,"node_modules/firebase"),OUT=path.join(__dirname,"out");fs.mkdirSync(OUT,{recursive:true});
+const fbfix=h=>h.replace(/https:\/\/www\.gstatic\.com\/firebasejs\/[0-9.]+\//g,"/fb/");
+// Сайт берётся из корня готовым (после сборки), без правки текста кода: флаги для проверок задаются в начале страницы
+let html=fbfix(fs.readFileSync(path.join(ROOT,"index.html"),"utf8")).replace("<head>","<head><script>window.__EMU=1;window.__NOGEO=1;window.__NATIVEASK=1;window.__FSREST='http://127.0.0.1:8080';try{localStorage.setItem('cacheV','3')}catch(e){}</script>");
+const vhtml=fbfix(fs.readFileSync(path.join(ROOT,"vitrina.html"),"utf8")).replace("<script>\nconst $=","<script>window.__FSEMU=1;\nconst $=");
+const srv=http.createServer((q,r)=>{const u=q.url.split("?")[0];if(/^\/d-[a-z0-9-]+\.js$/.test(u)){const ff=path.join(ROOT,u.slice(1));if(fs.existsSync(ff)){r.setHeader("content-type","text/javascript");return r.end(fs.readFileSync(ff))}}if(u.startsWith("/fb/")){const f=path.join(NM,u.slice(4));if(fs.existsSync(f)){r.setHeader("content-type","text/javascript");return r.end(fs.readFileSync(f))}}if(u==="/"){r.setHeader("content-type","text/html");return r.end(html)}if(u==="/status.html"){r.setHeader("content-type","text/html");return r.end(fbfix(fs.readFileSync(path.join(ROOT,"status.html"),"utf8")).replace("<script>\nconst cfg","<script>window.__FSEMU=1;\nconst cfg"))}if(u==="/vitrina.html"){r.setHeader("content-type","text/html");return r.end(vhtml)}const f=path.join(ROOT,u);if(fs.existsSync(f)&&fs.statSync(f).isFile()){if(/\.css$/.test(u)){r.setHeader("content-type","text/css");return r.end(fs.readFileSync(f,"utf8").replaceAll("content-visibility:auto","content-visibility:visible"))}if(/\.js$/.test(u))r.setHeader("content-type","text/javascript");return r.end(fs.readFileSync(f))}r.statusCode=404;r.end()}).listen(5078);
+const FS="http://127.0.0.1:8080/v1/projects/mirflowersbase/databases/(default)/documents";
+const sign=async e=>(await(await fetch("http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signUp?key=x",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email:e,password:"secret12",returnSecureToken:true})})).json()).localId;
+const STEP=process.env.STEP||"login";
+(async()=>{
+ const br=await chromium.launch(),errs=[];
+ const shot=async(pg,n)=>{await pg.screenshot({path:OUT+"/b2-"+n+".jpg",type:"jpeg",quality:50});console.log("shot",n)};
+ const ph=async(init)=>{const ctx=await br.newContext({...devices["iPhone 13"]});if(init)await ctx.addInitScript(init);const pg=await ctx.newPage();pg.on("pageerror",x=>errs.push(x.message));return pg};
+ if(STEP.includes("login")){
+  /* человек раньше заходил: сохранён тёмный дизайн. До входа его быть не должно */
+  const pg=await ph(()=>{try{localStorage.setItem("th",JSON.stringify({p:"lav"}));localStorage.setItem("t","dark");localStorage.setItem("bp",JSON.stringify({bg:"#13111b",fg:"#eeeafa",ac:"#bdb0ea",dk:1}))}catch(e){}});
+  await pg.goto("http://127.0.0.1:5078/",{waitUntil:"commit"});await pg.waitForTimeout(250);await shot(pg,"boot");
+  await pg.waitForSelector("#lf",{timeout:20000});await pg.waitForTimeout(1800);await shot(pg,"login");
+  await pg.fill("#em","nobody@x.kz");await pg.fill("#pw","wrongpass");await pg.click("#pwe");await pg.click(".lgbtn");await pg.waitForTimeout(2500);await shot(pg,"login-err");
+  console.log("login-state",JSON.stringify(await pg.evaluate(()=>({pwType:document.querySelector("#pw").type,err:(document.querySelector(".lgerr,#toast")||{}).textContent||"",bg:getComputedStyle(document.querySelector(".lgw")).backgroundColor}))));
+  await pg.click("#sgup");await pg.waitForTimeout(2500);await shot(pg,"signup");
+ }
+ console.log("ERRS",errs.length,errs.slice(0,5).join(" || "));await br.close();srv.close();process.exit(0)})().catch(e=>{console.log("CRASH",e.message.slice(0,300));process.exit(1)});
