@@ -1726,3 +1726,25 @@ button.pmt{font:inherit;text-align:left}
 @media (max-width:600px){.lkd{grid-template-columns:repeat(3,minmax(0,1fr))}.lkt{padding:8px 8px 10px}.lkt small{display:none}.lks{height:26px}.lks s{width:12px;height:12px;right:6px;bottom:6px}}
 /* до входа: подсказки в полях светлее, чтобы их не путали с введённым текстом */
 html.guest input::placeholder{color:#B3A6AA!important;font-weight:400!important;opacity:1}
+/* ===== Bento 2.0 · каркас: шапка в одну строку, без большого знака палитры, заголовок без украшений, «Ещё» — меню ===== */
+#b2h{display:none!important}
+#v h1::before,#v h1::after{display:none!important}
+#v h1{font-size:28px;line-height:1.15;margin:8px 2px 14px}
+@media(max-width:899px){#tb .tbm{display:none!important}}
+.g2c{background:color-mix(in srgb,var(--card) 62%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);border:1px solid color-mix(in srgb,var(--ink) 9%,transparent);box-shadow:0 14px 30px -22px rgba(0,0,0,.35),inset 0 1px 0 color-mix(in srgb,#fff 55%,transparent);border-radius:22px}
+.b2me{display:flex;align-items:center;gap:12px;padding:14px;margin:6px 0 14px}
+.b2ava{width:52px;height:52px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:600 20px/1 inherit;display:grid;place-items:center;flex:none;padding:0}
+.b2mt{flex:1;min-width:0}.b2mt b{display:block;font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.b2mt small{display:block;font-size:13px;color:var(--mut);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.b2tl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.b2t{position:relative;min-height:92px;padding:14px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:10px;color:var(--ink);text-align:left;cursor:pointer;font:inherit}
+.b2t:active{transform:scale(.98)}
+.b2ti{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:color-mix(in srgb,var(--ac) 16%,transparent);color:var(--ac)}
+.b2ti svg{width:22px;height:22px}
+.b2tn{font-size:15px;font-weight:600;line-height:1.25}
+.b2t .nb{position:absolute;right:12px;top:12px}
+.b2ml{margin:14px 0 0;padding:4px 8px;display:flex;flex-direction:column}
+.b2ml button{display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:0 8px;border:0;background:none;font:inherit;font-size:15px;font-weight:500;color:var(--ink);text-align:left;cursor:pointer}
+.b2ml button+button{border-top:1px solid color-mix(in srgb,var(--ink) 9%,transparent)}
+.b2ml button span{color:var(--mut);font-size:20px}
+.b2ml .b2out{color:var(--bad,#b42318)}
+@media(min-width:700px){.b2tl{grid-template-columns:repeat(3,minmax(0,1fr))}}
