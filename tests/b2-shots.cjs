@@ -30,7 +30,7 @@ const STEP=process.env.STEP||"login";
  }
  if(STEP.includes("shell")){
   if(!STEP.includes("login"))await require("./seed.cjs").seed();
-  for(const [em,nm] of [["tilegen615@gmail.com","own"],["fl@x.kz","fl"],["co@x.kz","co"]]){
+  for(const [em,nm] of [["tilegen615@gmail.com","own"],["fl1@x.kz","fl"],["co1@x.kz","co"]]){
    const pg=await ph(()=>{try{localStorage.setItem("wlSkip","1")}catch(e){}});await pg.goto("http://127.0.0.1:5078/");await pg.waitForSelector("#lf",{timeout:20000});
    await pg.fill("#em",em);await pg.fill("#pw","secret12");await pg.click(".lgbtn");await pg.waitForFunction(()=>typeof S!=="undefined"&&S,null,{timeout:20000});await pg.waitForTimeout(3000);
    await pg.evaluate(()=>{document.querySelectorAll(".nfb,#toast").forEach(e=>e.remove())});await shot(pg,"shell-"+nm+"-home");
