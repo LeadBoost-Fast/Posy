@@ -21,5 +21,11 @@ const STEP=process.env.STEP||"login";
   await pg.fill("#em","nobody@x.kz");await pg.fill("#pw","wrongpass");await pg.click("#pwe");await pg.click(".lgbtn");await pg.waitForTimeout(2500);await shot(pg,"login-err");
   console.log("login-state",JSON.stringify(await pg.evaluate(()=>({pwType:document.querySelector("#pw").type,err:(document.querySelector(".lgerr,#toast")||{}).textContent||"",bg:getComputedStyle(document.querySelector(".lgw")).backgroundColor}))));
   await pg.click("#sgup");await pg.waitForTimeout(2500);await shot(pg,"signup");
+  /* после входа оформление магазина возвращается */
+  await require("./seed.cjs").seed();
+  const p2=await ph(()=>{try{localStorage.setItem("th",JSON.stringify({p:"lav"}));localStorage.setItem("t","dark");localStorage.setItem("wlSkip","1")}catch(e){}});
+  await p2.goto("http://127.0.0.1:5078/");await p2.waitForSelector("#lf",{timeout:20000});const g=await p2.evaluate(()=>({guest:document.documentElement.classList.contains("guest"),t:document.documentElement.dataset.t}));
+  await p2.fill("#em","tilegen615@gmail.com");await p2.fill("#pw","secret12");await p2.click(".lgbtn");await p2.waitForFunction(()=>typeof S!=="undefined"&&S,null,{timeout:20000});await p2.waitForTimeout(2500);
+  console.log("theme-state",JSON.stringify({before:g,after:await p2.evaluate(()=>({guest:document.documentElement.classList.contains("guest"),t:document.documentElement.dataset.t,thc:!(document.getElementById("thc")||{}).disabled}))}));await shot(p2,"home-after");
  }
  console.log("ERRS",errs.length,errs.slice(0,5).join(" || "));await br.close();srv.close();process.exit(0)})().catch(e=>{console.log("CRASH",e.message.slice(0,300));process.exit(1)});
