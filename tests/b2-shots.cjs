@@ -28,4 +28,15 @@ const STEP=process.env.STEP||"login";
   await p2.fill("#em","tilegen615@gmail.com");await p2.fill("#pw","secret12");await p2.click(".lgbtn");await p2.waitForFunction(()=>typeof S!=="undefined"&&S,null,{timeout:20000});await p2.waitForTimeout(2500);
   console.log("theme-state",JSON.stringify({before:g,after:await p2.evaluate(()=>({guest:document.documentElement.classList.contains("guest"),t:document.documentElement.dataset.t,thc:!(document.getElementById("thc")||{}).disabled}))}));await shot(p2,"home-after");
  }
+ if(STEP.includes("shell")){
+  if(!STEP.includes("login"))await require("./seed.cjs").seed();
+  for(const [em,nm] of [["tilegen615@gmail.com","own"],["fl@x.kz","fl"],["co@x.kz","co"]]){
+   const pg=await ph(()=>{try{localStorage.setItem("wlSkip","1")}catch(e){}});await pg.goto("http://127.0.0.1:5078/");await pg.waitForSelector("#lf",{timeout:20000});
+   await pg.fill("#em",em);await pg.fill("#pw","secret12");await pg.click(".lgbtn");await pg.waitForFunction(()=>typeof S!=="undefined"&&S,null,{timeout:20000});await pg.waitForTimeout(3000);
+   await pg.evaluate(()=>{document.querySelectorAll(".nfb,#toast").forEach(e=>e.remove())});await shot(pg,"shell-"+nm+"-home");
+   console.log("nav-"+nm,JSON.stringify(await pg.evaluate(()=>({nav:[...document.querySelectorAll("#nav button,#nav a")].map(b=>b.textContent.trim()).filter(Boolean),hdr:(document.querySelector("#tb,#b2h")||{}).innerText||""}))));
+   await pg.evaluate(()=>{tab="more";draw();scrollTo(0,0)});await pg.waitForTimeout(900);await shot(pg,"shell-"+nm+"-more");
+   if(nm==="own"){await pg.evaluate(()=>{tab="orders";draw();scrollTo(0,0)});await pg.waitForTimeout(900);await shot(pg,"shell-own-orders")}
+  }
+ }
  console.log("ERRS",errs.length,errs.slice(0,5).join(" || "));await br.close();srv.close();process.exit(0)})().catch(e=>{console.log("CRASH",e.message.slice(0,300));process.exit(1)});

@@ -120,7 +120,7 @@ jobs:
       - name: shots
         run: npx --prefix tests firebase emulators:exec --only firestore,auth,storage,functions --project mirflowersbase "node tests/b2-shots.cjs"
         env:
-          STEP: login
+          STEP: shell
       - name: print
         if: always()
         run: for f in tests/out/b2-*.jpg; do echo "SHOT $f"; base64 -w0 "$f"; echo; echo "ENDSHOT"; done
