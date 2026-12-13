@@ -284,3 +284,33 @@ html.lite #b2g,:root[data-v5] #b2g{display:none}
 /* «Разделы» в настройках: тонкие стеклянные разделители строк, плитки экранов — стекло */
 :root[data-ds=b2]:not([data-v5]):not(.lite) .sgr{border-top-color:var(--gbg)}
 :root[data-ds=b2]:not([data-v5]):not(.lite) .st-tile{background-color:var(--gc)!important;border:1px solid var(--gbg)!important;box-shadow:inset 0 1px 0 var(--gh);-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);transition:transform .3s var(--b2s)}
+/* ===== Прозрачное стекло (Bento 2.0, 13.12): как в прототипе «Posy Bento 2.0» — сквозь карточки видно фон (цветы палитры),
+   размытие слабое, заливка лёгкая; край — светлая кромка и блик сверху. Выбранное — светлая «линза», а не сплошная заливка.
+   Конструкция экранов не меняется. Лёгкий режим (.lite) — без этого слоя (там стекла нет вообще). ===== */
+:root[data-ds=b2]:not([data-v5]):not(.lite){--gk:16%;--gbl:6px;--rim:rgba(255,255,255,.5);--gh:rgba(255,255,255,.85);--gbg:color-mix(in srgb,var(--ink) 11%,transparent);--lens:rgba(255,255,255,.7);--gc:color-mix(in srgb,var(--card) 22%,transparent);--gsel:var(--lens)}
+:root[data-ds=b2][data-t=dark]:not([data-v5]):not(.lite){--gk:18%;--rim:rgba(255,255,255,.1);--gh:rgba(255,255,255,.16);--gbg:rgba(255,255,255,.13);--lens:rgba(255,255,255,.16);--gc:color-mix(in srgb,var(--card) 26%,transparent)}
+/* фон: пятна чётче, цветов палитры три — крупный, слева внизу и справа внизу */
+:root[data-ds=b2]:not([data-v5]):not(.lite) #b2g b{filter:blur(34px)}
+:root[data-ds=b2]:not([data-v5]):not(.lite) #b2g u{opacity:.3}
+:root[data-ds=b2]:not([data-v5]):not(.lite) #b2g::before,:root[data-ds=b2]:not([data-v5]):not(.lite) #b2g::after{content:"";position:absolute;background:var(--pza,none) center/contain no-repeat;opacity:.24;animation:b2sway 13s ease-in-out infinite alternate;transform-origin:50% 90%}
+:root[data-ds=b2]:not([data-v5]):not(.lite) #b2g::before{left:-14vmin;top:52vh;width:58vmin;height:58vmin;rotate:-22deg}
+:root[data-ds=b2]:not([data-v5]):not(.lite) #b2g::after{right:6vmin;top:-6vmin;width:34vmin;height:34vmin;rotate:34deg;opacity:.18;animation-delay:-6s}
+:root[data-ds=b2][data-t=dark]:not([data-v5]):not(.lite) #b2g u,:root[data-ds=b2][data-t=dark]:not([data-v5]):not(.lite) #b2g::before{opacity:.26}
+/* карточки, плитки, разделы склада, шапка и меню — прозрачное стекло с кромкой */
+:root[data-ds=b2]:not([data-v5]):not(.lite) :is(.card,.tile,.kpi,.hgc,.bstk .sksec,.wgt){background-color:color-mix(in srgb,var(--card) var(--gk),transparent)!important;-webkit-backdrop-filter:blur(var(--gbl)) saturate(1.5);backdrop-filter:blur(var(--gbl)) saturate(1.5);border:1px solid var(--gbg)!important;box-shadow:inset 0 1px 0 var(--gh),inset 0 0 0 1px var(--rim),0 20px 40px -28px color-mix(in srgb,#000 42%,transparent)!important}
+:root[data-ds=b2]:not([data-v5]):not(.lite) :is(.card,.tile,.kpi,.bstk .sksec) :is(.card,.tile,.kpi){background-color:color-mix(in srgb,var(--card) 12%,transparent)!important;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 1px 0 var(--gh)!important}
+:root[data-ds=b2]:not([data-v5]):not(.lite) :is(nav,#tb){background-color:color-mix(in srgb,var(--card) calc(var(--gk) + 30%),transparent)!important;-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);box-shadow:inset 0 1px 0 var(--gh),inset 0 0 0 1px var(--rim),0 18px 40px -22px color-mix(in srgb,#000 45%,transparent)}
+:root[data-ds=b2]:not([data-v5]):not(.lite) :is(.btn.g,.chip:not(.on),.gtab,.skib,.sksort,.skc2 button:not(.on),.skst>button,.chfl button:not(.on),.qb,.ab,.fmore button,.fmode,.hws,.hwl,.wor,.skpi,.stcg,.st-tile){background-color:var(--gc)!important;box-shadow:inset 0 1px 0 var(--gh),inset 0 0 0 1px var(--rim)!important}
+/* выбранное: светлая стеклянная «линза» (не чёрная заливка) */
+:root[data-ds=b2]:not([data-v5]):not(.lite) :is(.chip.on,.gtab button.on,.skc2 button.on,.chfl button.on){background:var(--lens)!important;color:var(--ink)!important;border-color:color-mix(in srgb,var(--ink) 20%,transparent)!important;box-shadow:inset 0 1px 0 var(--gh),0 8px 18px -10px color-mix(in srgb,#000 40%,transparent)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+:root[data-ds=b2]:not([data-v5]):not(.lite) .skc2 button.on small{background:color-mix(in srgb,var(--ink) 10%,transparent);color:inherit}
+:root[data-ds=b2]:not([data-v5]):not(.lite) nav button.on{background:var(--lens)!important;color:var(--ink)!important;box-shadow:inset 0 1px 0 var(--gh),0 6px 14px -8px color-mix(in srgb,#000 40%,transparent)}
+/* главная кнопка — цвет палитры с глянцевым бликом */
+:root[data-ds=b2]:not([data-v5]):not(.lite) .btn:not(.g):not(.r):not(.lnk){background-image:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,0) 55%);box-shadow:inset 0 1px 0 rgba(255,255,255,.42),inset 0 -1px 0 rgba(0,0,0,.14),0 14px 26px -14px color-mix(in srgb,var(--ac) 75%,transparent)}
+/* склад: строки на стекле, фото позиции — маленькое стекло */
+:root[data-ds=b2]:not([data-v5]):not(.lite) .bstk .str{border-top-color:color-mix(in srgb,var(--ink) 8%,transparent)}
+:root[data-ds=b2]:not([data-v5]):not(.lite) .str-ph{background:linear-gradient(150deg,color-mix(in srgb,var(--ac) 22%,var(--lens)),color-mix(in srgb,var(--ac) 6%,transparent));box-shadow:inset 0 1px 0 var(--gh),inset 0 0 0 1px var(--rim)}
+/* окна: чуть прозрачнее, с кромкой */
+:root[data-ds=b2]:not([data-v5]):not(.lite) .sh{background:color-mix(in srgb,var(--bg) 66%,transparent);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);box-shadow:inset 0 1px 0 var(--gh),inset 0 0 0 1px var(--rim),0 -20px 50px -24px color-mix(in srgb,#000 45%,transparent)}
+@media(prefers-reduced-motion:reduce){:root:not(.mvon) #b2g::before,:root:not(.mvon) #b2g::after{animation:none}}
+:root.noanim #b2g::before,:root.noanim #b2g::after{animation:none}

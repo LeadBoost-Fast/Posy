@@ -37,6 +37,12 @@ const STEP=process.env.STEP||"login";
    console.log("nav-"+nm,JSON.stringify(await pg.evaluate(()=>({nav:[...document.querySelectorAll("#nav button,#nav a")].map(b=>b.textContent.trim()).filter(Boolean),hdr:(document.querySelector("#tb,#b2h")||{}).innerText||""}))));
    await pg.evaluate(()=>{tab="more";draw();scrollTo(0,0)});await pg.waitForTimeout(900);await shot(pg,"shell-"+nm+"-more");
    if(nm==="own"){await pg.evaluate(()=>{tab="orders";draw();scrollTo(0,0)});await pg.waitForTimeout(900);await shot(pg,"shell-own-orders")}
+   if(nm==="own"){/* прозрачное стекло: склад и главная в трёх видах */
+    const go=async(t,n,y)=>{await pg.evaluate(([t,y])=>{tab=t;draw();scrollTo(0,y||0)},[t,y]);await pg.waitForTimeout(1100);await pg.evaluate(()=>{document.querySelectorAll(".nfb,#toast").forEach(e=>e.remove())});await shot(pg,n)};
+    await go("stock","glass-cb-stock");await go("home","glass-cb-home2",520);
+    await pg.evaluate(()=>setPal("Нежная роза"));await pg.waitForTimeout(800);await go("home","glass-rose-home");await go("stock","glass-rose-stock");
+    await pg.evaluate(()=>{STO.set("t","dark");setPal("Ч/Б")});await pg.waitForTimeout(800);await go("home","glass-dk-home");await go("stock","glass-dk-stock");await go("orders","glass-dk-orders");
+    await pg.evaluate(()=>{STO.set("t","auto");setPal("Ч/Б")})}
   }
  }
  console.log("ERRS",errs.length,errs.slice(0,5).join(" || "));await br.close();srv.close();process.exit(0)})().catch(e=>{console.log("CRASH",e.message.slice(0,300));process.exit(1)});
