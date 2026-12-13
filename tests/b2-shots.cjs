@@ -72,6 +72,20 @@ const STEP=process.env.STEP||"login";
     if(nm==="fl"){await pg.evaluate(()=>{const f=document.querySelector("#of");f.elements.phone.value="+77010009944";f.elements.client.value="Тест наценки";f.requestSubmit()});await pg.waitForTimeout(3500);
      console.log("omk-saved",JSON.stringify(await pg.evaluate(()=>{const o=(typeof O!=="undefined"?O:[]).find(x=>x.client==="Тест наценки");return o?{p:o.p,omk:o.omk,omkp:o.omkp,by:o.omkBy===U.uid}:null})))}
     await pg.evaluate(()=>modal(""))}
+   if(nm==="own"){/* шаг 5: Товары → Цены — разом по разделу (+10%), букеты каталога, «Вернуть как было», таблица */
+    await pg.evaluate(()=>{modal("");tab="prc";draw();scrollTo(0,0)});await sh2("step5-prc");
+    const pr=await pg.evaluate(()=>{const it=prcItems().find(i=>(+i.sell||0)>0&&BQ.some(q=>(q.items||[]).some(x=>x.iid===i.id)))||prcItems().find(i=>(+i.sell||0)>0);if(!it)return null;PRC.cat=ivCat(it);PRC.grp="";PRC.md="%";PRC.v=10;draw();
+      const L=prcSel(),bq=BQ.find(q=>(q.items||[]).some(x=>x.iid===it.id));return {cat:PRC.cat,n:L.length,id:it.id,old:+it.sell,bq:bq?{id:bq.id,p:+bq.price,q:+bq.items.find(x=>x.iid===it.id).q}:null,tabs:[...document.querySelectorAll(".gtab button")].map(x=>x.textContent).slice(0,6)}});
+    console.log("prc-before",JSON.stringify(pr));await sh2("step5-prc-preview");
+    if(pr){await pg.evaluate(()=>{const b=document.querySelector('[data-a="prc_go"]');if(b)b.click()});await pg.waitForTimeout(3000);
+     console.log("prc-after",JSON.stringify(await pg.evaluate(x=>({sell:+inv(x.id).sell,want:Math.round(x.old*1.1),bq:x.bq?{p:+BQ.find(q=>q.id===x.bq.id).price,want:x.bq.p+(Math.round(x.old*1.1)-x.old)*x.bq.q}:null,undo:!!PRC.undo}),pr)));
+     await pg.evaluate(()=>{const b=document.querySelector('[data-a="prc_undo"]');if(b)b.click()});await pg.waitForTimeout(3000);
+     console.log("prc-undo",JSON.stringify(await pg.evaluate(x=>({sell:+inv(x.id).sell,old:x.old,bq:x.bq?+BQ.find(q=>q.id===x.bq.id).price:null,bqOld:x.bq?x.bq.p:null}),pr)));
+     await pg.evaluate(x=>{const i=document.querySelector(`[data-prc="${x.id}"]`);if(i){i.value=String(x.old+50);i.dispatchEvent(new Event("input",{bubbles:true}))}},pr);await pg.waitForTimeout(500);
+     await pg.evaluate(x=>{const i=document.querySelector(`[data-prc="${x.id}"]`);if(i)i.scrollIntoView({block:"center"})},pr);await sh2("step5-prc-table");
+     await pg.evaluate(()=>{const b=document.querySelector('[data-a="prc_save"]');if(b)b.click()});await pg.waitForTimeout(3000);
+     console.log("prc-table",JSON.stringify(await pg.evaluate(x=>({sell:+inv(x.id).sell,want:x.old+50}),pr)));
+     await pg.evaluate(()=>{const b=document.querySelector('[data-a="prc_undo"]');if(b)b.click()});await pg.waitForTimeout(2500)}}
    if(nm==="own"){/* шаг 3: конструктор профессий */
     await pg.evaluate(()=>{modal("");tab="team";draw();const h=[...document.querySelectorAll("#v h2")].find(x=>x.textContent==="Профессии");if(h)h.scrollIntoView()});await sh2("step3-prof-list");
     await pg.evaluate(()=>{const b=document.querySelector('[data-a="pf_ed"][data-id="r:florist"]');if(b)b.click()});await sh2("step3-prof-florist");
