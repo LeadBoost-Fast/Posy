@@ -43,6 +43,16 @@ const STEP=process.env.STEP||"login";
     await pg.evaluate(()=>setPal("Нежная роза"));await pg.waitForTimeout(800);await go("home","glass-rose-home");await go("stock","glass-rose-stock");
     await pg.evaluate(()=>{STO.set("t","dark");setPal("Ч/Б")});await pg.waitForTimeout(800);await go("home","glass-dk-home");await go("stock","glass-dk-stock");await go("orders","glass-dk-orders");
     await pg.evaluate(()=>{STO.set("t","auto");setPal("Ч/Б")})}
+   /* шаг 2: плитки ведут в разделы, «Мои смены» */
+   const sh2=async n=>{await pg.waitForTimeout(1000);await pg.evaluate(()=>{document.querySelectorAll(".nfb,#toast").forEach(e=>e.remove())});await shot(pg,n)};
+   await pg.evaluate(()=>{modal("");tab="home";draw();scrollTo(0,0)});await pg.waitForTimeout(900);
+   const tiles=await pg.evaluate(()=>[...document.querySelectorAll(".mest>div")].map(d=>[d.querySelector("span")&&d.querySelector("span").textContent,d.dataset.t||"",d.dataset.fz||d.dataset.fs||d.dataset.fd||""]));console.log("tiles-"+nm,JSON.stringify(tiles));
+   const t0=await pg.$(".mest>div[data-a]");if(t0){await t0.click();await pg.waitForTimeout(900);console.log("tile-go-"+nm,JSON.stringify(await pg.evaluate(()=>({tab,fs,fz2,fdt}))));await sh2("step2-"+nm+"-tile")}
+   await pg.evaluate(()=>{tab="msh";draw();scrollTo(0,0)});await sh2("step2-"+nm+"-msh");
+   console.log("msh-"+nm,JSON.stringify(await pg.evaluate(()=>({tab,h1:(document.querySelector("#v h1")||{}).textContent,days:document.querySelectorAll(".msh-d").length,worked:document.querySelectorAll(".msh-d.w").length,plan:document.querySelectorAll(".msh-d.p").length}))));
+   const dd=await pg.$(".msh-d.w")||await pg.$(".msh-d.t");if(dd){await dd.click();await sh2("step2-"+nm+"-day")}
+   await pg.evaluate(()=>modal(""));
+   if(nm==="own"){const u=await pg.evaluate(()=>sfIds().find(x=>SF[x].role==="florist")||"");if(u){await pg.evaluate(id=>{tab="team";draw();sfCard(id)},u);await pg.waitForTimeout(700);const bt=await pg.$('[data-a="msh"][data-u]');if(bt){await bt.click();await sh2("step2-own-staffmsh");console.log("own-staffmsh",JSON.stringify(await pg.evaluate(()=>({tab,h1:(document.querySelector("#v h1")||{}).textContent}))))}}}
   }
  }
  console.log("ERRS",errs.length,errs.slice(0,5).join(" || "));await br.close();srv.close();process.exit(0)})().catch(e=>{console.log("CRASH",e.message.slice(0,300));process.exit(1)});
