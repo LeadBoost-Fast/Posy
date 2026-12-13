@@ -57,10 +57,13 @@ const STEP=process.env.STEP||"login";
     await pg.evaluate(()=>{modal("");tab="home";draw()});await pg.waitForTimeout(500);
     await pg.evaluate(()=>{newPick()});await pg.waitForTimeout(600);await pg.evaluate(()=>{const n2=document.querySelector('[data-a="new2"]');if(n2)n2.click()});await pg.waitForTimeout(1300);
     console.log("of-"+nm,JSON.stringify(await pg.evaluate(()=>({of:!!document.querySelector("#of"),bc:document.querySelectorAll("#bqs [data-bc]").length}))));
-    await pg.evaluate(()=>{const ch=document.querySelector('#bqs [data-bc]');if(ch)ch.click()});await pg.waitForTimeout(600);
+    /* история: 51 шт ×3, 25 шт ×2, 15 и 101 по разу → кнопки 15, 25, 51 (101 — реже) */
+    const qid=await pg.evaluate(()=>{const ch=[...document.querySelectorAll('#bqs [data-bc]')].find(c=>{const i=inv(c.dataset.bc);return i&&!isPack(i)});if(!ch)return"";const id=ch.dataset.bc;[51,51,51,25,25,15,101].forEach((q,n)=>O.push({id:"qqt"+n,date:today(),st:4,dd:[{iid:id,q}]}));QQC=null;ch.click();return id});await pg.waitForTimeout(600);
+    console.log("qq-top-"+nm,JSON.stringify(await pg.evaluate(id=>id?qqTop(id):null,qid)));
     const qq=await pg.evaluate(()=>[...document.querySelectorAll('#bqs .qqc button')].map(b=>b.textContent));console.log("qq-"+nm,JSON.stringify(qq));
     await pg.evaluate(()=>{const q0=document.querySelector('#bqs .qqc button');if(q0)q0.click()});await pg.waitForTimeout(500);
     console.log("qq-set-"+nm,JSON.stringify(await pg.evaluate(()=>({inp:(document.querySelector('#bqs input[data-bi]')||{}).value,on:(document.querySelector('#bqs .qqc button.on')||{}).textContent||""}))));
+    await pg.evaluate(()=>{for(let i=O.length-1;i>=0;i--)if(String(O[i].id).startsWith("qqt"))O.splice(i,1);QQC=null});
     await pg.evaluate(()=>{const f=document.querySelector("#of");if(f&&!+f.elements.p.value)f.elements.p.value=10000;f&&f.elements.p.dispatchEvent(new Event("input",{bubbles:true}))});
     await pg.evaluate(()=>{const mb=document.querySelector('[data-qf="omk"][data-qv="%20"]');if(mb)mb.click()});await pg.waitForTimeout(500);
     console.log("omk-"+nm,JSON.stringify(await pg.evaluate(()=>{const f=document.querySelector("#of");return f?{p:f.elements.p.value,omk:f.elements.omk.value,omkp:f.elements.omkp.value,tot:(document.querySelector("#otot")||{}).textContent}:null})));
