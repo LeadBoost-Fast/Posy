@@ -231,7 +231,7 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   ok(/Роза красная;Цветы;шт;12;(0;)*900;400;4800/.test(txt.replace(/\r?\n/g,"\n")),"выгрузка склада: 12 шт × 400 = 4800 в строке")}
  /* Склад и букеты: каталог в «Букетах», в складе «Контроль» с потерями и правками */
  {const pg=await lg("tilegen615@gmail.com");await pg.waitForTimeout(800);
-  ok(await pg.evaluate(()=>JSON.stringify(GP.show||[])==='["stock","show","bq","gal"]'&&GLB.bq==="Каталог"&&GHD.stock==="Товары"),"«Товары» в одном месте: Склад | Витрина | Каталог | Фото");
+  ok(await pg.evaluate(()=>JSON.stringify(GP.show||[])===(abl("stockEdit")?'["stock","prc","show","bq","gal"]':'["stock","show","bq","gal"]')&&GLB.bq==="Каталог"&&GLB.prc==="Цены"&&GHD.stock==="Товары"),"«Товары» в одном месте: Склад | Цены (кто меняет цены) | Витрина | Каталог | Фото");
   await pg.evaluate(()=>{tab="stock";sv="i";draw()});await pg.waitForTimeout(500);
   await pg.locator('#v [data-a=sk_more]').first().click();await pg.waitForTimeout(400);
   ok(await pg.evaluate(()=>{const c=[...document.querySelectorAll('#m [data-a=sk_go]')].map(b=>b.querySelector("b").textContent.trim());return /^Закупка\|Инвентаризация\|Контроль/.test(c.join("|"))&&!c.some(t=>/Букет/.test(t))}),"склад, меню «⋯»: Закупка | Инвентаризация | Контроль (каталога букетов здесь больше нет)");
