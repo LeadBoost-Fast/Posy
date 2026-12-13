@@ -52,6 +52,22 @@ const STEP=process.env.STEP||"login";
    console.log("msh-"+nm,JSON.stringify(await pg.evaluate(()=>({tab,h1:(document.querySelector("#v h1")||{}).textContent,days:document.querySelectorAll(".msh-d").length,worked:document.querySelectorAll(".msh-d.w").length,plan:document.querySelectorAll(".msh-d.p").length}))));
    const dd=await pg.$(".msh-d.w")||await pg.$(".msh-d.t");if(dd){await dd.click();await sh2("step2-"+nm+"-day")}
    await pg.evaluate(()=>modal(""));
+   if(nm==="own"||nm==="fl"){/* шаг 4: новый заказ — 3 частых количества и наценка */
+    pg.once("dialog",d=>d.accept().catch(()=>{}));
+    await pg.evaluate(()=>{modal("");tab="home";draw()});await pg.waitForTimeout(500);
+    const nb=await pg.$('[data-a="new"]');if(nb){await nb.click();await pg.waitForTimeout(600);const n2=await pg.$('[data-a="new2"]');if(n2){await n2.click();await pg.waitForTimeout(1200)}}
+    const ch=await pg.$('#bqs [data-bc]');if(ch){await ch.click();await pg.waitForTimeout(600)}
+    const qq=await pg.evaluate(()=>[...document.querySelectorAll('#bqs .qqc button')].map(b=>b.textContent));console.log("qq-"+nm,JSON.stringify(qq));
+    const q0=await pg.$('#bqs .qqc button');if(q0){await q0.click();await pg.waitForTimeout(500)}
+    console.log("qq-set-"+nm,JSON.stringify(await pg.evaluate(()=>({inp:(document.querySelector('#bqs input[data-bi]')||{}).value,on:(document.querySelector('#bqs .qqc button.on')||{}).textContent||""}))));
+    await pg.evaluate(()=>{const f=document.querySelector("#of");if(f&&!+f.elements.p.value)f.elements.p.value=10000;f&&f.elements.p.dispatchEvent(new Event("input",{bubbles:true}))});
+    const mb=await pg.$('[data-qf="omk"][data-qv="%20"]');if(mb){await mb.click();await pg.waitForTimeout(500)}
+    console.log("omk-"+nm,JSON.stringify(await pg.evaluate(()=>{const f=document.querySelector("#of");return f?{p:f.elements.p.value,omk:f.elements.omk.value,omkp:f.elements.omkp.value,tot:(document.querySelector("#otot")||{}).textContent}:null})));
+    await pg.evaluate(()=>{const x=document.querySelector('#of [name="omk"]');if(x)x.scrollIntoView({block:"center"})});await sh2("step4-"+nm+"-omk");
+    await pg.evaluate(()=>{const x=document.querySelector('#bqs');if(x)x.scrollIntoView()});await sh2("step4-"+nm+"-qq");
+    if(nm==="fl"){await pg.evaluate(()=>{const f=document.querySelector("#of");f.elements.phone.value="+77010009944";f.elements.client.value="Тест наценки";f.requestSubmit()});await pg.waitForTimeout(3500);
+     console.log("omk-saved",JSON.stringify(await pg.evaluate(()=>{const o=(typeof O!=="undefined"?O:[]).find(x=>x.client==="Тест наценки");return o?{p:o.p,omk:o.omk,omkp:o.omkp,by:o.omkBy===U.uid}:null})))}
+    await pg.evaluate(()=>modal(""))}
    if(nm==="own"){/* шаг 3: конструктор профессий */
     await pg.evaluate(()=>{modal("");tab="team";draw();const h=[...document.querySelectorAll("#v h2")].find(x=>x.textContent==="Профессии");if(h)h.scrollIntoView()});await sh2("step3-prof-list");
     await pg.evaluate(()=>{const b=document.querySelector('[data-a="pf_ed"][data-id="r:florist"]');if(b)b.click()});await sh2("step3-prof-florist");

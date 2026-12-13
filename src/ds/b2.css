@@ -372,3 +372,7 @@ html.lite #b2g,:root[data-v5] #b2g{display:none}
 .pf-ban{display:flex;flex-direction:column;gap:2px;margin:0 0 12px}
 .pf-ban .mut{font-size:13px}
 @media(prefers-reduced-motion:reduce){:root:not(.mvon) .pf-sw i::after,:root:not(.mvon) .pf-row{transition:none}}
+/* быстрые количества (3 самых частых) — как кнопки «мало/средне/много» */
+.qqc button{min-width:40px;font-variant-numeric:tabular-nums}
+:root[data-ds=b2]:not([data-v5]):not(.lite) .pkc button.on{background:var(--lens)!important;color:var(--ink)!important;border-color:color-mix(in srgb,var(--ink) 22%,transparent)!important;box-shadow:inset 0 1px 0 var(--gh),0 6px 14px -8px color-mix(in srgb,#000 40%,transparent)}
+:root[data-ds=b2]:not([data-v5]):not(.lite) .pkc button:not(.on){background:var(--gc)!important;box-shadow:inset 0 1px 0 var(--gh),inset 0 0 0 1px var(--rim)}
