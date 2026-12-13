@@ -33,18 +33,18 @@ const STEP=process.env.STEP||"login";
   for(const [em,nm] of [["tilegen615@gmail.com","own"],["fl1@x.kz","fl"],["co1@x.kz","co"]]){
    const pg=await ph(()=>{try{localStorage.setItem("wlSkip","1")}catch(e){}});await pg.goto("http://127.0.0.1:5078/");await pg.waitForSelector("#lf",{timeout:20000});
    await pg.fill("#em",em);await pg.fill("#pw","secret12");await pg.click(".lgbtn");await pg.waitForFunction(()=>typeof S!=="undefined"&&S,null,{timeout:20000});await pg.waitForTimeout(3000);
-   await pg.evaluate(()=>{document.querySelectorAll(".nfb,#toast").forEach(e=>e.remove())});await shot(pg,"shell-"+nm+"-home");
+   await pg.evaluate(()=>{document.querySelectorAll(".nfb").forEach(e=>e.remove());const tt=document.getElementById("toast");if(tt)tt.style.opacity="0"});await shot(pg,"shell-"+nm+"-home");
    console.log("nav-"+nm,JSON.stringify(await pg.evaluate(()=>({nav:[...document.querySelectorAll("#nav button,#nav a")].map(b=>b.textContent.trim()).filter(Boolean),hdr:(document.querySelector("#tb,#b2h")||{}).innerText||""}))));
    await pg.evaluate(()=>{tab="more";draw();scrollTo(0,0)});await pg.waitForTimeout(900);await shot(pg,"shell-"+nm+"-more");
    if(nm==="own"){await pg.evaluate(()=>{tab="orders";draw();scrollTo(0,0)});await pg.waitForTimeout(900);await shot(pg,"shell-own-orders")}
    if(nm==="own"){/* прозрачное стекло: склад и главная в трёх видах */
-    const go=async(t,n,y)=>{await pg.evaluate(([t,y])=>{tab=t;draw();scrollTo(0,y||0)},[t,y]);await pg.waitForTimeout(1100);await pg.evaluate(()=>{document.querySelectorAll(".nfb,#toast").forEach(e=>e.remove())});await shot(pg,n)};
+    const go=async(t,n,y)=>{await pg.evaluate(([t,y])=>{tab=t;draw();scrollTo(0,y||0)},[t,y]);await pg.waitForTimeout(1100);await pg.evaluate(()=>{document.querySelectorAll(".nfb").forEach(e=>e.remove());const tt=document.getElementById("toast");if(tt)tt.style.opacity="0"});await shot(pg,n)};
     await go("stock","glass-cb-stock");await go("home","glass-cb-home2",520);
     await pg.evaluate(()=>setPal("Нежная роза"));await pg.waitForTimeout(800);await go("home","glass-rose-home");await go("stock","glass-rose-stock");
     await pg.evaluate(()=>{STO.set("t","dark");setPal("Ч/Б")});await pg.waitForTimeout(800);await go("home","glass-dk-home");await go("stock","glass-dk-stock");await go("orders","glass-dk-orders");
     await pg.evaluate(()=>{STO.set("t","auto");setPal("Ч/Б")})}
    /* шаг 2: плитки ведут в разделы, «Мои смены» */
-   const sh2=async n=>{await pg.waitForTimeout(1000);await pg.evaluate(()=>{document.querySelectorAll(".nfb,#toast").forEach(e=>e.remove())});await shot(pg,n)};
+   const sh2=async n=>{await pg.waitForTimeout(1000);await pg.evaluate(()=>{document.querySelectorAll(".nfb").forEach(e=>e.remove());const tt=document.getElementById("toast");if(tt)tt.style.opacity="0"});await shot(pg,n)};
    await pg.evaluate(()=>{modal("");tab="home";draw();scrollTo(0,0)});await pg.waitForTimeout(900);
    const tiles=await pg.evaluate(()=>[...document.querySelectorAll(".mest>div")].map(d=>[d.querySelector("span")&&d.querySelector("span").textContent,d.dataset.t||"",d.dataset.fz||d.dataset.fs||d.dataset.fd||""]));console.log("tiles-"+nm,JSON.stringify(tiles));
    const t0=await pg.$(".mest>div[data-a]");if(t0){await t0.click();await pg.waitForTimeout(900);console.log("tile-go-"+nm,JSON.stringify(await pg.evaluate(()=>({tab,fs,fz2,fdt}))));await sh2("step2-"+nm+"-tile")}
