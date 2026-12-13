@@ -389,3 +389,8 @@ html.lite #b2g,:root[data-v5] #b2g{display:none}
 .prc-r input{width:104px;flex:none;text-align:right;font-weight:700;font-variant-numeric:tabular-nums;height:40px}
 .prc-r.ch input{border-color:color-mix(in srgb,var(--ac) 60%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 16%,transparent)}
 .prc-sv{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom));z-index:5}
+/* ===== Оплаты: очереди вкладками ===== */
+.pvq{margin:4px 0 8px}
+.pvq button em{font-style:normal;font-size:12px;font-weight:700;margin-left:6px;padding:1px 7px;border-radius:10px;background:color-mix(in srgb,var(--ink) 9%,transparent)}
+.pvq2{margin:0 0 10px}
+.pvq2 .chip{height:32px;font-size:12.5px}

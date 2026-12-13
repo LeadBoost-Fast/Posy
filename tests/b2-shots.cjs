@@ -86,6 +86,16 @@ const STEP=process.env.STEP||"login";
      await pg.evaluate(()=>{const b=document.querySelector('[data-a="prc_save"]');if(b)b.click()});await pg.waitForTimeout(3000);
      console.log("prc-table",JSON.stringify(await pg.evaluate(x=>({sell:+inv(x.id).sell,want:x.old+50}),pr)));
      await pg.evaluate(()=>{const b=document.querySelector('[data-a="prc_undo"]');if(b)b.click()});await pg.waitForTimeout(2500)}}
+   if(nm==="own"){/* шаг 6: Оплаты — очереди вкладками (Ждут / Без чека / Готово), без чека больше не над ожидающими */
+    const pv0=await pg.evaluate(async()=>{const v=+(SH&&SH.pvFrom)||0;await sdb().collection("settings").doc("main").set({pvFrom:new Date(today()+"T00:00:00").getTime()},{merge:true});return v});await pg.waitForTimeout(1500);
+    await pg.evaluate(()=>{modal("");PVF="w";tab="pv";draw();scrollTo(0,0)});await pg.waitForTimeout(900);
+    console.log("pv-tabs",JSON.stringify(await pg.evaluate(()=>({tabs:[...document.querySelectorAll(".pvq button")].map(b=>b.textContent),chips:[...document.querySelectorAll(".pvq2 .chip")].map(b=>b.textContent),lvAboveWait:(()=>{const v=document.getElementById("v").innerHTML;return v.indexOf("Продажи без чека")>-1&&v.indexOf("Продажи без чека")<v.indexOf("pvq")})()}))));
+    const q=await pg.$(".pvq");if(q)await q.scrollIntoViewIfNeeded();await sh2("step6-pv-wait");
+    await pg.evaluate(()=>{const b=document.querySelector('.pvq [data-id="nochk"]');if(b)b.click()});await pg.waitForTimeout(700);
+    console.log("pv-nochk",JSON.stringify(await pg.evaluate(()=>({f:PVF,lv:document.querySelectorAll("#lvq > *").length,h:(([...document.querySelectorAll("#v h2")].find(h=>/без чека/.test(h.textContent))||{}).textContent||"")}))));
+    await sh2("step6-pv-nochk");
+    await pg.evaluate(()=>{const b=document.querySelector('.pvq [data-id="ok"]');if(b)b.click()});await pg.waitForTimeout(600);await sh2("step6-pv-ok");
+    await pg.evaluate(async v=>{PVF="w";await sdb().collection("settings").doc("main").set({pvFrom:v},{merge:true})},pv0);await pg.waitForTimeout(800)}
    if(nm==="own"){/* шаг 3: конструктор профессий */
     await pg.evaluate(()=>{modal("");tab="team";draw();const h=[...document.querySelectorAll("#v h2")].find(x=>x.textContent==="Профессии");if(h)h.scrollIntoView()});await sh2("step3-prof-list");
     await pg.evaluate(()=>{const b=document.querySelector('[data-a="pf_ed"][data-id="r:florist"]');if(b)b.click()});await sh2("step3-prof-florist");
