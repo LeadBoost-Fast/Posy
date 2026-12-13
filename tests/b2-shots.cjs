@@ -12,7 +12,7 @@ const STEP=process.env.STEP||"login";
 (async()=>{
  const br=await chromium.launch(),errs=[];
  const shot=async(pg,n)=>{await pg.screenshot({path:OUT+"/b2-"+n+".jpg",type:"jpeg",quality:50});console.log("shot",n)};
- const ph=async(init)=>{const ctx=await br.newContext({...devices["iPhone 13"]});if(init)await ctx.addInitScript(init);const pg=await ctx.newPage();pg.on("pageerror",x=>errs.push(x.message));return pg};
+ const ph=async(init)=>{const ctx=await br.newContext({...devices["iPhone 13"]});if(init)await ctx.addInitScript(init);const pg=await ctx.newPage();pg.on("pageerror",x=>errs.push(x.message+" @ "+String(x.stack||"").split("\n").slice(1,4).map(z=>z.trim().replace(/https?:\/\/[^/]+/,"")).join(" < ")));return pg};
  if(STEP.includes("login")){
   /* человек раньше заходил: сохранён тёмный дизайн. До входа его быть не должно */
   const pg=await ph(()=>{try{localStorage.setItem("th",JSON.stringify({p:"lav"}));localStorage.setItem("t","dark");localStorage.setItem("bp",JSON.stringify({bg:"#13111b",fg:"#eeeafa",ac:"#bdb0ea",dk:1}))}catch(e){}});
