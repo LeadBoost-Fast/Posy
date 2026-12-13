@@ -199,8 +199,12 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
  await fetch(FS+"/settings/main?updateMask.fieldPaths=mapOn",{method:"PATCH",headers:{"content-type":"application/json",Authorization:"Bearer owner"},body:JSON.stringify({fields:{mapOn:{booleanValue:false}}})});
  /* 4h. свои профессии и доставка */
  {const pg=await lg("adm@x.kz");await pg.evaluate(()=>{tab="team";draw()});await pg.waitForTimeout(1200);
-  ok(await pg.locator("#ttf").count()===1,"в «Команде» есть карточка «Профессии»");
-  await pg.evaluate(()=>document.querySelectorAll('details.tfnew').forEach(d=>d.open=true));/* форма «Добавить профессию» свёрнута */await pg.locator('#ttf [name=tn]').fill("Декоратор");await pg.locator('#ttf [name=tb]').selectOption("florist");await pg.locator('#ttf [name=stock]').uncheck();await pg.locator('#ttf button').last().click();await pg.waitForTimeout(1500);
+  ok(await pg.locator('[data-a="pf_ed"][data-id="new"]').count()===1&&await pg.locator('.pf-row').count()>=4,"в «Команде» есть «Профессии»: основные роли и кнопка «Новая профессия»");
+  /* конструктор: новая профессия — название, основа, выключить «Склад», создать */
+  await pg.locator('[data-a="pf_ed"][data-id="new"]').click();await pg.waitForTimeout(500);await pg.locator('#pfn').fill("Декоратор");await pg.locator('#pff [data-a="pf_base"][data-id="florist"]').click();await pg.waitForTimeout(300);
+  await pg.evaluate(()=>{const i=document.querySelector('#pff input[name="stock"]');i.checked=false;i.dispatchEvent(new Event("change",{bubbles:true}))});
+  ok((await pg.locator('#pfnn').textContent()).startsWith(String(await pg.evaluate(()=>PERMS.filter(p=>p[0]!=="map"||mapOn()).length-1))),"счётчик разделов уменьшился после выключения «Склада»");
+  await pg.locator('#pff button[type=submit]').click();await pg.waitForTimeout(1500);
   const tt=await pg.evaluate(()=>TT().map(t=>t.name+"|"+t.base+"|"+JSON.stringify(t.perms)));ok(tt.length===1&&tt[0]==='Декоратор|florist|{"stock":false}',"профессия «Декоратор» сохранена с закрытым складом: "+tt.join(";"));
   const opId=await pg.evaluate(()=>Object.keys(SF).find(i=>SF[i].email==="op@x.kz"));await pg.evaluate(id=>sfCard(id),opId);await pg.waitForTimeout(800);
   ok(await pg.locator('[data-a=role][data-id="'+opId+'"] optgroup option').count()===1,"в списке роли сотрудника появилась «Декоратор»");
