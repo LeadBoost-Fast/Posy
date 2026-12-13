@@ -52,6 +52,23 @@ const STEP=process.env.STEP||"login";
    console.log("msh-"+nm,JSON.stringify(await pg.evaluate(()=>({tab,h1:(document.querySelector("#v h1")||{}).textContent,days:document.querySelectorAll(".msh-d").length,worked:document.querySelectorAll(".msh-d.w").length,plan:document.querySelectorAll(".msh-d.p").length}))));
    const dd=await pg.$(".msh-d.w")||await pg.$(".msh-d.t");if(dd){await dd.click();await sh2("step2-"+nm+"-day")}
    await pg.evaluate(()=>modal(""));
+   if(nm==="own"){/* шаг 3: конструктор профессий */
+    await pg.evaluate(()=>{modal("");tab="team";draw();const h=[...document.querySelectorAll("#v h2")].find(x=>x.textContent==="Профессии");if(h)h.scrollIntoView()});await sh2("step3-prof-list");
+    await pg.evaluate(()=>{const b=document.querySelector('[data-a="pf_ed"][data-id="r:florist"]');if(b)b.click()});await sh2("step3-prof-florist");
+    const fl=await pg.evaluate(()=>profMem("r:florist"));
+    await pg.evaluate(()=>{const i=document.querySelector('#pff input[name="stock"]');if(i){i.checked=false;i.dispatchEvent(new Event("change",{bubbles:true}))}});await pg.waitForTimeout(300);
+    await pg.evaluate(()=>{document.querySelector("#pff").requestSubmit()});await pg.waitForTimeout(2500);
+    console.log("prof-off",JSON.stringify(await pg.evaluate(ids=>({rdef:(SH.rdef||{}).florist,staff:ids.map(id=>({n:SF[id].name,stock:permOf(SF[id],"stock")}))}),fl)));
+    await pg.evaluate(()=>{PFE=profDef("r:florist");pfDraw()});await pg.waitForTimeout(500);
+    await pg.evaluate(()=>{const i=document.querySelector('#pff input[name="stock"]');if(i){i.checked=true;i.dispatchEvent(new Event("change",{bubbles:true}))};document.querySelector("#pff").requestSubmit()});await pg.waitForTimeout(2500);
+    console.log("prof-on",JSON.stringify(await pg.evaluate(ids=>ids.map(id=>permOf(SF[id],"stock")),fl)));
+    await pg.evaluate(()=>{const b=document.querySelector('[data-a="pf_ed"][data-id="new"]');if(b)b.click()});await pg.waitForTimeout(500);
+    await pg.evaluate(()=>{document.querySelector('#pfn').value="Декоратор";const c=document.querySelector('[data-a="pf_copy"][data-id="r:florist"]');if(c)c.click()});await pg.waitForTimeout(400);
+    await pg.evaluate(()=>{const i=document.querySelector('#pff input[name="ab_stockAdj"]');if(i)i.checked=true;i&&i.dispatchEvent(new Event("change",{bubbles:true}))});await sh2("step3-prof-new");
+    await pg.evaluate(()=>document.querySelector("#pff").requestSubmit());await pg.waitForTimeout(2500);
+    console.log("prof-new",JSON.stringify(await pg.evaluate(()=>TT().map(t=>({n:t.name,b:t.base,ab:t.abil})))));
+    if(fl[0]){await pg.evaluate(id=>{modal("");const b=document.createElement("button");b.dataset.a="t_perm";b.dataset.id=id;document.body.appendChild(b);b.click();b.remove()},fl[0]);await sh2("step3-prof-access")}
+    await pg.evaluate(()=>modal(""))}
    if(nm==="own"){const u=await pg.evaluate(()=>sfIds().find(x=>SF[x].role==="florist")||"");if(u){await pg.evaluate(id=>{tab="team";draw();sfCard(id)},u);await pg.waitForTimeout(700);const bt=await pg.$('[data-a="msh"][data-u]');if(bt){await bt.click();await sh2("step2-own-staffmsh");console.log("own-staffmsh",JSON.stringify(await pg.evaluate(()=>({tab,h1:(document.querySelector("#v h1")||{}).textContent}))))}}}
   }
  }
