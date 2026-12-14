@@ -394,3 +394,23 @@ html.lite #b2g,:root[data-v5] #b2g{display:none}
 .pvq button em{font-style:normal;font-size:12px;font-weight:700;margin-left:6px;padding:1px 7px;border-radius:10px;background:color-mix(in srgb,var(--ink) 9%,transparent)}
 .pvq2{margin:0 0 10px}
 .pvq2 .chip{height:32px;font-size:12.5px}
+/* ===== Bento 2.0: без сплошных чёрных заливок — кнопки внутри карточек полупрозрачные, выбранное «линзой» ===== */
+:root[data-ds=b2]:not([data-v5]):not(.lite) :is(.card,.tile,.kpi,.ld,.tr) .btn.s:not(.g):not(.r):not(.lnk){background:linear-gradient(180deg,var(--lens),color-mix(in srgb,var(--ac) 12%,transparent))!important;background-image:linear-gradient(180deg,var(--lens),color-mix(in srgb,var(--ac) 12%,transparent))!important;color:color-mix(in srgb,var(--ac) 72%,var(--ink))!important;border:1px solid color-mix(in srgb,var(--ac) 24%,var(--rim))!important;box-shadow:inset 0 1px 0 var(--gh),0 8px 16px -12px color-mix(in srgb,#000 40%,transparent)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+:root[data-ds=b2]:not([data-v5]):not(.lite) .btn.g[aria-pressed="true"]{background:var(--lens)!important;color:var(--ink)!important;border-color:color-mix(in srgb,var(--ink) 24%,transparent)!important;box-shadow:inset 0 1px 0 var(--gh),0 8px 18px -10px color-mix(in srgb,#000 40%,transparent)!important;font-weight:700}
+.btn.g[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--ac)}
+/* ===== Аналитика: нажимаемые плитки и выручка по дням ===== */
+.an-go{cursor:pointer;position:relative;transition:scale .3s cubic-bezier(.34,1.56,.64,1)}
+.an-go:active{scale:.97}
+.an-go:focus-visible{outline:3px solid color-mix(in srgb,var(--ac) 60%,transparent);outline-offset:2px}
+.tile.an-go::after{content:"›";position:absolute;right:12px;top:10px;color:var(--mut);font-size:17px}
+.an-days{margin-top:12px}
+.an-days .row{justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px}
+.an-bars{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:3px;align-items:end;height:150px;margin-top:12px}
+.an-bar{height:100%;border:0;background:none;padding:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;gap:4px;cursor:pointer;color:var(--mut);font:inherit}
+.an-bar i{display:block;border-radius:6px 6px 3px 3px;background:color-mix(in srgb,var(--ac) 32%,transparent);transform-origin:bottom;animation:anUp .7s cubic-bezier(.34,1.56,.64,1) backwards;min-height:2px}
+.an-bar.b i{background:var(--ac)}
+.an-bar.t i{box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--ac)}
+.an-bar small{font-size:10px;text-align:center;height:13px;line-height:13px;overflow:hidden}
+.an-bar:active i{filter:brightness(1.15)}
+@keyframes anUp{from{scale:1 0}}
+@media(prefers-reduced-motion:reduce){:root:not(.mvon) .an-bar i{animation:none}}
