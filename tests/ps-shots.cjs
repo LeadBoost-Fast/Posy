@@ -24,6 +24,10 @@ const srv=http.createServer((q,r)=>{const u=q.url.split("?")[0];
  for(const [who,em] of [["owner","tilegen615@gmail.com"],["creator","nash0082008@icloud.com"],["florist","fl1@x.kz"]]){
   const pg=await lg(em);
   await shot(pg,`${who}-profile`,()=>{tab="me";draw()});
+  for(const t of ["home","me","orders","set"]){const r=await pg.evaluate(t=>{tab=t;draw();const W=document.documentElement.clientWidth,out=[];
+   const nm=e=>(e.id?"#"+e.id:"")+"."+String(e.className||"").split(" ").slice(0,3).join(".")+"<"+e.tagName+">";
+   for(const e of document.querySelectorAll("body *")){const b=e.getBoundingClientRect();if(b.width<=0||b.right<=W+1)continue;const pe=e.parentElement,pr=pe?pe.getBoundingClientRect():null;if(!pr||pr.right<=W+1)out.push(nm(e)+" r="+Math.round(b.right)+" w="+Math.round(b.width)+" in "+(pe?nm(pe):""))}
+   return {W,sw:document.documentElement.scrollWidth,out:out.slice(0,12)}},t);console.log("WIDE "+who+" "+t+" "+JSON.stringify(r))}
   const secs=await pg.evaluate(()=>SETSEC().map(x=>x[0]));
   for(const k of secs)await shot(pg,`${who}-set-${k}`,new Function(`tab="set";try{setSec("${k}")}catch(e){SETS="${k}"};draw()`));
   await pg.context().close()}
