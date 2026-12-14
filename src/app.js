@@ -1212,9 +1212,9 @@ function psSet(mut,redraw){if(!own())return toast("Ставки меняет т�
  SH.pay=P;if(redraw!==false&&tab==="set")keepY(()=>draw());
  clearTimeout(PSQ);PSQ=setTimeout(psFlush,450)}
 function psFlush(){const P=SH.pay,old=PSO;PSO=null;if(!P)return;
- sdb().collection("settings").doc("main").update({pay:P,updatedAt:TS()}).then(()=>{log("Изменены ставки сотрудников",{bn:""},"действуют с "+hdt(psFrom()));
-  toast("Сохранено");const e=$("toast");if(e&&old){const b=document.createElement("button");b.type="button";b.className="tob";b.textContent="Отменить";b.onclick=ev=>{ev.stopPropagation();e.hidden=true;SH.pay=old;sdb().collection("settings").doc("main").update({pay:old,updatedAt:TS()}).then(()=>{toast("Вернул как было");if(tab==="set")keepY(()=>draw())}).catch(x=>toast(er(x)))};e.appendChild(b)}})
- .catch(x=>{if(old)SH.pay=old;toast(er(x));if(tab==="set")keepY(()=>draw())})}
+ sdb().collection("settings").doc("main").update({pay:P,updatedAt:TS()}).then(()=>{try{log("Изменены ставки сотрудников",{bn:""},"действуют с "+hdt(psFrom()));
+  toast("Сохранено");const e=$("toast");if(e&&old){const b=document.createElement("button");b.type="button";b.className="tob";b.textContent="Отменить";b.onclick=ev=>{ev.stopPropagation();e.hidden=true;SH.pay=old;sdb().collection("settings").doc("main").update({pay:old,updatedAt:TS()}).then(()=>{toast("Вернул как было");if(tab==="set")keepY(()=>draw())}).catch(x=>toast(er(x)))};e.appendChild(b)}}catch(x){eLog(x)}},
+  /* откат — только если база не приняла изменение */x=>{if(old)SH.pay=old;toast(er(x));if(tab==="set")keepY(()=>draw())})}
 const psGet=(o,path)=>path.split(".").reduce((q,k)=>q==null?q:q[k],o),
  psPut=(o,path,v)=>{const ks=path.split(".");let q=o;ks.slice(0,-1).forEach(k=>{if(q[k]==null||typeof q[k]!=="object")q[k]={};q=q[k]});const l=ks[ks.length-1];if(v===null||v==="")delete q[l];else q[l]=v};
 /* элементы: переключатель, сегменты, число с − / + */
