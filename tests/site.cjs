@@ -612,7 +612,7 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
  {const pg=await lg("op@x.kz");ok(await pg.evaluate(()=>chnHome()===""),"оператору плашка про каналы не показывается");await pg.context().close()}
  /* 4k. настройки: 5 групп, короткие подписи, главная без пустого */
  {const pg=await lg("tilegen615@gmail.com");await pg.evaluate(()=>{tab="set";SETS="look";draw()});await pg.waitForTimeout(700);
-  const tabs=await pg.locator(".setnav .chip").allTextContents();ok(tabs.join("|")==="Обзор|Магазин|Команда|Заказы и клиенты|Каналы связи|Уведомления|Вид|Дополнительно","у владельца 8 групп настроек: "+tabs.join(", "));
+  const tabs=await pg.locator(".setnav .chip").allTextContents();ok(tabs.join("|")==="Обзор|Магазин|Команда|Оплата|Заказы и клиенты|Каналы связи|Уведомления|Вид|Дополнительно","у владельца 8 групп настроек: "+tabs.join(", "));
   await pg.evaluate(()=>{SETS="adv";draw()});await pg.waitForTimeout(500);ok(await pg.locator("details.adv").count()>=3&&await pg.locator("details.adv[open]").count()===0,"«Дополнительно»: блоки свёрнуты");
   await pg.evaluate(()=>{SETS="fx";draw()});await pg.waitForTimeout(500);ok(await pg.locator("details.adv[open] #fxf").count()===1,"старое значение «fx» открывает «Дополнительно» с раскрытыми возможностями");
   const lens=await pg.evaluate(()=>Object.keys(FXD).map(k=>(FXS[k]||"").length));ok(lens.every(n=>n>0&&n<45),"подписи переключателей короткие: "+lens.join(","));
@@ -1192,6 +1192,34 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   const r=await pg.evaluate(()=>({HUDF,cats:hudCats()}));ok(r.HUDF===c0+" новое"&&r.cats.includes(c0+" новое"),"переименование раздела из заголовка, раздел остаётся открытым "+JSON.stringify(r.HUDF));
   await pg.locator("#v .hgt input.hn-cat").fill(c0);await pg.evaluate(()=>document.activeElement&&document.activeElement.blur());await pg.waitForTimeout(2000);
   await pg.evaluate(()=>{HUDF="";sv="i";draw()});await pg.context().close()}
+ /* 22. Оплата: живая настройка (без «Сохранить»), категории работ, свои ставки профессии и сотрудника, расчёт */
+ {const pg=await lg("tilegen615@gmail.com");await pg.waitForTimeout(900);
+  await pg.evaluate(()=>{modal("");STO.set("payFrom","");tab="set";SETS="pay";draw()});await pg.waitForTimeout(800);
+  ok(await pg.locator('#v [data-ps="on.asm"]').count()===1&&await pg.locator("#v form#payf").count()===0,"«Оплата»: переключатели видов оплаты, без формы с «Сохранить»");
+  await pg.locator('#v [data-ps="on.asm"]').check();await pg.waitForTimeout(500);
+  await pg.locator('#v [data-psa="cat_add"][data-n="Композиция"]').click();await pg.waitForTimeout(500);
+  await pg.locator('#v [data-psa="cat_add"][data-n="Банч"]').click();await pg.waitForTimeout(500);
+  const ids=await pg.evaluate(()=>payCats().map(c=>c.id));ok(ids.length===2,"добавлены 2 категории: "+ids.length);
+  await pg.evaluate(()=>psSet(P=>{P.cats[0].v=600;P.cats[1].m="var";P.cats[1].vars=[{id:"s",n:"Маленький",v:200},{id:"b",n:"Большой",v:300}]}));await pg.waitForTimeout(1600);
+  const saved=await pg.evaluate(async()=>{const d=await sdb().collection("settings").doc("main").get();const p=d.data().pay||{};return {n:(p.cats||[]).length,v:p.v,h:(p.hist||[]).length,on:(p.on||{}).asm}});
+  ok(saved.n===2&&saved.v===2&&saved.h>=2&&saved.on===true,"сохранилось само (без кнопки), с историей ставок: "+JSON.stringify(saved));
+  /* свои ставки: профессия флориста — композиция 700, сотрудник — 800 */
+  const fl=await pg.evaluate(()=>Object.keys(SF).find(i=>SF[i].role==="florist"&&SF[i].active!==false));
+  await pg.evaluate(fl=>{const c=payCats()[0];psSet(P=>{P.prof=P.prof||{};P.prof["r:florist"]={cat:{[c.id]:700}}})},fl);await pg.waitForTimeout(600);
+  const r1=await pg.evaluate(fl=>{const c=payCats()[0];return [payRate(fl,PAYR()).cat(c),payRate("",PAYR(),"r:operator").cat(c)]},fl);ok(r1[0]===700&&r1[1]===600,"ставка профессии перекрывает магазин: "+r1);
+  await pg.evaluate(fl=>{const c=payCats()[0];psSet(P=>{P.ppl=P.ppl||{};P.ppl[fl]={cat:{[c.id]:800},sal:100000}})},fl);await pg.waitForTimeout(600);
+  const r2=await pg.evaluate(fl=>{const c=payCats()[0],b=payCats()[1],r=payRate(fl,PAYR());return [r.cat(c),r.cat(b,"b"),r.sal]},fl);ok(r2[0]===800&&r2[1]===300&&r2[2]===0,"своя ставка сотрудника; оклад 0, пока вид «Оклад» выключен: "+r2);
+  /* расчёт: заказ с категорией «Банч · Большой» ×2 и «Композиция» */
+  const e=await pg.evaluate(fl=>{const d=today(),c=payCats()[0],b=payCats()[1],t=Date.now();O.push({id:"pz1",bn:"Банчи",qty:2,p:6000,st:2,asm:fl,readyAt:t,date:d,pc:b.id,pcv:"b",by:"x",ts:t},{id:"pz2",bn:"Композиция",qty:1,p:20000,st:2,asm:fl,readyAt:t,date:d,pc:c.id,by:"x",ts:t});const e=earn(fl,d,d);O=O.filter(o=>!/^pz/.test(o.id));return e.rows.map(r=>r[0]+"="+r[1]+"/"+r[2]).join(" | ")},fl);
+  ok(/Банч · Большой=2\/600/.test(e)&&/Композиция=1\/800/.test(e),"заработок по категориям: "+e);
+  /* профессия и сотрудник открываются, видно «своё» */
+  await pg.evaluate(()=>draw());await pg.waitForTimeout(400);await pg.locator('#v [data-psa="ppl"][data-id="'+fl+'"]').click();await pg.waitForTimeout(500);
+  ok(await pg.locator("#m .pso").count()>=1&&await pg.locator('#m [data-psa="reset"]').count()===1,"окно ставок сотрудника: отмечено «своё», есть «Вернуть как у профессии»");
+  await pg.screenshot({path:OUT+"/c8-pay.jpg",type:"jpeg",quality:45});await pg.evaluate(()=>modal(""));
+  /* категория в форме заказа */
+  await pg.evaluate(()=>{tab="orders";draw();form({})});await pg.waitForTimeout(700);ok(await pg.locator("#of [data-pc]").count()===2,"в новом заказе — выбор категории работы");
+  await pg.evaluate(()=>{modal("");psSet(P=>{P.cats=[];P.prof={};P.ppl={};P.on={}})});await pg.waitForTimeout(1600);
+  await pg.context().close()}
  /* 7. демо */
  {const ctx=await br.newContext({...devices["iPhone 13"]}),pg=await ctx.newPage();pg.on("pageerror",x=>errs.push("demo: "+x.message));await pg.goto("http://127.0.0.1:5078/vitrina.html?demo=1");await pg.waitForTimeout(1500);ok(await pg.locator("#main .it").count()===6,"демо: 6 карточек");await pg.screenshot({path:OUT+"/v-demo.png",fullPage:true});
   const c2=await br.newContext({viewport:{width:1280,height:860}}),p2=await c2.newPage();await p2.goto("http://127.0.0.1:5078/vitrina.html?demo=1");await p2.waitForTimeout(1200);await p2.screenshot({path:OUT+"/v-demo-desk.png"});await ctx.close();await c2.close()}
