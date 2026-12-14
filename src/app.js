@@ -1118,7 +1118,7 @@ function home00(){if(S.role==="courier")return homeC();if(["assistant","florist"
 /* ===== Заработок сотрудников (разд. 46): ставки владельца в settings/main.pay ===== */
 let SLG=[],AUD=[],NWF="";
 const PAYD={sal:0,shift:0,hour:0,ot:0,asmPct:0,asmFix:0,opPct:0,opFix:0,scPct:0,dlv:0},PAYL={sal:"Оклад в месяц, ₸",dlv:"Доставка: ₸ за доставку, если в заказе не указано",shift:"За смену, ₸",hour:"За час на смене, ₸",ot:"Переработка после графика: ₸ за час (0 — как за обычный час)",asmPct:"Сборка: % от цены букета",asmFix:"Сборка: ₸ за букет",opPct:"Оформил заказ: % от суммы",opFix:"Оформил заказ: ₸ за заказ",scPct:"Продажа с витрины: % от цены"},
- PAYR=()=>({...PAYD,...((typeof SH!=="undefined"&&SH&&SH.pay)||{})}),payOn=()=>{const p=PAYR();return Object.keys(PAYD).some(k=>+p[k]>0)||!!(p.cats||[]).length||!!Object.keys(p.prof||{}).length||!!Object.keys(p.ppl||{}).length||(typeof premOn==="function"&&premOn())};
+ PAYR=()=>({...PAYD,...((typeof PSP!=="undefined"&&PSP)||(typeof SH!=="undefined"&&SH&&SH.pay)||{})})/* PSP — изменение ставок, ещё не записанное в базу: оно главнее старого ответа базы */,payOn=()=>{const p=PAYR();return Object.keys(PAYD).some(k=>+p[k]>0)||!!(p.cats||[]).length||!!Object.keys(p.prof||{}).length||!!Object.keys(p.ppl||{}).length||(typeof premOn==="function"&&premOn())};
 /* Зарплата (V5, исправлено):
    • «за смену» — один раз за рабочий день, если в этот день отработано хотя бы 30 минут (повторное «Начать смену» не удваивает);
    • часы — по фактическим сменам, пересекающиеся смены не считаются дважды, одна смена — не больше 16 ч;
@@ -1204,17 +1204,17 @@ const PSUG=["Букет","Композиция","Коробка","Банч","Ё�
  psFrom=()=>{const v=STO.get("payFrom")||"";return /^\d{4}-\d\d-\d\d$/.test(v)&&v<=today()?v:today()},
  psClone=x=>JSON.parse(JSON.stringify(x||{})),
  psSnap=P=>{const c=psClone(P);delete c.hist;return c};
-let PSQ=null,PSO=null;
+var PSQ=null,PSO=null,PSP=null;
 /* изменить ставки: mut правит копию SH.pay; сохраняем пачкой через 450 мс, запоминаем «как было» для «Отменить» */
 function psSet(mut,redraw){if(!own())return toast("Ставки меняет только владелец магазина");
- if(!PSO)PSO=psClone(SH.pay);const P=psClone(SH.pay);mut(P);P.v=2;
+ if(!PSO)PSO=psClone(PSP||SH.pay);const P=psClone(PSP||SH.pay);mut(P);P.v=2;
  const from=psFrom();let H=(P.hist||[]).filter(h=>h&&h.from);if(!H.length)H.push({from:"2000-01-01",r:psSnap(PSO)});H=H.filter(h=>h.from!==from);H.push({from,r:psSnap(P)});H.sort((x,y)=>x.from<y.from?-1:1);P.hist=H.slice(-40);
- SH.pay=P;if(redraw!==false&&tab==="set")keepY(()=>draw());
+ PSP=P;SH.pay=P;if(redraw!==false&&tab==="set")keepY(()=>draw());
  clearTimeout(PSQ);PSQ=setTimeout(psFlush,450)}
-function psFlush(){const P=SH.pay,old=PSO;PSO=null;if(!P)return;
- sdb().collection("settings").doc("main").update({pay:P,updatedAt:TS()}).then(()=>{try{log("Изменены ставки сотрудников",{bn:""},"действуют с "+hdt(psFrom()));
-  toast("Сохранено");const e=$("toast");if(e&&old){const b=document.createElement("button");b.type="button";b.className="tob";b.textContent="Отменить";b.onclick=ev=>{ev.stopPropagation();e.hidden=true;SH.pay=old;sdb().collection("settings").doc("main").update({pay:old,updatedAt:TS()}).then(()=>{toast("Вернул как было");if(tab==="set")keepY(()=>draw())}).catch(x=>toast(er(x)))};e.appendChild(b)}}catch(x){eLog(x)}},
-  /* откат — только если база не приняла изменение */x=>{if(old)SH.pay=old;toast(er(x));if(tab==="set")keepY(()=>draw())})}
+function psFlush(){const P=PSP,old=PSO;PSO=null;if(!P)return;
+ sdb().collection("settings").doc("main").update({pay:P,updatedAt:TS()}).then(()=>{if(PSP===P){PSP=null;SH.pay=P}try{log("Изменены ставки сотрудников",{bn:""},"действуют с "+hdt(psFrom()));
+  toast("Сохранено");const e=$("toast");if(e&&old){const b=document.createElement("button");b.type="button";b.className="tob";b.textContent="Отменить";b.onclick=ev=>{ev.stopPropagation();e.hidden=true;PSP=null;SH.pay=old;sdb().collection("settings").doc("main").update({pay:old,updatedAt:TS()}).then(()=>{toast("Вернул как было");if(tab==="set")keepY(()=>draw())}).catch(x=>toast(er(x)))};e.appendChild(b)}}catch(x){eLog(x)}},
+  /* откат — только если база не приняла изменение */x=>{if(PSP===P)PSP=null;if(old)SH.pay=old;toast(er(x));if(tab==="set")keepY(()=>draw())})}
 const psGet=(o,path)=>path.split(".").reduce((q,k)=>q==null?q:q[k],o),
  psPut=(o,path,v)=>{const ks=path.split(".");let q=o;ks.slice(0,-1).forEach(k=>{if(q[k]==null||typeof q[k]!=="object")q[k]={};q=q[k]});const l=ks[ks.length-1];if(v===null||v==="")delete q[l];else q[l]=v};
 /* элементы: переключатель, сегменты, число с − / + */
@@ -4949,7 +4949,7 @@ function helpChecks(){const L=locs(),many=L.length>1,G=geoPts(),ch=SH.channels||
   ["Сотрудники созданы",st.length>0,"Команда → «Новый сотрудник»: имя, почта, временный пароль, должность.","team"],
   ["Сотрудники закреплены за точками",!many||st.every(i=>SF[i].loc||["admin","courier"].includes(SF[i].role)),"Команда → у каждого поле «Точка». Тогда сотрудник видит только свою точку.","team"],
   ["График на эту неделю",SHL.some(x=>wk.includes(x.date)&&x.t==="work"),"Команда → График → «Заполнить по шаблону недели».","sched"],
-  ["Ставки оплаты сотрудникам",!!(SH.pay&&Object.keys(SH.pay).length),"Команда → «Оплата сотрудникам» → «Ставки»: за смену, % за сборку, курьерам.","team"],
+  ["Ставки оплаты сотрудникам",!!(SH.pay&&Object.keys(SH.pay).length),"Настройки → «Оплата»: оклад, смены, категории работ, свои ставки профессий и сотрудников.","team"],
   ["Склад заполнен"+(many?" по каждой точке":""),L.every(l=>inv.some(i=>lq(i,l.id)>0)),"Выберите точку вверху → Склад → «＋ Позиция» или «Приход». У каждой точки свои остатки.","stock"],
   ["Цены закупки и продажи",inv.length>0&&inv.every(i=>+i.sell>0&&(!own()||+i.buy>0)),"Склад → «Изменить» у позиции. Без цен неправильно считаются прибыль и закупка.","stock"],
   ["Каталог букетов с составом",BQ.length>0&&BQ.every(b=>(b.items||[]).length),"«Букеты → Каталог»: рецепт = состав со склада. Тогда склад списывается сам.","stock"],
