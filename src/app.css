@@ -1758,3 +1758,5 @@ html.guest input::placeholder{color:#B3A6AA!important;font-weight:400!important;
 .psrow{width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);font:inherit;color:inherit;cursor:pointer;padding:10px 0}
 .psrow:last-child{border-bottom:0}
 @media(prefers-reduced-motion:reduce){.psb,.psn.psk input{transition:none;animation:none}}
+.psv{padding:6px 0 2px;margin-left:10px;padding-left:10px;border-left:2px solid var(--line)}
+.psv .psr>input{font-weight:500}
