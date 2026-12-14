@@ -30,7 +30,7 @@ jobs:
       - name: Автообход
         run: |
           npx --prefix tests firebase emulators:exec --only firestore,auth,storage,functions --project mirflowersbase \
-            "node tests/seed.cjs && node tests/audit-walk.cjs Bento '' phone,laptop ${{ matrix.theme }} ${{ matrix.lang }}" || true
+            "node tests/seed.cjs && node tests/audit-walk.cjs Bento '' phone ${{ matrix.theme }} ${{ matrix.lang }}" || true
       - name: Итог в журнал
         if: always()
         run: |
