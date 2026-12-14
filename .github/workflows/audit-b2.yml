@@ -1,6 +1,6 @@
 name: ВРЕМЕННО — автообход Bento 2.0
 
-# Временная задача: полный автообход сайта после Bento 2.0 (все роли, телефон и ноутбук, светлая и тёмная). Удалить перед слиянием.
+# Временная задача: автообход сайта во всех палитрах Bento (светлая и тёмная, телефон). Удалить перед слиянием.
 on:
   pull_request:
 
@@ -11,8 +11,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        theme: [light]
-        lang: [kk]
+        pal: ["Жемчуг", "Нежная роза", "Персик", "Лаванда", "Мята", "Сумерки", "Туман"]
+        theme: [light, dark]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -30,7 +30,7 @@ jobs:
       - name: Автообход
         run: |
           npx --prefix tests firebase emulators:exec --only firestore,auth,storage,functions --project mirflowersbase \
-            "node tests/seed.cjs && node tests/audit-walk.cjs Bento '' phone ${{ matrix.theme }} ${{ matrix.lang }}" || true
+            "node tests/seed.cjs && node tests/audit-walk.cjs '${{ matrix.pal }}' '' phone ${{ matrix.theme }} ru" || true
       - name: Итог в журнал
         if: always()
         run: |
