@@ -86,6 +86,10 @@ const STEP=process.env.STEP||"login";
      await pg.evaluate(()=>{const b=document.querySelector('[data-a="prc_save"]');if(b)b.click()});await pg.waitForTimeout(3000);
      console.log("prc-table",JSON.stringify(await pg.evaluate(x=>({sell:+inv(x.id).sell,want:x.old+50}),pr)));
      await pg.evaluate(()=>{const b=document.querySelector('[data-a="prc_undo"]');if(b)b.click()});await pg.waitForTimeout(2500)}}
+   if(nm==="own"){/* шаг 7 (разбор): как сейчас выглядят Клиенты, Аналитика, Настройки */
+    for(const [t,y] of [["chats",0],["crm",0],["deals",0],["leads",0],["an",0],["an",900],["set",0]]){await pg.evaluate(([t,y])=>{modal("");tab=t;if(t==="set")SETS="";draw();scrollTo(0,y)},[t,y]);await pg.waitForTimeout(1200);await sh2("step7-"+t+(y?"-"+y:""))}
+    const cl=await pg.evaluate(()=>{const c=(typeof CL!=="undefined"&&CL&&CL[0])||null;return c&&c.id||""});console.log("step7-cl",cl);
+    await pg.evaluate(()=>{const r=document.querySelector('#v [data-a="cl"],#v [data-a="crm_o"],#v [data-a="cl_open"],#v .crm-r,#v [data-a="crmv"]');if(r)r.click()});await pg.waitForTimeout(900);await sh2("step7-crm-card");await pg.evaluate(()=>modal(""))}
    if(nm==="own"){/* шаг 6: Оплаты — очереди вкладками (Ждут / Без чека / Готово), без чека больше не над ожидающими */
     const pv0=await pg.evaluate(async()=>{const v=+(SH&&SH.pvFrom)||0;await sdb().collection("settings").doc("main").set({pvFrom:new Date(today()+"T00:00:00").getTime()},{merge:true});return v});await pg.waitForTimeout(1500);
     await pg.evaluate(()=>{modal("");PVF="w";tab="pv";draw();scrollTo(0,0)});await pg.waitForTimeout(900);
