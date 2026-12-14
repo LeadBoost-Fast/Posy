@@ -446,19 +446,6 @@ details[open]>*:not(summary){animation:mvFade var(--m3) var(--eo)}
 #v.mv-in .obcol:nth-child(5) .obc,#v.mv-in .obcol:nth-child(5)>.card{animation-delay:160ms}
 #v.mv-in .pln.late b,#v.mv-in .obc.late{animation:mvPulse 1.2s ease-in-out 2}
 
-/* ===== Цветник: цветочное оформление (палитра «Цветник» в Оформлении) ===== */
-/* один запоминающийся элемент: пион в углу главной карточки; остальное тихое: засечный шрифт заголовков, лоза под заголовком, мягкие тона, лепестки на фоне */
-:root[data-pal="Цветник"]{--fd:Lora,Georgia,"Times New Roman",serif;--s0:#8A5CC4;--s1:#C9852F;--s2:#3F8A5B;--s3:#B8325F;--s4:#8B7F8E;--s5:#C0392B}
-:root[data-pal="Цветник"][data-t=dark]{--s0:#B697EA;--s1:#F0B35E;--s2:#7FD0A0;--s3:#F08CB0;--s4:#A89BAE;--s5:#F28B82}
-:root[data-pal="Цветник"] body{background-image:radial-gradient(60% 38% at 100% 0%,color-mix(in srgb,var(--ac) 15%,transparent),transparent 72%),radial-gradient(55% 34% at 0% 100%,rgba(94,140,106,.15),transparent 72%);background-attachment:fixed}
-:root[data-pal="Цветник"] #v h1,:root[data-pal="Цветник"] .bento .btv,:root[data-pal="Цветник"] .wgn{font-family:var(--fd);font-weight:400;letter-spacing:0}
-:root[data-pal="Цветник"] #v h1::after{content:"";display:block;width:132px;height:16px;margin-top:6px;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 132 16%22%3E%3Cpath d=%22M2 8 C 22 2, 42 14, 66 8 S 108 2, 130 8%22 fill=%22none%22 stroke=%22%236B9A78%22 stroke-width=%221.6%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M30 8 C 34 0, 44 0, 46 5 C 40 9, 34 10, 30 8Z%22 fill=%22%236B9A78%22/%3E%3Cpath d=%22M78 9 C 82 16, 92 16, 94 11 C 88 7, 82 6, 78 9Z%22 fill=%22%237BAA86%22/%3E%3Ccircle cx=%2266%22 cy=%228%22 r=%223.2%22 fill=%22%23C94A78%22/%3E%3C/svg%3E") no-repeat left center/contain}
-:root[data-pal="Цветник"] .bento .b-hero{position:relative;overflow:hidden;border-radius:30px 12px 30px 12px}
-:root[data-pal="Цветник"] .bento .b-hero::after{content:"";position:absolute;right:-20px;bottom:-24px;width:158px;height:158px;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%22-80 -80 160 160%22%3E%3Cg%3E%3Cpath d=%22M0 0 C 14 -20 38 -22 52 -8 C 38 8 14 10 0 0Z%22 fill=%22%236B9A78%22 transform=%22rotate(-35) translate(26 0)%22/%3E%3Cpath d=%22M0 0 C 14 -20 38 -22 52 -8 C 38 8 14 10 0 0Z%22 fill=%22%235E8C6A%22 transform=%22rotate(25) translate(26 0)%22/%3E%3Cpath d=%22M0 0 C 14 -20 38 -22 52 -8 C 38 8 14 10 0 0Z%22 fill=%22%237BAA86%22 transform=%22rotate(95) translate(26 0)%22/%3E%3C/g%3E%3Cg transform=%22rotate(8)%22%3E%3Cellipse cx=%220%22 cy=%22-30%22 rx=%2217%22 ry=%2226%22 fill=%22%23C94A78%22 opacity=%220.95%22 transform=%22rotate(0.0)%22/%3E%3Cellipse cx=%220%22 cy=%22-30%22 rx=%2217%22 ry=%2226%22 fill=%22%23C94A78%22 opacity=%220.95%22 transform=%22rotate(45.0)%22/%3E%3Cellipse cx=%220%22 cy=%22-30%22 rx=%2217%22 ry=%2226%22 fill=%22%23C94A78%22 opacity=%220.95%22 transform=%22rotate(90.0)%22/%3E%3Cellipse cx=%220%22 cy=%22-30%22 rx=%2217%22 ry=%2226%22 fill=%22%23C94A78%22 opacity=%220.95%22 transform=%22rotate(135.0)%22/%3E%3Cellipse cx=%220%22 cy=%22-30%22 rx=%2217%22 ry=%2226%22 fill=%22%23C94A78%22 opacity=%220.95%22 transform=%22rotate(180.0)%22/%3E%3Cellipse cx=%220%22 cy=%22-30%22 rx=%2217%22 ry=%2226%22 fill=%22%23C94A78%22 opacity=%220.95%22 transform=%22rotate(225.0)%22/%3E%3Cellipse cx=%220%22 cy=%22-30%22 rx=%2217%22 ry=%2226%22 fill=%22%23C94A78%22 opacity=%220.95%22 transform=%22rotate(270.0)%22/%3E%3Cellipse cx=%220%22 cy=%22-30%22 rx=%2217%22 ry=%2226%22 fill=%22%23C94A78%22 opacity=%220.95%22 transform=%22rotate(315.0)%22/%3E%3Cellipse cx=%220%22 cy=%22-23%22 rx=%2215%22 ry=%2222%22 fill=%22%23E26A97%22 opacity=%220.95%22 transform=%22rotate(20.0)%22/%3E%3Cellipse cx=%220%22 cy=%22-23%22 rx=%2215%22 ry=%2222%22 fill=%22%23E26A97%22 opacity=%220.95%22 transform=%22rotate(71.4)%22/%3E%3Cellipse cx=%220%22 cy=%22-23%22 rx=%2215%22 ry=%2222%22 fill=%22%23E26A97%22 opacity=%220.95%22 transform=%22rotate(122.9)%22/%3E%3Cellipse cx=%220%22 cy=%22-23%22 rx=%2215%22 ry=%2222%22 fill=%22%23E26A97%22 opacity=%220.95%22 transform=%22rotate(174.3)%22/%3E%3Cellipse cx=%220%22 cy=%22-23%22 rx=%2215%22 ry=%2222%22 fill=%22%23E26A97%22 opacity=%220.95%22 transform=%22rotate(225.7)%22/%3E%3Cellipse cx=%220%22 cy=%22-23%22 rx=%2215%22 ry=%2222%22 fill=%22%23E26A97%22 opacity=%220.95%22 transform=%22rotate(277.1)%22/%3E%3Cellipse cx=%220%22 cy=%22-23%22 rx=%2215%22 ry=%2222%22 fill=%22%23E26A97%22 opacity=%220.95%22 transform=%22rotate(328.6)%22/%3E%3Cellipse cx=%220%22 cy=%22-16%22 rx=%2212%22 ry=%2217%22 fill=%22%23F08CB0%22 opacity=%221%22 transform=%22rotate(10.0)%22/%3E%3Cellipse cx=%220%22 cy=%22-16%22 rx=%2212%22 ry=%2217%22 fill=%22%23F08CB0%22 opacity=%221%22 transform=%22rotate(70.0)%22/%3E%3Cellipse cx=%220%22 cy=%22-16%22 rx=%2212%22 ry=%2217%22 fill=%22%23F08CB0%22 opacity=%221%22 transform=%22rotate(130.0)%22/%3E%3Cellipse cx=%220%22 cy=%22-16%22 rx=%2212%22 ry=%2217%22 fill=%22%23F08CB0%22 opacity=%221%22 transform=%22rotate(190.0)%22/%3E%3Cellipse cx=%220%22 cy=%22-16%22 rx=%2212%22 ry=%2217%22 fill=%22%23F08CB0%22 opacity=%221%22 transform=%22rotate(250.0)%22/%3E%3Cellipse cx=%220%22 cy=%22-16%22 rx=%2212%22 ry=%2217%22 fill=%22%23F08CB0%22 opacity=%221%22 transform=%22rotate(310.0)%22/%3E%3Cellipse cx=%220%22 cy=%22-9%22 rx=%228%22 ry=%2211%22 fill=%22%23F9B9CE%22 opacity=%221%22 transform=%22rotate(30.0)%22/%3E%3Cellipse cx=%220%22 cy=%22-9%22 rx=%228%22 ry=%2211%22 fill=%22%23F9B9CE%22 opacity=%221%22 transform=%22rotate(102.0)%22/%3E%3Cellipse cx=%220%22 cy=%22-9%22 rx=%228%22 ry=%2211%22 fill=%22%23F9B9CE%22 opacity=%221%22 transform=%22rotate(174.0)%22/%3E%3Cellipse cx=%220%22 cy=%22-9%22 rx=%228%22 ry=%2211%22 fill=%22%23F9B9CE%22 opacity=%221%22 transform=%22rotate(246.0)%22/%3E%3Cellipse cx=%220%22 cy=%22-9%22 rx=%228%22 ry=%2211%22 fill=%22%23F9B9CE%22 opacity=%221%22 transform=%22rotate(318.0)%22/%3E%3C/g%3E%3Ccircle r=%225%22 fill=%22%23F2C14E%22/%3E%3C/svg%3E") no-repeat center/contain;pointer-events:none}
-:root[data-pal="Цветник"] .bento .b-hero .btv{padding-right:64px}
-:root[data-pal="Цветник"] .bento .bt:not(.b-hero){border-radius:22px 8px 22px 8px}
-:root[data-pal="Цветник"] .wgt{border-radius:22px 8px 22px 8px}
-:root[data-pal="Цветник"] nav button.on{background:color-mix(in srgb,var(--ac) 16%,var(--card));color:var(--ac)}
 #petals{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 #petals i{position:absolute;top:-24px;left:var(--x);width:calc(17px*var(--s));height:calc(17px*var(--s));background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 20 20%22%3E%3Cpath d=%22M3 17 C 0 8, 6 1, 12 2 C 18 3, 19 10, 14 15 C 11 18, 6 19, 3 17Z%22 fill=%22%23E87CA3%22/%3E%3Cpath d=%22M4 16 C 7 11, 10 7, 14 4%22 stroke=%22%23C94A78%22 stroke-width=%22.8%22 fill=%22none%22 opacity=%22.6%22/%3E%3C/svg%3E") no-repeat center/contain;opacity:0;animation:ptFall var(--d) linear var(--t) infinite}
 @keyframes ptFall{0%{transform:translate3d(0,-30px,0) rotate(0);opacity:0}8%{opacity:.55}50%{transform:translate3d(30px,55vh,0) rotate(170deg);opacity:.5}92%{opacity:.4}100%{transform:translate3d(-16px,108vh,0) rotate(350deg);opacity:0}}
@@ -1271,21 +1258,38 @@ body.lb-open{overflow:hidden}
 .lgring{stroke-dasharray:126;animation:lgRing 1.1s cubic-bezier(.3,.7,.2,1) both}
 .lgpet{stroke-width:1.6}.lgpet path{transform-origin:50px 50px;animation:lgPetal .7s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc(.5s + var(--i)*90ms)}
 .lgsub{position:relative;margin:14px 0 0;font-size:15px;color:#6B5E62;text-align:center}
-.lgf{position:relative;width:100%;max-width:400px;margin-top:44px;box-sizing:border-box;padding:24px;border-radius:24px;background:rgba(255,255,255,.72);border:1px solid #EDE2E4;box-shadow:0 12px 40px rgba(110,47,72,.07);display:flex;flex-direction:column;gap:8px}
-.lgf label{font-size:13px;font-weight:600;color:#5E5155;margin:0}.lgf label+input{margin-bottom:8px}
-.lgf input{height:50px;box-sizing:border-box;padding:0 16px;border-radius:14px!important;border:1px solid #E3D6D9!important;background:#fff!important;font-size:16px;color:#2B2326!important;width:100%;box-shadow:none!important}
-.lgf input:focus{outline:2px solid #A24E6E;outline-offset:1px;border-color:#A24E6E}
-.lgw .lgbtn{margin-top:10px;height:52px;border-radius:16px;background:#A24E6E!important;color:#fff!important;border:0!important;font-weight:600;font-size:16px;width:100%;box-shadow:0 10px 24px -14px #A24E6E}
+/* Bento 2.0: вход — матовое стекло в цветах Posy */
+.lgb3{width:260px;height:260px;background:#EADCF0;filter:blur(62px);opacity:.7;top:38%;left:58%;animation:lgDrift 11s ease-in-out -2s infinite}
+.lgg{background:rgba(255,255,255,.58);-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);border:1px solid rgba(255,255,255,.85);box-shadow:0 18px 44px -26px rgba(110,47,72,.35),inset 0 1px 0 rgba(255,255,255,.9)}
+.lgf{position:relative;width:100%;max-width:400px;margin-top:36px;box-sizing:border-box;padding:22px 22px 24px;border-radius:26px;display:flex;flex-direction:column;gap:6px}
+.lgh{margin:0 0 8px!important;font-family:-apple-system,"SF Pro Display","Segoe UI",system-ui,Roboto,sans-serif!important;font-weight:600!important;font-size:22px!important;letter-spacing:0!important;color:#2B2326!important}
+.lgh::before,.lgh::after{display:none!important}
+/* до входа оформление магазина не действует: свои поля и заголовок сильнее любых правил темы */
+#lf .lgh{font-family:-apple-system,"SF Pro Display","Segoe UI",system-ui,Roboto,sans-serif!important;text-shadow:none!important;color:#2B2326!important;background:none!important;-webkit-text-fill-color:#2B2326!important}
+#lf input,#lf input:focus{background:rgba(255,255,255,.92)!important;color:#2B2326!important;-webkit-text-fill-color:#2B2326!important;border:1px solid #E3D6D9!important;box-shadow:none!important;filter:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;caret-color:#A24E6E}
+#lf input:focus{border-color:#A24E6E!important;outline:2px solid #A24E6E;outline-offset:1px}
+#lf label{color:#5E5155!important}
+#lf .lgbtn{background:#2B2326!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+.lgf label{font-size:13px;font-weight:600;color:#5E5155;margin:6px 2px 0}
+.lgf input{height:50px;box-sizing:border-box;padding:0 16px;border-radius:14px!important;border:1px solid #E3D6D9!important;background:rgba(255,255,255,.9)!important;font-size:16px;color:#2B2326!important;width:100%;box-shadow:none!important;margin:0!important}
+.lgf input:focus{outline:2px solid #A24E6E;outline-offset:1px;border-color:#A24E6E!important}
+.lgpwh{display:flex;align-items:center;justify-content:space-between;margin-top:6px}.lgpwh label{margin:0 2px}
+.lgpww{position:relative}.lgpww input{padding-right:52px}
+.lgeye{position:absolute;right:3px;top:3px;width:44px;height:44px;border:0;border-radius:12px;background:none;color:#8C7E82;display:grid;place-items:center;cursor:pointer;padding:0}
+.lgeye[aria-pressed="true"]{color:#A24E6E}
+.lgw .lgbtn{margin-top:14px;height:52px;border-radius:16px;background:#2B2326!important;color:#fff!important;border:0!important;font-weight:600;font-size:16px;width:100%;box-shadow:0 12px 26px -16px rgba(43,35,38,.8)}
 .lgw .lgbtn:active{scale:.98}
-.lgfg{align-self:center;margin-top:4px;padding:12px;border:0;background:none;color:#8A3F5C;font:inherit;font-size:14px;cursor:pointer;min-height:44px}
-.lgown{position:relative;width:100%;max-width:400px;margin-top:16px;display:flex;flex-direction:column;align-items:center;gap:2px}
-.lgnew{width:100%;min-height:60px;padding:10px 16px;border-radius:18px;border:1.5px dashed #C98AA2;background:rgba(255,255,255,.55);color:#8A3F5C;font:inherit;font-weight:600;font-size:16px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:background-color .2s,border-color .2s,transform .2s cubic-bezier(.2,.8,.2,1)}
-.lgnew span{font-weight:500;font-size:13px;color:#6B5E62}
-@media(hover:hover) and (pointer:fine){.lgnew:hover{background:#fff;border-color:#A24E6E}}
+.lgfg{margin:0;padding:0 2px;min-height:44px;border:0;background:none;color:#8A3F5C;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+.lgown{position:relative;width:100%;max-width:400px;margin-top:14px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.lgnew{width:100%;min-height:68px;padding:12px 14px;border-radius:22px;color:#2B2326;font:inherit;cursor:pointer;display:flex;align-items:center;gap:12px;text-align:left}
+.lgni{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:#A24E6E;color:#fff;flex:none}
+.lgnt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.lgnt b{font-size:15.5px;font-weight:600}.lgnt small{font-size:13px;color:#6B5E62}
+.lgna{color:#8C7E82;flex:none}
+@media(hover:hover) and (pointer:fine){.lgnew:hover{background:rgba(255,255,255,.78)}}
 .lgnew:active{transform:scale(.985)}
 .lgpr{padding:12px;min-height:44px;box-sizing:border-box;font-size:14px;color:#8A3F5C}
-.lgerr{position:relative;color:#B42318;margin:14px 0 0;text-align:center;max-width:400px}
-.lgnote{position:relative;margin:auto 0 0;padding-top:28px;font-size:13px;color:#6B5E62;text-align:center;line-height:1.5}
+.lgerr{position:relative;color:#B42318;margin:10px 0 0;padding:10px 12px;border-radius:12px;background:rgba(180,35,24,.08);font-size:14px;line-height:1.4}
+.lgnote{position:relative;margin:auto 0 0;padding-top:24px;font-size:13px;color:#6B5E62;text-align:center;line-height:1.5}
 .lgr,.wlr{animation:lgRise .7s cubic-bezier(.2,.8,.2,1) both}
 @keyframes lgRing{from{stroke-dashoffset:126}to{stroke-dashoffset:0}}
 @keyframes lgPetal{from{opacity:0;transform:scale(.2) rotate(-30deg)}to{opacity:1;transform:none}}
@@ -1707,3 +1711,27 @@ button.pmt{font:inherit;text-align:left}
 @media (prefers-reduced-motion:reduce){.lkseg .chip{transition:none}}
 [data-v5] .lkseg .chip.on{background:var(--v5-ink,var(--ink))!important;color:var(--v5-bgc,var(--bg))}
 @media (max-width:600px){.lkd{grid-template-columns:repeat(3,minmax(0,1fr))}.lkt{padding:8px 8px 10px}.lkt small{display:none}.lks{height:26px}.lks s{width:12px;height:12px;right:6px;bottom:6px}}
+/* до входа: подсказки в полях светлее, чтобы их не путали с введённым текстом */
+html.guest input::placeholder{color:#B3A6AA!important;font-weight:400!important;opacity:1}
+/* ===== Bento 2.0 · каркас: шапка в одну строку, без большого знака палитры, заголовок без украшений, «Ещё» — меню ===== */
+#b2h{display:none!important}
+#v h1::before,#v h1::after{display:none!important}
+#v h1{font-size:28px;line-height:1.15;margin:8px 2px 14px}
+@media(max-width:899px){#tb .tbm{display:none!important}}
+.g2c{background:color-mix(in srgb,var(--card) 62%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);border:1px solid color-mix(in srgb,var(--ink) 9%,transparent);box-shadow:0 14px 30px -22px rgba(0,0,0,.35),inset 0 1px 0 color-mix(in srgb,#fff 55%,transparent);border-radius:22px}
+.b2me{display:flex;align-items:center;gap:12px;padding:14px;margin:6px 0 14px}
+.b2ava{width:52px;height:52px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:600 20px/1 inherit;display:grid;place-items:center;flex:none;padding:0}
+.b2mt{flex:1;min-width:0}.b2mt b{display:block;font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.b2mt small{display:block;font-size:13px;color:var(--mut);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.b2tl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.b2t{position:relative;min-height:92px;padding:14px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:10px;color:var(--ink);text-align:left;cursor:pointer;font:inherit}
+.b2t:active{transform:scale(.98)}
+.b2ti{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:color-mix(in srgb,var(--ac) 16%,transparent);color:var(--ac)}
+.b2ti svg{width:22px;height:22px}
+.b2tn{font-size:15px;font-weight:600;line-height:1.25}
+.b2t .nb{position:absolute;right:12px;top:12px}
+.b2ml{margin:14px 0 0;padding:4px 8px;display:flex;flex-direction:column}
+.b2ml button{display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:0 8px;border:0;background:none;font:inherit;font-size:15px;font-weight:500;color:var(--ink);text-align:left;cursor:pointer}
+.b2ml button+button{border-top:1px solid color-mix(in srgb,var(--ink) 9%,transparent)}
+.b2ml button span{color:var(--mut);font-size:20px}
+.b2ml .b2out{color:var(--bad,#b42318)}
+@media(min-width:700px){.b2tl{grid-template-columns:repeat(3,minmax(0,1fr))}}

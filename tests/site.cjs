@@ -199,8 +199,12 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
  await fetch(FS+"/settings/main?updateMask.fieldPaths=mapOn",{method:"PATCH",headers:{"content-type":"application/json",Authorization:"Bearer owner"},body:JSON.stringify({fields:{mapOn:{booleanValue:false}}})});
  /* 4h. свои профессии и доставка */
  {const pg=await lg("adm@x.kz");await pg.evaluate(()=>{tab="team";draw()});await pg.waitForTimeout(1200);
-  ok(await pg.locator("#ttf").count()===1,"в «Команде» есть карточка «Профессии»");
-  await pg.evaluate(()=>document.querySelectorAll('details.tfnew').forEach(d=>d.open=true));/* форма «Добавить профессию» свёрнута */await pg.locator('#ttf [name=tn]').fill("Декоратор");await pg.locator('#ttf [name=tb]').selectOption("florist");await pg.locator('#ttf [name=stock]').uncheck();await pg.locator('#ttf button').last().click();await pg.waitForTimeout(1500);
+  ok(await pg.locator('[data-a="pf_ed"][data-id="new"]').count()===1&&await pg.locator('.pf-row').count()>=4,"в «Команде» есть «Профессии»: основные роли и кнопка «Новая профессия»");
+  /* конструктор: новая профессия — название, основа, выключить «Склад», создать */
+  await pg.locator('[data-a="pf_ed"][data-id="new"]').click();await pg.waitForTimeout(500);await pg.locator('#pfn').fill("Декоратор");await pg.locator('#pff [data-a="pf_base"][data-id="florist"]').click();await pg.waitForTimeout(300);
+  await pg.evaluate(()=>{const i=document.querySelector('#pff input[name="stock"]');i.checked=false;i.dispatchEvent(new Event("change",{bubbles:true}))});
+  ok((await pg.locator('#pfnn').textContent()).startsWith(String(await pg.evaluate(()=>PERMS.filter(p=>p[0]!=="map"||mapOn()).length-1))),"счётчик разделов уменьшился после выключения «Склада»");
+  await pg.locator('#pff button[type=submit]').click();await pg.waitForTimeout(1500);
   const tt=await pg.evaluate(()=>TT().map(t=>t.name+"|"+t.base+"|"+JSON.stringify(t.perms)));ok(tt.length===1&&tt[0]==='Декоратор|florist|{"stock":false}',"профессия «Декоратор» сохранена с закрытым складом: "+tt.join(";"));
   const opId=await pg.evaluate(()=>Object.keys(SF).find(i=>SF[i].email==="op@x.kz"));await pg.evaluate(id=>sfCard(id),opId);await pg.waitForTimeout(800);
   ok(await pg.locator('[data-a=role][data-id="'+opId+'"] optgroup option').count()===1,"в списке роли сотрудника появилась «Декоратор»");
@@ -216,7 +220,7 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   ok(await pg.evaluate(()=>dvOn()&&!cOn()&&!((window.TALL||[]).some(t=>t[0]==="cur"))),"свои курьеры выключены: вкладки «Курьер» нет, доставка осталась");
   await pg.evaluate(()=>db.collection("settings").doc("main").set({fx:{...(SH.fx||{}),couriers:true}},{merge:true}));await pg.waitForTimeout(1500);
   ok(await pg.evaluate(()=>cOn()&&roleOpts(null).includes('value="r:courier"')),"свои курьеры снова включены: роль вернулась");
-  await pg.evaluate(()=>{modal("");tab="team";draw()});await pg.waitForTimeout(800);await pg.locator('[data-a=tt_del]').first().click();await pg.waitForTimeout(1500);ok(await pg.evaluate(()=>TT().length===0),"профессию можно убрать");
+  await pg.evaluate(()=>{modal("");tab="team";draw()});await pg.waitForTimeout(800);await pg.locator('[data-a="pf_ed"][data-id^="t:"]').first().click();await pg.waitForTimeout(500);await pg.locator('#pff [data-a=tt_del]').click();await pg.waitForTimeout(1500);ok(await pg.evaluate(()=>TT().length===0),"профессию можно убрать");
   await pg.context().close()}
  /* 4i. мастер первой настройки магазина */
  /* выгрузка склада в CSV (для бухгалтера) */
@@ -227,7 +231,7 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   ok(/Роза красная;Цветы;шт;12;(0;)*900;400;4800/.test(txt.replace(/\r?\n/g,"\n")),"выгрузка склада: 12 шт × 400 = 4800 в строке")}
  /* Склад и букеты: каталог в «Букетах», в складе «Контроль» с потерями и правками */
  {const pg=await lg("tilegen615@gmail.com");await pg.waitForTimeout(800);
-  ok(await pg.evaluate(()=>JSON.stringify(GP.show||[])==='["stock","show","bq","gal"]'&&GLB.bq==="Каталог"&&GHD.stock==="Товары"),"«Товары» в одном месте: Склад | Витрина | Каталог | Фото");
+  ok(await pg.evaluate(()=>JSON.stringify(GP.show||[])===(abl("stockEdit")?'["stock","prc","show","bq","gal"]':'["stock","show","bq","gal"]')&&GLB.bq==="Каталог"&&GLB.prc==="Цены"&&GHD.stock==="Товары"),"«Товары» в одном месте: Склад | Цены (кто меняет цены) | Витрина | Каталог | Фото");
   await pg.evaluate(()=>{tab="stock";sv="i";draw()});await pg.waitForTimeout(500);
   await pg.locator('#v [data-a=sk_more]').first().click();await pg.waitForTimeout(400);
   ok(await pg.evaluate(()=>{const c=[...document.querySelectorAll('#m [data-a=sk_go]')].map(b=>b.querySelector("b").textContent.trim());return /^Закупка\|Инвентаризация\|Контроль/.test(c.join("|"))&&!c.some(t=>/Букет/.test(t))}),"склад, меню «⋯»: Закупка | Инвентаризация | Контроль (каталога букетов здесь больше нет)");
@@ -262,7 +266,10 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   await ow.evaluate(async()=>{await db.collection("settings").doc("main").set({fx:{ckl:true,prem:true},pvFrom:Date.now()-864e5},{merge:true})});await ow.waitForTimeout(1500);
   const fl=await lg("fl@x.kz");await fl.evaluate(()=>{tab="home";draw()});await fl.waitForTimeout(1500);
   ok(await fl.evaluate(()=>document.querySelectorAll(".ckc .cki").length===8),"флорист видит задачи на смену своей профессии (список магазина)");
+  /* «План дня» скрыт до открытия магазина (01:00–10:00 по часам браузера) — для этой проверки только в памяти страницы считаем магазин круглосуточным, чтобы она не зависела от времени запуска */
+  const preH=await fl.evaluate(()=>{const p=typeof dayPre==="function"&&dayPre();if(p){window.__h24=SH.h24;SH.h24=true;draw()}return p});if(preH)await fl.waitForTimeout(500);
   ok(await fl.evaluate(()=>{const x=(document.querySelector(".prc")||{}).textContent||"",r=premRev(wDay(),premLocOf(myLoc())),i=premIdx(r);return r>=550000&&x.includes(M(r))&&(i<0||x.includes(M(premAmt(U.uid,i))))}),"план дня: выручка за день и премия по ступени");
+  if(preH)await fl.evaluate(()=>{SH.h24=window.__h24;draw()});
   await fl.locator(".cki").first().click();await fl.waitForTimeout(1500);
   ok(await fl.evaluate(()=>CKME&&CKME.n===1&&document.querySelectorAll(".cki.on").length===1),"задача отмечается одним нажатием");
   await ow.evaluate(()=>{tab="ctrl";draw()});await ow.waitForTimeout(1500);
@@ -559,7 +566,7 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   await pg.evaluate(async()=>{await db.collection("settings").doc("main").set({dealStale:10},{merge:true})});await pg.waitForTimeout(1200);
   ok(await pg.evaluate(()=>dealStaleN()===10&&!dealAttn().includes("Давняя сделка")),"воронка: порог «без движения» меняется в настройках");
   await pg.evaluate(async(a)=>{await db.collection("settings").doc("main").set({dealStale:3},{merge:true});await db.collection("deals").doc(a).delete()},sid);await pg.context().close()}
- /* оформление Posy: чёрно-белое по умолчанию, нежные цвета, «Цветник» остаётся в списке */
+ /* оформление Posy: чёрно-белое по умолчанию, нежные цвета; «Цветника» нет */
  {const pg=await lg("tilegen615@gmail.com");
   ok(await pg.evaluate(()=>document.documentElement.dataset.pal==="Ч/Б"&&PAL0==="Ч/Б"&&document.documentElement.dataset.pz==="1"),"оформление: по умолчанию чёрно-белое, оно первое в списке");
   ok(await pg.evaluate(()=>["Жемчуг","Нежная роза","Персик","Лаванда","Мята","Сумерки","Туман"].every(n=>PALS[n]&&PALS[n].l.length===6&&PALS[n].d.length===6&&PZ.includes(n))),"оформление: нежные цвета есть в списке (светлый и тёмный вид)");
@@ -568,16 +575,14 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   {const d=await pg.evaluate(()=>{const m=(e,ps)=>getComputedStyle(e,ps).backgroundImage.includes("svg");tab="home";draw();const h=document.querySelector(".bento .b-hero"),hk=!!h&&m(h,"::after");tab="orders";draw();const t=document.querySelector("#v h1");return {h:!!h,hk,t:!!t,a:!!t&&m(t,"::after"),b:!!t&&m(t,"::before"),f:t?getComputedStyle(t).fontFamily:""}});ok(d.hk&&d.t&&d.a&&d.b&&/Cormorant|Lora/.test(d.f),"оформление Posy: цветок из линий на главной карточке, под заголовком и справа от него, заголовок шрифтом заставки "+JSON.stringify(d))}
   ok(await pg.evaluate(()=>PZ.every(n=>PZA[n]&&PZA[n][1].length>100&&PZA[n][2].length>40&&["spin","sway"].includes(PZA[n][3]))&&new Set(PZ.map(n=>PZA[n][1])).size===PZ.length),"оформление Posy: у каждого спокойного цвета свой цветок (большой рисунок и значок)");
   ok(await pg.evaluate(async()=>{const seen=[];for(const n of ["Лаванда","Туман","Ч/Б"]){setPal(n);/* смена палитры идёт через плавный переход: ждём, пока применится, до 2 с */for(let i=0;i<20&&document.documentElement.dataset.pal!==n;i++)await new Promise(r=>setTimeout(r,100));await new Promise(r=>setTimeout(r,120));const cs=getComputedStyle(document.documentElement);seen.push(cs.getPropertyValue("--pza").length>200&&document.documentElement.dataset.pzm===PZA[n][3]&&flr("tulip").includes(PZA[n][1].slice(0,60)))}return seen.every(Boolean)&&new Set(["Лаванда","Туман","Ч/Б"].map(n=>PZA[n][1])).size===3}),"оформление Posy: при смене цвета меняется цветок (на карточке и на пустых экранах)");
-  ok(await pg.evaluate(()=>{const b=JSON.parse(STO.get("bp"));return b.bg===PALS["Ч/Б"][document.documentElement.dataset.t==="dark"?"d":"l"][0]&&/^#[0-9a-f]{6}$/i.test(b.ac)}),"заставка: запоминает цвета выбранного оформления");
+  ok(await pg.evaluate(()=>!STO.get("bp")),"заставка до входа не запоминает оформление магазина (всегда цвета Posy)");
   await pg.evaluate(()=>{tab="set";SETS="look";draw()});await pg.waitForTimeout(400);
-  ok(await pg.evaluate(()=>{const b=[...document.querySelectorAll(".pzt")];return b.length===PZ.length+1&&b[0].textContent.trim()==="Чёрно-белое"&&b[0].classList.contains("on")&&b[b.length-1].textContent.trim()==="Цветник"&&b.slice(0,PZ.length).every(x=>!!x.querySelector("svg"))}),"настройки: цвета выбираются кнопками с названиями, чёрно-белое первое и отмечено, «Цветник» тоже в списке");
+  ok(await pg.evaluate(()=>{const b=[...document.querySelectorAll(".pzt")];return b.length===PZ.length&&b[0].textContent.trim()==="Чёрно-белое"&&b[0].classList.contains("on")&&!b.some(x=>x.textContent.trim()==="Цветник")&&b.every(x=>!!x.querySelector("svg"))}),"настройки: цвета выбираются кнопками с названиями, чёрно-белое первое и отмечено, «Цветника» нет");
   await pg.evaluate(()=>[...document.querySelectorAll(".pzt")].find(b=>b.textContent.trim()==="Персик").click());await pg.waitForTimeout(500);
-  ok(await pg.evaluate(()=>document.documentElement.dataset.pal==="Персик"&&document.documentElement.dataset.pz==="1"&&JSON.parse(STO.get("bp")).bg===PALS["Персик"][document.documentElement.dataset.t==="dark"?"d":"l"][0]),"цвет «Персик» включается кнопкой, заставка берёт его цвета");
+  ok(await pg.evaluate(()=>document.documentElement.dataset.pal==="Персик"&&document.documentElement.dataset.pz==="1"),"цвет «Персик» включается кнопкой");
   {const d=await pg.evaluate(async()=>{const c=themeCard();setPal("Тинт");await new Promise(r=>setTimeout(r,700));/* смена цвета идёт через плавный переход (moMorph) — значение применяется чуть позже */const p=thGet().p;return {old:(c.match(/Blooming Glass|Dark Elegance|Neon Flowers|Soft Dream|Прежние оформления|Космос/)||[""])[0],ds:Object.keys(DSYS).join(),p}});ok(!d.old&&d.ds==="b2"&&d.p==="Ч/Б","оформление: только Bento 2.0 (Космоса нет), цвета не из Bento не включаются "+JSON.stringify(d))}
-  await pg.evaluate(()=>{tab="set";SETS="look";draw()});await pg.waitForTimeout(300);await pg.evaluate(()=>[...document.querySelectorAll(".pzt")].find(b=>b.textContent.trim()==="Цветник").click());await pg.waitForTimeout(500);
-  ok(await pg.evaluate(()=>{tab="home";draw();const h=document.querySelector(".bento .b-hero");return document.documentElement.dataset.pal==="Цветник"&&!document.documentElement.dataset.pz&&(LITE||!!document.getElementById("petals"))&&!!h&&getComputedStyle(h,"::after").backgroundImage.includes("svg")}),"«Цветник» включается кнопкой: розовое оформление со своим стилем (лепестки, пион на главной карточке)");
+  ok(await pg.evaluate(async()=>{const th=thGet();th.p="Цветник";STO.set("th",JSON.stringify(th));applyTheme();await new Promise(r=>setTimeout(r,300));return !PALS["Цветник"]&&!PZN.includes("Цветник")&&thGet().p!=="Цветник"&&PZN.includes(document.documentElement.dataset.pal)&&!document.getElementById("petals")}),"«Цветник» убран: у кого он был сохранён, включается цвет Bento, лепестков нет");
   await pg.evaluate(()=>setPal("Ч/Б"));await pg.waitForTimeout(300);
-  ok(await pg.evaluate(()=>!document.getElementById("petals")),"после «Цветника» лепестки убираются");
   ok(await pg.evaluate(()=>typeof BLOOM==="string"&&BLOOM.includes('class="mk"')&&(BLOOM.match(/class="pt"/g)||[]).length===7&&BLOOM.includes("currentColor")),"экран входа: кольцо и шесть лепестков в цвете оформления");
   {const ih=await (await fetch("http://127.0.0.1:5078/")).text();ok(ih.includes('aria-label="Posy"')&&ih.includes('class="wm3"')&&ih.includes('class="ring"')&&(ih.match(/class="pl"/g)||[]).length===6&&!ih.includes("gl_FragColor")&&ih.includes('aria-label="Posy"')&&ih.includes("Подключение"),"заставка подключения: чёрно-белая, слово POSY, в кольце вместо «O» раскрывается цветок из шести лепестков, надпись «Подключение…» осталась")}
   /* один раз всем включается чёрно-белое, дальше каждый меняет сам */
