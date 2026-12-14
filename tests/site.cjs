@@ -110,7 +110,7 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   ok(await pg.locator('a.call[href="tel:+77771027292"]').count()===1,"страница статуса: «Позвонить» → +77771027292");ok(await pg.locator('a.wa[href="https://wa.me/77771027292"]').count()===1,"страница статуса: WhatsApp → 77771027292");await ctx.close()}
  /* 4d. админ получает технические настройки, деньги остаются у владельца */
  {const pg=await lg("adm@x.kz");
-  const secs=await pg.evaluate(()=>SETSEC().map(x=>x[1]));ok(secs.join(",")==="Разделы,Магазин,Клиенты и оплата,Команда и доступ,Вид,Уведомления,Каналы связи,Дополнительно","админ видит 8 групп настроек: "+secs.join(", "));ok(await pg.evaluate(()=>{SETS="shop";draw();return !document.querySelector("#pmf")}),"админ: наценок оплаты в «Магазине» нет (только владелец)");
+  const secs=await pg.evaluate(()=>SETSEC().map(x=>x[1]));ok(secs.join(",")==="Обзор,Магазин,Команда,Заказы и клиенты,Каналы связи,Уведомления,Вид,Дополнительно","админ видит 8 групп настроек: "+secs.join(", "));ok(await pg.evaluate(()=>{SETS="shop";draw();return !document.querySelector("#pmf")}),"админ: наценок оплаты в «Магазине» нет (только владелец)");
   await pg.evaluate(()=>{tab="set";SETS="shop";draw()});await pg.waitForTimeout(1800);
   ok(await pg.locator("#sf").count()===1,"админ: в «Магазин» есть настройки магазина");await pg.evaluate(()=>{SETS="cl";draw()});await pg.waitForTimeout(800);ok(await pg.locator("#msgf").count()===1&&await pg.locator("#vtf").count()===1,"админ: в «Клиенты и оплата» есть сообщения клиентам и онлайн-витрина");
   await pg.evaluate(()=>{SETS="fx";draw()});await pg.waitForTimeout(500);ok(await pg.locator("#fxf").count()===1,"админ: раздел «Функции» открывается");
@@ -612,7 +612,7 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
  {const pg=await lg("op@x.kz");ok(await pg.evaluate(()=>chnHome()===""),"оператору плашка про каналы не показывается");await pg.context().close()}
  /* 4k. настройки: 5 групп, короткие подписи, главная без пустого */
  {const pg=await lg("tilegen615@gmail.com");await pg.evaluate(()=>{tab="set";SETS="look";draw()});await pg.waitForTimeout(700);
-  const tabs=await pg.locator(".setnav .chip").allTextContents();ok(tabs.join("|")==="Разделы|Магазин|Клиенты и оплата|Команда и доступ|Вид|Уведомления|Каналы связи|Дополнительно","у владельца 8 групп настроек: "+tabs.join(", "));
+  const tabs=await pg.locator(".setnav .chip").allTextContents();ok(tabs.join("|")==="Обзор|Магазин|Команда|Заказы и клиенты|Каналы связи|Уведомления|Вид|Дополнительно","у владельца 8 групп настроек: "+tabs.join(", "));
   await pg.evaluate(()=>{SETS="adv";draw()});await pg.waitForTimeout(500);ok(await pg.locator("details.adv").count()>=3&&await pg.locator("details.adv[open]").count()===0,"«Дополнительно»: блоки свёрнуты");
   await pg.evaluate(()=>{SETS="fx";draw()});await pg.waitForTimeout(500);ok(await pg.locator("details.adv[open] #fxf").count()===1,"старое значение «fx» открывает «Дополнительно» с раскрытыми возможностями");
   const lens=await pg.evaluate(()=>Object.keys(FXD).map(k=>(FXS[k]||"").length));ok(lens.every(n=>n>0&&n<45),"подписи переключателей короткие: "+lens.join(","));
@@ -931,7 +931,7 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   ok(r.day===false&&/dn-tile/.test(r.dayH)&&/собрать/.test(r.dayH)&&/Горит/.test(r.dayH)&&/Розы 51 — к \d\d:\d\d, не собран/.test(r.dayH),"главная днём: плитки и «Горит» (заказ через 20 минут не собран)");
   ok(/dn-q/.test(r.soloH)&&/Собрать/.test(r.soloH)&&!/dn-tile/.test(r.soloH),"«Я один»: на главной одна лента дел");
   ok(!/(^|,)(team|sched|ctrl|jr|tc)(,|$)/.test(r.tabs)&&/(^|,)orders(,|$)/.test(r.tabs),"«Я один»: разделов команды нет: "+r.tabs.slice(0,120));
-  await pg.evaluate(()=>{tab="set";SETS="team";draw()});await pg.waitForTimeout(700);
+  await pg.evaluate(()=>{tab="set";SETS="shop";draw()});await pg.waitForTimeout(700);
   const fx0=await pg.evaluate(()=>JSON.stringify(Object.fromEntries(["delivery","couriers","clientChat","teamChat","rvOn","ckl"].map(k=>[k,FX(k)]))));
   const hw=await pg.evaluate(()=>{const f=document.getElementById("howf");return f?{t:[...f.querySelectorAll(".hwt b")].map(x=>x.textContent).join("|"),n:f.querySelectorAll(".hwf input").length}:null});
   ok(hw&&hw.t==="Я один|Небольшая команда|Большой магазин|Сеть"&&hw.n===7,"Настройки: «Как вы работаете» — 4 вида магазина и что включено "+JSON.stringify(hw));
