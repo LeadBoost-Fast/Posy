@@ -1735,3 +1735,5 @@ html.guest input::placeholder{color:#B3A6AA!important;font-weight:400!important;
 .b2ml button span{color:var(--mut);font-size:20px}
 .b2ml .b2out{color:var(--bad,#b42318)}
 @media(min-width:700px){.b2tl{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* Профиль: ссылки магазина — маленьким рядом в самом низу */
+.melk{margin:26px 2px 8px}.melk>.mut{font-size:12px}.melk .chips{flex-wrap:wrap;gap:6px;margin-top:8px}.melk .chip{font-size:13px;min-height:34px;text-decoration:none}
