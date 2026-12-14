@@ -11,7 +11,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        theme: [light, dark]
+        theme: [light]
+        lang: [kk]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -29,7 +30,7 @@ jobs:
       - name: Автообход
         run: |
           npx --prefix tests firebase emulators:exec --only firestore,auth,storage,functions --project mirflowersbase \
-            "node tests/seed.cjs && node tests/audit-walk.cjs Bento '' phone,laptop ${{ matrix.theme }} ru" || true
+            "node tests/seed.cjs && node tests/audit-walk.cjs Bento '' phone,laptop ${{ matrix.theme }} ${{ matrix.lang }}" || true
       - name: Итог в журнал
         if: always()
         run: |
