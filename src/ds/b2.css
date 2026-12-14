@@ -415,3 +415,5 @@ html.lite #b2g,:root[data-v5] #b2g{display:none}
 .an-bar:active i{filter:brightness(1.15)}
 @keyframes anUp{from{scale:1 0}}
 @media(prefers-reduced-motion:reduce){:root:not(.mvon) .an-bar i{animation:none}}
+/* цветная точка оттенка видна на любом стекле (белая роза на светлой палитре) */
+:root[data-ds=b2] :is(.str-n,.stl-n) i{box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 28%,transparent)}
