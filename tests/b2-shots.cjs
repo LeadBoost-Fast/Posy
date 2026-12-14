@@ -99,6 +99,11 @@ const STEP=process.env.STEP||"login";
      const r2=await pg.evaluate(()=>{const bs=[...document.querySelectorAll("#v .an-bar.b")];const b=bs[0];if(!b)return "nobar";const d=b.dataset.fd;b.click();return {tab,fdt,d,n:document.querySelectorAll("#v [data-a=\"o\"],#v .oc,#v .ord").length}});console.log("step8-bar",JSON.stringify(r2));
      await pg.waitForTimeout(1500);await sh2("step8-day-orders");
      await pg.evaluate(()=>{fdt="";modal("");tab="set";SETS="";draw();scrollTo(0,0)});await pg.waitForTimeout(800);await sh2("step8-lang")}
+    // step 9: все палитры Bento, светлая и тёмная — Склад, Воронка, Аналитика (график)
+    for(const pz of await pg.evaluate(()=>PZ)){for(const md of ["light","dark"]){
+      await pg.evaluate(([pz,md])=>{STO.set("t",md);setPal(pz)},[pz,md]);await pg.waitForTimeout(700);
+      for(const t of ["stock","deals","an"]){await pg.evaluate(t=>{modal("");tab=t;draw();scrollTo(0,0);if(t==="an"){const b=document.querySelector("#v .an-days");if(b)b.scrollIntoView({block:"center"})}},t);await pg.waitForTimeout(600);await sh2("step9-"+PZ.indexOf(pz)+"-"+md+"-"+t)}}}
+    await pg.evaluate(()=>{STO.set("t","auto");setPal("Ч/Б")});console.log("step9-done")
   }
    if(nm==="own"){/* шаг 6: Оплаты — очереди вкладками (Ждут / Без чека / Готово), без чека больше не над ожидающими */
     const pv0=await pg.evaluate(async()=>{const v=+(SH&&SH.pvFrom)||0;await sdb().collection("settings").doc("main").set({pvFrom:new Date(today()+"T00:00:00").getTime()},{merge:true});return v});await pg.waitForTimeout(1500);
