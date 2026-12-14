@@ -266,7 +266,10 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   await ow.evaluate(async()=>{await db.collection("settings").doc("main").set({fx:{ckl:true,prem:true},pvFrom:Date.now()-864e5},{merge:true})});await ow.waitForTimeout(1500);
   const fl=await lg("fl@x.kz");await fl.evaluate(()=>{tab="home";draw()});await fl.waitForTimeout(1500);
   ok(await fl.evaluate(()=>document.querySelectorAll(".ckc .cki").length===8),"флорист видит задачи на смену своей профессии (список магазина)");
+  /* «План дня» скрыт до открытия магазина (01:00–10:00 по часам браузера) — для этой проверки только в памяти страницы считаем магазин круглосуточным, чтобы она не зависела от времени запуска */
+  const preH=await fl.evaluate(()=>{const p=typeof dayPre==="function"&&dayPre();if(p){window.__h24=SH.h24;SH.h24=true;draw()}return p});if(preH)await fl.waitForTimeout(500);
   ok(await fl.evaluate(()=>{const x=(document.querySelector(".prc")||{}).textContent||"",r=premRev(wDay(),premLocOf(myLoc())),i=premIdx(r);return r>=550000&&x.includes(M(r))&&(i<0||x.includes(M(premAmt(U.uid,i))))}),"план дня: выручка за день и премия по ступени");
+  if(preH)await fl.evaluate(()=>{SH.h24=window.__h24;draw()});
   await fl.locator(".cki").first().click();await fl.waitForTimeout(1500);
   ok(await fl.evaluate(()=>CKME&&CKME.n===1&&document.querySelectorAll(".cki.on").length===1),"задача отмечается одним нажатием");
   await ow.evaluate(()=>{tab="ctrl";draw()});await ow.waitForTimeout(1500);
