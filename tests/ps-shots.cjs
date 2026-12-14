@@ -29,7 +29,7 @@ const srv=http.createServer((q,r)=>{const u=q.url.split("?")[0];
      P.prof={"r:florist":{shift:3500,cat:{c2:700}}};P.ppl={[fl]:{sal:150000,cat:{c4:2000}}}})});await pg.waitForTimeout(1800);
    await shot(pg,"pay-2-full",()=>{tab="set";SETS="zp";draw()});
    await shot(pg,"pay-3-person",()=>{tab="set";SETS="zp";draw();const fl=Object.keys(SF).find(i=>SF[i].role==="florist"&&SF[i].active!==false);psModal("ppl",fl)});
-   await shot(pg,"pay-4-order",()=>{modal("");tab="orders";draw();shl().newOrder()});
+   await shot(pg,"pay-4-order",()=>{modal("");tab="orders";draw();form();setTimeout(()=>{const w=document.querySelector("#of .pcw");if(w)w.scrollIntoView()},50)});
    await pg.evaluate(()=>{modal("");psSet(P=>{P.ledger=true})});await pg.waitForTimeout(1500);
    await shot(pg,"pay-5-ledger",()=>{modal("");tab="fin";draw();setTimeout(()=>{const h=[...document.querySelectorAll("#v h2")].find(x=>/Ведомость/.test(x.textContent));if(h)h.scrollIntoView()},50)})}
   await pg.context().close()}

@@ -1217,7 +1217,7 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   ok(await pg.locator("#m .pso").count()>=1&&await pg.locator('#m [data-psa="reset"]').count()===1,"окно ставок сотрудника: отмечено «своё», есть «Вернуть как у профессии»");
   await pg.screenshot({path:OUT+"/c8-pay.jpg",type:"jpeg",quality:45});await pg.evaluate(()=>modal(""));
   /* категория в форме заказа */
-  await pg.evaluate(()=>{tab="orders";draw();shl().newOrder()});await pg.waitForTimeout(700);ok(await pg.locator("#of [data-pc]").count()===2,"в новом заказе — выбор категории работы");
+  await pg.evaluate(()=>{tab="orders";draw();form()});await pg.waitForTimeout(700);ok(await pg.locator("#of [data-pc]").count()===2,"в новом заказе — выбор категории работы");
   await pg.evaluate(()=>{modal("");psSet(P=>{P.cats=[];P.prof={};P.ppl={};P.on={}})});await pg.waitForTimeout(1600);
   await pg.context().close()}
  /* 7. демо */
