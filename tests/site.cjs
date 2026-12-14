@@ -1006,7 +1006,7 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   const e2=await pg.evaluate(()=>{const f=document.getElementById("of");if(!f)return null;const r=f.querySelector("[name=pmode]:checked");return {m:r&&r.value,pre:f.elements.pre.value,prew:document.getElementById("prew").hidden}});
   ok(e2&&e2.m==="pre"&&e2.pre==="50000"&&!e2.prew,"изменение заказа с предоплатой: выбрано «Предоплата», сумма на месте "+JSON.stringify(e2));
   await pg.evaluate(()=>{modal("");lvForm()});await pg.waitForTimeout(800);
-  const w=await pg.evaluate(()=>{const m=document.getElementById("m");return {t:(m.querySelector("h1")||{}).textContent,cards:m.querySelectorAll(".lvg [data-lvs]").length,sp:!!m.querySelector("#lvp #lvsp")}});
+  const w=await pg.evaluate(()=>{const m=document.getElementById("m");return {t:(m.querySelector("h1")||{}).textContent,cards:m.querySelectorAll(".slg [data-lvs]").length,sp:!!m.querySelector("#lvp #lvsp")}});
   ok(w.t==="Продажа в магазине"&&w.cards>=1&&w.sp,"«Продажа в магазине»: витрина карточками и «Частями» среди способов оплаты "+JSON.stringify(w));
   await pg.locator('#lvf [data-lvs="scx1"]').click();await pg.waitForTimeout(300);
   const x=await pg.evaluate(()=>{const f=document.getElementById("lvf");return {bq:f.elements.bq.value,p:f.elements.p.value,on:f.querySelector('[data-lvs="scx1"]').classList.contains("on")}});

@@ -388,8 +388,8 @@ details.adv>.card,details.adv>form.card{border:0;box-shadow:none;margin:0;backgr
 /* полоски растут слева */
 #v.mv-in .lvbar i,#v.mv-in .prg i.on,#v.mv-in .lvt i,#v.mv-in .vcl i{transform-origin:left center;animation:mvGrow var(--m4) var(--eo) backwards}
 /* нажатия и выбор */
-.btn,.chip,.tile,.wgt,.lvc,.ln[data-a],.oc,.wg-z,.wg-mv,.gtab button,nav button{transition:transform var(--m1) var(--eo),background-color var(--m2) var(--eo),color var(--m2) var(--eo),border-color var(--m2) var(--eo),opacity var(--m2) var(--eo)}
-.btn:active,.chip:active,.tile:active,.wgt:active,.lvc:active,.ln[data-a]:active,.wg-z:active,.wg-mv:active,.gtab button:active,nav button:active{transform:scale(.97)}
+.btn,.chip,.tile,.wgt,.lvc,.slc,.ln[data-a],.oc,.wg-z,.wg-mv,.gtab button,nav button{transition:transform var(--m1) var(--eo),background-color var(--m2) var(--eo),color var(--m2) var(--eo),border-color var(--m2) var(--eo),opacity var(--m2) var(--eo)}
+.btn:active,.chip:active,.tile:active,.wgt:active,.lvc:active,.slc:active,.ln[data-a]:active,.wg-z:active,.wg-mv:active,.gtab button:active,nav button:active{transform:scale(.97)}
 .oc:active{transform:scale(.99)}
 nav button i{transition:transform var(--m2) var(--eo)}nav button.on i{transform:translateY(-2px)}
 /* открытие блоков настроек, подсказка, баннер */
@@ -1546,16 +1546,16 @@ html.lite .str,html.lite .str-b i{animation:none!important}
 #pmh:empty{display:none}
 #prew{margin-top:4px}
 .lvsub{margin:-4px 2px 10px;font-size:14px}
-.lvg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:6px}
-.lvc{display:flex;flex-direction:column;gap:4px;padding:6px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer;min-width:0;transition:border-color .15s ease-out,box-shadow .15s ease-out}
-.lvc.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
-.lvi{width:100%;display:grid;place-items:center;aspect-ratio:1;border-radius:12px;overflow:hidden;background:color-mix(in srgb,var(--ac) 10%,var(--card));color:var(--ac)}
-.lvi img{width:100%;height:100%;object-fit:cover;display:block}
-.lvi .ei{width:28px;height:28px}
-.lvc b{font-size:13px;font-weight:600;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lvc>span:last-child{font-size:12px;color:var(--mut)}
+.slg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:6px}
+.slc{display:flex;flex-direction:column;gap:4px;padding:6px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer;min-width:0;transition:border-color .15s ease-out,box-shadow .15s ease-out}
+.slc.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.sli{width:100%;display:grid;place-items:center;aspect-ratio:1;border-radius:12px;overflow:hidden;background:color-mix(in srgb,var(--ac) 10%,var(--card));color:var(--ac)}
+.sli img{width:100%;height:100%;object-fit:cover;display:block}
+.sli .ei{width:28px;height:28px}
+.slc b{font-size:13px;font-weight:600;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slc>span:last-child{font-size:12px;color:var(--mut)}
 #lvsp.on{background:var(--ink);color:var(--card)}
-@media(prefers-reduced-motion:reduce){.pmt,.lvc{transition:none}}
+@media(prefers-reduced-motion:reduce){.pmt,.slc{transition:none}}
 
 /* «Как вы работаете»: размер магазина и переключатели; способ подключения WhatsApp; цифры «Оплат» */
 .hws{display:grid;gap:8px}
