@@ -13,7 +13,7 @@ const srv=http.createServer((q,r)=>{const u=q.url.split("?")[0];
  r.statusCode=404;r.end()}).listen(PORT);
 (async()=>{
  const br=await chromium.launch(),errs=[];
- const lg=async e=>{const ctx=await br.newContext({...devices["iPhone 13"],deviceScaleFactor:2}),pg=await ctx.newPage();pg.on("pageerror",x=>errs.push(e+": "+x.message));pg.on("dialog",d=>d.accept());
+ const lg=async e=>{const ctx=await br.newContext({...devices["iPhone 13"],deviceScaleFactor:2}),pg=await ctx.newPage();pg.on("pageerror",x=>errs.push(e+": "+x.message+" @ "+String(x.stack||"").split("\n").slice(1,4).join(" < ")));pg.on("dialog",d=>d.accept());
   await pg.goto(`http://127.0.0.1:${PORT}/`);await pg.waitForTimeout(1500);await pg.locator("input[type=email]").first().fill(e);await pg.locator("input[type=password]").first().fill("secret12");await pg.locator('button:has-text("Войти")').first().tap();
   await pg.waitForFunction(()=>typeof S!=="undefined"&&S,null,{timeout:30000});await pg.waitForTimeout(3000);
   await pg.evaluate(()=>{try{locSave("main")}catch(e){}try{setPal("Нежная роза")}catch(e){}try{modal("")}catch(e){}});await pg.waitForTimeout(1200);return pg};
@@ -23,13 +23,13 @@ const srv=http.createServer((q,r)=>{const u=q.url.split("?")[0];
   const [w,h]=await pg.evaluate(()=>{document.querySelectorAll("body *").forEach(e=>{const c=getComputedStyle(e);if(c.position==="fixed"){const r=e.getBoundingClientRect();if(r.top>innerHeight*0.6)e.style.display="none"}});return [Math.max(document.documentElement.scrollWidth,390),Math.max(document.documentElement.scrollHeight,innerHeight)]});const b=await pg.screenshot({fullPage:true,clip:{x:0,y:0,width:w,height:Math.min(h,12000)},type:"jpeg",quality:62});const x=b.toString("base64"),nm=`${PFX}-${name}`,K=Math.ceil(x.length/3000);for(let i=0;i<K;i++)process.stdout.write(`B64 ${nm} ${i}/${K} ${x.slice(i*3000,(i+1)*3000)}\n`)}catch(e){console.log("SKIP "+name+" "+e.message.slice(0,120))}};
  {const pg=await lg("tilegen615@gmail.com");const NEW=await pg.evaluate(()=>typeof payV==="function");
   if(!NEW){await shot(pg,"pay-fin",()=>{tab="fin";draw()});await shot(pg,"pay-modal",()=>{tab="fin";draw();document.querySelector('[data-a="pay_set"]').click()})}
-  else{await shot(pg,"pay-1-empty",()=>{STO.set("payFrom","");tab="set";SETS="pay";draw()});
+  else{await shot(pg,"pay-1-empty",()=>{STO.set("payFrom","");tab="set";SETS="zp";draw()});
    await pg.evaluate(()=>{const fl=Object.keys(SF).find(i=>SF[i].role==="florist"&&SF[i].active!==false);psSet(P=>{P.on={sal:true,shift:true,asm:true,op:false,sc:true,dlv:true,hour:false};P.sal=120000;P.salMode="fix";P.shift=3000;P.scPct=5;P.dlv=1000;
      P.cats=[{id:"c1",n:"Букет",m:"fix",v:500},{id:"c2",n:"Композиция",m:"fix",v:600},{id:"c3",n:"Банч",m:"var",vars:[{id:"s",n:"Маленький",v:200},{id:"b",n:"Большой",v:300}]},{id:"c4",n:"Ёлка",m:"fix",v:1500},{id:"c5",n:"Свадебный",m:"pct",v:10}];P.catWho="both";
      P.prof={"r:florist":{shift:3500,cat:{c2:700}}};P.ppl={[fl]:{sal:150000,cat:{c4:2000}}}})});await pg.waitForTimeout(1800);
-   await shot(pg,"pay-2-full",()=>{tab="set";SETS="pay";draw()});
-   await shot(pg,"pay-3-person",()=>{tab="set";SETS="pay";draw();const fl=Object.keys(SF).find(i=>SF[i].role==="florist"&&SF[i].active!==false);psModal("ppl",fl)});
-   await shot(pg,"pay-4-order",()=>{modal("");tab="orders";draw();form({})});
+   await shot(pg,"pay-2-full",()=>{tab="set";SETS="zp";draw()});
+   await shot(pg,"pay-3-person",()=>{tab="set";SETS="zp";draw();const fl=Object.keys(SF).find(i=>SF[i].role==="florist"&&SF[i].active!==false);psModal("ppl",fl)});
+   await shot(pg,"pay-4-order",()=>{modal("");tab="orders";draw();shl().newOrder()});
    await pg.evaluate(()=>{modal("");psSet(P=>{P.ledger=true})});await pg.waitForTimeout(1500);
    await shot(pg,"pay-5-ledger",()=>{modal("");tab="fin";draw();setTimeout(()=>{const h=[...document.querySelectorAll("#v h2")].find(x=>/Ведомость/.test(x.textContent));if(h)h.scrollIntoView()},50)})}
   await pg.context().close()}

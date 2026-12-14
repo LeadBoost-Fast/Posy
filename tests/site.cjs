@@ -1194,7 +1194,7 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   await pg.evaluate(()=>{HUDF="";sv="i";draw()});await pg.context().close()}
  /* 22. Оплата: живая настройка (без «Сохранить»), категории работ, свои ставки профессии и сотрудника, расчёт */
  {const pg=await lg("tilegen615@gmail.com");await pg.waitForTimeout(900);
-  await pg.evaluate(()=>{modal("");STO.set("payFrom","");tab="set";SETS="pay";draw()});await pg.waitForTimeout(800);
+  await pg.evaluate(()=>{modal("");STO.set("payFrom","");tab="set";SETS="zp";draw()});await pg.waitForTimeout(800);
   ok(await pg.locator('#v [data-ps="on.asm"]').count()===1&&await pg.locator("#v form#payf").count()===0,"«Оплата»: переключатели видов оплаты, без формы с «Сохранить»");
   await pg.locator('#v [data-ps="on.asm"]').check();await pg.waitForTimeout(500);
   await pg.locator('#v [data-psa="cat_add"][data-n="Композиция"]').click();await pg.waitForTimeout(500);
@@ -1217,7 +1217,7 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   ok(await pg.locator("#m .pso").count()>=1&&await pg.locator('#m [data-psa="reset"]').count()===1,"окно ставок сотрудника: отмечено «своё», есть «Вернуть как у профессии»");
   await pg.screenshot({path:OUT+"/c8-pay.jpg",type:"jpeg",quality:45});await pg.evaluate(()=>modal(""));
   /* категория в форме заказа */
-  await pg.evaluate(()=>{tab="orders";draw();form({})});await pg.waitForTimeout(700);ok(await pg.locator("#of [data-pc]").count()===2,"в новом заказе — выбор категории работы");
+  await pg.evaluate(()=>{tab="orders";draw();shl().newOrder()});await pg.waitForTimeout(700);ok(await pg.locator("#of [data-pc]").count()===2,"в новом заказе — выбор категории работы");
   await pg.evaluate(()=>{modal("");psSet(P=>{P.cats=[];P.prof={};P.ppl={};P.on={}})});await pg.waitForTimeout(1600);
   await pg.context().close()}
  /* 7. демо */
