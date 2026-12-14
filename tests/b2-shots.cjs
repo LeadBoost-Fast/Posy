@@ -100,9 +100,9 @@ const STEP=process.env.STEP||"login";
      await pg.waitForTimeout(1500);await sh2("step8-day-orders");
      await pg.evaluate(()=>{fdt="";modal("");tab="set";SETS="";draw();scrollTo(0,0)});await pg.waitForTimeout(800);await sh2("step8-lang")}
     // step 9: все палитры Bento, светлая и тёмная — Склад, Воронка, Аналитика (график)
-    for(const pz of await pg.evaluate(()=>PZ)){for(const md of ["light","dark"]){
+    const PZL=await pg.evaluate(()=>PZ);for(const [pi,pz] of PZL.entries()){for(const md of ["light","dark"]){
       await pg.evaluate(([pz,md])=>{STO.set("t",md);setPal(pz)},[pz,md]);await pg.waitForTimeout(700);
-      for(const t of ["stock","deals","an"]){await pg.evaluate(t=>{modal("");tab=t;draw();scrollTo(0,0);if(t==="an"){const b=document.querySelector("#v .an-days");if(b)b.scrollIntoView({block:"center"})}},t);await pg.waitForTimeout(600);await sh2("step9-"+PZ.indexOf(pz)+"-"+md+"-"+t)}}}
+      for(const t of ["stock","deals","an"]){await pg.evaluate(t=>{modal("");tab=t;draw();scrollTo(0,0);if(t==="an"){const b=document.querySelector("#v .an-days");if(b)b.scrollIntoView({block:"center"})}},t);await pg.waitForTimeout(600);await sh2("step9-"+pi+"-"+md+"-"+t)}}}
     await pg.evaluate(()=>{STO.set("t","auto");setPal("Ч/Б")});console.log("step9-done")
   }
    if(nm==="own"){/* шаг 6: Оплаты — очереди вкладками (Ждут / Без чека / Готово), без чека больше не над ожидающими */
