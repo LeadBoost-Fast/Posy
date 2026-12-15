@@ -1764,5 +1764,34 @@ html.guest input::placeholder{color:#B3A6AA!important;font-weight:400!important;
 .lsk{padding:10px 0;border-bottom:1px solid var(--line)}.lsk:last-of-type{border-bottom:0}
 .lsk>input{margin:6px 0 0!important}
 /* Живые формы настроек: кнопка «Сохранить» не нужна — сохраняется само */
-#v :is(#sf,#plf,#holf,#pmf,#msgf,#fauf,#polf,#fxf,#howf,#vtf) :is(button[type=submit],button:not([type])){display:none}
-#v :is(#sf,#plf,#holf,#pmf,#msgf,#fauf,#polf,#fxf,#howf,#vtf)::after{content:"Сохраняется само";display:block;font-size:12px;color:var(--mut);margin-top:8px}
+#v :is(#wdf,#sf,#plf,#holf,#pmf,#msgf,#fauf,#polf,#fxf,#howf,#vtf) :is(button[type=submit],button:not([type])){display:none}
+#v :is(#wdf,#sf,#plf,#holf,#pmf,#msgf,#fauf,#polf,#fxf,#howf,#vtf)::after{content:"Сохраняется само";display:block;font-size:12px;color:var(--mut);margin-top:8px}
+/* ===== Движение живых настроек ===== */
+#v :is(.psn,.lsk,.psk0,.psv,.hwf,.psrow,.g2>div){position:relative}
+.lvsv{animation:lvGlow 1.2s var(--eo,cubic-bezier(.16,1,.3,1));border-radius:12px}
+@keyframes lvGlow{0%{box-shadow:0 0 0 0 transparent}20%{box-shadow:0 0 0 6px color-mix(in srgb,var(--ac) 18%,transparent);background:color-mix(in srgb,var(--ac) 8%,transparent)}100%{box-shadow:0 0 0 12px transparent;background:transparent}}
+.lvok{position:absolute;right:-4px;top:-7px;width:20px;height:20px;border-radius:50%;background:var(--ac);box-shadow:0 2px 8px color-mix(in srgb,var(--ac) 45%,transparent);opacity:0;pointer-events:none;z-index:2}
+.lvok::after{content:"";position:absolute;left:7px;top:4px;width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) scale(0)}
+.lvok.on{animation:lvOk 1.4s cubic-bezier(.34,1.56,.64,1) forwards}
+.lvok.on::after{animation:lvChk 1.4s cubic-bezier(.34,1.56,.64,1) forwards}
+@keyframes lvOk{0%{opacity:0;transform:scale(.2) rotate(-30deg)}16%{opacity:1;transform:scale(1.18) rotate(0)}28%{transform:scale(1)}78%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.6) translateY(-6px)}}
+@keyframes lvChk{0%,14%{transform:rotate(45deg) scale(0)}32%{transform:rotate(45deg) scale(1.15)}42%,100%{transform:rotate(45deg) scale(1)}}
+.lvbad{animation:lvShake .45s cubic-bezier(.36,.07,.19,.97)}
+@keyframes lvShake{15%,55%{transform:translateX(-6px)}35%,75%{transform:translateX(6px)}100%{transform:none}}
+.lvin{animation:lvIn .55s cubic-bezier(.34,1.45,.64,1) both;animation-delay:calc(var(--i,0)*50ms)}
+@keyframes lvIn{0%{opacity:0;transform:translateY(-10px) scale(.96);filter:blur(3px)}60%{filter:blur(0)}100%{opacity:1;transform:none}}
+.lvout{animation:lvOut .21s cubic-bezier(.4,0,1,1) forwards;overflow:hidden;pointer-events:none}
+@keyframes lvOut{to{opacity:0;transform:translateX(28px) scale(.95);height:0;padding-top:0;padding-bottom:0;margin:0}}
+.psc input.psup{animation:psUp .34s cubic-bezier(.34,1.56,.64,1)}
+.psc input.psdn{animation:psDn .34s cubic-bezier(.34,1.56,.64,1)}
+@keyframes psUp{0%{transform:translateY(7px) scale(.96);opacity:.35}100%{transform:none;opacity:1}}
+@keyframes psDn{0%{transform:translateY(-7px) scale(.96);opacity:.35}100%{transform:none;opacity:1}}
+.lvpk{animation:lvPk .5s cubic-bezier(.34,1.56,.64,1)}
+@keyframes lvPk{0%{transform:scale(.88)}50%{transform:scale(1.07)}100%{transform:scale(1)}}
+.psrow,.psrow>span:last-child{transition:transform .3s cubic-bezier(.34,1.56,.64,1),background .2s}
+@media(hover:hover){.psrow:hover{background:color-mix(in srgb,var(--ac) 5%,transparent)}.psrow:hover>span:last-child{transform:translateX(4px)}}
+.psrow:active{transform:scale(.985)}
+#v .chip[data-psa],#v .chip[data-lsa]{transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+#v .chip[data-psa]:active,#v .chip[data-lsa]:active{transform:scale(.92)}
+#wdt:not([hidden]){animation:lvIn .5s cubic-bezier(.34,1.45,.64,1) both}
+@media(prefers-reduced-motion:reduce){:root:not(.mvon) :is(.lvsv,.lvok.on,.lvok.on::after,.lvin,.lvout,.psc input.psup,.psc input.psdn,.lvpk,.lvbad,#wdt){animation:none!important}:root:not(.mvon) :is(.psrow,.psrow>span,#v .chip){transition:none!important}}

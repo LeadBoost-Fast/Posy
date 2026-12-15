@@ -1209,12 +1209,12 @@ var PSQ=null,PSO=null,PSP=null;
 function psSet(mut,redraw){if(!own())return toast("Ставки меняет только владелец магазина");
  if(!PSO)PSO=psClone(PSP||SH.pay);const P=psClone(PSP||SH.pay);mut(P);P.v=2;
  const from=psFrom();let H=(P.hist||[]).filter(h=>h&&h.from);if(!H.length)H.push({from:"2000-01-01",r:psSnap(PSO)});H=H.filter(h=>h.from!==from);H.push({from,r:psSnap(P)});H.sort((x,y)=>x.from<y.from?-1:1);P.hist=H.slice(-40);
- PSP=P;SH.pay=P;if(redraw!==false&&tab==="set")keepY(()=>draw());
+ PSP=P;SH.pay=P;if(redraw!==false&&tab==="set")lvDraw();
  clearTimeout(PSQ);PSQ=setTimeout(psFlush,450)}
 function psFlush(){const P=PSP,old=PSO;PSO=null;if(!P)return;
- sdb().collection("settings").doc("main").update({pay:P,updatedAt:TS()}).then(()=>{if(PSP===P){PSP=null;SH.pay=P}try{log("Изменены ставки сотрудников",{bn:""},"действуют с "+hdt(psFrom()));
-  toast("Сохранено");const e=$("toast");if(e&&old){const b=document.createElement("button");b.type="button";b.className="tob";b.textContent="Отменить";b.onclick=ev=>{ev.stopPropagation();e.hidden=true;PSP=null;SH.pay=old;sdb().collection("settings").doc("main").update({pay:old,updatedAt:TS()}).then(()=>{toast("Вернул как было");if(tab==="set")keepY(()=>draw())}).catch(x=>toast(er(x)))};e.appendChild(b)}}catch(x){eLog(x)}},
-  /* откат — только если база не приняла изменение */x=>{if(PSP===P)PSP=null;if(old)SH.pay=old;toast(er(x));if(tab==="set")keepY(()=>draw())})}
+ sdb().collection("settings").doc("main").update({pay:P,updatedAt:TS()}).then(()=>{if(PSP===P){PSP=null;SH.pay=P}lvTick();try{log("Изменены ставки сотрудников",{bn:""},"действуют с "+hdt(psFrom()));
+  toast("Сохранено");const e=$("toast");if(e&&old){const b=document.createElement("button");b.type="button";b.className="tob";b.textContent="Отменить";b.onclick=ev=>{ev.stopPropagation();e.hidden=true;PSP=null;SH.pay=old;sdb().collection("settings").doc("main").update({pay:old,updatedAt:TS()}).then(()=>{toast("Вернул как было");if(tab==="set")keepY(()=>draw())}).catch(x=>toast(er(x)))};e.appendChild(b);e.classList.add("tok")}}catch(x){eLog(x)}},
+  /* откат — только если база не приняла изменение */x=>{lvTick(null,true);if(PSP===P)PSP=null;if(old)SH.pay=old;toast(er(x));if(tab==="set")keepY(()=>draw())})}
 const psGet=(o,path)=>path.split(".").reduce((q,k)=>q==null?q:q[k],o),
  psPut=(o,path,v)=>{const ks=path.split(".");let q=o;ks.slice(0,-1).forEach(k=>{if(q[k]==null||typeof q[k]!=="object")q[k]={};q=q[k]});const l=ks[ks.length-1];if(v===null||v==="")delete q[l];else q[l]=v};
 /* элементы: переключатель, сегменты, число с − / + */
@@ -1228,14 +1228,14 @@ document.addEventListener("change",e=>{const t=e.target;if(!t||!S)return;
  else if(t.dataset&&t.dataset.pst){const pth=t.dataset.pst,v=String(t.value).trim();psSet(P=>psPut(P,pth,v||null),false)}
  else if(t.id==="psfrom"){STO.set("payFrom",t.value||"");toast("Новые ставки считаются с "+hdt(psFrom()))}});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-psd],[data-psv],[data-psa]");if(!b||!S)return;e.preventDefault();
- if(b.dataset.psd){const inp=b.parentElement.querySelector("input"),pth=b.dataset.psd,cur=hasV(inp.value)?+inp.value:+(inp.placeholder||0)||0,nv=Math.max(0,Math.round((cur+ +b.dataset.st)*100)/100);inp.value=nv;b.closest(".psn")&&b.closest(".psn").classList.add("psk");setTimeout(()=>{const q=b.closest(".psn");q&&q.classList.remove("psk")},300);psSet(P=>psPut(P,pth,nv),false);return}
- if(b.dataset.psv){const pth=b.dataset.psv,v=b.dataset.v;psSet(P=>psPut(P,pth,v));if($("m").innerHTML&&b.closest("#m"))psModalRe();return}
+ if(b.dataset.psd){const inp=b.parentElement.querySelector("input"),pth=b.dataset.psd,cur=hasV(inp.value)?+inp.value:+(inp.placeholder||0)||0,nv=Math.max(0,Math.round((cur+ +b.dataset.st)*100)/100);inp.value=nv;inp.classList.remove("psup","psdn");void inp.offsetWidth;inp.classList.add(+b.dataset.st>0?"psup":"psdn");psSet(P=>psPut(P,pth,nv),false);return}
+ if(b.dataset.psv){const pth=b.dataset.psv,v=b.dataset.v;psSet(P=>psPut(P,pth,v));lvPop(`[data-psv="${pth}"][data-v="${v}"]`);if($("m").innerHTML&&b.closest("#m"))psModalRe();return}
  const a=b.dataset.psa,id=b.dataset.id;
  if(a==="cat_add"){const n=(b.dataset.n||"").trim()||prompt("Название категории: например «Композиция», «Банч», «Ёлка»","");if(!n||!n.trim())return;psSet(P=>{P.cats=P.cats||[];P.cats.push({id:psId(),n:n.trim().slice(0,30),m:"fix",v:0});P.on=P.on||{};P.on.asm=true})}
- else if(a==="cat_del"){const c=payCats().find(x=>x.id===id);if(c&&confirm("Убрать категорию «"+c.n+"»? Заказы с ней будут считаться как «Сборка без категории».")){psSet(P=>{P.cats=(P.cats||[]).filter(x=>x.id!==id)})}}
+ else if(a==="cat_del"){const c=payCats().find(x=>x.id===id);if(c&&confirm("Убрать категорию «"+c.n+"»? Заказы с ней будут считаться как «Сборка без категории».")){lvOut(b.closest(".psk0"),()=>psSet(P=>{P.cats=(P.cats||[]).filter(x=>x.id!==id)}))}}
  else if(a==="cat_up"){psSet(P=>{const i=(P.cats||[]).findIndex(x=>x.id===id);if(i>0){const t=P.cats[i];P.cats[i]=P.cats[i-1];P.cats[i-1]=t}})}
  else if(a==="var_add"){psSet(P=>{const c=(P.cats||[]).find(x=>x.id===id);if(c){c.vars=c.vars||[];c.vars.push({id:psId(),n:c.vars.length?"Большой":"Маленький",v:0})}})}
- else if(a==="var_del"){const [cid,vid]=String(id).split(".");psSet(P=>{const c=(P.cats||[]).find(x=>x.id===cid);if(c)c.vars=(c.vars||[]).filter(z=>z.id!==vid)})}
+ else if(a==="var_del"){const [cid,vid]=String(id).split(".");lvOut(b.closest(".psv"),()=>psSet(P=>{const c=(P.cats||[]).find(x=>x.id===cid);if(c)c.vars=(c.vars||[]).filter(z=>z.id!==vid)}))}
  else if(a==="prof"||a==="ppl"){psModal(a,id)}
  else if(a==="reset"){const [kind,k]=String(id).split("|");if(!confirm(kind==="ppl"?"Вернуть ставки как у профессии?":"Вернуть ставки профессии как у магазина?"))return;psSet(P=>{if(P[kind])delete P[kind][k]});psModalRe()}});
 /* сводка ставок одной строкой: «Оклад 150 000 ₸ · Композиция 600 ₸» */
@@ -1850,7 +1850,9 @@ function imgCard(){if(!sad())return"";const L=IMGST.scan;return `<h2>Фото в
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('[data-a="img_scan"],[data-a="img_mig"]');if(!b||!S||!sad())return;e.preventDefault();if(b.dataset.a==="img_scan"){IMGST.msg="Проверяю…";draw();imgScan().then(l=>{IMGST.scan=l;IMGST.msg=l.length?"":"Тяжёлых фото нет — всё в порядке";draw()}).catch(x=>{IMGST.msg="Ошибка: "+er(x);draw()})}else if(confirm("Перенести старые фото в хранилище? Это можно делать в любое время, данные не удаляются."))imgMigrate()});
 function setSec(k){SETS=k;try{localStorage.setItem("sets",k)}catch(e){}draw();scrollTo(0,0)}
 const hrsTxt=()=>SH.h24?"круглосуточно":dStart()+" – "+dEnd();
-function wdCard(){if(!(adm()||own()))return"";return `<h2>Время работы магазина</h2><div class="card"><div class="row"><b>Смена магазина</b><span class="pill">${hrsTxt()}</span></div><p class="mut" style="font-size:13px">Всё, что происходит за смену, считается одним рабочим днём. При смене до 01:00 заказ, принятый ночью, попадёт в предыдущий день.</p>${own()?`<div class="acts"><button class="btn" type="button" data-a="wd_set">Изменить время работы</button></div>`:`<p class="mut" style="font-size:13px">Изменить может владелец.</p>`}</div>`}
+function wdCard(){if(!(adm()||own()))return"";return `<h2>Время работы магазина</h2><div class="card"><div class="row"><b>Смена магазина</b><span class="pill">${hrsTxt()}</span></div><p class="mut" style="font-size:13px">Всё, что происходит за смену, считается одним рабочим днём. При смене до 01:00 заказ, принятый ночью, попадёт в предыдущий день.</p>${own()?wdInline():`<p class="mut" style="font-size:13px">Изменить может владелец.</p>`}</div>`}
+/* время работы прямо в карточке (живое): те же поля, что в окне «Время смены магазина» */
+function wdInline(){setTimeout(wdUpd,0);return `<div class="card" id="wdp" style="margin:8px 0"></div><form id="wdf"><label class="hwf"><span>Работаем круглосуточно (24/7)</span><input name="h" type="checkbox" ${SH.h24?"checked":""}></label><div class="g2" id="wdt" ${SH.h24?"hidden":""}><div><label>Начало смены</label><select name="a">${tm15(dStart())}</select></div><div><label>Конец смены (ночью)</label><select name="b">${tm15(dEnd())}</select></div></div><button type="submit">Сохранить</button></form>`}
 function payCard(){if(!own())return"";return `<h2>Способы оплаты</h2><div class="card"><p class="mut" style="font-size:13px;margin-top:0">В заказе можно выбрать: Kaspi, Halyk, Freedom, Ред, Рассрочка, Наличные, Перевод. «Ред» и «Рассрочка» сразу добавляют наценку к сумме заказа.</p><form id="pmf"><div class="g2"><div><label>Ред, наценка %</label><input name="r" type="number" min="0" max="100" step="0.5" inputmode="decimal" value="${payRed()}"></div><div><label>Рассрочка, наценка %</label><input name="q" type="number" min="0" max="100" step="0.5" inputmode="decimal" value="${payRas()}"></div></div><div class="acts"><button class="btn" type="submit">Сохранить наценки</button></div></form></div>`}
 document.addEventListener("submit",e=>{if(!e.target||e.target.id!=="pmf")return;e.preventDefault();if(!own())return;const f=e.target.elements,r=Math.max(0,Math.min(100,+String(f.r.value).replace(",",".")||0)),q=Math.max(0,Math.min(100,+String(f.q.value).replace(",",".")||0));
  run(async()=>{await sdb().collection("settings").doc("main").set({payRed:r,payRas:q,updatedAt:TS()},{merge:true});log("Изменены наценки оплаты",{bn:""},"Ред "+r+"% · Рассрочка "+q+"%");toast("Сохранено: Ред "+r+"%, Рассрочка "+q+"%")})});
@@ -5895,10 +5897,10 @@ document.addEventListener("click",e=>{const b=e.target.closest('[data-a="pl_pay"
    LSP — ещё не записанное (главнее старого ответа базы), LSO — как было до первой правки в пачке. Права — как у формы: owner/admin. ===== */
 var LSP={},LSO={},LSQ=null;
 function lsSet(k,v,redraw){if(!sad())return toast("Настройки магазина меняет владелец или администратор");if(!(k in LSO))LSO[k]=SH[k]===undefined?null:psClone(SH[k]);SH[k]=v;LSP[k]=v;
- if(redraw&&(tab==="set"||tab==="me"))keepY(()=>draw());clearTimeout(LSQ);LSQ=setTimeout(lsFlush,450)}
+ if(redraw&&(tab==="set"||tab==="me"))lvDraw();clearTimeout(LSQ);LSQ=setTimeout(lsFlush,450)}
 function lsFlush(){const P=LSP,O=LSO;LSP={};LSO={};const ks=Object.keys(P);if(!ks.length)return;const D=firebase.firestore.FieldValue.delete(),up={updatedAt:TS()};ks.forEach(k=>up[k]=P[k]==null?D:P[k]);
- sdb().collection("settings").doc("main").update(up).then(()=>{try{toast("Сохранено");const e=$("toast");if(e){const b=document.createElement("button");b.type="button";b.className="tob";b.textContent="Отменить";b.onclick=ev=>{ev.stopPropagation();e.hidden=true;const back={updatedAt:TS()};ks.forEach(k=>{SH[k]=O[k]==null?undefined:O[k];back[k]=O[k]==null?D:O[k]});sdb().collection("settings").doc("main").update(back).then(()=>{toast("Вернул как было");if(tab==="set")keepY(()=>draw())}).catch(x=>toast(er(x)))};e.appendChild(b)}}catch(x){eLog(x)}},
-  x=>{ks.forEach(k=>{SH[k]=O[k]==null?undefined:O[k]});toast(er(x));if(tab==="set")keepY(()=>draw())})}
+ sdb().collection("settings").doc("main").update(up).then(()=>{lvTick();try{toast("Сохранено");const e=$("toast");if(e){const b=document.createElement("button");b.type="button";b.className="tob";b.textContent="Отменить";b.onclick=ev=>{ev.stopPropagation();e.hidden=true;const back={updatedAt:TS()};ks.forEach(k=>{SH[k]=O[k]==null?undefined:O[k];back[k]=O[k]==null?D:O[k]});sdb().collection("settings").doc("main").update(back).then(()=>{toast("Вернул как было");if(tab==="set")keepY(()=>draw())}).catch(x=>toast(er(x)))};e.appendChild(b);e.classList.add("tok")}}catch(x){eLog(x)}},
+  x=>{lvTick(null,true);ks.forEach(k=>{SH[k]=O[k]==null?undefined:O[k]});toast(er(x));if(tab==="set")keepY(()=>draw())})}
 /* Ссылки магазина: у каждого магазина свои (SH.links [{n,u}]). Пока не задано — у основной установки берутся из настроек сайта (CFG.links), у остальных магазинов — пусто */
 const lkOk=u=>/^https:\/\/[^\s"'<>]+$/i.test(String(u||"").trim()),
  lkList=()=>Array.isArray(SH.links)?SH.links.map(x=>({n:x&&x.n||"",u:x&&x.u||""})):SID?[]:(CFG.links||[]).map(l=>({n:l[0],u:l[1]})),
@@ -5906,11 +5908,35 @@ const lkOk=u=>/^https:\/\/[^\s"'<>]+$/i.test(String(u||"").trim()),
 document.addEventListener("change",e=>{const t=e.target;if(!t||!t.dataset||t.dataset.lsk==null||!S)return;const [i,f]=t.dataset.lsk.split("."),L=lkList();if(!L[+i])return;L[+i][f]=String(t.value).trim();lsSet("links",L,f==="u")});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-lsa]");if(!b||!S)return;e.preventDefault();const a=b.dataset.lsa,L=lkList();
  if(a==="lk_add"){const n=b.dataset.n||"";L.push({n,u:n==="WhatsApp"?"https://wa.me/":n==="Instagram"?"https://www.instagram.com/":n==="2ГИС"?"https://2gis.kz/":n==="Telegram"?"https://t.me/":"https://"});lsSet("links",L,true);setTimeout(()=>{const q=document.querySelectorAll("#v [data-lsk$='.u']");const x=q[q.length-1];if(x){x.focus();const v=x.value;x.value="";x.value=v}},120)}
- else if(a==="lk_del"){const i=+b.dataset.i;if(L[i]&&(!L[i].u||lkOk(L[i].u))&&!confirm("Убрать ссылку «"+(L[i].n||L[i].u)+"»?"))return;L.splice(i,1);lsSet("links",L,true)}});
+ else if(a==="lk_del"){const i=+b.dataset.i;if(L[i]&&(!L[i].u||lkOk(L[i].u))&&!confirm("Убрать ссылку «"+(L[i].n||L[i].u)+"»?"))return;lvOut(b.closest(".lsk"),()=>{L.splice(i,1);lsSet("links",L,true)})}});
 
 /* Живые формы настроек: изменил поле — форма сохраняется сама (тот же обработчик, что у кнопки «Сохранить»), кнопка скрыта.
    Текст — когда вышли из поля или нажали Enter; переключатели и выбор — сразу. Если только что шло другое сохранение — подождём. */
-const LIVEF={sf:1,plf:1,holf:()=>holRead().every(h=>h.n&&/^\d\d-\d\d$/.test(h.f)),pmf:1,msgf:1,fauf:1,polf:1,fxf:1,howf:1,vtf:1};
-function lvGo(f){clearTimeout(f.__lv);f.__lv=setTimeout(()=>{if(!f.isConnected)return;if(typeof lock!=="undefined"&&lock&&Date.now()-lock<1500)return lvGo(f);const ok=LIVEF[f.id];if(typeof ok==="function"&&!ok())return;if(!f.checkValidity())return;f.requestSubmit()},450)}
+const LIVEF={wdf:1,sf:1,plf:1,holf:()=>holRead().every(h=>h.n&&/^\d\d-\d\d$/.test(h.f)),pmf:1,msgf:1,fauf:1,polf:1,fxf:1,howf:1,vtf:1};
+function lvGo(f){clearTimeout(f.__lv);f.__lv=setTimeout(()=>{if(!f.isConnected)return;if(typeof lock!=="undefined"&&lock&&Date.now()-lock<1500)return lvGo(f);const ok=LIVEF[f.id];if(typeof ok==="function"&&!ok())return;if(!f.checkValidity())return;const el=LVEL;f.requestSubmit();lvWatch(el)},450)}
 document.addEventListener("change",e=>{const t=e.target,f=t&&t.form;if(!f||!LIVEF[f.id]||!f.closest("#v")||t.type==="file")return;lvGo(f)});
 document.addEventListener("keydown",e=>{const t=e.target;if(e.key!=="Enter"||!t||t.tagName!=="INPUT"||!t.form||!LIVEF[t.form.id]||!t.form.closest("#v"))return;e.preventDefault();t.blur()});
+
+/* «Время работы» в карточке: переключатель 24/7 прячет часы, предпросмотр суммы за смену обновляется сразу; сохраняется само (LIVEF) */
+document.addEventListener("change",e=>{const f=e.target.form;if(!f||f.id!=="wdf"||!f.closest("#v"))return;if(e.target.name==="h"){const t=$("wdt");if(t){t.hidden=e.target.checked;lvIn([t])}}wdUpd()},true);
+document.addEventListener("submit",e=>{const f=e.target;if(!f||f.id!=="wdf"||!f.closest("#v")||!S||!own())return;e.preventDefault();const el=f.elements,h=el.h.checked,a=h?"00:00":el.a.value,c=h?"00:00":el.b.value;if(!h&&c>="12:00")return toast("Конец дня должен быть ночью: от 00:00 до 11:45");
+ run(async()=>{await sdb().collection("settings").doc("main").set({dayStart:a,dayEnd:c,h24:h,updatedAt:TS()},{merge:true});log("Рабочий день изменён",{bn:""},h?"круглосуточно":a+"–"+c);toast(h?"Сохранено: круглосуточно":"Сохранено: "+a+"–"+c)})});
+
+/* ===== Движение живых настроек: галочка у сохранённого поля, мягкое появление новых полей, уход удалённых, «пружинка» выбора и цифр.
+   При «уменьшить движение» в системе — без анимаций (если в Posy не включено «Движение»). ===== */
+var LVEL=null;const lvRM=()=>typeof RM==="function"&&RM(),
+ lvKeyOf=el=>{if(!el||!el.getAttribute)return"";for(const a of["data-psn","data-ps","data-pst","data-lsk","data-psv","data-psd"]){const v=el.getAttribute(a);if(v!=null)return`[${a}="${CSS.escape(v)}"]`+(a==="data-psv"?`[data-v="${CSS.escape(el.dataset.v||"")}"]`:"")}const f=el.form;return f&&f.id&&el.name?`#${f.id} [name="${CSS.escape(el.name)}"]`:""},
+ lmRow=el=>el&&el.closest&&el.closest(".psn,.lsk,.psk0,.psv,.hwf,.psrow,label.row,.g2>div,.hwt,.card");
+document.addEventListener("change",e=>{const t=e.target;if(t&&t.closest&&t.closest("#v,#m"))LVEL=t},true);
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-psd],[data-psv],#v .seg button,#v .hwt");if(b)LVEL=b},true);
+function lvTick(el,bad){const k=lvKeyOf(el||LVEL),r=lmRow((k&&document.querySelector(k))||el||LVEL);if(!r||!r.isConnected||(lvRM()&&!bad))return;r.classList.remove("lvsv","lvbad");void r.offsetWidth;r.classList.add(bad?"lvbad":"lvsv");
+ if(!bad){let o=r.querySelector(":scope>.lvok");if(!o){o=document.createElement("span");o.className="lvok";o.setAttribute("aria-hidden","true");r.appendChild(o)}o.classList.remove("on");void o.offsetWidth;o.classList.add("on")}clearTimeout(r.__lv);r.__lv=setTimeout(()=>r.classList.remove("lvsv","lvbad"),1300)}
+/* у старых форм результат виден по плашке: «Сохранено…» — галочка, другое сообщение — поле вздрагивает */
+function lvWatch(el){const t=$("toast"),t0=t?t.textContent:"",st=Date.now(),iv=setInterval(()=>{const x=$("toast");if(!x){clearInterval(iv);return}const c=x.textContent;if(!x.hidden&&c&&c!==t0){clearInterval(iv);lvTick(el,!/сохран|записан|включ|выключ/i.test(c));return}if(Date.now()-st>5000)clearInterval(iv)},120)}
+const lvRows=()=>[...document.querySelectorAll("#v :is(.psn,.lsk,.psk0,.psv,.psrow,.hwf,.stc,.pcw)")],
+ lvSig=e=>{const q=e.querySelector("[data-psn],[data-ps],[data-pst],[data-lsk],[data-psa],input[name],select[name]");return e.className.split(" ")[0]+"|"+(q?(q.getAttribute("data-psn")||q.getAttribute("data-ps")||q.getAttribute("data-pst")||q.getAttribute("data-lsk")||((q.getAttribute("data-psa")||"")+(q.getAttribute("data-id")||""))||q.name):"")+"|"+(e.textContent||"").trim().slice(0,24)};
+function lvIn(els){if(lvRM())return;els.forEach((e,i)=>{if(!e)return;e.classList.remove("lvin");void e.offsetWidth;e.style.setProperty("--i",Math.min(i,8));e.classList.add("lvin");setTimeout(()=>e.classList.remove("lvin"),900)})}
+/* перерисовать настройки и плавно показать то, чего не было (новые поля, категории, ссылки) */
+function lvDraw(){const was=new Set(lvRows().map(lvSig));keepY(()=>draw());if(!was.size)return;lvIn(lvRows().filter(e=>!was.has(lvSig(e))))}
+function lvOut(el,fn){if(!el||lvRM()){fn();return}el.style.height=el.offsetHeight+"px";el.classList.add("lvout");setTimeout(fn,210)}
+function lvPop(sel){if(lvRM())return;setTimeout(()=>{const e=document.querySelector(sel);if(e){e.classList.remove("lvpk");void e.offsetWidth;e.classList.add("lvpk")}},0)}
