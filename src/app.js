@@ -571,7 +571,7 @@ auth.onAuthStateChanged(async u=>{await FSREADY;/* регистрация сво
  subs.push(sdb().collection("shiftRequests").where("st","==","wait").onSnapshot(s=>{SR=s.docs.map(d=>({id:d.id,...d.data()}));dq()},e=>{SR=[];}));subs.push(sdb().collection("otReqs").where("date",">=",addD(today(),-62)).onSnapshot(s=>{OTR=s.docs.map(d=>({id:d.id,...d.data()}));dq()},e=>{OTR=[]}));subs.push(sdb().collection("stockReqs").where("st","==","wait").onSnapshot(s=>{SQ=s.docs.map(d=>({id:d.id,...d.data()}));dq()},e=>{SQ=[];}));
  if(own()||adm())subs.push(sdb().collection("layouts").onSnapshot(q=>{LAYALL={};q.docs.forEach(d=>{LAYALL[d.id]=d.data()});if(tab==="home"&&!LAYEDIT||tab==="set")dq()},e=>eLog(e)));
   else{const k="role_"+S.role,kt=S.title?"title_"+S.title:"";["all",k,kt].filter(Boolean).forEach(id=>subs.push(sdb().collection("layouts").doc(id).onSnapshot(d=>{if(d.exists)LAYALL[id]=d.data();else delete LAYALL[id];if(tab==="home"&&!LAYEDIT)dq()},e=>eLog(e))))}
-  subs.push(sdb().collection("layouts").doc(U.uid).onSnapshot(d=>{LAY=d.exists?d.data():null;if(!d.exists){const p=hbP();if((p.o&&p.o.length)||(p.off&&p.off.length))laySave(layDef())}if(tab==="home"&&!LAYEDIT)dq()},e=>eLog(e)));  subs.push(sdb().collection("settings").doc("main").onSnapshot(d=>{SH=d.exists?d.data():{};if(LC.some(l=>l.active!==false))SH.split=true;applySet();dq();if(CFG.wizard&&S&&own()&&!SH.setupDone&&!wzShown){wzShown=1;setTimeout(wizard,700)}},e=>toast("Настройки: "+er(e))));rpSubs();
+  subs.push(sdb().collection("layouts").doc(U.uid).onSnapshot(d=>{LAY=d.exists?d.data():null;if(!d.exists){const p=hbP();if((p.o&&p.o.length)||(p.off&&p.off.length))laySave(layDef())}if(tab==="home"&&!LAYEDIT)dq()},e=>eLog(e)));  subs.push(sdb().collection("settings").doc("main").onSnapshot(d=>{SH=d.exists?d.data():{};try{if(PSP)SH.pay=PSP;Object.assign(SH,LSP)}catch(e){}/* несохранённые живые правки главнее старого ответа базы */if(LC.some(l=>l.active!==false))SH.split=true;applySet();dq();if(CFG.wizard&&S&&own()&&!SH.setupDone&&!wzShown){wzShown=1;setTimeout(wizard,700)}},e=>toast("Настройки: "+er(e))));rpSubs();
  uiLoad();/* создатель Posy после входа видит список магазинов; где он был — запомнено («Продолжить») */if(CRT){let fresh=true;try{fresh=!sessionStorage.getItem("crIn");sessionStorage.setItem("crIn","1")}catch(e){}if(fresh){if(tab&&tab!=="shops")STO.set("crTab",tab);tab="shops"}}draw();setTimeout(wlShow,600)});
 
 function uiKey(){return"ui_"+(U?U.uid:"x")}
@@ -1903,7 +1903,7 @@ function me(){const t=today(),m0=t.slice(0,8)+"01";try{histNeed("date",m0,t)}cat
  ${emp?`<h2 id="me-work">Моя работа · сегодня</h2><div class="dg" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px">${S.role==="courier"?stat("Доставил",dlv):stat("Принял заказов",made)+(["florist","assistant","operator","admin"].includes(S.role)?stat("Собрал букетов",asm):"")+(dlv[1]?stat("Доставил",dlv):"")}</div>${typeof earnMini==="function"?earnMini():""}
  <h2 id="me-sch">Мой график</h2><div class="card">${sh.length?sh.map(x=>`<div class="ln"><span>${x.date===t?"Сегодня":esc(new Date(x.date+"T12:00:00").toLocaleDateString("ru-RU",{weekday:"short",day:"numeric",month:"short"}))}</span><span>${esc(x.from||"")}–${esc(x.to||"")}</span></div>`).join(""):'<p class="mut" style="margin:0">Смен на ближайшие дни нет в графике.</p>'}<div class="acts"><button class="btn g s" type="button" data-a="goto" data-id="sched">Открыть график</button></div></div>`:""}
  <h2 id="me-acc">Аккаунт</h2><div class="acts">${S&&!own()?`<button class="btn g" type="button" data-a="ob_go" data-id="0">Первая настройка</button>`:""}<button class="btn g" type="button" data-a="goto" data-id="set">Все настройки</button><button class="btn g" data-a="pw">Сменить пароль по письму</button><button class="btn r" data-a="out">Выйти из аккаунта</button></div>${meLinks()}`}
-const meLinks=()=>LK.length?`<div class="melk"><span class="mut">Ссылки магазина</span><div class="chips">${LK.map(l=>`<a class="chip" href="${l[1]}" target="_blank" rel="noopener">${esc(l[0])} ↗</a>`).join("")}</div></div>`:"";
+const meLinks=()=>LKs().length?`<div class="melk"><span class="mut">Ссылки магазина</span><div class="chips">${LKs().map(l=>`<a class="chip" href="${esc(l[1])}" target="_blank" rel="noopener">${esc(l[0])} ↗</a>`).join("")}</div></div>`:"";
 
 let OFB="";
 /* новый заказ: время клиенту — через час (с округлением до 5 минут), источник — как в прошлый раз, сначала WhatsApp */
@@ -3569,8 +3569,12 @@ document.addEventListener("click",e=>{const g=e.target.closest('[data-a="goto"]'
  if(d<0&&!(cur&&cur[k]>0))return;run(()=>sdb().collection("visits").doc(t+"_"+L).set({date:t,loc:L,[k]:firebase.firestore.FieldValue.increment(d)},{merge:true}))});
 
 /* ===== Mirflowers: ссылки, сделки (Kanban), аналитика ===== */
-const LK=CFG.links||[],
-links=()=>`<h2>Ссылки магазина</h2><div class="card"><div class="mut" style="margin-bottom:6px">Страницы магазина в интернете. «Открыть» откроет их в новой вкладке.</div>${LK.map(l=>`<div class="ln"><span style="color:var(--ink)">${l[0]}</span><a href="${l[1]}" target="_blank" rel="noopener" style="color:var(--ac)">Открыть</a></div>`).join("")}</div>`;
+const LK0=CFG.links||[],
+links=()=>{if(!sad())return LKs().length?`<h2>Ссылки магазина</h2><div class="card">${LKs().map(l=>`<div class="ln"><span style="color:var(--ink)">${esc(l[0])}</span><a href="${esc(l[1])}" target="_blank" rel="noopener" style="color:var(--ac)">Открыть</a></div>`).join("")}</div>`:"";
+ const L=lkList();return `<h2>Ссылки магазина</h2><div class="card lsf"><p class="mut" style="margin-top:0">Свои у вашего магазина: видны внизу профиля у всех сотрудников. Сохраняется само.</p>
+  ${L.map((l,i)=>`<div class="lsk"><div class="psr"><input data-lsk="${i}.n" value="${esc(l.n||"")}" maxlength="40" placeholder="Название, например Instagram" aria-label="Название ссылки"><button type="button" class="psx" data-lsa="lk_del" data-i="${i}" aria-label="Убрать ссылку">×</button></div><input data-lsk="${i}.u" type="url" inputmode="url" value="${esc(l.u||"")}" maxlength="300" placeholder="https://…" aria-label="Адрес ссылки">${l.u&&!lkOk(l.u)?'<p class="psh" style="color:var(--bad,#b3261e)">Адрес должен начинаться с https://</p>':""}</div>`).join("")||'<p class="mut">Ссылок пока нет.</p>'}
+  <div class="chips" style="flex-wrap:wrap;margin-top:10px">${["Instagram","2ГИС","WhatsApp","Сайт","Kaspi","Telegram"].filter(n=>!L.some(l=>(l.n||"").toLowerCase().startsWith(n.toLowerCase()))).map(n=>`<button type="button" class="chip" data-lsa="lk_add" data-n="${n}">＋ ${n}</button>`).join("")}<button type="button" class="chip" data-lsa="lk_add" data-n="">＋ Своя</button></div></div>`};
+
 const ccost=x=>x.cost||bcost(BQ.find(z=>z.id===x.bid)||{});const DS=["Новая заявка","В работе","Ожидает оплаты","Успешно завершена","Не состоялась","Отложена"],OKR=["Продажа состоялась","Заказ выполнен","Оплата подтверждена"],NOR=["Клиент отказался","Не устроила цена","Нет товара","Не удалось связаться","Выбрал конкурента","Заказ отменён","Другая причина"],dd=t=>new Date(t||0).toLocaleDateString("sv-SE");
 /* ===== Воронки: у каждой свои этапы; сделка хранит fid (воронка) и st (номер этапа). Вид этапа: open, won, lost, hold ===== */
 const FTPL=[
@@ -5411,7 +5415,7 @@ document.addEventListener("change",e=>{const i=e.target.closest("[data-pe]");if(
 const PUBRE=/^[a-f0-9]{24}$/;
 const pubUrl=k=>new URL("status.html?t="+k,location.href).href;
 const pubBusy=new Set();
-const revOf=l=>{const k=l||"main",u=(SH.revUrl||{})[k];if(u)return u;const n=String(lname(k)||"").split(",")[0].trim(),f=n&&LK.find(x=>/2ГИС/.test(x[0])&&x[0].includes(n));return f?f[1]+"/tab/reviews":""};
+const revOf=l=>{const k=l||"main",u=(SH.revUrl||{})[k];if(u)return u;const n=String(lname(k)||"").split(",")[0].trim(),f=n&&LKs().find(x=>/2ГИС/.test(x[0])&&x[0].includes(n));return f?f[1]+"/tab/reviews":""};
 const pubKeyOf=o=>[+o.st,o.date||"",o.time||"",o.dv?1:0,o.bn||"",revOf(o.loc)].join("|");
 async function pubSync(o){const k=o.pub;if(!PUBRE.test(k||"")||pubBusy.has(k))return;pubBusy.add(k);try{const key=pubKeyOf(o);await sdb().collection("pubOrders").doc(k).set({bn:o.bn||"",st:+o.st||0,dv:!!o.dv,date:o.date||"",time:o.time||"",shop:SH.name||"",phone:SH.phone||"",rev:revOf(o.loc),ts:Date.now()});await sdb().collection("orders").doc(o.id).update({pubKey:key});o.pubKey=key}finally{pubBusy.delete(k)}}
 async function pubTok(o){if(PUBRE.test(o.pub||"")){await pubSync(o);return o.pub}const a=new Uint8Array(12);crypto.getRandomValues(a);const k=[...a].map(x=>x.toString(16).padStart(2,"0")).join("");await sdb().collection("orders").doc(o.id).update({pub:k,updatedAt:TS()});o.pub=k;await pubSync(o);return k}
@@ -5886,3 +5890,20 @@ document.addEventListener("click",e=>{const b=e.target.closest('[data-a="pl_pay"
   const adj=k==="bonus"||k==="fine",cat={pay:"Зарплата",adv:"Зарплата",bonus:"Премия сотруднику",fine:"Штраф сотруднику"}[k];
   run(async()=>{await sdb().collection("expenses").add({loc:(SF[id]||{}).loc||myLoc(),cat,sum,date:String(f.get("date")),note:(nm(id)+(k==="adv"?" · аванс":"")+(String(f.get("note")||"").trim()?" · "+String(f.get("note")).trim():"")).slice(0,160),uid:id,kind:k,...(adj?{adj:1}:{}),by:U.uid,byName:S.name,ts:Date.now()});
    log(adj?(k==="bonus"?"Премия сотруднику":"Штраф сотруднику"):"Выплата сотруднику",{bn:""},nm(id)+" · "+M(sum));modal("");toast(adj?"Записано":"Выплата записана в расходы")})}});
+
+/* ===== Живая настройка для любых полей магазина: lsSet(ключ, значение) — сразу на экране, в базу через 450 мс пачкой, «Сохранено · Отменить».
+   LSP — ещё не записанное (главнее старого ответа базы), LSO — как было до первой правки в пачке. Права — как у формы: owner/admin. ===== */
+var LSP={},LSO={},LSQ=null;
+function lsSet(k,v,redraw){if(!sad())return toast("Настройки магазина меняет владелец или администратор");if(!(k in LSO))LSO[k]=SH[k]===undefined?null:psClone(SH[k]);SH[k]=v;LSP[k]=v;
+ if(redraw&&(tab==="set"||tab==="me"))keepY(()=>draw());clearTimeout(LSQ);LSQ=setTimeout(lsFlush,450)}
+function lsFlush(){const P=LSP,O=LSO;LSP={};LSO={};const ks=Object.keys(P);if(!ks.length)return;const D=firebase.firestore.FieldValue.delete(),up={updatedAt:TS()};ks.forEach(k=>up[k]=P[k]==null?D:P[k]);
+ sdb().collection("settings").doc("main").update(up).then(()=>{try{toast("Сохранено");const e=$("toast");if(e){const b=document.createElement("button");b.type="button";b.className="tob";b.textContent="Отменить";b.onclick=ev=>{ev.stopPropagation();e.hidden=true;const back={updatedAt:TS()};ks.forEach(k=>{SH[k]=O[k]==null?undefined:O[k];back[k]=O[k]==null?D:O[k]});sdb().collection("settings").doc("main").update(back).then(()=>{toast("Вернул как было");if(tab==="set")keepY(()=>draw())}).catch(x=>toast(er(x)))};e.appendChild(b)}}catch(x){eLog(x)}},
+  x=>{ks.forEach(k=>{SH[k]=O[k]==null?undefined:O[k]});toast(er(x));if(tab==="set")keepY(()=>draw())})}
+/* Ссылки магазина: у каждого магазина свои (SH.links [{n,u}]). Пока не задано — у основной установки берутся из настроек сайта (CFG.links), у остальных магазинов — пусто */
+const lkOk=u=>/^https:\/\/[^\s"'<>]+$/i.test(String(u||"").trim()),
+ lkList=()=>Array.isArray(SH.links)?SH.links.map(x=>({n:x&&x.n||"",u:x&&x.u||""})):SID?[]:(CFG.links||[]).map(l=>({n:l[0],u:l[1]})),
+ LKs=()=>lkList().filter(l=>lkOk(l.u)).map(l=>[l.n||l.u.replace(/^https:\/\/(www\.)?/,"").split("/")[0],l.u.trim()]);
+document.addEventListener("change",e=>{const t=e.target;if(!t||!t.dataset||t.dataset.lsk==null||!S)return;const [i,f]=t.dataset.lsk.split("."),L=lkList();if(!L[+i])return;L[+i][f]=String(t.value).trim();lsSet("links",L,f==="u")});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-lsa]");if(!b||!S)return;e.preventDefault();const a=b.dataset.lsa,L=lkList();
+ if(a==="lk_add"){const n=b.dataset.n||"";L.push({n,u:n==="WhatsApp"?"https://wa.me/":n==="Instagram"?"https://www.instagram.com/":n==="2ГИС"?"https://2gis.kz/":n==="Telegram"?"https://t.me/":"https://"});lsSet("links",L,true);setTimeout(()=>{const q=document.querySelectorAll("#v [data-lsk$='.u']");const x=q[q.length-1];if(x){x.focus();const v=x.value;x.value="";x.value=v}},120)}
+ else if(a==="lk_del"){const i=+b.dataset.i;if(L[i]&&(!L[i].u||lkOk(L[i].u))&&!confirm("Убрать ссылку «"+(L[i].n||L[i].u)+"»?"))return;L.splice(i,1);lsSet("links",L,true)}});

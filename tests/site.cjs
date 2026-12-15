@@ -1220,6 +1220,20 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   await pg.evaluate(()=>{tab="orders";draw();form()});await pg.waitForTimeout(700);ok(await pg.locator("#of [data-pc]").count()===2,"в новом заказе — выбор категории работы");
   await pg.evaluate(()=>{modal("");psSet(P=>{P.cats=[];P.prof={};P.ppl={};P.on={}})});await pg.waitForTimeout(1600);
   await pg.context().close()}
+ /* 23. Ссылки магазина: свои у магазина, живое сохранение, видны внизу профиля */
+ {const pg=await lg("tilegen615@gmail.com");await pg.waitForTimeout(900);
+  await pg.evaluate(()=>{modal("");tab="set";SETS="shop";draw()});await pg.waitForTimeout(800);
+  const n0=await pg.locator("#v [data-lsk$='.u']").count();
+  await pg.locator('#v [data-lsa="lk_add"][data-n=""]').click();await pg.waitForTimeout(500);
+  const u=pg.locator("#v [data-lsk$='.u']").last();await u.fill("https://example.kz/shop");await u.press("Tab");
+  const nn=pg.locator("#v [data-lsk$='.n']").last();await nn.fill("Наш сайт");await nn.press("Tab");await pg.waitForTimeout(1800);
+  const r=await pg.evaluate(async()=>{const d=(await sdb().collection("settings").doc("main").get()).data();return {n:(d.links||[]).length,last:(d.links||[]).slice(-1)[0]}});
+  ok(r.n===n0+1&&r.last&&r.last.u==="https://example.kz/shop"&&r.last.n==="Наш сайт","ссылка магазина сохранилась сама: "+JSON.stringify(r));
+  await pg.evaluate(()=>{tab="me";draw()});await pg.waitForTimeout(600);
+  ok(await pg.locator('.melk a[href="https://example.kz/shop"]').count()===1,"новая ссылка — внизу профиля");
+  await pg.evaluate(()=>{const L=lkList();L.push({n:"Плохая",u:"javascript:alert(1)"});lsSet("links",L)});await pg.waitForTimeout(1500);
+  ok(await pg.evaluate(()=>LKs().every(l=>/^https:/.test(l[1]))),"адрес не https — в ссылки не попадает");
+  await pg.evaluate(()=>lsSet("links",null));await pg.waitForTimeout(1500);await pg.context().close()}
  /* 7. демо */
  {const ctx=await br.newContext({...devices["iPhone 13"]}),pg=await ctx.newPage();pg.on("pageerror",x=>errs.push("demo: "+x.message));await pg.goto("http://127.0.0.1:5078/vitrina.html?demo=1");await pg.waitForTimeout(1500);ok(await pg.locator("#main .it").count()===6,"демо: 6 карточек");await pg.screenshot({path:OUT+"/v-demo.png",fullPage:true});
   const c2=await br.newContext({viewport:{width:1280,height:860}}),p2=await c2.newPage();await p2.goto("http://127.0.0.1:5078/vitrina.html?demo=1");await p2.waitForTimeout(1200);await p2.screenshot({path:OUT+"/v-demo-desk.png"});await ctx.close();await c2.close()}
