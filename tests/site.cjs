@@ -1251,7 +1251,7 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   ok(await db24(),"«Круглосуточно» после «ОК» сохранилось само");
   ok(await pg.locator("#toast .tob").isVisible(),"после сохранения времени есть «Отменить»");
   await pg.locator("#toast .tob").click();await pg.waitForTimeout(1800);
-  ok(!(await db24()),"«Отменить» вернуло прежние часы");
+  {const r=!(await db24());if(!r)console.log("DBG undo: "+JSON.stringify(await pg.evaluate(async()=>{const d=(await sdb().collection("settings").doc("main").get()).data();return{t:$("toast").textContent,h:d.h24,a:d.dayStart,b:d.dayEnd,sh:SH.h24}})));ok(r,"«Отменить» вернуло прежние часы")}
   pg.on("dialog",d=>d.accept());await pg.locator('#v [data-lsa="lk_add"][data-n=""]').click();await pg.waitForTimeout(300);
   ok(await pg.locator("#v .lsk.lvin").count()>=1,"новая ссылка появляется плавно");
   const u=pg.locator("#v [data-lsk$='.u']").last();await u.fill("https://example.kz/x");await u.press("Tab");await pg.waitForTimeout(1300);
@@ -1261,7 +1261,7 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
  {const ow=await lg("tilegen615@gmail.com");await ow.waitForTimeout(900);
   const td=await ow.evaluate(()=>today());const oid=await ow.evaluate(async td=>{const r=await sdb().collection("orders").add({client:"Айгерим",phone:"+7 707 111 22 33",bn:"Пионы 15 (тест 25)",p:15000,st:0,date:td,time:"23:59",loc:"main",ts:Date.now()});return r.id},td);
   await ow.evaluate(()=>{lsSet("nfr",null)});await ow.waitForTimeout(1500);
-  const fl=await lg("fl1@x.kz");await fl.waitForTimeout(1500);
+  const fl=await lg("fl@x.kz");await fl.waitForTimeout(1500);
   ok(await fl.locator("#tb .tbtc").count()===1,"чат команды виден наверху и без новых сообщений");
   ok(await fl.evaluate(()=>/новы[йхе]+ заказ/.test(todoTop())),"флорист видит новый заказ на сегодня (не только за 3 часа)");
   ok(await fl.evaluate(id=>nfAll().some(x=>x.tag==="o"+id&&x.db),oid),"в 🔔 новый заказ из базы, хотя сайт был закрыт");
