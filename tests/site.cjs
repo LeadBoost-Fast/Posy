@@ -27,7 +27,7 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
  {const pg=await lg("tilegen615@gmail.com");await pg.evaluate(()=>{tab="set";SETS="cl";draw()});await pg.waitForTimeout(1500);
   ok(await pg.locator("#vtf").count()===1,"владелец видит карточку «Онлайн-витрина»");
   const pre=await pg.locator('#vtf [name=wa]').inputValue();ok(pre==="+7 777 102 72 92","поле WhatsApp берёт первый номер из «Телефона» магазина: "+pre);await pg.locator('#vtf [name=on]').check();await pg.locator('#vtf [name=slogan]').fill("Свежие букеты с доставкой по Актау");await pg.locator('#vtf [name=wa]').fill("8 777 123 45 67");await pg.locator('#vtf [name=ig]').fill("https://www.instagram.com/mirflowers.aktau/");await pg.locator('#vtf [name=hours]').fill("Ежедневно 09:00–21:00");
-  await pg.locator('#vtf button').last().click();await pg.waitForTimeout(2000);const d=await doc();const f=d&&d.fields||{};
+  await pg.evaluate(()=>document.getElementById("vtf").requestSubmit());await pg.waitForTimeout(2000);const d=await doc();const f=d&&d.fields||{};
   ok(f.wa&&f.wa.stringValue==="77771234567","WhatsApp приведён к 77771234567: "+(f.wa&&f.wa.stringValue));ok(f.ig&&f.ig.stringValue==="mirflowers.aktau","Instagram очищен до имени: "+(f.ig&&f.ig.stringValue));ok(f.on&&f.on.booleanValue===true,"витрина включена");
   await pg.screenshot({path:OUT+"/crm-card.png",fullPage:true});
   /* публикация фото */
@@ -99,9 +99,9 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
  {const pg=await lg("tilegen615@gmail.com");await pg.evaluate(()=>{tab="set";SETS="cl";draw()});await pg.waitForTimeout(1800);
   ok(await pg.locator("#msgf").count()===1,"карточка «Сообщения клиентам» есть");
   ok(await pg.locator('#msgf [name=trk]').isChecked()&&await pg.locator('#msgf [name=rdy]').isChecked()&&await pg.locator('#msgf [name=rdyDv]').isChecked()&&await pg.locator('#msgf [name=way]').isChecked()&&await pg.locator('#msgf [name=rev]').isChecked(),"по умолчанию включены: принят, готов (самовывоз и доставка), курьер выехал, отзыв");ok(await pg.locator('#msgf [name=revMode]').inputValue()==="gis","по умолчанию отзыв: сразу 2ГИС");ok(await pg.locator('#msgf [name=revDelayMin]').inputValue()==="60","по умолчанию задержка 60 минут");
-  await pg.locator('#msgf [name=rv_main]').fill("http://bad");await pg.locator('#msgf button').last().click();await pg.waitForTimeout(800);
+  await pg.locator('#msgf [name=rv_main]').fill("http://bad");await pg.evaluate(()=>document.getElementById("msgf").requestSubmit());await pg.waitForTimeout(800);
   const s0=await(await fetch(FS+"/settings/main",{headers:{Authorization:"Bearer owner"}})).json();ok(!(s0.fields.revMode),"ссылка не https не сохраняется");
-  await pg.locator('#msgf [name=rv_main]').fill("https://2gis.kz/aktau/firm/1/tab/reviews");await pg.locator('#msgf [name=rdy]').uncheck();await pg.locator('#msgf [name=way]').uncheck();await pg.locator('#msgf [name=rev]').uncheck();await pg.locator('#msgf [name=revMode]').selectOption("site");await pg.locator('#msgf [name=revDelayMin]').fill("30");await pg.locator('#msgf details summary').click();await pg.locator('#msgf [name=rdyMsg]').fill("{shop}: букет ждёт вас!");await pg.locator('#msgf button').last().click();await pg.waitForTimeout(1800);
+  await pg.locator('#msgf [name=rv_main]').fill("https://2gis.kz/aktau/firm/1/tab/reviews");await pg.locator('#msgf [name=rdy]').uncheck();await pg.locator('#msgf [name=way]').uncheck();await pg.locator('#msgf [name=rev]').uncheck();await pg.locator('#msgf [name=revMode]').selectOption("site");await pg.locator('#msgf [name=revDelayMin]').fill("30");await pg.locator('#msgf details summary').click();await pg.locator('#msgf [name=rdyMsg]').fill("{shop}: букет ждёт вас!");await pg.evaluate(()=>document.getElementById("msgf").requestSubmit());await pg.waitForTimeout(1800);
   const s1=(await(await fetch(FS+"/settings/main",{headers:{Authorization:"Bearer owner"}})).json()).fields;
   ok(s1.rdyOff&&s1.rdyOff.booleanValue===true,"«готов» можно отключить (rdyOff=true)");ok(s1.revMode.stringValue==="site","режим отзыва «site» сохранён");ok(s1.revDelayMin.integerValue==="30","задержка 30 минут сохранена");ok(s1.revUrl.mapValue.fields.main.stringValue.startsWith("https://2gis.kz/"),"ссылка 2ГИС сохранена по точке");ok(s1.rdyMsg.stringValue==="{shop}: букет ждёт вас!","свой текст сохранён");ok(s1.trkOff&&s1.trkOff.booleanValue===false,"«принят» остался включён");ok(s1.wayOff&&s1.wayOff.booleanValue===true,"«курьер выехал» отключается (wayOff=true)");ok(s1.revOff&&s1.revOff.booleanValue===true,"просьбу об отзыве можно отключить (revOff=true)");ok(s1.rdyDvOff&&s1.rdyDvOff.booleanValue===false,"«готов» для доставки остался включён отдельно");
   await pg.screenshot({path:OUT+"/crm-msg.png",fullPage:true});await pg.context().close()}
@@ -938,11 +938,11 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   await pg.locator('#howf .hwt:has([value=solo])').click();await pg.waitForTimeout(200);
   const pr=await pg.evaluate(()=>{const e=document.getElementById("howf").elements;return {staff:e.staff.checked,cour:e.couriers.checked,del:e.delivery.checked}});
   ok(!pr.staff&&!pr.cour&&pr.del,"«Я один» выключает сотрудников и своих курьеров, доставка остаётся "+JSON.stringify(pr));
-  await pg.locator('#howf .acts .btn').click();await pg.waitForTimeout(1500);
+  await pg.waitForTimeout(800);await pg.waitForTimeout(1500);
   const sv=(await(await fetch(FS+"/settings/main",{headers:{Authorization:"Bearer owner"}})).json()).fields||{};ok(sv.solo&&sv.solo.booleanValue===true&&sv.size&&sv.size.stringValue==="solo","«Я один» записано в настройки магазина");
   ok(await pg.evaluate(()=>!(window.TALL||[]).some(x=>x[0]==="team")),"после «Я один» раздела «Команда» в меню нет");
   await pg.evaluate(()=>{tab="set";SETS="shop";draw()});await pg.waitForTimeout(700);
-  await pg.locator('#howf .hwt:has([value=small])').click();await pg.waitForTimeout(200);await pg.locator('#howf .acts .btn').click();await pg.waitForTimeout(1500);
+  await pg.locator('#howf .hwt:has([value=small])').click();await pg.waitForTimeout(200);await pg.waitForTimeout(800);await pg.waitForTimeout(1500);
   const sv2=(await(await fetch(FS+"/settings/main",{headers:{Authorization:"Bearer owner"}})).json()).fields||{};ok(sv2.solo&&sv2.solo.booleanValue===false&&sv2.size.stringValue==="small","«Небольшая команда» возвращает разделы команды (Настройки → Магазин)");
   await pg.evaluate(async f=>{await sdb().collection("settings").doc("main").set({fx:JSON.parse(f)},{merge:true})},fx0);await pg.waitForTimeout(800);
   await pg.context().close()}
@@ -1220,6 +1220,25 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   await pg.evaluate(()=>{tab="orders";draw();form()});await pg.waitForTimeout(700);ok(await pg.locator("#of [data-pc]").count()===2,"в новом заказе — выбор категории работы");
   await pg.evaluate(()=>{modal("");psSet(P=>{P.cats=[];P.prof={};P.ppl={};P.on={}})});await pg.waitForTimeout(1600);
   await pg.context().close()}
+ /* 23. Ссылки магазина: свои у магазина, живое сохранение, видны внизу профиля */
+ {const pg=await lg("tilegen615@gmail.com");await pg.waitForTimeout(900);
+  await pg.evaluate(()=>{modal("");tab="set";SETS="shop";draw()});await pg.waitForTimeout(800);
+  const n0=await pg.locator("#v [data-lsk$='.u']").count();
+  await pg.locator('#v [data-lsa="lk_add"][data-n=""]').click();await pg.waitForTimeout(500);
+  const u=pg.locator("#v [data-lsk$='.u']").last();await u.fill("https://example.kz/shop");await u.press("Tab");
+  const nn=pg.locator("#v [data-lsk$='.n']").last();await nn.fill("Наш сайт");await nn.press("Tab");await pg.waitForTimeout(1800);
+  const r=await pg.evaluate(async()=>{const d=(await sdb().collection("settings").doc("main").get()).data();return {n:(d.links||[]).length,last:(d.links||[]).slice(-1)[0]}});
+  ok(r.n===n0+1&&r.last&&r.last.u==="https://example.kz/shop"&&r.last.n==="Наш сайт","ссылка магазина сохранилась сама: "+JSON.stringify(r));
+  await pg.evaluate(()=>{tab="me";draw()});await pg.waitForTimeout(600);
+  ok(await pg.locator('.melk a[href="https://example.kz/shop"]').count()===1,"новая ссылка — внизу профиля");
+  await pg.evaluate(()=>{const L=lkList();L.push({n:"Плохая",u:"javascript:alert(1)"});lsSet("links",L)});await pg.waitForTimeout(1500);
+  ok(await pg.evaluate(()=>LKs().every(l=>/^https:/.test(l[1]))),"адрес не https — в ссылки не попадает");
+  /* живые формы: «Сохранить» скрыта, изменение поля сохраняется само */
+  await pg.evaluate(()=>{tab="set";SETS="cl";draw()});await pg.waitForTimeout(800);
+  ok(!(await pg.locator("#plf button").first().isVisible()),"в «Плане дня» кнопки «Сохранить» нет");
+  const ld=await pg.evaluate(()=>+(SH.planLead||0));const nv=ld===45?50:45;await pg.locator("#plf [name=lead]").fill(String(nv));await pg.locator("#plf [name=lead]").press("Enter");await pg.waitForTimeout(2500);
+  ok(await pg.evaluate(async nv=>((await sdb().collection("settings").doc("main").get()).data().planLead===nv),nv),"«Запас на сборку» сохранился сам, без кнопки");
+  await pg.evaluate(()=>lsSet("links",null));await pg.waitForTimeout(1500);await pg.context().close()}
  /* 7. демо */
  {const ctx=await br.newContext({...devices["iPhone 13"]}),pg=await ctx.newPage();pg.on("pageerror",x=>errs.push("demo: "+x.message));await pg.goto("http://127.0.0.1:5078/vitrina.html?demo=1");await pg.waitForTimeout(1500);ok(await pg.locator("#main .it").count()===6,"демо: 6 карточек");await pg.screenshot({path:OUT+"/v-demo.png",fullPage:true});
   const c2=await br.newContext({viewport:{width:1280,height:860}}),p2=await c2.newPage();await p2.goto("http://127.0.0.1:5078/vitrina.html?demo=1");await p2.waitForTimeout(1200);await p2.screenshot({path:OUT+"/v-demo-desk.png"});await ctx.close();await c2.close()}

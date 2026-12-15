@@ -1760,3 +1760,9 @@ html.guest input::placeholder{color:#B3A6AA!important;font-weight:400!important;
 @media(prefers-reduced-motion:reduce){.psb,.psn.psk input{transition:none;animation:none}}
 .psv{padding:6px 0 2px;margin-left:10px;padding-left:10px;border-left:2px solid var(--line)}
 .psv .psr>input{font-weight:500}
+/* Живые поля ссылок магазина */
+.lsk{padding:10px 0;border-bottom:1px solid var(--line)}.lsk:last-of-type{border-bottom:0}
+.lsk>input{margin:6px 0 0!important}
+/* Живые формы настроек: кнопка «Сохранить» не нужна — сохраняется само */
+#v :is(#sf,#plf,#holf,#pmf,#msgf,#fauf,#polf,#fxf,#howf,#vtf) :is(button[type=submit],button:not([type])){display:none}
+#v :is(#sf,#plf,#holf,#pmf,#msgf,#fauf,#polf,#fxf,#howf,#vtf)::after{content:"Сохраняется само";display:block;font-size:12px;color:var(--mut);margin-top:8px}
