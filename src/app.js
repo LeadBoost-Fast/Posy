@@ -5931,7 +5931,7 @@ document.addEventListener("click",e=>{const b=e.target.closest('[data-a="pl_pay"
 /* ===== Живая настройка для любых полей магазина: lsSet(ключ, значение) — сразу на экране, в базу через 450 мс пачкой, «Сохранено · Отменить».
    LSP — ещё не записанное (главнее старого ответа базы), LSO — как было до первой правки в пачке. Права — как у формы: owner/admin. ===== */
 var LSP={},LSO={},LSQ=null;
-function lsSet(k,v,redraw){if(!sad())return toast("Настройки магазина меняет владелец или администратор");if(!(k in LSO))LSO[k]=SH[k]===undefined?null:psClone(SH[k]);SH[k]=v;LSP[k]=v;
+function lsSet(k,v,redraw){if(!sad())return toast("Настройки магазина меняет владелец или администратор");if(!(k in LSO))LSO[k]=SH[k]===undefined?null:SH[k]&&typeof SH[k]==="object"?psClone(SH[k]):SH[k];/* false, 0, "" — как есть (psClone превращал их в {}) */SH[k]=v;LSP[k]=v;
  if(redraw&&(tab==="set"||tab==="me"))lvDraw();clearTimeout(LSQ);LSQ=setTimeout(lsFlush,450)}
 function lsFlush(){const P=LSP,O=LSO;LSP={};LSO={};const ks=Object.keys(P);if(!ks.length)return;const D=firebase.firestore.FieldValue.delete(),up={updatedAt:TS()};ks.forEach(k=>up[k]=P[k]==null?D:P[k]);
  sdb().collection("settings").doc("main").update(up).then(()=>{lvTick();try{toast("Сохранено");const e=$("toast");if(e){const b=document.createElement("button");b.type="button";b.className="tob";b.textContent="Отменить";b.onclick=ev=>{ev.stopPropagation();e.hidden=true;const back={updatedAt:TS()};ks.forEach(k=>{SH[k]=O[k]==null?undefined:O[k];back[k]=O[k]==null?D:O[k]});sdb().collection("settings").doc("main").update(back).then(()=>{toast("Вернул как было");if(tab==="set")keepY(()=>draw())}).catch(x=>toast(er(x)))};e.appendChild(b);e.classList.add("tok")}}catch(x){eLog(x)}},
