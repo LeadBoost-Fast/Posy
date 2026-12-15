@@ -26,6 +26,7 @@ const srv=http.createServer((q,r)=>{const u=q.url.split("?")[0];
   await shot(pg,"links-1-set",toLinks);
   if(NEW){await pg.evaluate(()=>{const L=lkList();L.push({n:"Наш сайт",u:"https://example.kz"});L.push({n:"Kaspi",u:"https://kaspi.kz/shop/"});lsSet("links",L,true)});await pg.waitForTimeout(1800);await shot(pg,"links-2-set",toLinks)}
   await shot(pg,"links-3-profile",()=>{modal("");tab="me";draw()});
+  for(const k of ["shop","team","cl"])await shot(pg,"live-"+k,new Function(`modal("");tab="set";SETS="${k}";draw()`));
   await pg.context().close()}
  console.log("ERRORS "+JSON.stringify(errs.slice(0,10)));await br.close();srv.close();process.exit(0)
 })().catch(e=>{console.log("CRASH",e.message.slice(0,300));process.exit(1)});
