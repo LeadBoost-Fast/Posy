@@ -1243,14 +1243,36 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
  {const pg=await lg("tilegen615@gmail.com");await pg.waitForTimeout(900);
   await pg.evaluate(()=>{modal("");tab="set";SETS="shop";draw()});await pg.waitForTimeout(800);
   ok(await pg.locator("#v #wdf [name=a]").count()===1&&!(await pg.locator("#v #wdf button").first().isVisible()),"время работы — в карточке, без кнопки «Сохранить»");
-  const h0=await pg.evaluate(()=>!!SH.h24);await pg.locator("#v #wdf [name=h]").click();await pg.waitForTimeout(2600);
-  ok(await pg.evaluate(async h0=>((await sdb().collection("settings").doc("main").get()).data().h24===!h0),h0),"«Круглосуточно» сохранилось само");
-  await pg.locator("#v #wdf [name=h]").click();await pg.waitForTimeout(2600);
-  await pg.locator('#v [data-lsa="lk_add"][data-n=""]').click();await pg.waitForTimeout(300);
+  pg.removeAllListeners("dialog");/* здесь ответ на вопрос задаём сами */await pg.evaluate(()=>lsSet("h24",false));await pg.waitForTimeout(1500);
+  const db24=()=>pg.evaluate(async()=>!!(await sdb().collection("settings").doc("main").get()).data().h24);
+  pg.once("dialog",d=>d.dismiss());await pg.locator("#v #wdf [name=h]").click();await pg.waitForTimeout(1800);
+  ok(!(await db24())&&!(await pg.locator("#v #wdf [name=h]").isChecked()),"«Круглосуточно»: «Отмена» в вопросе — ничего не меняется");
+  pg.once("dialog",d=>d.accept());await pg.locator("#v #wdf [name=h]").click();await pg.waitForTimeout(1800);
+  ok(await db24(),"«Круглосуточно» после «ОК» сохранилось само");
+  ok(await pg.locator("#toast .tob").isVisible(),"после сохранения времени есть «Отменить»");
+  await pg.locator("#toast .tob").click();await pg.waitForTimeout(1800);
+  {const r=!(await db24());if(!r)console.log("DBG undo: "+JSON.stringify(await pg.evaluate(async()=>{const d=(await sdb().collection("settings").doc("main").get()).data();return{t:$("toast").textContent,h:d.h24,a:d.dayStart,b:d.dayEnd,sh:SH.h24}})));ok(r,"«Отменить» вернуло прежние часы")}
+  pg.on("dialog",d=>d.accept());await pg.locator('#v [data-lsa="lk_add"][data-n=""]').click();await pg.waitForTimeout(300);
   ok(await pg.locator("#v .lsk.lvin").count()>=1,"новая ссылка появляется плавно");
   const u=pg.locator("#v [data-lsk$='.u']").last();await u.fill("https://example.kz/x");await u.press("Tab");await pg.waitForTimeout(1300);
   ok(await pg.locator("#v .lsk .lvok.on").count()>=1,"после сохранения у поля — галочка");
   await pg.evaluate(()=>lsSet("links",null));await pg.waitForTimeout(1500);await pg.context().close()}
+ /* 25. Дела и уведомления по профессиям: чат команды наверху, новые заказы на сегодня у флориста, события из базы в 🔔, выключение группы для профессии */
+ {const ow=await lg("tilegen615@gmail.com");await ow.waitForTimeout(900);
+  const td=await ow.evaluate(()=>today());const oid=await ow.evaluate(async td=>{const r=await sdb().collection("orders").add({client:"Айгерим",phone:"+7 707 111 22 33",bn:"Пионы 15 (тест 25)",p:15000,st:0,date:td,time:"23:59",loc:"main",ts:Date.now()});return r.id},td);
+  await ow.evaluate(()=>{lsSet("nfr",null)});await ow.waitForTimeout(1500);
+  const fl=await lg("fl@x.kz");await fl.waitForTimeout(1500);
+  ok(await fl.locator("#tb .tbtc").count()===1,"чат команды виден наверху и без новых сообщений");
+  ok(await fl.evaluate(()=>/новы[йхе]+ заказ/.test(todoTop())),"флорист видит новый заказ на сегодня (не только за 3 часа)");
+  ok(await fl.evaluate(id=>nfAll().some(x=>x.tag==="o"+id&&x.db),oid),"в 🔔 новый заказ из базы, хотя сайт был закрыт");
+  await ow.evaluate(()=>{modal("");tab="set";SETS="notif";draw()});await ow.waitForTimeout(700);
+  ok(await ow.locator("#v .nfrc [data-nfrr]").count()===5,"«Что видит каждая профессия»: 5 профессий");
+  await ow.locator('#v .nfrc [data-nfr="new"]').uncheck();await ow.waitForTimeout(1800);
+  ok(await ow.evaluate(async()=>{const d=(await sdb().collection("settings").doc("main").get()).data();return d.nfr&&d.nfr.florist&&d.nfr.florist.new===false}),"выключение группы сохранилось само");
+  await fl.waitForTimeout(1500);
+  ok(await fl.evaluate(id=>!/новы[йхе]+ заказ на сегодня/.test(todoTop())&&!nfAll().some(x=>x.tag==="o"+id),oid),"флорист больше не видит новые заказы — ни в делах, ни в 🔔");
+  await ow.evaluate(()=>lsSet("nfr",null));await ow.evaluate(async id=>{await sdb().collection("orders").doc(id).update({st:5})},oid);await ow.waitForTimeout(1500);
+  await fl.context().close();await ow.context().close()}
  /* 7. демо */
  {const ctx=await br.newContext({...devices["iPhone 13"]}),pg=await ctx.newPage();pg.on("pageerror",x=>errs.push("demo: "+x.message));await pg.goto("http://127.0.0.1:5078/vitrina.html?demo=1");await pg.waitForTimeout(1500);ok(await pg.locator("#main .it").count()===6,"демо: 6 карточек");await pg.screenshot({path:OUT+"/v-demo.png",fullPage:true});
   const c2=await br.newContext({viewport:{width:1280,height:860}}),p2=await c2.newPage();await p2.goto("http://127.0.0.1:5078/vitrina.html?demo=1");await p2.waitForTimeout(1200);await p2.screenshot({path:OUT+"/v-demo-desk.png"});await ctx.close();await c2.close()}
