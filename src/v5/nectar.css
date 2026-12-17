@@ -1,0 +1,8 @@
+:root[data-v5=nectar]:not(#v5){
+ --v5-bgc:#f5ede7;--v5-solid:#fffbf7;--v5-ink:#321e19;--v5-mut:#75584d;--v5-acc:#9e361d;
+ --v5-bg:radial-gradient(65% 69% at 88% 6%,#ffb993,transparent),radial-gradient(70% 70% at 40% 48%,#ffddca,transparent),#f6f1ed;
+ --v5-g:#fffaf5a8;--v5-g2:#fffaf4d9;--v5-gb:#fffdf8;--v5-line:#66381924;
+ --v5-p1:#38221c;--v5-p1c:#fffaf6;--v5-p2:#ffffffa6;
+ --ps-cover:linear-gradient(118deg,#fff9ec,#ffcfaa 55%,#ef835e);--ps-tone:#a5391b;
+ --ps-colors:#cf4a23;--ps-b:#9753a3;--ps-c:#287859;--ps-d:#3c64ac;
+}

@@ -26,7 +26,11 @@ window.v5 = window.v5 || {
   /* одна кнопка статуса — тот же data-a="f" и data-id, что у CRM */
   btn(x, cls, inner) { return `<button type="button" class="${cls} k-${x.k}${x.on ? " on" : ""}" data-a="f" data-id="${this.esc(x.id)}" aria-pressed="${x.on}">${inner}</button>`; },
   /* на Главной кнопка статуса ведёт в «Заказы» с этим фильтром */
-  go(id) { try { fs = String(id); tab = "orders"; draw(); scrollTo(0, 0); } catch (e) { console.warn(e); } },
+  go(id) { try { // A dashboard count spans all dates and search terms. The board ignores fs.
+    fs = String(id);
+    fz2 = fdt = fq = "";
+    OBV = "list";
+    tab = "orders"; draw(); scrollTo(0, 0); } catch (e) { console.warn(e); } },
   homeBtn(x, cls, inner) { return `<button type="button" class="${cls} k-${x.k}" onclick="v5.go('${x.k}')" aria-label="${this.esc(x.t)}: ${x.n}, открыть заказы">${inner}</button>`; },
   /* статусы для Главной: те же расчёты, что в «Заказах» */
   homeStats() {
@@ -45,7 +49,7 @@ window.v5 = window.v5 || {
         if (typeof LAYEDIT !== "undefined" && LAYEDIT) return base; /* расстановка Главной — как в Bento */
         let top = "";
         try { const s = v5.homeStats(); top = view.home(v5.day(), s); } catch (e) { console.warn(e); }
-        return top + base;
+        return view.compose && top ? view.compose(base, top) : top + base;
       },
       orders() {
         const h = B.orders ? B.orders() : orders();

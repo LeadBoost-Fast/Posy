@@ -1,0 +1,18 @@
+:root[data-v5=eclipse]:not(#v5){
+ --v5-bgc:#081122;--v5-solid:#101d36;--v5-ink:#f1f6ff;--v5-mut:#b7c7e3;--v5-acc:#9bdcff;
+ --v5-bg:radial-gradient(60% 60% at 74% 6%,#234f7b,transparent),radial-gradient(50% 64% at 36% 46%,#322758,transparent),#070f21;
+ --v5-g:#142443aa;--v5-g2:#0b1831df;--v5-gb:#c6e8ff38;--v5-line:#b5d6ff30;
+ --v5-p1:#ace4ff;--v5-p1c:#071b34;--v5-p2:#263b5bba;
+ --ps-cover:radial-gradient(ellipse at 74% 45%,#6979bc,transparent 50%),linear-gradient(125deg,#060d21,#142852 60%,#40336e);
+ --ps-tone:#bde6ff;--ps-colors:#91dfff;--ps-b:#d8adff;--ps-c:#5ce0cb;--ps-d:#ffc996;
+}
+.ps-cover:has(.ps-world):before{content:"";position:absolute;inset:0;background:
+ radial-gradient(1px 1px at 20% 14%,white,transparent) 0 0/51px 45px,
+ radial-gradient(1.5px 1.5px at 25% 64%,#9ceaff,transparent) 0 0/77px 61px,
+ radial-gradient(1px 1px at 45% 34%,white,transparent) 0 0/32px 29px}
+.ps-world{position:absolute;border-radius:50%;width:64%;aspect-ratio:1;right:-8%;top:12%;
+ background:radial-gradient(circle at 72% 82%,#030717 18%,#02091af2 48%,transparent 82%),
+ repeating-radial-gradient(ellipse 130% 70% at 36% -13%,#ffffff14 2%,transparent 4%,#03144533 8%),
+ linear-gradient(128deg,#fff0dc,#6cc8ff 19%,#3956ae 31%,#4c396d 50%,#081532);
+ box-shadow:inset 4px 4px 6px #e2ffff,inset 15px 12px 24px #52b8ff,-3px -4px 14px #68caff,-12px -8px 48px #448bff;transform:rotate(-16deg)}
+.ps-world:after{content:"";position:absolute;inset:32% -30%;border-radius:50%;border:1px solid #ffdebf99;border-top-color:transparent;border-right-color:transparent;box-shadow:0 5px 1px -4px #ffe9d0;transform:rotate(-8deg)}
