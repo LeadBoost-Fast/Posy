@@ -27,6 +27,10 @@ try{
   const site=path.join(out,"site"),rd=p=>fs.readFileSync(path.join(site,p),"utf8");
   const idx=rd("index.html"),js=/assets\/app\.[0-9a-f]{8}\.js/.exec(idx);
   ok(js&&fs.existsSync(path.join(site,js[0])),"index.html ссылается на существующий скрипт");
+  const required=["prices.html","assets/bento3/bento3.css","assets/bento3/bento3.js","assets/bento3/emblems.png","assets/v5/herb-hero.webp",
+    ...Object.keys(JSON.parse(fs.readFileSync(path.join(ROOT,"src/v5/designs.json"),"utf8"))).map(k=>"d-v5-"+k+".js")];
+  for(const f of required)ok(fs.existsSync(path.join(site,f))&&fs.statSync(path.join(site,f)).size>0,"собран "+f);
+  ok(!rd("prices.html").includes('href="sell.html"'),"тарифы ведут обратно в магазин");
   const app=js?rd(js[0]):"";
   ok(app.includes('projectId:"testshop-1"')&&!app.includes("mirflowersbase"),"в скрипте сайта ключи нового проекта, Mirflowers нет");
   for(const f of ["vitrina.html","status.html","firebase-messaging-sw.js"])ok(rd(f).includes('projectId:"testshop-1"')&&!rd(f).includes("mirflowersbase"),f+": ключи нового проекта");

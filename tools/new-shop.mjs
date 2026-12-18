@@ -5,6 +5,7 @@
 //       собирает всё готовое к выкладке в dist/<slug>/ (сайт, правила, функции, firebase.json)
 // <slug>: маленькие латинские буквы и цифры, например almaty1. Файл --fb: настройки веб-приложения из консоли Firebase
 // (Project settings → Your apps → Config), можно целиком скопировать как есть.
+import {designFiles} from "./design-files.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
@@ -78,6 +79,8 @@ export function bundle(slug,out){
   wr(appName,app);wr("index.html",page);
   const css=/assets\/app\.[0-9a-f]{8}\.css/.exec(page);if(css)wr(css[0],rd(css[0]));
   for(const f of fs.readdirSync(ROOT).filter(f=>/^d-[a-z]+\.js$/.test(f)))wr(f,rd(f).split('SH.name||"Posy"').join('SH.name||(window.SHOP_CFG||{}).name||""'));
+  for(const f of designFiles)cp(R(f),path.join(site,f));
+  wr("prices.html",rd("prices.html").replace('href="sell.html"','href="index.html"'));
   wr("shop.config.js",cfgTxt);
   wr("vitrina.html",swap(rd("vitrina.html")));
   wr("status.html",swap(rd("status.html")).replace('d.shop||"Mirflowers"',()=>"d.shop||"+jsq(name)).replace('id="shop">Mirflowers<',()=>'id="shop">'+name.replace(/[<&"]/g,"")+"<"));
