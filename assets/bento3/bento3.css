@@ -1,0 +1,105 @@
+/* Bento 3.0 | The picker thumbnail is the only shared rule. */
+.b3gem{display:block;flex:none;width:48px;height:48px;background:url("./emblems.png") var(--b3pos) /400% 200% no-repeat;filter:drop-shadow(0 4px 3px #19112c1c);pointer-events:none;transform-origin:50% 60%}
+.v5b .b3gem{width:40px;height:40px;grid-row:span 2;align-self:center;justify-self:center}
+:root[data-b3]:not(.guest){
+ --paper3:color-mix(in srgb,var(--bg) 61%,#f3f4f7);
+ --edge3:color-mix(in srgb,var(--ink) 8%,transparent);
+ --soft3:color-mix(in srgb,var(--ac) 11%,var(--card));
+ --shadow3:0 1px 2px #19132305,0 4px 16px #19132304;
+ --ease3:cubic-bezier(.2,.82,.25,1);
+ --fh:Manrope,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ --fd:var(--fh)
+}
+:root[data-b3][data-t=dark]{--paper3:color-mix(in srgb,var(--bg) 88%,#0a0b10);--edge3:#ffffff15;--shadow3:none}
+:root[data-b3] :is(#b2h,#b2g,.deco){display:none!important}
+:root[data-b3]:not(.guest) body{background:var(--paper3)!important;font-family:var(--fh);font-variant-numeric:tabular-nums}
+:root[data-b3][data-ds] #tb{background:color-mix(in srgb,var(--paper3) 89%,transparent);border-bottom:1px solid var(--edge3);box-shadow:none}
+:root[data-b3][data-ds] #nav{background:var(--glass);border:1px solid var(--edge3);box-shadow:0 5px 22px #15142910}
+:root[data-b3][data-ds] #nav button.on{background:var(--soft3);color:var(--ac);box-shadow:none}
+:root[data-b3][data-ds] #nav button.plus{background:var(--ac);color:var(--on);box-shadow:0 4px 12px color-mix(in srgb,var(--ac) 23%,transparent)}
+:root[data-b3][data-ds] :is(#v,#m) :is(h1,h2,.ocb,.btv,.tile b,.mest b){font-family:var(--fh)!important;text-shadow:none;letter-spacing:-.035em}
+:root[data-b3][data-ds] :is(#v,#m) h1{font-size:clamp(24px,4vw,32px);font-weight:700;line-height:1.18}
+:root[data-b3][data-ds] #v h2{font-size:1.06em;letter-spacing:-.02em;color:var(--ink);font-weight:700}
+:root[data-b3][data-ds] #v :is(.card,.tile,.kpi,.tdi,.vcard,.stl,.mest>div,.bt){box-shadow:var(--shadow3)!important;border:1px solid var(--edge3);backdrop-filter:none;-webkit-backdrop-filter:none}
+:root[data-b3][data-ds] #v :is(.mest>div,.oc5,.dn-tile,.lkc){background:var(--card)}
+:root[data-b3] .megr{position:relative;margin-bottom:0}
+:root[data-b3][data-ds] #v .megr h1{margin:5px 60px 16px 0;font-size:clamp(23px,4.8vw,30px);line-height:1.25;overflow-wrap:anywhere}
+:root[data-b3] .b3quick{position:absolute;top:0;right:0;width:52px;height:52px;padding:1px;border:0;background:transparent;cursor:pointer;display:grid;place-items:center}
+:root[data-b3] .b3quick .b3gem{width:50px;height:50px}
+:root[data-b3][data-ds] #v .mest{gap:10px}
+:root[data-b3][data-ds] #v .mest>div{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:5px;padding:16px 18px;border-radius:18px;min-width:0}
+:root[data-b3][data-ds] #v .mest>div span{order:-1;font-size:14px;color:var(--mut);font-weight:500;line-height:1.3}
+:root[data-b3][data-ds] #v .mest span::first-letter,:root[data-b3] .dn-tile span::first-letter{text-transform:uppercase}
+:root[data-b3][data-ds] #v .mest>div b{font-weight:700;font-size:clamp(24px,3vw,31px);line-height:1.15}
+:root[data-b3][data-ds] #v .mest .mest-b{background:linear-gradient(110deg,var(--ac),color-mix(in srgb,var(--ac) 85%,var(--ink)));color:var(--on);border-color:transparent;isolation:isolate}
+:root[data-b3][data-ds] #v .mest .mest-b :is(span,b){color:var(--on);opacity:1}
+:root[data-b3][data-ds] #v .mest .mest-b b{font-size:clamp(26px,6.8vw,36px);letter-spacing:-.045em;overflow-wrap:anywhere;max-width:100%}
+:root[data-b3][data-ds] #v .mest .mest-b::after{display:none}
+:root[data-b3][data-ds] #v .mest .mest-b:before{content:"";display:block;position:absolute;inset:0;z-index:-1;background:repeating-radial-gradient(ellipse 62% 140% at 110% 122%,transparent 0 9px,currentColor 10px,transparent 11px 15px);mask-image:linear-gradient(100deg,transparent 48%,#000);opacity:.32;pointer-events:none}
+:root[data-b3][data-ds] #v .dn-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(30%,140px),1fr));gap:9px}
+:root[data-b3][data-ds] #v .dn-tile{min-width:0;width:auto;gap:6px;border-radius:16px;padding:13px;overflow-wrap:anywhere;flex-direction:column;align-items:flex-start}
+:root[data-b3][data-ds] #v .dn-tile b{font-size:22px;line-height:1.14;color:var(--ac)}
+:root[data-b3][data-ds] #v .dn-tile span{font-size:14px;line-height:1.22;color:var(--ink)}
+:root[data-b3][data-ds] #v .dn-hot{background:var(--card);border-color:color-mix(in srgb,var(--bad) 21%,transparent);border-radius:18px}
+:root[data-b3][data-ds] #v .dn-hot .ln{padding-block:9px;font-size:14px}
+:root[data-b3][data-ds] #v .dn-hot .ln:last-child{border-bottom:0}
+:root[data-b3][data-ds] #v .pt button{border-radius:16px;gap:4px;box-shadow:none}
+:root[data-b3][data-ds] #v .oc5{border-radius:18px}
+:root[data-b3][data-ds] #v .oc5 .opr{height:4px;border-radius:9px}
+:root[data-b3][data-ds] :is(.btn,.chip,.tba){font-family:var(--fh);box-shadow:none}
+:root[data-b3][data-ds] .btn.g{background:var(--soft3);color:var(--ac)}
+:root[data-b3] :is(input:not([type=checkbox],[type=radio],[type=range]),textarea,select):focus{outline:2px solid var(--ac);outline-offset:1px}
+:root[data-b3] #m .sh{background:var(--card);border:1px solid var(--edge3)}
+:root[data-b3] #m .sh:has(.b3panel){max-width:590px}
+:root[data-b3] .b3panel h1{margin:0 45px 18px 0}
+:root[data-b3] .lkc .lkb:has(>.pzl){display:none}
+:root[data-b3] .b3grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:3px 1px}
+:root[data-b3] .b3swatch{isolation:isolate;position:relative;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;padding:12px 4px 11px;gap:6px;border-radius:18px;background:radial-gradient(ellipse at 55% 36%,color-mix(in srgb,var(--tone) 18%,transparent),transparent 69%),var(--base);color:var(--fg);border:1px solid color-mix(in srgb,var(--tone) 16%,transparent);font:600 14px/1.35 var(--fh);overflow:hidden}
+:root[data-b3] .b3swatch[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--tone);border-color:transparent}
+:root[data-b3] .b3swatch .b3gem{width:clamp(60px,12vw,86px);height:clamp(60px,12vw,86px)}
+:root[data-b3] .b3tick{display:none;position:absolute;right:9px;top:9px;width:20px;height:20px;place-items:center;background:var(--tone);color:var(--base);border-radius:50%;font:700 13px/1 system-ui}
+:root[data-b3] .b3swatch[aria-pressed=true] .b3tick{display:grid}
+@media(max-width:650px){
+ :root[data-b3] .b3grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ :root[data-b3] .b3swatch{padding:7px 3px 9px;gap:2px;font-size:14px}
+ :root[data-b3][data-ds] #v .mest>div{padding:13px 15px}
+ :root[data-b3][data-ds] #v .dn-tile{padding:12px 9px}
+ :root[data-b3][data-ds] #v .dn-tile span{font-size:13px}
+}
+@media(min-width:900px){
+ :root[data-b3][data-ds] #nav{box-shadow:none;padding:14px;overflow-y:auto}
+ :root[data-b3][data-ds] #nav button{font:600 14px var(--fh);flex-direction:row;gap:14px;padding-inline:16px;justify-content:flex-start;border-radius:14px}
+}
+@keyframes b3Enter{from{opacity:0;transform:translate3d(0,9px,0) scale(.994)}}
+@keyframes b3Pick{from{opacity:.45;transform:perspective(240px) rotateY(-36deg) translateY(5px) scale(.82)}65%{transform:perspective(240px) rotateY(9deg) translateY(-2px) scale(1.06)}}
+@keyframes b3Pulse{from{box-shadow:0 0 0 0 color-mix(in srgb,var(--ac) 45%,transparent)}to{box-shadow:0 0 0 9px transparent}}
+@keyframes b3Rise{from{opacity:.2;transform:translateY(18px) scale(.985)}}
+@media(prefers-reduced-motion:no-preference){
+ :root[data-b3]:not(.lite,.noanim) :is(.b3gem,#nav button,.btn,.chip,.b3swatch,.tile,.dn-tile,.pt button,.gtab button){transition:transform .34s var(--ease3),background-color .24s,color .2s,box-shadow .3s}
+ :root[data-b3]:not(.lite,.noanim) :is(.b3swatch,.b3quick):hover .b3gem{transform:perspective(220px) rotateY(-16deg) rotateZ(6deg) scale(1.09)}
+ :root[data-b3]:not(.lite,.noanim) :is(.btn,.chip,.b3swatch,#nav button,.pt button):active{transform:scale(.95)}
+ :root[data-b3]:not(.lite,.noanim) :is(body,#tb,#nav,.card,.tile,.bt,.mest>div,.sh){transition:background-color .3s,color .23s,border-color .3s,box-shadow .3s}
+ :root[data-b3]:not(.lite,.noanim).dsin #v :is(.wg,.og>.oc5,.stl,.vcard,.bt,.chi):nth-child(-n+8){animation:b3Enter .32s var(--ease3) backwards}
+ :root[data-b3]:not(.lite,.noanim).dsin #v :is(.wg,.oc5,.stl,.bt):nth-child(2){animation-delay:36ms}
+ :root[data-b3]:not(.lite,.noanim).dsin #v :is(.wg,.oc5,.stl,.bt):nth-child(3){animation-delay:64ms}
+ :root[data-b3]:not(.lite,.noanim).dsin #v .b3quick .b3gem,:root[data-b3]:not(.lite,.noanim) .b3panel .b3gem{animation:b3Pick .54s var(--ease3) backwards}
+ :root[data-b3]:not(.lite,.noanim) .b3panel .b3swatch:nth-child(even) .b3gem{animation-delay:45ms}
+ :root[data-b3]:not(.lite,.noanim) #m .ov:not(.ov-out)>.sh{animation:b3Rise .28s var(--ease3)}
+ :root[data-b3]:not(.lite,.noanim) #v .oc5.st-ring .pill.st{animation:b3Pulse .6s ease-out}
+}
+:root[data-b3]:is(.noanim,.lite) :is(.b3gem,.b3swatch,.b3quick,.mest>div,.dn-tile,.pt button,.wg,.stl,.oc5){animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){:root[data-b3] :is(#v,#m,#nav,#tb) *,:root[data-b3] *::before,:root[data-b3] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+@keyframes b3message{from{opacity:.25;transform:translateY(7px) scale(.97)}}
+@keyframes b3stroke{from{transform:scaleX(.04)}}
+@keyframes b3tap{0%{transform:scale(.94)}58%{transform:scale(1.035)}}
+@media(prefers-reduced-motion:no-preference){
+ :root[data-b3]:not(.lite,.noanim) #cht .chm.dsnew{animation:b3message .28s var(--ease3)}
+ :root[data-b3]:not(.lite,.noanim).dsin #v .ptb em{animation:b3stroke .44s var(--ease3);transform-origin:left}
+ :root[data-b3]:not(.lite,.noanim) #nav button.on i{animation:b3tap .32s var(--ease3)}
+ :root[data-b3]:not(.lite,.noanim) #v :is(.gtab button.on,.chip.on,.lkseg button.on){animation:b3tap .3s var(--ease3)}
+ :root[data-b3]:not(.lite,.noanim) #v .oc5 .opr i{transition:transform .36s var(--ease3)}
+ :root[data-b3]:not(.lite,.noanim) #v .b3swatch{transition:box-shadow .2s,transform .24s var(--ease3)}
+}
+:root[data-b3] .dn-hot .ln>span{min-width:0;overflow-wrap:anywhere}
+:root[data-b3] .dn-hot .ln>.btn{flex:0 0 auto;white-space:nowrap}

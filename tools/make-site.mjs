@@ -4,6 +4,7 @@
 // Сначала должна быть выполнена сборка (node build/build.mjs). Сайт на сервере всё так же работает с Firebase,
 // пока не будет готово ядро своего сервера (этап 1), поэтому Firebase-ключи и настройки магазина не трогаем.
 // --check: только проверить и ничего не копировать (для проверки в GitHub).
+import {designFiles} from "./design-files.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
@@ -19,7 +20,7 @@ const warn = m => console.log("Внимание: " + m);
 
 if (!fs.existsSync(path.join(ROOT, "index.html"))) die("нет index.html: сначала node build/build.mjs");
 const page = rd("index.html");
-const files = new Set(["index.html", "shop.config.js", "vitrina.html", "status.html", "manifest.json", "firebase-messaging-sw.js", "privacy.html", "terms.html", "data-deletion.html"]);
+const files = new Set([...designFiles, "prices.html", "index.html", "shop.config.js", "vitrina.html", "status.html", "manifest.json", "firebase-messaging-sw.js", "privacy.html", "terms.html", "data-deletion.html"]);
 for (const f of fs.readdirSync(ROOT)) if (/^d-[a-z]+\.js$/.test(f) || /^icon-\d+\.png$/.test(f)) files.add(f);
 // скрипт и стили сайта, на которые ссылается страница (с хэшем в имени)
 const refs = [...page.matchAll(/(?:src|href)="(assets\/app\.[0-9a-f]{8}\.(?:js|css))"/g)].map(m => m[1]);
@@ -45,6 +46,7 @@ if (flag("check")) { console.log("Проверка пройдена: " + files.s
 
 fs.rmSync(out, { recursive: true, force: true });
 let bytes = 0;
-for (const f of files) { const to = path.join(out, f); fs.mkdirSync(path.dirname(to), { recursive: true }); fs.copyFileSync(path.join(ROOT, f), to); bytes += fs.statSync(to).size; }
+for (const f of files) { const to = path.join(out, f); fs.mkdirSync(path.dirname(to), { recursive: true }); if(f==="prices.html"&&!flag("with-sell")) fs.writeFileSync(to,rd(f).replace('href="sell.html"','href="index.html"'));
+  else fs.copyFileSync(path.join(ROOT, f), to); bytes += fs.statSync(to).size; }
 fs.writeFileSync(path.join(out, "site-version.txt"), ver + "\n" + new Date().toISOString() + "\n");
 console.log("Готово: " + out + "\n файлов: " + files.size + ", " + Math.round(bytes / 1024) + " КБ, версия " + ver);
