@@ -382,3 +382,59 @@ html:root[data-b3][data-view3] #v .desk3 button{background:var(--ac)!important;c
  :root[data-b3] .work3{gap:12px}
 }
 @media(prefers-reduced-transparency:reduce){html:root[data-b3][data-t][data-ds]{--milk3:var(--card);--frost3:none}}
+
+/* Let the wallpaper reach each settings card without blurring the whole screen. */
+html:root[data-b3][data-ds] #v:has(.b3pick){
+ background:none!important;box-shadow:none!important;border-color:transparent!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important
+}
+html:root[data-b3][data-ds] #v:has(.b3pick) :is(.card,.lkc){
+ background:var(--film3)!important;border-color:var(--rim3)!important;box-shadow:var(--shine3)!important;
+ -webkit-backdrop-filter:var(--frost3)!important;backdrop-filter:var(--frost3)!important
+}
+html:root[data-b3] #v .b3pick .irisPreset{
+ display:flex;align-items:center;gap:10px;padding:6px 14px 6px 6px;color:var(--ink);
+ background:color-mix(in srgb,var(--ac) 15%,transparent);border:1px solid var(--rim3);
+ border-radius:16px;margin:0 0 14px;cursor:pointer;font:inherit;font-weight:600
+}
+.irisPreset i{background:url(iris.webp) center/cover;width:46px;height:34px;border-radius:11px}
+html:root[data-b3][data-wall3="8"] body:before{
+ background-image:linear-gradient(115deg,color-mix(in srgb,var(--bg) 24%,transparent),transparent 55%),url(iris.webp),radial-gradient(ellipse at 72% 50%,var(--ac),var(--bg) 72%)!important;
+ background-position:center;background-size:cover
+}
+@media(prefers-reduced-transparency:no-preference){
+ html:root[data-ds=b2]:not([data-v5],[data-b3],.guest,.lite){
+  --gbl:20px;--gk:42%;--gl:color-mix(in srgb,var(--card) 42%,transparent)
+ }
+ html:root[data-ds=b2]:not([data-v5],[data-b3],.guest,.lite) #b2g{
+  background:linear-gradient(115deg,color-mix(in srgb,var(--bg) 88%,transparent),color-mix(in srgb,var(--bg) 54%,transparent)),url(iris.webp) center/cover
+ }
+ html:root[data-ds=b2]:not([data-v5],[data-b3],.guest,.lite) #b2g :is(b,u,s){opacity:.22}
+ html:root[data-ds=b2]:not([data-v5],[data-b3],.guest,.lite) #v :is(.card,.tile,.kpi,.g2c,.wgt):not(.on,.sel,.hot,.bad){
+  background:linear-gradient(125deg,#ffffff13,transparent 65%),var(--gl)!important;
+  -webkit-backdrop-filter:blur(20px) saturate(125%)!important;backdrop-filter:blur(20px) saturate(125%)!important;
+  border-color:color-mix(in srgb,white 23%,var(--gbg))!important
+ }
+}
+.posyLight{pointer-events:none;position:fixed;z-index:101;contain:strict}
+@keyframes posyArrive{from{opacity:0;translate:0 17px;scale:.987}to{opacity:1;translate:0 0;scale:1}}
+@media(prefers-reduced-motion:no-preference){
+ html:root[data-ds=b2]:not([data-v5],.guest,.lite,.noanim){
+  --posySpring:cubic-bezier(.2,.88,.24,1.16);
+  & #v.mv-in>:not(.fab,.wgrid,.work3):nth-child(-n+8),& #v.mv-in :is(.wgrid>.wg,.work3>section):nth-child(-n+8){
+   animation-name:posyArrive!important;animation-duration:410ms!important;animation-timing-function:cubic-bezier(.2,.8,.25,1)!important;animation-fill-mode:backwards!important
+  }
+  & #v.mv-in>:nth-child(2),& #v.mv-in .work3>section:nth-child(2){animation-delay:55ms!important}
+  & #v.mv-in>:nth-child(3){animation-delay:95ms!important}
+  & :is(#v,#nav,#tb,#m) :is(button,.chip,.b2t,.tile,.oc,.v5b,.ticket3):not(:disabled){
+   transition:translate .32s var(--posySpring),scale .26s var(--posySpring),box-shadow .25s,border-color .22s,background-color .22s,color .22s,transform .24s!important
+  }
+  & :is(#v,#nav,#tb,#m) :is(button,.chip,.b2t,.tile,.oc,.ticket3):not(:disabled):active{scale:.966;translate:0 0;transition-duration:85ms!important}
+  @media(hover:hover) and (pointer:fine){
+   & :is(#v,#tb,#m) :is(button,.chip,.b2t,.tile,.oc,.ticket3):not(:disabled,:active):hover{translate:0 -3px;border-color:var(--ac)!important;box-shadow:0 8px 20px #10091f1a!important}
+   & #nav button:not(:disabled,:active):hover{translate:4px 0;background-color:color-mix(in srgb,var(--ac) 15%,transparent)!important}
+   & :is(#nav button,.b3swatch,.b2t,.v5b) svg{transition:scale .36s var(--posySpring),rotate .36s var(--posySpring)}
+   & :is(#nav button,.b3swatch,.b2t,.v5b):hover svg{scale:1.12;rotate:-6deg}
+  }
+ }
+}
