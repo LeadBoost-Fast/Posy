@@ -14,7 +14,7 @@ const srv=http.createServer((q,r)=>{const u=q.url.split("?")[0];
 (async()=>{
  const br=await chromium.launch(),errs=[];
  const out=(name,b)=>{const x=b.toString("base64"),K=Math.ceil(x.length/3000);for(let i=0;i<K;i++)process.stdout.write(`B64 ${PFX}-${name} ${i}/${K} ${x.slice(i*3000,(i+1)*3000)}\n`)};
- const diag=pg=>pg.evaluate(()=>{const r=document.documentElement,q=s=>{const e=document.querySelector(s);return e?getComputedStyle(e).animationName+"|"+getComputedStyle(e).animationPlayState:null};return{cls:r.className,ds:r.dataset.ds||"",t:r.dataset.t||"",boot:!!document.querySelector(".boot"),rm:matchMedia("(prefers-reduced-motion: reduce)").matches,hc:navigator.hardwareConcurrency,dm:navigator.deviceMemory,wm3:q(".wm3 span"),rg:q(".ring .rg"),dust:q(".boot .dust"),lite:typeof LITE!=="undefined"?LITE:"?",mo:typeof dsMotion==="function"?dsMotion():"?",anim:(()=>{try{return JSON.stringify(thGet().anim)}catch(e){return"?"}})(),lo:localStorage.getItem("lite"),moSet:localStorage.getItem("mo")}});
+ const diag=pg=>pg.evaluate(()=>{const r=document.documentElement,q=s=>{const e=document.querySelector(s);return e?getComputedStyle(e).animationName+"|"+getComputedStyle(e).animationPlayState:null};return{cls:r.className,ds:r.dataset.ds||"",t:r.dataset.t||"",boot:!!document.querySelector(".boot"),ov:(()=>{const o=document.getElementById("bootov");return o?getComputedStyle(o).opacity:null})(),rm:matchMedia("(prefers-reduced-motion: reduce)").matches,hc:navigator.hardwareConcurrency,dm:navigator.deviceMemory,wm3:q(".wm3 span"),rg:q(".ring .rg"),dust:q(".boot .dust"),lite:typeof LITE!=="undefined"?LITE:"?",mo:typeof dsMotion==="function"?dsMotion():"?",anim:(()=>{try{return JSON.stringify(thGet().anim)}catch(e){return"?"}})(),lo:localStorage.getItem("lite"),moSet:localStorage.getItem("mo")}});
  const sc=[["norm",{}],["rm",{reducedMotion:"reduce"}],["hc2",{},1]];
  for(const [n,opt,hc] of sc){const ctx=await br.newContext({viewport:{width:1440,height:900},deviceScaleFactor:1,...opt}),pg=await ctx.newPage();pg.on("pageerror",x=>errs.push(n+": "+x.message));
   if(hc)await pg.addInitScript(()=>{Object.defineProperty(navigator,"hardwareConcurrency",{get:()=>2})});
@@ -39,6 +39,6 @@ const srv=http.createServer((q,r)=>{const u=q.url.split("?")[0];
   await fl.waitForTimeout(1500);await fl.evaluate(()=>{MYWLT=0;tab="me";draw()});await fl.waitForTimeout(2500);
   await fl.evaluate(()=>{const e=[...document.querySelectorAll("h2")].find(h=>/Мой заработок/.test(h.textContent));if(e)e.scrollIntoView({block:"start"});else scrollTo(0,0)});await fl.waitForTimeout(500);
   out("ph-myearn",await fl.screenshot({type:"jpeg",quality:55}));
-  await ow.waitForTimeout(1200);await ow.evaluate(()=>lateNewDlg());await ow.waitForTimeout(800);out("ph-latenew",await ow.screenshot({type:"jpeg",quality:55}))}
+  await ow.waitForTimeout(1200);await ow.evaluate(()=>{if(typeof lateNewDlg==="function")lateNewDlg();else dbCheck()});await ow.waitForTimeout(800);out("ph-latenew",await ow.screenshot({type:"jpeg",quality:55}))}
  console.log("ERRORS "+JSON.stringify(errs.slice(0,10)));await br.close();srv.close();process.exit(0)
 })().catch(e=>{console.log("CRASH",e.message.slice(0,300));process.exit(1)});
