@@ -456,3 +456,29 @@ html:root[data-b3] .b3swatch{
  html:root[data-b3][data-t][data-ds]{--frost3:none}
  html:root[data-b3][data-wall3] body:before{display:none}
 }
+
+/* The native shift banner used inverse text on a surface now made translucent. */
+html:root[data-b3][data-ds] #v .dn-hero,
+html:root[data-ds=b2]:not([data-v5]) #v .dn-hero.card{
+ color:var(--ink)!important;
+ background:color-mix(in srgb,var(--card) 78%,transparent)!important
+}
+html:root[data-ds=b2]:not([data-v5]) #v .dn-hero :is(b,.mut,p){
+ color:var(--ink)!important;opacity:1
+}
+html:root[data-b3][data-view3] #v .rest3.rest3{
+ background:none!important;border:0!important;box-shadow:none!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important
+}
+html:root[data-b3][data-view3] #v .rest3 .wg-b>.card:only-child{
+ border:0!important;box-shadow:none!important;margin:0
+}
+:root[data-b3] .summary3{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:10px 14px;margin:10px 0;border-radius:var(--round3);background:color-mix(in srgb,var(--card) 78%,transparent);color:var(--ink);font-size:14px;font-weight:600}
+:root[data-b3] .summary3 small{font-size:13px;line-height:1.4;font-weight:500}
+:root[data-b3] .work3 .metrics3 button{min-width:0}
+:root[data-b3] .work3 .metrics3 span{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:410px){
+ :root[data-b3] .work3 .tabs3 button{font-size:11px;padding:0 3px;gap:2px}
+ :root[data-b3] #v .work3 .qhead3 h1{font-size:19px}
+ :root[data-b3] .work3 .qhead3 button{padding-inline:6px}
+}
