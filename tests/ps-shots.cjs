@@ -37,7 +37,7 @@ const srv=http.createServer((q,r)=>{const u=q.url.split("?")[0];
    await sdb().collection("expenses").add({uid:flu,kind:"bonus",sum:3000,adj:1,cat:"Премия сотруднику",date:td,by:U.uid,ts:Date.now()});
    for(const n of ["Пионы 9","Розы 15","Тюльпаны 25"])await sdb().collection("orders").add({client:"Клиент",phone:"+7 700 000 00 00",bn:n,p:12000,st:0,date:addD(td,-4),time:"12:00",loc:"main",ts:Date.now()})},[flu,td]);
   await fl.waitForTimeout(1500);await fl.evaluate(()=>{MYWLT=0;tab="me";draw()});await fl.waitForTimeout(2500);
-  await fl.evaluate(()=>{const e=[...document.querySelectorAll("h2")].find(h=>/Мой заработок/.test(h.textContent));if(e)e.scrollIntoView({block:"start"});else scrollTo(0,0)});await fl.waitForTimeout(500);
+  await fl.evaluate(()=>{const e=document.querySelector(".mywl")||[...document.querySelectorAll("h2")].find(h=>/Мой заработок/.test(h.textContent));if(e)e.scrollIntoView({block:"center"});document.querySelectorAll("#nav,.fab").forEach(x=>x.style.visibility="hidden")});await fl.waitForTimeout(500);
   out("ph-myearn",await fl.screenshot({type:"jpeg",quality:55}));
   await ow.waitForTimeout(1200);await ow.evaluate(()=>{if(typeof lateNewDlg==="function")lateNewDlg();else dbCheck()});await ow.waitForTimeout(800);out("ph-latenew",await ow.screenshot({type:"jpeg",quality:55}))}
  console.log("ERRORS "+JSON.stringify(errs.slice(0,10)));await br.close();srv.close();process.exit(0)
