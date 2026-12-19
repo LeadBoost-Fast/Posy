@@ -1122,7 +1122,7 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   ok(v.v5==="sig"&&v.chips===0&&v.note&&!v.pal&&v.on==="Signal"&&await here(),"Вид: в дизайне Signal вместо кнопок темы и палитр — пояснение, плитка отмечена "+JSON.stringify(v));
   ok(Math.abs(v.y-y0)<120,"Вид: после выбора дизайна страница не прыгает наверх (было "+y0+", стало "+v.y+")");
   await pg.screenshot({path:OUT+"/look-sig.png"});
-  await pg.locator('.lkt:has-text("Bento")').click();await pg.waitForTimeout(900);
+  await pg.locator(`.lkt[onclick="setV5('')"]`).click();await pg.waitForTimeout(900);
   ok(await pg.evaluate(()=>!document.documentElement.dataset.v5&&document.querySelectorAll(".lkseg .chip[onclick^=setTh]").length===3&&!!document.querySelector("#v .pzl"))&&await here(),"Вид: в Bento снова кнопки темы и палитры");
   await ctx.close()}
  /* 18. Настройки карточками: ручка у каждой карточки, порядок запоминается; «Как вы работаете» одной строкой */
@@ -1273,6 +1273,15 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   ok(await fl.evaluate(id=>!/новы[йхе]+ заказ на сегодня/.test(todoTop())&&!nfAll().some(x=>x.tag==="o"+id),oid),"флорист больше не видит новые заказы — ни в делах, ни в 🔔");
   await ow.evaluate(()=>lsSet("nfr",null));await ow.evaluate(async id=>{await sdb().collection("orders").doc(id).update({st:5})},oid);await ow.waitForTimeout(1500);
   await fl.context().close();await ow.context().close()}
+ /* 26. Дизайн «Bento 2.0» — прежний Bento без добавок Bento 3.0 */
+ {const ow=await lg("tilegen615@gmail.com");await ow.waitForTimeout(800);
+  await ow.evaluate(()=>{modal("");tab="me";draw()});await ow.waitForTimeout(500);
+  await ow.evaluate(()=>setV5("b20"));await ow.waitForTimeout(700);
+  ok(await ow.evaluate(()=>{const r=document.documentElement;return r.classList.contains("b20")&&!r.hasAttribute("data-v5")&&r.dataset.ds==="b2"&&!r.matches("[data-ds=b2]:not([data-v5],.b20)")}),"«Bento 2.0»: Bento остаётся, добавки Bento 3.0 выключены");
+  ok(await ow.evaluate(()=>/Bento 2\.0/.test(v5Pick())&&/lkt on"[^>]*onclick="setV5\('b20'\)/.test(v5Pick())),"«Bento 2.0» в выборе дизайна и отмечен");
+  await ow.evaluate(()=>setV5(""));await ow.waitForTimeout(500);
+  ok(await ow.evaluate(()=>!document.documentElement.classList.contains("b20")&&!thGet().b20),"выбор «Bento» возвращает обычный Bento");
+  await ow.context().close()}
  /* 7. демо */
  {const ctx=await br.newContext({...devices["iPhone 13"]}),pg=await ctx.newPage();pg.on("pageerror",x=>errs.push("demo: "+x.message));await pg.goto("http://127.0.0.1:5078/vitrina.html?demo=1");await pg.waitForTimeout(1500);ok(await pg.locator("#main .it").count()===6,"демо: 6 карточек");await pg.screenshot({path:OUT+"/v-demo.png",fullPage:true});
   const c2=await br.newContext({viewport:{width:1280,height:860}}),p2=await c2.newPage();await p2.goto("http://127.0.0.1:5078/vitrina.html?demo=1");await p2.waitForTimeout(1200);await p2.screenshot({path:OUT+"/v-demo-desk.png"});await ctx.close();await c2.close()}
