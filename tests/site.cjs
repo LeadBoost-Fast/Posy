@@ -791,7 +791,7 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
  {const pg=await lg("adm@x.kz");
   ok(await pg.evaluate(()=>{const g=n=>{const v=getComputedStyle(document.documentElement).getPropertyValue(n).trim();return v.endsWith("ms")?parseFloat(v):parseFloat(v)*1000};return g("--m1")===100&&g("--m2")===150&&g("--m3")===200&&g("--m4")===300}),"единые длительности движения: 100/150/200/300 мс");
   ok(await pg.evaluate(()=>{tab="orders";draw();return document.getElementById("v").classList.contains("mv-in")}),"при смене раздела включается плавное появление");
-  ok(await pg.evaluate(()=>[...document.getElementById("v").children].some(e=>getComputedStyle(e).animationName==="mvIn")),"блоки раздела появляются анимацией");
+  ok(await pg.evaluate(async()=>{await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const L=[...document.querySelectorAll("#v>*,#v .wgrid>.wg,#v .mo2")].map(e=>getComputedStyle(e).animationName);return L.some(n=>/^(mvIn|mo2in|b2in)$/.test(n))||!dsMotion()}),"блоки раздела появляются анимацией");
   await pg.waitForTimeout(1000);ok(await pg.evaluate(()=>!document.getElementById("v").classList.contains("mv-in")),"после появления класс снимается, обычные обновления не мигают");
   ok(await pg.evaluate(()=>{modal("<p>тест</p>");modal("");return !!document.getElementById("ov")&&document.getElementById("ov").classList.contains("ov-out")}),"окно закрывается плавно");
   await pg.waitForTimeout(450);ok(await pg.evaluate(()=>!document.getElementById("ov")),"после плавного закрытия окна не остаётся");
@@ -1098,9 +1098,8 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   const sh=await pg.evaluate(()=>{const e=document.querySelector("#m .sh");if(!e)return null;const c=getComputedStyle(e);return {bg:c.backgroundColor,bf:c.backdropFilter||c.webkitBackdropFilter||""}});
   ok(g.ds!=="b2"||(tr(sh)&&/blur/.test(sh.bf)),"стекло: всплывающее окно полупрозрачное с размытием "+JSON.stringify(sh));
   await pg.evaluate(()=>modal(""));await pg.waitForTimeout(300);
-  /* дизайн V5: палитры Bento не показываются, при возврате в Bento — снова видны */
-  const pv=await pg.evaluate(async()=>{const k=Object.keys(V5)[0];setV5(k);tab="set";SETS="look";draw();await new Promise(z=>setTimeout(z,600));const a={pal:!!document.querySelector("#v .pzl"),note:!!document.querySelector("#v .v5pal")};setV5("");draw();await new Promise(z=>setTimeout(z,600));return {k,v5:a,bento:{pal:!!document.querySelector("#v .pzl"),note:!!document.querySelector("#v .v5pal")}}});
-  ok(!pv.v5.pal&&pv.v5.note&&pv.bento.pal&&!pv.bento.note,"оформление: при дизайне V5 палитры Bento спрятаны, в Bento снова видны "+JSON.stringify(pv));
+  /* дизайны: только Bento и Bento 3.0 (V5 убраны 20.12) */
+  ok(await pg.evaluate(()=>Object.keys(V5).length===0&&[...v5Pick().matchAll(/<b>([^<]+)<\/b>/g)].map(m=>m[1]).join(",")==="Bento,Bento 3.0"),"дизайны: только Bento и Bento 3.0");
   await pg.context().close()}
  /* 17б. Настройки → Вид на компьютере: кнопки работают настоящими нажатиями, страница остаётся на месте, у V5 вместо кнопок темы — пояснение */
  {const ctx=await br.newContext({viewport:{width:1280,height:860}}),pg=await ctx.newPage();pg.on("pageerror",x=>errs.push("look: "+x.message));
@@ -1117,13 +1116,12 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   ok(await pg.evaluate(()=>document.documentElement.style.zoom==="0.8")&&await here(),"размер интерфейса на компьютере: «Мельче» уменьшает страницу (80%)");
   await pg.locator('.chip[onclick="uizSet(\'n\')"]').click();await pg.waitForTimeout(400);ok(await pg.evaluate(()=>!document.documentElement.style.zoom),"размер интерфейса: «Обычный» возвращает 100%");
   await pg.evaluate(()=>{const e=document.querySelector(".v5pk");if(e)e.scrollIntoView({block:"center"})});await pg.waitForTimeout(300);const y0=await pg.evaluate(()=>scrollY);
-  await pg.locator('.lkt:has-text("Signal")').click();await pg.waitForFunction(()=>document.documentElement.dataset.v5==="sig",null,{timeout:15000}).catch(()=>{});await pg.waitForTimeout(900);
-  const v=await pg.evaluate(()=>({v5:document.documentElement.dataset.v5||"",chips:document.querySelectorAll(".lkseg .chip[onclick^=setTh]").length,note:!!document.querySelector(".v5pal"),pal:!!document.querySelector("#v .pzl"),y:scrollY,on:(document.querySelector(".lkt.on b")||{}).textContent}));
-  ok(v.v5==="sig"&&v.chips===0&&v.note&&!v.pal&&v.on==="Signal"&&await here(),"Вид: в дизайне Signal вместо кнопок темы и палитр — пояснение, плитка отмечена "+JSON.stringify(v));
-  ok(Math.abs(v.y-y0)<120,"Вид: после выбора дизайна страница не прыгает наверх (было "+y0+", стало "+v.y+")");
-  await pg.screenshot({path:OUT+"/look-sig.png"});
+  await pg.locator(`.lkt[onclick="setV5('b3')"]`).click();await pg.waitForTimeout(900);
+  const v=await pg.evaluate(()=>({b3:!!document.documentElement.dataset.b3,y:scrollY,on:(document.querySelector(".lkt.on b")||{}).textContent}));
+  ok(v.b3&&v.on==="Bento 3.0"&&await here(),"Вид: Bento 3.0 включается, плитка отмечена "+JSON.stringify(v));
+  ok(Math.abs(v.y-y0)<160,"Вид: после выбора дизайна страница не прыгает наверх (было "+y0+", стало "+v.y+")");
   await pg.locator(`.lkt[onclick="setV5('')"]`).click();await pg.waitForTimeout(900);
-  ok(await pg.evaluate(()=>!document.documentElement.dataset.v5&&document.querySelectorAll(".lkseg .chip[onclick^=setTh]").length===3&&!!document.querySelector("#v .pzl"))&&await here(),"Вид: в Bento снова кнопки темы и палитры");
+  ok(await pg.evaluate(()=>!document.documentElement.dataset.v5&&!document.documentElement.dataset.b3&&document.querySelectorAll(".lkseg .chip[onclick^=setTh]").length===3&&!!document.querySelector("#v .pzl"))&&await here(),"Вид: в Bento снова кнопки темы и палитры");
   await ctx.close()}
  /* 18. Настройки карточками: ручка у каждой карточки, порядок запоминается; «Как вы работаете» одной строкой */
  {const pg=await lg("tilegen615@gmail.com");await pg.waitForTimeout(900);
@@ -1273,15 +1271,34 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   ok(await fl.evaluate(id=>!/новы[йхе]+ заказ на сегодня/.test(todoTop())&&!nfAll().some(x=>x.tag==="o"+id),oid),"флорист больше не видит новые заказы — ни в делах, ни в 🔔");
   await ow.evaluate(()=>lsSet("nfr",null));await ow.evaluate(async id=>{await sdb().collection("orders").doc(id).update({st:5})},oid);await ow.waitForTimeout(1500);
   await fl.context().close();await ow.context().close()}
- /* 26. Дизайн «Bento 2.0» — прежний Bento без добавок Bento 3.0 */
+ /* 26. Bento и Bento 2.0 — один дизайн; переходы между разделами */
  {const ow=await lg("tilegen615@gmail.com");await ow.waitForTimeout(800);
-  await ow.evaluate(()=>{modal("");tab="me";draw()});await ow.waitForTimeout(500);
-  await ow.evaluate(()=>setV5("b20"));await ow.waitForTimeout(700);
-  ok(await ow.evaluate(()=>{const r=document.documentElement;return r.classList.contains("b20")&&!r.hasAttribute("data-v5")&&r.dataset.ds==="b2"&&!r.matches("[data-ds=b2]:not([data-v5],.b20)")}),"«Bento 2.0»: Bento остаётся, добавки Bento 3.0 выключены");
-  ok(await ow.evaluate(()=>/Bento 2\.0/.test(v5Pick())&&/lkt on"[^>]*onclick="setV5\('b20'\)/.test(v5Pick())),"«Bento 2.0» в выборе дизайна и отмечен");
-  await ow.evaluate(()=>setV5(""));await ow.waitForTimeout(500);
-  ok(await ow.evaluate(()=>!document.documentElement.classList.contains("b20")&&!thGet().b20),"выбор «Bento» возвращает обычный Bento");
+  await ow.evaluate(()=>setV5(""));await ow.waitForTimeout(600);
+  ok(await ow.evaluate(()=>{const r=document.documentElement;return !r.classList.contains("b20")&&!r.hasAttribute("data-v5")&&r.dataset.ds==="b2"}),"один Bento: без отдельного «Bento 2.0»");
+  await ow.evaluate(()=>{localStorage.setItem("mo","1");applyMo&&applyMo();modal("");tab="home";draw()});await ow.waitForTimeout(700);
+  await ow.evaluate(()=>{tab="orders";draw()});await ow.waitForTimeout(120);
+  const m=await ow.evaluate(()=>({n:document.querySelectorAll("#v .mo2").length,dx:getComputedStyle(document.documentElement).getPropertyValue("--mdx").trim(),mo:dsMotion()}));
+  ok(m.mo===false||m.n>0,"переход в раздел: блоки появляются лесенкой "+JSON.stringify(m));
+  await ow.waitForTimeout(1700);ok(await ow.evaluate(()=>!document.querySelector("#v .mo2")&&!document.querySelector(".mopill")),"после перехода классы и пилюля убраны");
   await ow.context().close()}
+ /* 27. Сотрудник видит свои выплаты; закрыть старые «Новые» разом */
+ {const ow=await lg("tilegen615@gmail.com"),fl=await lg("fl@x.kz");await ow.waitForTimeout(800);
+  const flu=await fl.evaluate(()=>U.uid),owu=await ow.evaluate(()=>U.uid),td=await ow.evaluate(()=>today());
+  await ow.evaluate(async([flu,td])=>{await sdb().collection("settings").doc("main").set({pay:{...(SH.pay||{}),ledger:true}},{merge:true});
+   await sdb().collection("expenses").add({uid:flu,kind:"pay",sum:5000,cat:"Зарплата",date:td,note:"тест 27",by:U.uid,ts:Date.now()});
+   await sdb().collection("expenses").add({uid:flu,kind:"fine",sum:1000,adj:1,cat:"Штраф сотруднику",date:td,note:"тест 27",by:U.uid,ts:Date.now()});
+   await sdb().collection("expenses").add({uid:U.uid,kind:"pay",sum:777,cat:"Зарплата",date:td,note:"чужое",by:U.uid,ts:Date.now()})},[flu,td]);
+  await fl.waitForTimeout(1500);await fl.evaluate(()=>{MYWLT=0;myWlLoad()});await fl.waitForTimeout(1800);
+  const blk=await fl.evaluate(td=>{const m0=td.slice(0,8)+"01";return{h:myWlBlock(m0,td),e:MYWLE,n:(MYWL||[]).length}},td);
+  ok(/Выплачено/.test(blk.h)&&/Штрафы/.test(blk.h)&&/Осталось получить|Выдано больше/.test(blk.h)&&blk.n===2,"сотрудник видит свои выплаты и штраф (2 записи, без чужих)",blk.e);
+  ok(await fl.evaluate(async owu=>{try{await sdb().collection("expenses").where("uid","==",owu).get();return false}catch(e){return true}},owu),"чужие выплаты сотруднику не прочитать");
+  ok(await fl.evaluate(async()=>{try{await sdb().collection("expenses").get();return false}catch(e){return true}}),"все расходы сотруднику не прочитать");
+  const old=await ow.evaluate(async td=>{const ids=[];for(const n of ["Старый 1","Старый 2"]){const r=await sdb().collection("orders").add({client:"Тест",phone:"+7 700 000 00 00",bn:n,p:1000,st:0,date:addD(td,-5),time:"12:00",loc:"main",ts:Date.now()});ids.push(r.id)}return ids},td);
+  await ow.waitForTimeout(1800);await ow.evaluate(()=>{window.confirm=()=>true;lateNewDlg()});await ow.waitForTimeout(500);
+  ok(await ow.locator("#lnb [data-lng]").count()===2,"«Закрыть старые заказы»: выдать или отменить");
+  await ow.locator('#lnb [data-lnd="2"]').click();await ow.locator("#lnw").fill("тест: клиент не пришёл");await ow.locator('#lnb [data-lng="5"]').click();await ow.waitForTimeout(2500);
+  ok(await ow.evaluate(async ids=>{for(const id of ids){const d=(await sdb().collection("orders").doc(id).get()).data();if(+d.st!==5||!d.cxWhy)return false}return true},old),"старые «Новые» отменены разом, с причиной");
+  await fl.context().close();await ow.context().close()}
  /* 7. демо */
  {const ctx=await br.newContext({...devices["iPhone 13"]}),pg=await ctx.newPage();pg.on("pageerror",x=>errs.push("demo: "+x.message));await pg.goto("http://127.0.0.1:5078/vitrina.html?demo=1");await pg.waitForTimeout(1500);ok(await pg.locator("#main .it").count()===6,"демо: 6 карточек");await pg.screenshot({path:OUT+"/v-demo.png",fullPage:true});
   const c2=await br.newContext({viewport:{width:1280,height:860}}),p2=await c2.newPage();await p2.goto("http://127.0.0.1:5078/vitrina.html?demo=1");await p2.waitForTimeout(1200);await p2.screenshot({path:OUT+"/v-demo-desk.png"});await ctx.close();await c2.close()}

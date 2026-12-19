@@ -77,7 +77,8 @@ export function bundle(slug,out){
   const appName="assets/app."+hash(app)+".js";page=page.split(appOld).join(appName).replace(/<h1>Posy<\/h1>/g,()=>"<h1>"+name.replace(/[<&]/g,"")+"</h1>");
   wr(appName,app);wr("index.html",page);
   const css=/assets\/app\.[0-9a-f]{8}\.css/.exec(page);if(css)wr(css[0],rd(css[0]));
-  for(const f of fs.readdirSync(ROOT).filter(f=>/^d-[a-z]+\.js$/.test(f)))wr(f,rd(f).split('SH.name||"Posy"').join('SH.name||(window.SHOP_CFG||{}).name||""'));
+  for(const f of fs.readdirSync(ROOT).filter(f=>/^d-[a-z0-9-]+\.js$/.test(f)))wr(f,rd(f).split('SH.name||"Posy"').join('SH.name||(window.SHOP_CFG||{}).name||""'));
+  /* оформление Bento 3.0: файлы как есть (картинки — двоичные) */if(fs.existsSync(R("assets/bento3")))for(const f of fs.readdirSync(R("assets/bento3")))cp(R("assets/bento3/"+f),path.join(site,"assets/bento3",f));
   wr("shop.config.js",cfgTxt);
   wr("vitrina.html",swap(rd("vitrina.html")));
   wr("status.html",swap(rd("status.html")).replace('d.shop||"Mirflowers"',()=>"d.shop||"+jsq(name)).replace('id="shop">Mirflowers<',()=>'id="shop">'+name.replace(/[<&"]/g,"")+"<"));

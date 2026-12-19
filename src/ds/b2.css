@@ -417,3 +417,25 @@ html.lite #b2g,:root[data-v5] #b2g{display:none}
 @media(prefers-reduced-motion:reduce){:root:not(.mvon) .an-bar i{animation:none}}
 /* цветная точка оттенка видна на любом стекле (белая роза на светлой палитре) */
 :root[data-ds=b2] :is(.str-n,.stl-n) i{box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 28%,transparent)}
+
+/* ===== Движение 2.0 (20.12): переходы между разделами, пилюля меню, нажатие и наведение =====
+   Переменные ставит moNav(): --mdx (сдвиг по оси меню), --mdy, --msc (зум «fade through»), --mi (порядок), --mbl (размытие первых блоков).
+   Общие запреты выше (лёгкий режим, «Анимации» выкл., «меньше движения») снимают и эти анимации. */
+:root[data-ds=b2]{--moe:cubic-bezier(.2,.85,.25,1);--mos:cubic-bezier(.3,1.3,.45,1)}
+@keyframes mo2in{from{opacity:0;transform:translate3d(var(--mdx,0px),var(--mdy,14px),0) scale(var(--msc,.98));filter:blur(var(--mbl,0px))}to{opacity:1;transform:none;filter:none}}
+:root[data-ds=b2]:not(.lite,.noanim) #v .mo2{animation:mo2in .56s var(--moe) calc(var(--mi,0) * 38ms) both!important;will-change:transform,opacity}
+.mopill{position:fixed;z-index:60;pointer-events:none;border-radius:18px;background:color-mix(in srgb,var(--ac) 16%,transparent);box-shadow:0 6px 18px color-mix(in srgb,var(--ac) 18%,transparent)}
+@media(prefers-reduced-motion:reduce){:root:not(.mvon) .mopill{display:none}}
+:root.lite .mopill,:root.noanim .mopill{display:none}
+/* нажатие: кнопка и плитка чуть «проседают» и пружинят обратно */
+@media(prefers-reduced-motion:no-preference){
+ :root[data-ds=b2]:not(.lite,.noanim) :is(#v,#nav,#tb,#m) :is(.btn,.chip,.tile,.oc,.b2t,.kpi,.wg,.v5b,.lkt,nav button,button.ln,[data-a].card):not(:disabled){transition:scale .34s var(--mos),translate .34s var(--mos),box-shadow .25s ease,background-color .2s ease,border-color .2s ease,color .2s ease}
+ :root[data-ds=b2]:not(.lite,.noanim) :is(#v,#nav,#tb,#m) :is(.btn,.chip,.tile,.oc,.b2t,.kpi,.wg,.v5b,.lkt,nav button,button.ln,[data-a].card):not(:disabled):active{scale:.965;transition-duration:.09s}
+ /* наведение на ноутбуке: плитки и карточки чуть приподнимаются */
+ @media(hover:hover) and (pointer:fine){
+  :root[data-ds=b2]:not(.lite,.noanim) #v :is(.tile,.oc,.b2t,.kpi,.wg,[data-a].card):not(:disabled,:active):hover{translate:0 -3px;box-shadow:0 12px 28px color-mix(in srgb,var(--ink) 12%,transparent)}
+  :root[data-ds=b2]:not(.lite,.noanim) :is(#nav button,.b2t,.tile) :is(i,svg){transition:scale .4s var(--mos),rotate .4s var(--mos)}
+  :root[data-ds=b2]:not(.lite,.noanim) :is(#nav button,.b2t,.tile):hover :is(i,svg){scale:1.1;rotate:-5deg}
+ }
+}
+:root.mvon[data-ds=b2]:not(.lite,.noanim) :is(#v,#nav,#tb,#m) :is(.btn,.chip,.tile,.oc,.b2t,.kpi,.wg,nav button):not(:disabled):active{scale:.965}
