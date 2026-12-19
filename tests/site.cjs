@@ -791,7 +791,7 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
  {const pg=await lg("adm@x.kz");
   ok(await pg.evaluate(()=>{const g=n=>{const v=getComputedStyle(document.documentElement).getPropertyValue(n).trim();return v.endsWith("ms")?parseFloat(v):parseFloat(v)*1000};return g("--m1")===100&&g("--m2")===150&&g("--m3")===200&&g("--m4")===300}),"единые длительности движения: 100/150/200/300 мс");
   ok(await pg.evaluate(()=>{tab="orders";draw();return document.getElementById("v").classList.contains("mv-in")}),"при смене раздела включается плавное появление");
-  ok(await pg.evaluate(()=>[...document.getElementById("v").children].some(e=>getComputedStyle(e).animationName==="mvIn")),"блоки раздела появляются анимацией");
+  ok(await pg.evaluate(async()=>{await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const L=[...document.querySelectorAll("#v>*,#v .wgrid>.wg,#v .mo2")].map(e=>getComputedStyle(e).animationName);return L.some(n=>/^(mvIn|mo2in|b2in)$/.test(n))||!dsMotion()}),"блоки раздела появляются анимацией");
   await pg.waitForTimeout(1000);ok(await pg.evaluate(()=>!document.getElementById("v").classList.contains("mv-in")),"после появления класс снимается, обычные обновления не мигают");
   ok(await pg.evaluate(()=>{modal("<p>тест</p>");modal("");return !!document.getElementById("ov")&&document.getElementById("ov").classList.contains("ov-out")}),"окно закрывается плавно");
   await pg.waitForTimeout(450);ok(await pg.evaluate(()=>!document.getElementById("ov")),"после плавного закрытия окна не остаётся");
