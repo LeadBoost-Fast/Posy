@@ -1282,6 +1282,24 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   await ow.evaluate(()=>setV5(""));await ow.waitForTimeout(500);
   ok(await ow.evaluate(()=>!document.documentElement.classList.contains("b20")&&!thGet().b20),"выбор «Bento» возвращает обычный Bento");
   await ow.context().close()}
+ /* 27. Сотрудник видит свои выплаты; закрыть старые «Новые» разом */
+ {const ow=await lg("tilegen615@gmail.com"),fl=await lg("fl@x.kz");await ow.waitForTimeout(800);
+  const flu=await fl.evaluate(()=>U.uid),owu=await ow.evaluate(()=>U.uid),td=await ow.evaluate(()=>today());
+  await ow.evaluate(async([flu,td])=>{await sdb().collection("settings").doc("main").set({pay:{...(SH.pay||{}),ledger:true}},{merge:true});
+   await sdb().collection("expenses").add({uid:flu,kind:"pay",sum:5000,cat:"Зарплата",date:td,note:"тест 27",by:U.uid,ts:Date.now()});
+   await sdb().collection("expenses").add({uid:flu,kind:"fine",sum:1000,adj:1,cat:"Штраф сотруднику",date:td,note:"тест 27",by:U.uid,ts:Date.now()});
+   await sdb().collection("expenses").add({uid:U.uid,kind:"pay",sum:777,cat:"Зарплата",date:td,note:"чужое",by:U.uid,ts:Date.now()})},[flu,td]);
+  await fl.waitForTimeout(1500);await fl.evaluate(()=>{MYWLT=0;myWlLoad()});await fl.waitForTimeout(1800);
+  const blk=await fl.evaluate(td=>{const m0=td.slice(0,8)+"01";return{h:myWlBlock(m0,td),e:MYWLE,n:(MYWL||[]).length}},td);
+  ok(/Выплачено/.test(blk.h)&&/Штрафы/.test(blk.h)&&/Осталось получить|Выдано больше/.test(blk.h)&&blk.n===2,"сотрудник видит свои выплаты и штраф (2 записи, без чужих)",blk.e);
+  ok(await fl.evaluate(async owu=>{try{await sdb().collection("expenses").where("uid","==",owu).get();return false}catch(e){return true}},owu),"чужие выплаты сотруднику не прочитать");
+  ok(await fl.evaluate(async()=>{try{await sdb().collection("expenses").get();return false}catch(e){return true}}),"все расходы сотруднику не прочитать");
+  const old=await ow.evaluate(async td=>{const ids=[];for(const n of ["Старый 1","Старый 2"]){const r=await sdb().collection("orders").add({client:"Тест",phone:"+7 700 000 00 00",bn:n,p:1000,st:0,date:addD(td,-5),time:"12:00",loc:"main",ts:Date.now()});ids.push(r.id)}return ids},td);
+  await ow.waitForTimeout(1800);await ow.evaluate(()=>{window.confirm=()=>true;lateNewDlg()});await ow.waitForTimeout(500);
+  ok(await ow.locator("#lnb [data-lng]").count()===2,"«Закрыть старые заказы»: выдать или отменить");
+  await ow.locator('#lnb [data-lnd="2"]').click();await ow.locator("#lnw").fill("тест: клиент не пришёл");await ow.locator('#lnb [data-lng="5"]').click();await ow.waitForTimeout(2500);
+  ok(await ow.evaluate(async ids=>{for(const id of ids){const d=(await sdb().collection("orders").doc(id).get()).data();if(+d.st!==5||!d.cxWhy)return false}return true},old),"старые «Новые» отменены разом, с причиной");
+  await fl.context().close();await ow.context().close()}
  /* 7. демо */
  {const ctx=await br.newContext({...devices["iPhone 13"]}),pg=await ctx.newPage();pg.on("pageerror",x=>errs.push("demo: "+x.message));await pg.goto("http://127.0.0.1:5078/vitrina.html?demo=1");await pg.waitForTimeout(1500);ok(await pg.locator("#main .it").count()===6,"демо: 6 карточек");await pg.screenshot({path:OUT+"/v-demo.png",fullPage:true});
   const c2=await br.newContext({viewport:{width:1280,height:860}}),p2=await c2.newPage();await p2.goto("http://127.0.0.1:5078/vitrina.html?demo=1");await p2.waitForTimeout(1200);await p2.screenshot({path:OUT+"/v-demo-desk.png"});await ctx.close();await c2.close()}

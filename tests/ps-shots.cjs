@@ -19,7 +19,7 @@ const srv=http.createServer((q,r)=>{const u=q.url.split("?")[0];
  for(const [n,opt,hc] of sc){const ctx=await br.newContext({viewport:{width:1440,height:900},deviceScaleFactor:1,...opt}),pg=await ctx.newPage();pg.on("pageerror",x=>errs.push(n+": "+x.message));
   if(hc)await pg.addInitScript(()=>{Object.defineProperty(navigator,"hardwareConcurrency",{get:()=>2})});
   const t0=Date.now();await pg.goto(`http://127.0.0.1:${PORT}/`,{waitUntil:"commit"});
-  const seen=[];for(const ms of [150,450,900,1600,2600]){const w=ms-(Date.now()-t0);if(w>0)await pg.waitForTimeout(w);try{const d=await diag(pg);seen.push([ms,d.boot]);if(ms===450||ms===900){console.log("DIAG "+n+" "+ms+" "+JSON.stringify(d));out(n+"-boot"+ms,await pg.screenshot({type:"jpeg",quality:55}))}}catch(e){seen.push([ms,"err"])}}
+  const seen=[];for(const ms of [150,450,900,1400,2600]){const w=ms-(Date.now()-t0);if(w>0)await pg.waitForTimeout(w);try{const d=await diag(pg);seen.push([ms,d.boot]);if(ms===450||ms===900||ms===1400){console.log("DIAG "+n+" "+ms+" "+JSON.stringify(d));out(n+"-boot"+ms,await pg.screenshot({type:"jpeg",quality:55}))}}catch(e){seen.push([ms,"err"])}}
   console.log("BOOTSEEN "+n+" "+JSON.stringify(seen));
   await pg.locator("input[type=email]").first().fill("tilegen615@gmail.com");await pg.locator("input[type=password]").first().fill("secret12");await pg.locator('button:has-text("Войти")').first().click();
   const t1=Date.now();const seen2=[];for(let k=0;k<12;k++){await pg.waitForTimeout(150);try{seen2.push([Date.now()-t1,(await diag(pg)).boot,await pg.evaluate(()=>typeof S!=="undefined"&&!!S)])}catch(e){}}
@@ -29,5 +29,16 @@ const srv=http.createServer((q,r)=>{const u=q.url.split("?")[0];
   console.log("DIAGIN "+n+" "+JSON.stringify(await diag(pg)));
   out(n+"-home",await pg.screenshot({type:"jpeg",quality:55}));
   await ctx.close()}
+ /* телефон: выплаты сотрудника и закрытие старых заказов */
+ {const lgp=async e=>{const ctx=await br.newContext({...devices["iPhone 13"],deviceScaleFactor:2}),pg=await ctx.newPage();await pg.goto(`http://127.0.0.1:${PORT}/`);await pg.waitForTimeout(2200);await pg.locator("input[type=email]").first().fill(e);await pg.locator("input[type=password]").first().fill("secret12");await pg.locator('button:has-text("Войти")').first().tap();await pg.waitForFunction(()=>typeof S!=="undefined"&&S,null,{timeout:30000});await pg.waitForTimeout(2500);await pg.evaluate(()=>{const b=document.querySelector(".wlgo");if(b)b.click();try{locSave("main")}catch(e){}try{setPal("Нежная роза")}catch(e){}modal("")});await pg.waitForTimeout(1000);return pg};
+  const ow=await lgp("tilegen615@gmail.com"),fl=await lgp("fl1@x.kz");const flu=await fl.evaluate(()=>U.uid),td=await ow.evaluate(()=>today());
+  await ow.evaluate(async([flu,td])=>{await sdb().collection("settings").doc("main").set({pay:{...(SH.pay||{}),sal:150000,ledger:true}},{merge:true});
+   await sdb().collection("expenses").add({uid:flu,kind:"adv",sum:20000,cat:"Зарплата",date:td,by:U.uid,ts:Date.now()});
+   await sdb().collection("expenses").add({uid:flu,kind:"bonus",sum:3000,adj:1,cat:"Премия сотруднику",date:td,by:U.uid,ts:Date.now()});
+   for(const n of ["Пионы 9","Розы 15","Тюльпаны 25"])await sdb().collection("orders").add({client:"Клиент",phone:"+7 700 000 00 00",bn:n,p:12000,st:0,date:addD(td,-4),time:"12:00",loc:"main",ts:Date.now()})},[flu,td]);
+  await fl.waitForTimeout(1500);await fl.evaluate(()=>{MYWLT=0;tab="me";draw()});await fl.waitForTimeout(2500);
+  await fl.evaluate(()=>{const e=[...document.querySelectorAll("h2")].find(h=>/Мой заработок/.test(h.textContent));if(e)e.scrollIntoView({block:"start"});else scrollTo(0,0)});await fl.waitForTimeout(500);
+  out("ph-myearn",await fl.screenshot({type:"jpeg",quality:55}));
+  await ow.waitForTimeout(1200);await ow.evaluate(()=>lateNewDlg());await ow.waitForTimeout(800);out("ph-latenew",await ow.screenshot({type:"jpeg",quality:55}))}
  console.log("ERRORS "+JSON.stringify(errs.slice(0,10)));await br.close();srv.close();process.exit(0)
 })().catch(e=>{console.log("CRASH",e.message.slice(0,300));process.exit(1)});
