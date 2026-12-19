@@ -4140,7 +4140,7 @@ function staffChips(){const R=[],sc=SC.filter(x=>x.st==="in"&&inL(x)),bad=sc.fil
  return R.length?`<div class="card tdt">${R.join("")}</div>`:""}
 function earnMini(){if(!S||S.role==="courier"||!payOn())return otMine();const t=today(),m0=t.slice(0,8)+"01";histNeed("date",m0,t);const a=earn(U.uid,t,t).total,b=earn(U.uid,m0,t).total;
  /* нулевой «сегодня» не показываем; если и за месяц ноль — только переработки */
- return (a||b?`<div class="card">${a?`<div class="ln"><span>Заработок сегодня</span><b>${M(a)}</b></div>`:""}<div class="ln"><span>С начала месяца</span><b>${M(b)}</b></div></div>`:"")+otMine()}
+ const wl=myWlBlock(m0,t);return (a||b||wl?`<div class="card">${a?`<div class="ln"><span>Заработок сегодня</span><b>${M(a)}</b></div>`:""}<div class="ln"><span>С начала месяца</span><b>${M(b)}</b></div>${wl}</div>`:"")+otMine()}
 function homeOw(){const t=hdate(),day=t!==wDay();if(day)histNeed("date",addD(t,-6),addD(t,1));const live=(day?oH():O).filter(o=>+o.st!==5),td=live.filter(o=>wdOf(o)===t),yo=live.filter(o=>wdOf(o)===addD(t,-1)),money=td.reduce((a,o)=>a+tot(o),0),ym=yo.reduce((a,o)=>a+tot(o),0),pd=td.filter(o=>o.paid).reduce((a,o)=>a+tot(o),0),dl=ym?Math.round((money-ym)/ym*100):null,
  unpaid=live.filter(o=>!o.paid&&(!day||wdOf(o)===t)),ur=unpaid.reduce((a,o)=>a+rest(o),0),w7=live.filter(o=>wdOf(o)>=addD(t,-6)&&wdOf(o)<=t),avg=w7.length?w7.reduce((a,o)=>a+tot(o),0)/w7.length:0,low=INVL().filter(isLow),fw=INVL().filter(i=>{const f=fresh(i);return f.w||f.b}),
  K=(cls,lbl,val,sub,go,ic,col)=>`<div class="bt ${cls}"${go?` data-a="al" data-id="${go}"`:""} style="--bk:${col||"var(--ac)"}"><span class="btl">${ic?tic(ic,col):""}${lbl}</span><b class="btv">${val}</b>${sub?`<span class="bts">${sub}</span>`:""}</div>`,
