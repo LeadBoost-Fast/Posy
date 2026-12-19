@@ -1122,7 +1122,7 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   ok(v.v5==="sig"&&v.chips===0&&v.note&&!v.pal&&v.on==="Signal"&&await here(),"Вид: в дизайне Signal вместо кнопок темы и палитр — пояснение, плитка отмечена "+JSON.stringify(v));
   ok(Math.abs(v.y-y0)<120,"Вид: после выбора дизайна страница не прыгает наверх (было "+y0+", стало "+v.y+")");
   await pg.screenshot({path:OUT+"/look-sig.png"});
-  await pg.locator('.lkt:has-text("Bento")').click();await pg.waitForTimeout(900);
+  await pg.locator(`.lkt[onclick="setV5('')"]`).click();await pg.waitForTimeout(900);
   ok(await pg.evaluate(()=>!document.documentElement.dataset.v5&&document.querySelectorAll(".lkseg .chip[onclick^=setTh]").length===3&&!!document.querySelector("#v .pzl"))&&await here(),"Вид: в Bento снова кнопки темы и палитры");
   await ctx.close()}
  /* 18. Настройки карточками: ручка у каждой карточки, порядок запоминается; «Как вы работаете» одной строкой */
