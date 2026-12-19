@@ -41,13 +41,13 @@ function icon(i){return '<i class="b3gem" aria-hidden="true"><svg viewBox="0 0 6
   const saveLook=patch=>{Object.assign(readLook(),patch);STO.set(account,JSON.stringify(prefs))};
   const bound=(x,min,max,fallback)=>Number.isFinite(x)?Math.min(max,Math.max(min,x)):fallback;
   const marked=t=>Number.isInteger(readLook().mark)&&prefs.mark>=0&&prefs.mark<8?prefs.mark:index(t);
-  const wallNames=[["Без обоев","Тұсқағазсыз"],["Орбиты","Орбиталар"],["Шёлк","Жібек"],["Каллы","Калла"],["Пионы","Пиондар"],["Тюльпаны","Қызғалдақтар"],["Гортензии","Гортензиялар"],["Моё фото","Менің фотом"]];
-  const wall=()=>{const n=readLook().wall;return Number.isInteger(n)&&n>0&&n<=(photo?7:6)?n:0};
+  const wallNames=[["Без обоев","Тұсқағазсыз"],["Орбиты","Орбиталар"],["Шёлк","Жібек"],["Каллы","Калла"],["Пионы","Пиондар"],["Тюльпаны","Қызғалдақтар"],["Гортензии","Гортензиялар"],["Ирис","Ирис"],["Моё фото","Менің фотом"]];
+  const wall=()=>{const n=readLook().wall;return n===undefined||n===8?8:Number.isInteger(n)&&n>0&&n<=(photo?7:6)?n:0};
   function controls(t){
     const tr=pair=>pair[kk()?1:0],selected=readLook().mark??-1;
     const choices=(key,items,current)=>'<div class="options3">'+items.map((item,i)=>'<button type="button" data-look3="'+key+'" data-choice="'+i+'" aria-pressed="'+(current===i)+'">'+item+'</button>').join("")+'</div>';
     const range=(key,label,min,max,initial)=>'<label class="range3">'+label+' <output>'+bound(prefs[key],min,max,initial)+'%</output><input type="range" data-range3="'+key+'" min="'+min+'" max="'+max+'" value="'+bound(prefs[key],min,max,initial)+'"></label>';
-    return '<div class="custom3"><details><summary>'+tr(["Эмблема","Таңба"])+'</summary>'+choices("mark",motifs.map((pair,i)=>icon(i)+tr(pair)).concat(tr(["По палитре","Палитраға сай"])),selected<0?8:selected)+'</details><details><summary>'+tr(["Обои и стекло","Тұсқағаз және шыны"])+'</summary>'+choices("wall",wallNames.slice(0,photo?8:7).map((pair,i)=>'<i class="wall3 w3-'+i+'"></i>'+tr(pair)),wall())+'<label class="upload3">'+tr(["Загрузить фото","Фото жүктеу"])+'<input type="file" accept="image/*" data-photo3></label>'+(photo?'<button type="button" data-look3="remove">'+tr(["Удалить фото","Фотоны жою"])+'</button>':'')+range("strength",tr(["Яркость обоев","Тұсқағаз айқындығы"]),0,85,40)+range("glass",tr(["Плотность стекла","Шыны тығыздығы"]),65,100,88)+'</details><small>'+tr(["Изменения сохраняются на этом устройстве","Өзгерістер осы құрылғыда сақталады"])+'</small></div>'
+    return '<div class="custom3"><details><summary>'+tr(["Эмблема","Таңба"])+'</summary>'+choices("mark",motifs.map((pair,i)=>icon(i)+tr(pair)).concat(tr(["По палитре","Палитраға сай"])),selected<0?8:selected)+'</details><details><summary>'+tr(["Обои и стекло","Тұсқағаз және шыны"])+'</summary>'+choices("wall",wallNames.slice(0,photo?9:8).map((pair,i)=>'<i class="wall3 w3-'+[0,1,2,3,4,5,6,8,7][i]+'"></i>'+tr(pair)),[0,1,2,3,4,5,6,8,7].indexOf(wall()))+'<label class="upload3">'+tr(["Загрузить фото","Фото жүктеу"])+'<input type="file" accept="image/*" data-photo3></label>'+(photo?'<button type="button" data-look3="remove">'+tr(["Удалить фото","Фотоны жою"])+'</button>':'')+range("strength",tr(["Яркость обоев","Тұсқағаз айқындығы"]),0,85,64)+range("glass",tr(["Плотность стекла","Шыны тығыздығы"]),28,100,44)+'</details><small>'+tr(["Изменения сохраняются на этом устройстве","Өзгерістер осы құрылғыда сақталады"])+'</small></div>'
   }
   function refresh(panel,open){
     keepY(()=>{sync();draw()});
@@ -105,7 +105,7 @@ function icon(i){return '<i class="b3gem" aria-hidden="true"><svg viewBox="0 0 6
       --mut:color-mix(in srgb,var(--ink) ${Math.max(60,35+contrast*.5)}%,var(--bg));
       --line:color-mix(in srgb,var(--ink) ${9+contrast*.16}%,var(--bg));
       --glass:color-mix(in srgb,var(--card) 93%,transparent);
-      --density3:${bound(prefs.glass,65,100,88)}%;--intensity3:${bound(prefs.strength,0,85,40)/100};
+      --density3:${bound(prefs.glass,28,100,44)}%;--intensity3:${bound(prefs.strength,0,85,64)/100};
       --round3:${bound(t.rd,6,30,20)}px;--picture3:${photo?'url("'+photo+'")':'none'};
     }`;
 
@@ -163,7 +163,7 @@ function icon(i){return '<i class="b3gem" aria-hidden="true"><svg viewBox="0 0 6
       const choice=Number(button.dataset.choice);
       if(option==="remove"){loading++;localStorage.removeItem(profileKey()+".photo");photo="";previous="";saveLook({wall:0})}
       else if(option==="mark"&&Number.isInteger(choice)&&choice>=0&&choice<=8)saveLook({mark:choice===8?-1:choice});
-      else if(option==="wall"&&Number.isInteger(choice)&&choice>=0&&choice<=7){loading++;saveLook({wall:choice})}
+      else if(option==="wall"&&Number.isInteger(choice)&&choice>=0&&choice<=8){loading++;saveLook({wall:[0,1,2,3,4,5,6,8,7][choice]})}
       else return;
       refresh(button.closest(".b3panel"),option==="mark"?0:1);return;
     }
