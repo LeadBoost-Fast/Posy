@@ -1273,15 +1273,17 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   ok(await fl.evaluate(id=>!/новы[йхе]+ заказ на сегодня/.test(todoTop())&&!nfAll().some(x=>x.tag==="o"+id),oid),"флорист больше не видит новые заказы — ни в делах, ни в 🔔");
   await ow.evaluate(()=>lsSet("nfr",null));await ow.evaluate(async id=>{await sdb().collection("orders").doc(id).update({st:5})},oid);await ow.waitForTimeout(1500);
   await fl.context().close();await ow.context().close()}
- /* 26. Дизайн «Bento 2.0» — прежний Bento без добавок Bento 3.0 */
- {const ow=await lg("tilegen615@gmail.com");await ow.waitForTimeout(800);
-  await ow.evaluate(()=>{modal("");tab="me";draw()});await ow.waitForTimeout(500);
-  await ow.evaluate(()=>setV5("b20"));await ow.waitForTimeout(700);
-  ok(await ow.evaluate(()=>{const r=document.documentElement;return r.classList.contains("b20")&&!r.hasAttribute("data-v5")&&r.dataset.ds==="b2"&&!r.matches("[data-ds=b2]:not([data-v5],.b20)")}),"«Bento 2.0»: Bento остаётся, добавки Bento 3.0 выключены");
-  ok(await ow.evaluate(()=>/Bento 2\.0/.test(v5Pick())&&/lkt on"[^>]*onclick="setV5\('b20'\)/.test(v5Pick())),"«Bento 2.0» в выборе дизайна и отмечен");
-  await ow.evaluate(()=>setV5(""));await ow.waitForTimeout(500);
-  ok(await ow.evaluate(()=>!document.documentElement.classList.contains("b20")&&!thGet().b20),"выбор «Bento» возвращает обычный Bento");
-  await ow.context().close()}
+ /* 26. Bento = Bento 2.0 у всех (без добавок Bento 3.0); переходы между разделами */
+ {const ow=await lg("tilegen615@gmail.com"),fl=await lg("fl@x.kz");await ow.waitForTimeout(800);
+  await ow.evaluate(()=>setV5(""));await ow.waitForTimeout(600);
+  for(const [pg,n] of [[ow,"владелец"],[fl,"сотрудник"]])ok(await pg.evaluate(()=>{const r=document.documentElement;return r.classList.contains("b20")&&!r.hasAttribute("data-v5")&&r.dataset.ds==="b2"&&!r.matches("[data-ds=b2]:not([data-v5],.b20)")}),"Bento 2.0 по умолчанию: "+n);
+  ok(await ow.evaluate(()=>/<b>Bento 2\.0<\/b>/.test(v5Pick())&&!/setV5\('b20'\)/.test(v5Pick())),"в выборе дизайна «Bento 2.0» вместо «Bento»");
+  await ow.evaluate(()=>{localStorage.setItem("mo","1");applyMo&&applyMo();modal("");tab="home";draw()});await ow.waitForTimeout(700);
+  await ow.evaluate(()=>{tab="orders";draw()});await ow.waitForTimeout(120);
+  const m=await ow.evaluate(()=>({n:document.querySelectorAll("#v .mo2").length,dx:getComputedStyle(document.documentElement).getPropertyValue("--mdx").trim(),mo:dsMotion()}));
+  ok(m.mo===false||m.n>0,"переход в раздел: блоки появляются лесенкой "+JSON.stringify(m));
+  await ow.waitForTimeout(1700);ok(await ow.evaluate(()=>!document.querySelector("#v .mo2")&&!document.querySelector(".mopill")),"после перехода классы и пилюля убраны");
+  await fl.context().close();await ow.context().close()}
  /* 27. Сотрудник видит свои выплаты; закрыть старые «Новые» разом */
  {const ow=await lg("tilegen615@gmail.com"),fl=await lg("fl@x.kz");await ow.waitForTimeout(800);
   const flu=await fl.evaluate(()=>U.uid),owu=await ow.evaluate(()=>U.uid),td=await ow.evaluate(()=>today());
