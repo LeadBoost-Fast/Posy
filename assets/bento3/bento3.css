@@ -337,3 +337,48 @@ html:root[data-b3][data-t][data-ds] body :is(#tb#tb#tb,#nav#nav#nav){
 .range3 input{width:100%;grid-column:1/-1;accent-color:var(--ac)}
 @media(max-width:1199px){:root[data-b3] .work3{grid-template-columns:minmax(0,1fr)}:root[data-b3] .overview3{position:static}}
 @media(prefers-reduced-transparency:reduce){:root[data-b3][data-t][data-ds]{--milk3:var(--card);--cast3:var(--card);--frost3:none}}
+
+/* Frost is applied once to each surface, never to the page background. */
+[data-wall3="8"] body:before,.w3-8{--art3:url(iris.webp)}
+html:root[data-b3][data-t]{
+ --frost3:blur(24px) saturate(126%);
+ --rim3:#ffffff2e;--cast3:color-mix(in srgb,var(--card) 20%,transparent);
+ --shine3:inset 0 1px 0 #ffffff21,0 9px 32px #08051919;
+ --film3:linear-gradient(135deg,#ffffff10,transparent 60%),var(--milk3);
+ --sub3:color-mix(in srgb,var(--ink) 81%,var(--bg));
+ --mut:var(--sub3)
+}
+html:root[data-b3][data-t=light]{--rim3:#ffffffaa;--milk3:color-mix(in srgb,var(--card) calc(20% + var(--density3)*.8),transparent);--shine3:inset 0 1px 0 #ffffff88,0 8px 30px #2e1f4212}
+html:root[data-b3][data-wall3] body:before{background-image:linear-gradient(120deg,color-mix(in srgb,var(--bg) 40%,transparent),transparent 62%,color-mix(in srgb,var(--bg) 24%,transparent)),var(--art3,none);background-position:center 49%;opacity:var(--intensity3)}
+html:root[data-b3][data-t][data-ds][data-view3] body :is(#nav#nav#nav,#tb#tb#tb),html:root[data-b3][data-view3] #v :is(.total3,.metrics3 button,.queue3,.desk3 button,.rest3){
+ background:var(--film3)!important;border:1px solid var(--rim3)!important;box-shadow:var(--shine3)!important;
+ -webkit-backdrop-filter:var(--frost3)!important;backdrop-filter:var(--frost3)!important;
+ color:var(--ink)!important;text-shadow:none
+}
+html:root[data-b3][data-ds][data-view3=home] #v:has(.work3){background:transparent!important;box-shadow:none!important;border:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html:root[data-b3][data-view3] #v .rest3{background:none!important;border:none!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html:root[data-b3][data-view3] #v .rest3>.wg{background:var(--film3);border:1px solid var(--rim3);border-radius:var(--round3);padding:14px;box-shadow:var(--shine3);-webkit-backdrop-filter:var(--frost3);backdrop-filter:var(--frost3);min-width:0}
+html:root[data-b3][data-view3] #v .total3{padding:22px;align-items:center;background:linear-gradient(115deg,color-mix(in srgb,var(--ac) 15%,transparent),transparent 81%),var(--film3)!important}
+:root[data-b3] .total3 .modes3{background:var(--line3);border:1px solid var(--rim3);color:var(--ink)}
+:root[data-b3] .total3 .modes3 .b3gem{color:var(--ac)}
+:root[data-b3] .total3>button strong{font-size:clamp(28px,4.2vw,42px)}
+:root[data-b3] .metrics3 button{grid-template-columns:minmax(0,1fr) auto}
+:root[data-b3] .metrics3 span{line-height:1.25}
+:root[data-b3] .overview3{padding:0}
+html:root[data-b3][data-view3] #v .desk3 button{background:var(--ac)!important;color:var(--on)!important}
+:root[data-b3] .tabs3 button[aria-pressed=true]{background:var(--ac);color:var(--on)}
+:root[data-b3] .queue3 .ticket3{border-bottom:1px solid var(--line3)}
+:root[data-b3] .queue3 .all3{color:var(--ac)}
+:root[data-b3] .queue3 .shot3{border-radius:16px;overflow:hidden}
+:root[data-b3] .queue3 .title3 strong{letter-spacing:-.02em}
+:root[data-b3] .work3 .metrics3 button{padding:14px 11px}
+@media(max-width:520px){
+ html:root[data-b3][data-view3] #v .total3{padding:16px;flex-wrap:nowrap}
+ :root[data-b3] .total3>button span{font-size:13px}
+ :root[data-b3] .total3>button strong{font-size:clamp(22px,6.6vw,32px)}
+ :root[data-b3] .work3 .metrics3 span{font-size:13px}
+ :root[data-b3] .work3 .metrics3 .i3{width:17px}
+ :root[data-b3] .work3 .metrics3 b{font-size:23px}
+ :root[data-b3] .work3{gap:12px}
+}
+@media(prefers-reduced-transparency:reduce){html:root[data-b3][data-t][data-ds]{--milk3:var(--card);--frost3:none}}
