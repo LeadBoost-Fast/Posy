@@ -30,24 +30,52 @@ function icon(i){return '<i class="b3gem" aria-hidden="true"><svg viewBox="0 0 6
   let account="",prefs={},photo="",loading=0;
   function readLook(){
     const key=profileKey();
-    if(account!==key){
+    const changed=account!==key;
+    if(changed){
       account=key;loading++;
       try {prefs=JSON.parse(STO.get(key)||"{}")||{};photo=STO.get(key+".photo")||""}
       catch {prefs={};photo=""}
       if(!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(photo))photo="";
     }
+    if(changed){
+      prefs.finishes=prefs.finishes||null;
+      if(!prefs.finishes)migrate();
+      loadPhoto();
+    }
     return prefs;
   }
-  const saveLook=patch=>{Object.assign(readLook(),patch);STO.set(account,JSON.stringify(prefs))};
+  // A palette owns its wallpaper, emblem and glass. Keep one uploaded photo per account.
+  const photoKey=()=>account+".photo."+index(thGet());
+  function loadPhoto(){
+    const legacy=finish().legacy;
+    photo=STO.get(photoKey())||(legacy?STO.get(account+".photo"):"")||"";
+    if(!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(photo))photo="";
+  }
+  const finish=()=>readLook().finishes?.[index(thGet())]||{};
+  function saveLook(patch){
+    readLook();
+    if(!prefs.finishes)migrate();
+    if("palette" in patch){loading++;prefs.palette=patch.palette;loadPhoto()}
+    else Object.assign(prefs.finishes[index(thGet())]??={},patch);
+    STO.set(account,JSON.stringify(prefs));
+  }
+  function migrate(){
+    const {wall,glass,strength,mark}=prefs;
+    prefs.finishes={};
+    const i=index(thGet());
+    if(wall!==8||i===4)prefs.finishes[i]={wall,glass,strength,mark,legacy:!!photo};
+    else prefs.finishes[i]={mark};
+    for(const k of ["wall","glass","strength","mark"])delete prefs[k];
+  }
   const bound=(x,min,max,fallback)=>Number.isFinite(x)?Math.min(max,Math.max(min,x)):fallback;
-  const marked=t=>Number.isInteger(readLook().mark)&&prefs.mark>=0&&prefs.mark<8?prefs.mark:index(t);
-  const wallNames=[["Без обоев","Тұсқағазсыз"],["Орбиты","Орбиталар"],["Шёлк","Жібек"],["Каллы","Калла"],["Пионы","Пиондар"],["Тюльпаны","Қызғалдақтар"],["Гортензии","Гортензиялар"],["Ирис","Ирис"],["Моё фото","Менің фотом"]];
-  const wall=()=>{const n=readLook().wall;return n===undefined||n===8?8:Number.isInteger(n)&&n>0&&n<=(photo?7:6)?n:0};
+  const marked=t=>Number.isInteger(finish().mark)&&finish().mark>=0&&finish().mark<8?finish().mark:index(t);
+  const wallNames=[["По палитре","Палитраға сай"],["Без обоев","Тұсқағазсыз"],["Орбиты","Орбиталар"],["Шёлк","Жібек"],["Каллы","Калла"],["Пионы","Пиондар"],["Тюльпаны","Қызғалдақтар"],["Гортензии","Гортензиялар"],["Ирис","Ирис"],["Моё фото","Менің фотом"]];
+  const wall=()=>{const n=finish().wall;return n===8||Number.isInteger(n)&&n>=0&&n<=(photo?7:6)?n:9};
   function controls(t){
-    const tr=pair=>pair[kk()?1:0],selected=readLook().mark??-1;
+    const tr=pair=>pair[kk()?1:0],selected=finish().mark??-1;
     const choices=(key,items,current)=>'<div class="options3">'+items.map((item,i)=>'<button type="button" data-look3="'+key+'" data-choice="'+i+'" aria-pressed="'+(current===i)+'">'+item+'</button>').join("")+'</div>';
-    const range=(key,label,min,max,initial)=>'<label class="range3">'+label+' <output>'+bound(prefs[key],min,max,initial)+'%</output><input type="range" data-range3="'+key+'" min="'+min+'" max="'+max+'" value="'+bound(prefs[key],min,max,initial)+'"></label>';
-    return '<div class="custom3"><details><summary>'+tr(["Эмблема","Таңба"])+'</summary>'+choices("mark",motifs.map((pair,i)=>icon(i)+tr(pair)).concat(tr(["По палитре","Палитраға сай"])),selected<0?8:selected)+'</details><details><summary>'+tr(["Обои и стекло","Тұсқағаз және шыны"])+'</summary>'+choices("wall",wallNames.slice(0,photo?9:8).map((pair,i)=>'<i class="wall3 w3-'+[0,1,2,3,4,5,6,8,7][i]+'"></i>'+tr(pair)),[0,1,2,3,4,5,6,8,7].indexOf(wall()))+'<label class="upload3">'+tr(["Загрузить фото","Фото жүктеу"])+'<input type="file" accept="image/*" data-photo3></label>'+(photo?'<button type="button" data-look3="remove">'+tr(["Удалить фото","Фотоны жою"])+'</button>':'')+range("strength",tr(["Яркость обоев","Тұсқағаз айқындығы"]),0,85,64)+range("glass",tr(["Плотность стекла","Шыны тығыздығы"]),28,100,44)+'</details><small>'+tr(["Изменения сохраняются на этом устройстве","Өзгерістер осы құрылғыда сақталады"])+'</small></div>'
+    const range=(key,label,min,max,initial)=>'<label class="range3">'+label+' <output>'+bound(finish()[key],min,max,initial)+'%</output><input type="range" data-range3="'+key+'" min="'+min+'" max="'+max+'" value="'+bound(finish()[key],min,max,initial)+'"></label>';
+    return '<div class="custom3"><details><summary>'+tr(["Эмблема","Таңба"])+'</summary>'+choices("mark",motifs.map((pair,i)=>icon(i)+tr(pair)).concat(tr(["По палитре","Палитраға сай"])),selected<0?8:selected)+'</details><details><summary>'+tr(["Обои и стекло","Тұсқағаз және шыны"])+'</summary>'+choices("wall",wallNames.slice(0,photo?10:9).map((pair,i)=>'<i class="wall3 w3-'+[9,0,1,2,3,4,5,6,8,7][i]+'"></i>'+tr(pair)),[9,0,1,2,3,4,5,6,8,7].indexOf(wall()))+'<label class="upload3">'+tr(["Загрузить фото","Фото жүктеу"])+'<input type="file" accept="image/*" data-photo3></label>'+(photo?'<button type="button" data-look3="remove">'+tr(["Удалить фото","Фотоны жою"])+'</button>':'')+range("strength",tr(["Яркость обоев","Тұсқағаз айқындығы"]),0,85,64)+range("glass",tr(["Плотность стекла","Шыны тығыздығы"]),28,100,44)+'</details><small>'+tr(["Обои, стекло и эмблема сохраняются отдельно для каждого цвета на этом устройстве","Тұсқағаз, шыны және таңба осы құрылғыда әр түс үшін бөлек сақталады"])+'</small></div>'
   }
   function refresh(panel,open){
     keepY(()=>{sync();draw()});
@@ -72,7 +100,7 @@ function icon(i){return '<i class="b3gem" aria-hidden="true"><svg viewBox="0 0 6
       canvas.width=Math.max(1,Math.round(img.width*k));canvas.height=Math.max(1,Math.round(img.height*k));
       canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
       const jpg=canvas.toDataURL("image/jpeg",.8);
-      localStorage.setItem(key+".photo",jpg);photo=jpg;saveLook({wall:7});previous="";refresh(el.closest(".b3panel"),1);
+      localStorage.setItem(photoKey(),jpg);if(finish().legacy)localStorage.removeItem(key+".photo");photo=jpg;saveLook({wall:7,legacy:false});previous="";refresh(el.closest(".b3panel"),1);
     }catch{toast(kk()?"Фото сақталмады. Басқа фото таңдаңыз.":"Фото не сохранено. Выберите другое изображение.")}
     finally{URL.revokeObjectURL(url);el.value=""}
   });
@@ -93,7 +121,7 @@ function icon(i){return '<i class="b3gem" aria-hidden="true"><svg viewBox="0 0 6
     const p = PALS[PZN[i]][mode], accent=colors[i][+dark];
     const custom=t["ink"+mode], ink = /^#[a-f0-9]{6}$/i.test(custom||"") && Math.abs(lum(custom)-lum(p[0]))>.25 ? custom : p[3];
     const contrast=Math.min(100,Math.max(0,t.ct==null?50:+t.ct||0));
-    const key=[account,i,mode,ink,contrast,wall(),prefs.strength,prefs.glass,t.rd,prefs.mark].join("-");
+    const key=[account,i,mode,ink,contrast,wall(),finish().strength,finish().glass,t.rd,finish().mark].join("-");
     const meta=document.querySelector('meta[name="theme-color"]');
     if(meta&&meta.content!==p[0])meta.content=p[0];
     if(previous===key)return;
@@ -105,7 +133,7 @@ function icon(i){return '<i class="b3gem" aria-hidden="true"><svg viewBox="0 0 6
       --mut:color-mix(in srgb,var(--ink) ${Math.max(60,35+contrast*.5)}%,var(--bg));
       --line:color-mix(in srgb,var(--ink) ${9+contrast*.16}%,var(--bg));
       --glass:color-mix(in srgb,var(--card) 93%,transparent);
-      --density3:${bound(prefs.glass,28,100,44)}%;--intensity3:${bound(prefs.strength,0,85,64)/100};
+      --density3:${bound(finish().glass,28,100,44)}%;--intensity3:${bound(finish().strength,0,85,64)/100};
       --round3:${bound(t.rd,6,30,20)}px;--picture3:${photo?'url("'+photo+'")':'none'};
     }`;
 
@@ -128,7 +156,7 @@ function icon(i){return '<i class="b3gem" aria-hidden="true"><svg viewBox="0 0 6
     if(on) first=first.replace('lkt on"', 'lkt "').replace('aria-pressed="true"','aria-pressed="false"');
     const add=`<button type="button" class="v5b lkt ${on?"on":""}" aria-pressed="${on}" onclick="setV5('b3')">${icon(marked(t))}<b>Bento 3.0</b><small>${kk()?"Түстер мен тұсқағаз":"Палитры и обои"}</small></button>`;
     const picker=first+add+original.slice(split+9);
-    return on?picker+`<div class="lkb b3pick"><button type="button" class="irisPreset" data-look3="iris"><i></i>${kk()?"Ирис және күңгірт шыны":"Ирис и матовое стекло"}</button><div class="lkh">${kk()?"Түс":"Цвет"}</div>${grid(t)}${controls(t)}</div>`:picker;
+    return on?picker+`<div class="lkb b3pick"><div class="lkh">${kk()?"Түс":"Цвет"}</div>${grid(t)}${controls(t)}</div>`:picker;
   };
   setV5=function(key){
     if(key!=="b3") return native.setV5(key);
@@ -161,10 +189,9 @@ function icon(i){return '<i class="b3gem" aria-hidden="true"><svg viewBox="0 0 6
     const option=button.dataset.look3;
     if(option){
       const choice=Number(button.dataset.choice);
-      if(option==="iris"){loading++;previous="";saveLook({wall:8,strength:76,glass:38})}
-      else if(option==="remove"){loading++;localStorage.removeItem(profileKey()+".photo");photo="";previous="";saveLook({wall:0})}
+      if(option==="remove"){loading++;localStorage.removeItem(photoKey());if(finish().legacy)localStorage.removeItem(account+".photo");photo="";previous="";saveLook({wall:9,legacy:false})}
       else if(option==="mark"&&Number.isInteger(choice)&&choice>=0&&choice<=8)saveLook({mark:choice===8?-1:choice});
-      else if(option==="wall"&&Number.isInteger(choice)&&choice>=0&&choice<=8){loading++;saveLook({wall:[0,1,2,3,4,5,6,8,7][choice]})}
+      else if(option==="wall"&&Number.isInteger(choice)&&choice>=0&&choice<=9){loading++;saveLook({wall:[9,0,1,2,3,4,5,6,8,7][choice]})}
       else return;
       refresh(button.closest(".b3panel"),option==="mark"?0:1);return;
     }
@@ -173,7 +200,7 @@ function icon(i){return '<i class="b3gem" aria-hidden="true"><svg viewBox="0 0 6
     const inPanel=button.closest(".b3panel");
     saveLook({palette:PZN[i]});
     keepY(()=>{sync();draw()});
-    if(inPanel)inPanel.querySelectorAll(".b3swatch").forEach((el,n)=>el.setAttribute("aria-pressed",String(i===n)));
+    if(inPanel)inPanel.innerHTML='<h1>Bento 3.0</h1>'+grid(thGet())+controls(thGet());
     const selected=(inPanel||document).querySelector('.b3swatch[aria-pressed="true"]');
     if(!selected)return;
     selected.focus({preventScroll:true});

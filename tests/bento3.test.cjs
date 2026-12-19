@@ -30,7 +30,7 @@ function test(){
     ${pick}
     ${extension}
     return {S,U,look:()=>JSON.parse(saved.get("posy.b3."+U.uid)||"{}"),root,sheet,thGet,setV5,v5Pick,guestOn,draw,meLine,
-      lang:k=>LANG=k, pick:i=>click({target:{closest:()=>({dataset:{b3Pick:i},classList:{contains:()=>false},closest:()=>null})}})}
+      wall:i=>click({target:{closest:()=>({dataset:{look3:"wall",choice:i},classList:{contains:()=>false},closest:()=>null})}}),lang:k=>LANG=k, pick:i=>click({target:{closest:()=>({dataset:{b3Pick:i},classList:{contains:()=>false},closest:()=>null})}})}
   `)(PZN,PALS);
   const a=check;
   assert(a.v5Pick().indexOf("Bento 3.0")>0,"separate option");
@@ -49,6 +49,7 @@ function test(){
     for(let i=0;i<8;i++){
       a.pick(i);
       assert(a.look().palette===PZN[i]&&a.thGet().p==="Мята","separate palette");
+      assert(a.root.dataset.wall3==="9","follow palette by default");
       assert(a.root.dataset.b3===String(i),"active index");
       assert(a.sheet.textContent.includes(PALS[PZN[i]][mode==="dark"?"d":"l"][0]),"background");
       assert(a.v5Pick().split('class="custom3"')[0].split('aria-pressed="true"').length===3,"one design, one swatch");
@@ -56,6 +57,11 @@ function test(){
   }
   assert(a.v5Pick().match(/class="options3"/g).length===2,"wall and symbol groups");
   assert(a.v5Pick().split('aria-pressed="true"').length===5,"one selection per group");
+  a.wall(3);
+  assert(a.root.dataset.wall3==="2","silk override");
+  a.pick(4);assert(a.root.dataset.wall3==="9","override isolated");
+  a.pick(7);assert(a.root.dataset.wall3==="2","restore override");
+  a.wall(0);assert(a.root.dataset.wall3==="9","reset to palette");
   a.U.uid="second";a.draw();assert(a.root.dataset.b3==="5","separate user");
   a.pick(1);a.U.uid="owner";a.draw();assert(a.root.dataset.b3==="7","restore account");
   a.lang("kk");assert(a.v5Pick().includes("Ымырт"),"Kazakh");
