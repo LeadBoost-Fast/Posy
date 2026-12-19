@@ -231,36 +231,43 @@ function icon(i){return '<i class="b3gem" aria-hidden="true"><svg viewBox="0 0 6
   const group=o=>oK(o)<2?1:oK(o)===2?2:3;
   function queueRow(o,i){
     const state=oK(o), via=o.dv?say("Доставка","Жеткізу"):say("Самовывоз","Өзі алып кету");
-    const late=state<2&&o.time&&o.date===today()&&o.time<hmNow();
+    const late=oLate(o);
     const title=esc(o.bn||say("Заказ","Тапсырыс")+" №"+oNo(o));
     const tag=[say("Новый","Жаңа"),say("В сборке","Жиналуда"),say("Готов","Дайын"),say("В пути","Жолда")][state];
     return `<button type="button" class="ticket3 s3-${state}" style="--delay:${Math.min(6,i)*33}ms" data-a="det" data-id="${esc(o.id)}">
       <span class="time3${late?" late3":""}">${esc(o.time||"—")}<small>№${esc(oNo(o))}</small></span>
       <span class="shot3">${state>=2&&o.rimg?th(o.rimg):oAv(o)}</span>
       <span class="title3"><strong>${title}</strong><small>${glyph(o.dv?"van":"take")}${via}</small></span>
-      <span class="end3"><strong>${M(+o.p+(+o.fee||0))}</strong><small>${tag}</small></span>
+      <span class="end3"><strong>${M((+o.p||0)+(+o.fee||0))}</strong><small>${tag}</small></span>
     </button>`;
   }
   function workday(){
     const now=today(),date=offset?addD(now,1):now,format=new Date(date+"T12:00:00").toLocaleDateString(kk()?"kk-KZ":"ru-RU",{day:"numeric",month:"long"});
-    const day=O.filter(o=>o.date===now&&+o.st!==5);
-    const due=O.filter(o=>o.date===date&&oK(o)<4).sort((a,b)=>String(a.time||"99").localeCompare(String(b.time||"99")));
+    // Match the calendar date used by the native Orders filters.
+    const day=O.filter(o=>o.date===date&&oK(o)!==5);
+    const issued=day.filter(o=>oK(o)===4).length;
+    const due=day.filter(o=>oK(o)<4).sort((a,b)=>String(a.time||"99").localeCompare(String(b.time||"99")));
     const list=stage?due.filter(o=>group(o)===stage):due;
-    const total=day.reduce((n,o)=>n+(+o.p||0)+(+o.fee||0),0), unpaid=day.filter(o=>!o.paid).length;
+    const total=day.reduce((n,o)=>n+(+o.p||0)+(+o.fee||0),0), unpaid=oH().filter(o=>o.date===date&&+o.st>=2&&+o.st<5&&!o.paid).length;
+    const empty=due.length?say("В этом статусе заказов нет","Бұл күйде тапсырыс жоқ"):
+      issued?say("Все заказы на эту дату выданы","Осы күннің барлық тапсырысы берілді"):
+      say("На эту дату нет заказов","Бұл күнге тапсырыс жоқ");
+    const fd=offset?"n":"t";
     const shift=new Set(SLG.filter(x=>!x.end&&Date.now()-(+x.start||0)<72000000).map(x=>x.uid)).size;
     const metric=(pic,n,title,attr)=>`<button type="button" data-a="hgo" ${attr}>${glyph(pic)}<b>${n}</b><span>${title}</span></button>`;
     const dark=root.dataset.t==="dark";
     const sections=[say("Все","Барлығы"),say("Сборка","Жинау"),say("Готовы","Дайын"),say("В пути","Жолда")];
     return `<div class="work3"><section class="overview3">
-      <div class="total3"><button type="button" data-a="hgo" data-t="an"><span>${say("Сумма заказов сегодня","Бүгінгі тапсырыстар сомасы")} ${glyph("arrow")}</span><strong>${M(total)}</strong></button>
+      <div class="total3"><button type="button" data-a="hgo" data-t="orders" data-fd="${fd}"><span>${offset?say("Сумма заказов на завтра","Ертеңгі тапсырыстар сомасы"):say("Сумма заказов на сегодня","Бүгінгі тапсырыстар сомасы")} ${glyph("arrow")}</span><strong>${M(total)}</strong></button>
       <div class="modes3"><button type="button" data-mode3 aria-label="${say("Сменить тему","Тақырыпты өзгерту")}">${glyph(dark?"sun":"moon")}</button><button type="button" class="b3quick" aria-label="${say("Палитры","Түстер")}">${icon(marked(thGet()))}</button></div></div>
-      <div class="metrics3">${metric("orders",day.length,say("Заказов","Тапсырыс"),'data-t="orders" data-fd="t"')}${metric("paid",unpaid,say("Без оплаты","Төленбеген"),'data-t="orders" data-fd="t" data-fz="unpaid"')}${metric("team",shift,say("На смене","Ауысымда"),'data-t="ctrl"')}</div>
+      <div class="metrics3">${metric("orders",day.length,say("Заказов","Тапсырыс"),'data-t="orders" data-fd="'+fd+'"')}${metric("paid",unpaid,say("К оплате¹","Төлеуге¹"),'data-t="orders" data-fd="'+fd+'" data-fz="unpaid"')}${metric("team",shift,say("На смене","Ауысымда"),'data-t="ctrl"')}</div>
+      <div class="summary3"><span>${say("Выдано","Берілді")} · ${issued} / ${day.length}</span><small>${say("¹ Готовые, в пути и выданные без оплаты","¹ Төленбеген дайын, жолдағы және берілген тапсырыстар")}</small></div>
       <div class="desk3"><button type="button" data-a="new">＋ ${say("Новый заказ","Жаңа тапсырыс")}</button></div>
     </section>
-    <section class="queue3"><div class="qhead3"><div><h1>${say("Очередь","Кезек")} <sup>${due.length}</sup></h1></div>
+    <section class="queue3"><div class="qhead3"><div><h1>${say("В работе","Орындалуда")} <sup>${due.length}</sup></h1></div>
     <button type="button" data-date3 aria-label="${say("Сменить день","Күнді ауыстыру")}">${glyph("cal")}${offset?say("Завтра","Ертең"):format}${glyph("down")}</button></div>
     <div class="tabs3">${sections.map((s,n)=>`<button type="button" data-stage3="${n}" aria-pressed="${stage===n}">${s}${n?'<b>'+due.filter(o=>group(o)===n).length+'</b>':""}</button>`).join("")}</div>
-    <div class="rail3" data-stage="${stage}-${offset}">${list.length?list.slice(0,expanded?list.length:6).map(queueRow).join(""):'<p class="empty3">'+say("В этой очереди пока нет заказов","Бұл кезекте әзірге тапсырыс жоқ")+'</p>'}</div>
+    <div class="rail3" data-stage="${stage}-${offset}">${list.length?list.slice(0,expanded?list.length:6).map(queueRow).join(""):'<p class="empty3">'+empty+'</p>'}</div>
     ${list.length>6?`<button type="button" class="all3" data-expand3>${expanded?say("Свернуть","Жию"):say("Показать ещё","Тағы көрсету")+" · "+(list.length-6)}</button>`:""}
     <button type="button" data-a="hgo" data-t="orders" data-fd="${offset?"n":"t"}" class="all3">${say("Все заказы","Барлық тапсырыс")} ${glyph("next")}</button>
     </section></div>`;
@@ -270,7 +277,15 @@ function icon(i){return '<i class="b3gem" aria-hidden="true"><svg viewBox="0 0 6
     const shell={...BentoShell,id:"bento3",
       home(){
         if(LAYEDIT||RV.v||scrCfg("home"))return BentoShell.home();
-        const widgets=layGet().filter(w=>w.id!=="me").map(wgHtml).join("");
+        const widgets=layGet().filter(w=>w.id!=="me").map(w=>{
+          const html=wgHtml(w);
+          // The shift may cross midnight. Keep its opening time and staff roster.
+          if(w.id!=="day"||!html.includes("dn-hero"))return html;
+          const count=O.filter(o=>wdOf(o)===wDay()&&oK(o)<4).length;
+          const title=count?say("В работе на эту смену","Осы ауысымда орындалуда")+" · "+count:
+            say("На эту смену нет активных заказов","Осы ауысымда белсенді тапсырыс жоқ");
+          return html.replace(/(class="card dn-hero"><span[^>]*>[^<]*<\/span><b>)[^<]*/,(_,prefix)=>prefix+title);
+        }).join("");
         return workday()+'<div class="wgrid rest3">'+widgets+'</div>';
       },
       orders(){
@@ -303,6 +318,9 @@ function icon(i){return '<i class="b3gem" aria-hidden="true"><svg viewBox="0 0 6
         if(text)b.title=text.textContent.trim();
       });
     };
+    document.addEventListener("click",e=>{
+      if(e.target.closest('.work3 [data-a="hgo"][data-t="orders"]')&&active(thGet())&&typeof fq==="string")fq="";
+    },true);
     document.addEventListener("click",e=>{
       const target=e.target.closest(".fold3,[data-mode3],[data-date3],[data-stage3],[data-expand3],[data-day3]");
       if(!target||!active(thGet()))return;
