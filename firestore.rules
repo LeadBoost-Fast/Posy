@@ -253,7 +253,12 @@ service cloud.firestore {
     }
 
     // Финансы: только владелец и главный админ
-    match /expenses/{id}        { allow read, write: if isOwner(); }
+    // Расходы — только владелец. Сотрудник читает лишь свои записи ведомости (выплата, аванс, премия, штраф): «Мой заработок»
+    match /expenses/{id}        {
+      allow read: if isOwner() || (isActive() && resource.data.get('uid', '') == request.auth.uid
+        && resource.data.get('kind', '') in ['pay', 'adv', 'bonus', 'fine']);
+      allow write: if isOwner();
+    }
 
     match /shifts/{id}          { allow read: if isActive(); allow write: if isAdmin() || isOwner(); }
     // Заявки на смену: сотрудник создаёт свою, админ принимает/отклоняет
@@ -754,7 +759,12 @@ service cloud.firestore {
       }
 
       // Финансы: только владелец и главный админ
-      match /expenses/{id}        { allow read, write: if isOwnerS(); }
+      // Расходы — только владелец. Сотрудник читает лишь свои записи ведомости (выплата, аванс, премия, штраф): «Мой заработок»
+      match /expenses/{id}        {
+        allow read: if isOwnerS() || (isActiveS() && resource.data.get('uid', '') == request.auth.uid
+          && resource.data.get('kind', '') in ['pay', 'adv', 'bonus', 'fine']);
+        allow write: if isOwnerS();
+      }
 
       match /shifts/{id}          { allow read: if isActiveS(); allow write: if isAdminS() || isOwnerS(); }
       // Заявки на смену: сотрудник создаёт свою, админ принимает/отклоняет
