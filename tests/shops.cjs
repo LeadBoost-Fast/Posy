@@ -147,7 +147,7 @@ const today = () => new Date().toLocaleDateString("sv-SE");
   const mt = await c.pg.locator("#v").innerText();
   ok(/Владелец Posy/.test(mt) && !/Моя работа/.test(mt) && !/Мой график/.test(mt) && !/Смена сейчас/.test(mt), "4.5 профиль создателя без смены, точки, «Моя работа» и «Мой график»", mt.slice(0, 300));
   // смена дизайна: V5 → Bento не оставляет «голую» страницу (атрибут data-v5 убран)
-  await c.pg.evaluate(() => setV5("atel")); await c.pg.waitForFunction(() => document.documentElement.dataset.v5 === "atel", null, { timeout: 15000 }).catch(() => {});
+  await c.pg.evaluate(() => setV5("b3")); await c.pg.waitForTimeout(800);
   await c.pg.evaluate(() => setV5("")); await c.pg.waitForTimeout(800);
   const v5 = await c.pg.evaluate(() => ({ has: document.documentElement.hasAttribute("data-v5"), font: getComputedStyle(document.body).fontFamily, bg: getComputedStyle(document.querySelector("nav")).backgroundColor }));
   ok(!v5.has && !/^"?Times|^serif/i.test(v5.font), "4.6 после возврата в Bento нет следов V5: шрифт и фон на месте", JSON.stringify(v5));

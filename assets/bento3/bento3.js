@@ -375,7 +375,7 @@ function icon(i){return '<i class="b3gem" aria-hidden="true"><svg viewBox="0 0 6
         borderRadius:getComputedStyle(target).borderRadius,background:"radial-gradient(125px circle at "+(x-r.left)+"px "+(y-r.top)+"px,rgba(255,255,255,.16),transparent)"});
     }
     document.addEventListener("pointermove",e=>{
-      if(!fine.matches||e.pointerType==="touch"||!root.matches('[data-ds=b2]:not([data-v5],.b20,.guest,.lite,.noanim)')||!canMove())return clear();
+      if(!fine.matches||e.pointerType==="touch"||!root.matches('[data-ds=b2]:not([data-v5],.guest,.lite,.noanim)')||!canMove())return clear();
       target=e.target.closest(":is(#nav,#tb,#v) :is(button:not(:disabled),.tile,.oc,.b2t,.kpi,.ticket3)");
       if(!target)return clear();
       x=e.clientX;y=e.clientY;

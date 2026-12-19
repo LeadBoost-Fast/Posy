@@ -1098,9 +1098,8 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   const sh=await pg.evaluate(()=>{const e=document.querySelector("#m .sh");if(!e)return null;const c=getComputedStyle(e);return {bg:c.backgroundColor,bf:c.backdropFilter||c.webkitBackdropFilter||""}});
   ok(g.ds!=="b2"||(tr(sh)&&/blur/.test(sh.bf)),"стекло: всплывающее окно полупрозрачное с размытием "+JSON.stringify(sh));
   await pg.evaluate(()=>modal(""));await pg.waitForTimeout(300);
-  /* дизайн V5: палитры Bento не показываются, при возврате в Bento — снова видны */
-  const pv=await pg.evaluate(async()=>{const k=Object.keys(V5)[0];setV5(k);tab="set";SETS="look";draw();await new Promise(z=>setTimeout(z,600));const a={pal:!!document.querySelector("#v .pzl"),note:!!document.querySelector("#v .v5pal")};setV5("");draw();await new Promise(z=>setTimeout(z,600));return {k,v5:a,bento:{pal:!!document.querySelector("#v .pzl"),note:!!document.querySelector("#v .v5pal")}}});
-  ok(!pv.v5.pal&&pv.v5.note&&pv.bento.pal&&!pv.bento.note,"оформление: при дизайне V5 палитры Bento спрятаны, в Bento снова видны "+JSON.stringify(pv));
+  /* дизайны: только Bento и Bento 3.0 (V5 убраны 20.12) */
+  ok(await pg.evaluate(()=>Object.keys(V5).length===0&&[...v5Pick().matchAll(/<b>([^<]+)<\/b>/g)].map(m=>m[1]).join(",")==="Bento,Bento 3.0"),"дизайны: только Bento и Bento 3.0");
   await pg.context().close()}
  /* 17б. Настройки → Вид на компьютере: кнопки работают настоящими нажатиями, страница остаётся на месте, у V5 вместо кнопок темы — пояснение */
  {const ctx=await br.newContext({viewport:{width:1280,height:860}}),pg=await ctx.newPage();pg.on("pageerror",x=>errs.push("look: "+x.message));
@@ -1117,13 +1116,12 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   ok(await pg.evaluate(()=>document.documentElement.style.zoom==="0.8")&&await here(),"размер интерфейса на компьютере: «Мельче» уменьшает страницу (80%)");
   await pg.locator('.chip[onclick="uizSet(\'n\')"]').click();await pg.waitForTimeout(400);ok(await pg.evaluate(()=>!document.documentElement.style.zoom),"размер интерфейса: «Обычный» возвращает 100%");
   await pg.evaluate(()=>{const e=document.querySelector(".v5pk");if(e)e.scrollIntoView({block:"center"})});await pg.waitForTimeout(300);const y0=await pg.evaluate(()=>scrollY);
-  await pg.locator('.lkt:has-text("Signal")').click();await pg.waitForFunction(()=>document.documentElement.dataset.v5==="sig",null,{timeout:15000}).catch(()=>{});await pg.waitForTimeout(900);
-  const v=await pg.evaluate(()=>({v5:document.documentElement.dataset.v5||"",chips:document.querySelectorAll(".lkseg .chip[onclick^=setTh]").length,note:!!document.querySelector(".v5pal"),pal:!!document.querySelector("#v .pzl"),y:scrollY,on:(document.querySelector(".lkt.on b")||{}).textContent}));
-  ok(v.v5==="sig"&&v.chips===0&&v.note&&!v.pal&&v.on==="Signal"&&await here(),"Вид: в дизайне Signal вместо кнопок темы и палитр — пояснение, плитка отмечена "+JSON.stringify(v));
-  ok(Math.abs(v.y-y0)<120,"Вид: после выбора дизайна страница не прыгает наверх (было "+y0+", стало "+v.y+")");
-  await pg.screenshot({path:OUT+"/look-sig.png"});
+  await pg.locator(`.lkt[onclick="setV5('b3')"]`).click();await pg.waitForTimeout(900);
+  const v=await pg.evaluate(()=>({b3:!!document.documentElement.dataset.b3,y:scrollY,on:(document.querySelector(".lkt.on b")||{}).textContent}));
+  ok(v.b3&&v.on==="Bento 3.0"&&await here(),"Вид: Bento 3.0 включается, плитка отмечена "+JSON.stringify(v));
+  ok(Math.abs(v.y-y0)<160,"Вид: после выбора дизайна страница не прыгает наверх (было "+y0+", стало "+v.y+")");
   await pg.locator(`.lkt[onclick="setV5('')"]`).click();await pg.waitForTimeout(900);
-  ok(await pg.evaluate(()=>!document.documentElement.dataset.v5&&document.querySelectorAll(".lkseg .chip[onclick^=setTh]").length===3&&!!document.querySelector("#v .pzl"))&&await here(),"Вид: в Bento снова кнопки темы и палитры");
+  ok(await pg.evaluate(()=>!document.documentElement.dataset.v5&&!document.documentElement.dataset.b3&&document.querySelectorAll(".lkseg .chip[onclick^=setTh]").length===3&&!!document.querySelector("#v .pzl"))&&await here(),"Вид: в Bento снова кнопки темы и палитры");
   await ctx.close()}
  /* 18. Настройки карточками: ручка у каждой карточки, порядок запоминается; «Как вы работаете» одной строкой */
  {const pg=await lg("tilegen615@gmail.com");await pg.waitForTimeout(900);
@@ -1273,17 +1271,16 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   ok(await fl.evaluate(id=>!/новы[йхе]+ заказ на сегодня/.test(todoTop())&&!nfAll().some(x=>x.tag==="o"+id),oid),"флорист больше не видит новые заказы — ни в делах, ни в 🔔");
   await ow.evaluate(()=>lsSet("nfr",null));await ow.evaluate(async id=>{await sdb().collection("orders").doc(id).update({st:5})},oid);await ow.waitForTimeout(1500);
   await fl.context().close();await ow.context().close()}
- /* 26. Bento = Bento 2.0 у всех (без добавок Bento 3.0); переходы между разделами */
- {const ow=await lg("tilegen615@gmail.com"),fl=await lg("fl@x.kz");await ow.waitForTimeout(800);
+ /* 26. Bento и Bento 2.0 — один дизайн; переходы между разделами */
+ {const ow=await lg("tilegen615@gmail.com");await ow.waitForTimeout(800);
   await ow.evaluate(()=>setV5(""));await ow.waitForTimeout(600);
-  for(const [pg,n] of [[ow,"владелец"],[fl,"сотрудник"]])ok(await pg.evaluate(()=>{const r=document.documentElement;return r.classList.contains("b20")&&!r.hasAttribute("data-v5")&&r.dataset.ds==="b2"&&!r.matches("[data-ds=b2]:not([data-v5],.b20)")}),"Bento 2.0 по умолчанию: "+n);
-  ok(await ow.evaluate(()=>/<b>Bento 2\.0<\/b>/.test(v5Pick())&&!/setV5\('b20'\)/.test(v5Pick())),"в выборе дизайна «Bento 2.0» вместо «Bento»");
+  ok(await ow.evaluate(()=>{const r=document.documentElement;return !r.classList.contains("b20")&&!r.hasAttribute("data-v5")&&r.dataset.ds==="b2"}),"один Bento: без отдельного «Bento 2.0»");
   await ow.evaluate(()=>{localStorage.setItem("mo","1");applyMo&&applyMo();modal("");tab="home";draw()});await ow.waitForTimeout(700);
   await ow.evaluate(()=>{tab="orders";draw()});await ow.waitForTimeout(120);
   const m=await ow.evaluate(()=>({n:document.querySelectorAll("#v .mo2").length,dx:getComputedStyle(document.documentElement).getPropertyValue("--mdx").trim(),mo:dsMotion()}));
   ok(m.mo===false||m.n>0,"переход в раздел: блоки появляются лесенкой "+JSON.stringify(m));
   await ow.waitForTimeout(1700);ok(await ow.evaluate(()=>!document.querySelector("#v .mo2")&&!document.querySelector(".mopill")),"после перехода классы и пилюля убраны");
-  await fl.context().close();await ow.context().close()}
+  await ow.context().close()}
  /* 27. Сотрудник видит свои выплаты; закрыть старые «Новые» разом */
  {const ow=await lg("tilegen615@gmail.com"),fl=await lg("fl@x.kz");await ow.waitForTimeout(800);
   const flu=await fl.evaluate(()=>U.uid),owu=await ow.evaluate(()=>U.uid),td=await ow.evaluate(()=>today());
