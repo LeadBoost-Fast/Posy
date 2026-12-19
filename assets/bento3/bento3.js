@@ -128,7 +128,7 @@ function icon(i){return '<i class="b3gem" aria-hidden="true"><svg viewBox="0 0 6
     if(on) first=first.replace('lkt on"', 'lkt "').replace('aria-pressed="true"','aria-pressed="false"');
     const add=`<button type="button" class="v5b lkt ${on?"on":""}" aria-pressed="${on}" onclick="setV5('b3')">${icon(marked(t))}<b>Bento 3.0</b><small>${kk()?"Түстер мен тұсқағаз":"Палитры и обои"}</small></button>`;
     const picker=first+add+original.slice(split+9);
-    return on?picker+`<div class="lkb b3pick"><div class="lkh">${kk()?"Түс":"Цвет"}</div>${grid(t)}${controls(t)}</div>`:picker;
+    return on?picker+`<div class="lkb b3pick"><button type="button" class="irisPreset" data-look3="iris"><i></i>${kk()?"Ирис және күңгірт шыны":"Ирис и матовое стекло"}</button><div class="lkh">${kk()?"Түс":"Цвет"}</div>${grid(t)}${controls(t)}</div>`:picker;
   };
   setV5=function(key){
     if(key!=="b3") return native.setV5(key);
@@ -161,7 +161,8 @@ function icon(i){return '<i class="b3gem" aria-hidden="true"><svg viewBox="0 0 6
     const option=button.dataset.look3;
     if(option){
       const choice=Number(button.dataset.choice);
-      if(option==="remove"){loading++;localStorage.removeItem(profileKey()+".photo");photo="";previous="";saveLook({wall:0})}
+      if(option==="iris"){loading++;previous="";saveLook({wall:8,strength:76,glass:38})}
+      else if(option==="remove"){loading++;localStorage.removeItem(profileKey()+".photo");photo="";previous="";saveLook({wall:0})}
       else if(option==="mark"&&Number.isInteger(choice)&&choice>=0&&choice<=8)saveLook({mark:choice===8?-1:choice});
       else if(option==="wall"&&Number.isInteger(choice)&&choice>=0&&choice<=8){loading++;saveLook({wall:[0,1,2,3,4,5,6,8,7][choice]})}
       else return;
@@ -305,6 +306,40 @@ function icon(i){return '<i class="b3gem" aria-hidden="true"><svg viewBox="0 0 6
       const rows=document.querySelectorAll(".rail3 .ticket3");
       if(canMove())Array.from(rows).slice(0,6).forEach((row,i)=>row.animate?.([{opacity:.08,transform:"translateY(10px)"},{opacity:1,transform:"none"}],{duration:275,delay:32*i,fill:"backwards"}));
     });
+  }
+  // Shared pointer light. Keep it outside CRM nodes so redraws never affect input.
+  if(typeof matchMedia==="function" && typeof requestAnimationFrame==="function"){
+    const fine=matchMedia("(any-hover:hover) and (any-pointer:fine) and (prefers-reduced-motion:no-preference)");
+    let light,frame=0,target,x,y;
+    function clear(){
+      target=null;
+      if(light)light.hidden=true;
+    }
+    function paint(){
+      frame=0;
+      if(!target?.isConnected)return clear();
+      const r=target.getBoundingClientRect();
+      if(!light){
+        light=document.createElement("div");
+        light.className="posyLight";
+        light.setAttribute("aria-hidden","true");
+        document.body.appendChild(light);
+      }
+      light.hidden=false;
+      Object.assign(light.style,{left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px",
+        borderRadius:getComputedStyle(target).borderRadius,background:"radial-gradient(125px circle at "+(x-r.left)+"px "+(y-r.top)+"px,rgba(255,255,255,.16),transparent)"});
+    }
+    document.addEventListener("pointermove",e=>{
+      if(!fine.matches||e.pointerType==="touch"||!root.matches('[data-ds=b2]:not([data-v5],.guest,.lite,.noanim)')||!canMove())return clear();
+      target=e.target.closest(":is(#nav,#tb,#v) :is(button:not(:disabled),.tile,.oc,.b2t,.kpi,.ticket3)");
+      if(!target)return clear();
+      x=e.clientX;y=e.clientY;
+      if(!frame)frame=requestAnimationFrame(paint);
+    },{passive:true});
+    document.addEventListener("pointerout",e=>{if(!e.relatedTarget||!target?.contains(e.relatedTarget))clear()});
+    document.addEventListener("scroll",clear,true);
+    document.addEventListener("pointerdown",clear,true);
+    window.addEventListener("blur",clear);
   }
   sync();
 })();
