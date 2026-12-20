@@ -28,7 +28,7 @@ function symbol(style){
   }[style];
   return '<svg class="fl-sign" aria-hidden="true" viewBox="0 0 50 50" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="'+(n>1?"currentColor":"none")+'">'+Array.from({length:n},(_,i)=>'<path d="'+path+'" transform="rotate('+i*360/n+' 25 25)"/>').join("")+'</svg>';
 }
-const native={v5Pick,setV5,dsHero,guestOn,home:BentoShell.home};
+const native={setB,setV5,dsHero,guestOn,home:BentoShell.home};
 let focusId="",who="";
 function sync(){
   const style=active();
@@ -42,8 +42,7 @@ setV5=function(value){
   if(signed()&&(!value||S.own))STO.set(key(),JSON.stringify({...prefs(),enabled:false}));
   native.setV5(value);
 };
-v5Pick=function(){
-  const original=native.v5Pick();
+function designOptions(original){
   if(!signed())return original;
   const choice=active();
   const pick=(id,title,sub,pressed)=>'<button type="button" class="v5b lkt fl-option '+(pressed?'on':'')+'" data-fl="'+id+'" aria-pressed="'+!!pressed+'">'+(id==="bento"?"":symbol(choice||"iris"))+'<b>'+title+'</b><small>'+sub+'</small></button>';
@@ -56,6 +55,19 @@ v5Pick=function(){
   }
   if(!choice)return out;
   return out+'<section class="lkb"><div class="lkh">'+say("Стиль Флёр","Флёр стилі")+'</div><div class="fl-pick">'+Object.entries(skins).map(([id,[name,ru,kz]])=>'<button type="button" data-fl="'+id+'" aria-pressed="'+(id===choice)+'"><span>'+symbol(id)+'</span><b>'+name+'</b><small>'+say(ru,kz)+'</small></button>').join('')+'</div></section>';
+};
+// Extend the Settings screen, keeping the owner-only preview registry separate.
+setB=function(legacy){
+  const blocks=native.setB(legacy),look=blocks.look;
+  blocks.look=()=>{
+    const html=look();
+    if(!signed())return html;
+    const ownerOptions=v5Pick();
+    if(ownerOptions)return html.replace(ownerOptions,()=>designOptions(ownerOptions));
+    const slot='<div class="card lkc">';
+    return html.replace(slot,()=>slot+designOptions(""));
+  };
+  return blocks;
 };
 function list(){
   return O.filter(o=>o.date===today()&&+o.st<4&&(S.role!=="courier"||(o.dv&&(o.courier===U.uid||dvFree(o))))).sort((a,b)=>String(a.time||"99").localeCompare(String(b.time||"99")));
