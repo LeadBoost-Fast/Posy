@@ -287,7 +287,7 @@ function v5Pick(){if(typeof S==="undefined"||!S||S.own!==true)return"";const cur
 /* Bento 2.0: шапка у каждой палитры своя — её цвета и её знак (крупно, медленно движется) и лёгкий узор из маленьких знаков */
 function dsHero(){let h=document.getElementById("b2h"),g=document.getElementById("b2g");if(dsGet()!=="b2"){if(h)h.remove();if(g)g.remove();return}
  if(!h){h=document.createElement("div");h.id="b2h";h.setAttribute("aria-hidden","true");h.innerHTML="<s></s><b></b><i></i>";document.body.prepend(h);addEventListener("scroll",dsScroll,{passive:true})}/* фон «матового стекла»: пятна цвета палитры, знак палитры и узор — под всем содержимым */if(!g){g=document.createElement("div");g.id="b2g";g.setAttribute("aria-hidden","true");g.innerHTML="<b></b><b></b><b></b><u></u><s></s>";document.body.prepend(g)}dsScroll()}
-function dsScroll(){const h=document.getElementById("b2h");if(!h)return;const y=Math.min(320,scrollY||0);h.style.setProperty("--y",y.toFixed(0))}
+function dsScroll(e){const h=document.getElementById("b2h");if(!h)return;/* скорость: после отрисовки берём прокрутку, запомненную при событии scroll (чтение scrollY заставляет пересчитать стили) */if(e||dsScroll.y==null)dsScroll.y=scrollY||0;const y=Math.min(320,dsScroll.y).toFixed(0);if(h.__y===y)return;h.__y=y;h.style.setProperty("--y",y)}
 /* после каждой отрисовки: раздел для стилей, отклик дизайна на новые заказы и смену статусов */
 let DSIG=null,DSTB="";function dsAfterDraw(){const ds=dsGet(),r=document.documentElement;try{const w=v5Want();if((r.dataset.v5||"")!==v5Get()||(w&&!V5ST[w]))applyTheme()}catch(e){eLog(e)}if(typeof tab!=="undefined"){r.dataset.tab=tab;/* анимация появления — только при переходе в раздел, не при каждом обновлении данных */if(tab!==DSTB){const pt=DSTB;DSTB=tab;try{requestAnimationFrame(()=>moNav(pt,tab))}catch(e){eLog(e)}r.classList.add("dsin");clearTimeout(dsAfterDraw.t);dsAfterDraw.t=setTimeout(()=>r.classList.remove("dsin"),900);try{requestAnimationFrame(moEnter)}catch(e){eLog(e)}}}if(!ds){DSIG=null;return}
  const now=new Map(O.map(o=>[o.id,o.st]));
@@ -307,20 +307,23 @@ let MOIO=null;
    Как «shared axis» в Material: раздел правее в нижнем меню въезжает справа, левее — слева; из «Ещё», плиток и карточек — «fade through» (снизу, с лёгким зумом).
    Блоки появляются лесенкой по 38 мс (только видимые на экране), первые — с лёгким размытием; пилюля нижнего меню переезжает к новой кнопке.
    Выключается «меньше движения» (если не включено «всё равно»), лёгким режимом и «Анимации» = выкл. ===== */
-function moNav(from,to){try{if(!dsMotion()||v5Get()||!from)return;const r=document.documentElement,v=$("v");if(!v)return;
+function moNav(from,to){try{if(!dsMotion()||v5Get()||!from)return;const v=$("v");if(!v)return;
  const bs=[...document.querySelectorAll("#nav button[data-t]")],ix=t=>{let k=bs.findIndex(b=>b.dataset.t===t);if(k<0&&typeof hd0==="function")k=bs.findIndex(b=>b.dataset.t===hd0(t));return k},a=ix(from),b=ix(to),dir=a>=0&&b>=0&&a!==b?(b>a?1:-1):0;
- r.style.setProperty("--mdx",dir?dir*28+"px":"0px");r.style.setProperty("--mdy",dir?"4px":"18px");r.style.setProperty("--msc",dir?".995":".972");
+ /* скорость: --mdx/--mdy/--msc ставятся на анимируемые элементы, а не на всю страницу (переменная на <html> пересчитывает стили всех элементов) */const mdx=dir?dir*28+"px":"0px",mdy=dir?"4px":"18px",msc=dir?".995":".972";
  const L=[];for(const c of v.children){if(L.length>=16)break;if(c.matches(".fab,script,style,#bootov"))continue;const kids=c.children.length>1&&c.matches(".wgrid,.g2,.g3,.tiles,.mest,.grid,.b2g,.dg,.hgrid,.kg")?[...c.children].slice(0,8):null;if(kids)kids.forEach(k=>L.push(k));else L.push(c)}
- const vh=innerHeight;let i=0;v.querySelectorAll(".mo2").forEach(e=>e.classList.remove("mo2"));
- L.forEach(el=>{const t=el.getBoundingClientRect().top;if(t>vh*1.05||i>=12)return;el.style.setProperty("--mi",String(i));el.style.setProperty("--mbl",i<4?"5px":"0px");i++;el.classList.add("mo2")});
- clearTimeout(moNav.t);moNav.t=setTimeout(()=>v.querySelectorAll(".mo2").forEach(e=>{e.classList.remove("mo2");e.style.removeProperty("--mi");e.style.removeProperty("--mbl")}),1500);
+ const vh=innerHeight,ob=a>=0?bs[a]:null,nb=b>=0?bs[b]:null;
+ /* скорость: сначала все измерения (один пересчёт), потом все изменения — иначе браузер пересчитывает стили на каждом элементе */
+ const tops=L.map(el=>el.getBoundingClientRect().top),pill=ob&&nb&&ob!==nb&&ob.animate?[ob.getBoundingClientRect(),nb.getBoundingClientRect()]:null;
+ let i=0;v.querySelectorAll(".mo2").forEach(e=>e.classList.remove("mo2"));
+ L.forEach((el,k)=>{if(tops[k]>vh*1.05||i>=12)return;const st=el.style;st.setProperty("--mi",String(i));st.setProperty("--mbl",i<4?"5px":"0px");st.setProperty("--mdx",mdx);st.setProperty("--mdy",mdy);st.setProperty("--msc",msc);i++;el.classList.add("mo2")});
+ clearTimeout(moNav.t);moNav.t=setTimeout(()=>v.querySelectorAll(".mo2").forEach(e=>{e.classList.remove("mo2");["--mi","--mbl","--mdx","--mdy","--msc"].forEach(p=>e.style.removeProperty(p))}),1500);
  /* пилюля нижнего меню переезжает со старой кнопки на новую */
- const ob=a>=0?bs[a]:null,nb=b>=0?bs[b]:null;if(ob&&nb&&ob!==nb&&ob.animate){const o=ob.getBoundingClientRect(),n2=nb.getBoundingClientRect();if(!o.width||!n2.width)return;const g=document.createElement("i");g.className="mopill";g.setAttribute("aria-hidden","true");document.body.appendChild(g);
+ if(pill){const o=pill[0],n2=pill[1];if(!o.width||!n2.width)return;const g=document.createElement("i");g.className="mopill";g.setAttribute("aria-hidden","true");document.body.appendChild(g);
   const f=q=>({left:q.left+"px",top:q.top+"px",width:q.width+"px",height:q.height+"px"});g.animate([{...f(o),opacity:.95},{...f(n2),opacity:.95,offset:.72},{...f(n2),opacity:0}],{duration:430,easing:"cubic-bezier(.3,1.2,.4,1)",fill:"forwards"}).onfinish=()=>g.remove();setTimeout(()=>g.remove(),900)}}catch(e){eLog(e)}}
 function moEnter(){if(!dsMotion()||v5Get())return;const v=document.getElementById("v");if(!v)return;moCount(v);moReveal(v)}
 /* появление при прокрутке: блоки ниже экрана поднимаются, когда до них долистали */
 function moReveal(v){if(!("IntersectionObserver" in window))return;if(!MOIO)MOIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("rv-in");MOIO.unobserve(e.target)}}),{rootMargin:"0px 0px -6% 0px"});
- const H=innerHeight;v.querySelectorAll(":scope>.card,:scope .oc,:scope .tile,:scope .lst>.li,:scope>h2").forEach(el=>{if(el.classList.contains("rv"))return;const r=el.getBoundingClientRect();if(r.top>H-10){el.classList.add("rv");MOIO.observe(el)}});
+ const H=innerHeight,els=[...v.querySelectorAll(":scope>.card,:scope .oc,:scope .tile,:scope .lst>.li,:scope>h2")].filter(el=>!el.classList.contains("rv"));/* скорость: сначала все измерения, потом все пометки (иначе пересчёт стилей на каждом блоке) */const tops=els.map(el=>el.getBoundingClientRect().top);els.forEach((el,k)=>{if(tops[k]>H-10){el.classList.add("rv");MOIO.observe(el)}});
  clearTimeout(moReveal.t);moReveal.t=setTimeout(()=>document.querySelectorAll("#v .rv:not(.rv-in)").forEach(el=>{const r=el.getBoundingClientRect();if(r.top<innerHeight)el.classList.add("rv-in")}),1600)}
 /* числа в плитках прокручиваются до значения (только при входе в раздел, итог всегда точный) */
 function moCount(v){const els=[...v.querySelectorAll(".tile b,.kpi b,.wgt b,.bt b,.stl b")].slice(0,16);
@@ -403,7 +406,7 @@ function chDesk(){const w=document.querySelector(".chw");if(!w)return;const top=
  if(c){c.style.setProperty("height",h+"px","important");c.style.setProperty("top",Math.max(8,Math.min(84,top))+"px","important")}if(l)l.style.setProperty("max-height",h+"px","important");
  /* отступы страницы под чатом: если всё равно появилась прокрутка — ужимаем на её величину */
  const over=document.documentElement.scrollHeight-innerHeight;if(over>0){const h2=Math.max(360,h-over);if(c)c.style.setProperty("height",h2+"px","important");if(l)l.style.setProperty("max-height",h2+"px","important")}}
-function chFit(){if(innerWidth>=900){chDesk();return}document.querySelectorAll(".chw .chc,.chw .chl").forEach(e=>{e.style.removeProperty("top");e.style.removeProperty("max-height");e.style.removeProperty("height")});const c=document.querySelector(".chw.open .chc");if(!c)return;
+const MQ900=matchMedia("(min-width:900px)");function chFit(){/* скорость: matchMedia не пересчитывает стили, innerWidth — пересчитывает */if(MQ900.matches){chDesk();return}document.querySelectorAll(".chw .chc,.chw .chl").forEach(e=>{e.style.removeProperty("top");e.style.removeProperty("max-height");e.style.removeProperty("height")});const c=document.querySelector(".chw.open .chc");if(!c)return;
  const n=document.querySelector("nav"),pl=n&&n.querySelector(".plus"),nb=n&&!n.hidden&&getComputedStyle(n).position==="fixed"?Math.min(n.getBoundingClientRect().top,pl?pl.getBoundingClientRect().top:innerHeight):innerHeight;
  c.style.height=Math.max(320,Math.round(nb-(c.getBoundingClientRect().top+scrollY)-10))+"px"}
 addEventListener("resize",()=>chFit());
@@ -999,7 +1002,7 @@ document.addEventListener("click",e=>{const b=e.target.closest('[data-a="ocf_rol
 const mvOff=()=>LITE||RM();
 /* крупные числа на экране «набегают» от нуля при входе в раздел (0,6 с), в конце возвращается точный исходный текст */
 function cuRun(ve){if(mvOff()||window.__EMU)return;ve.querySelectorAll(".btv,.wgn,.mest b").forEach(el=>{if(el.children.length)return;const tx=el.textContent,m=/^(\D*?)(\d[\d\s\u00a0]*\d)(\D*)$/.exec(tx.trim());if(!m)return;const n=parseInt(m[2].replace(/[\s\u00a0]/g,""),10);if(!(n>=10)||n>1e9)return;const pre=m[1],post=m[3],t0=performance.now();let last=null;const fmt=v=>Math.round(v).toLocaleString("ru-RU"),step=ts=>{if(!el.isConnected||(last!==null&&el.textContent!==last))return;/* пришли новые данные — не затираем их */const k=Math.max(0,Math.min(1,(ts-t0)/600)),e=1-Math.pow(1-k,3);el.textContent=k<1?pre+fmt(n*e)+post:tx;last=el.textContent;if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)})}
-function mvEnter(ve){if(mvOff())return;ve.classList.remove("mv-in");void ve.offsetWidth;ve.classList.add("mv-in");try{cuRun(ve)}catch(e){eLog(e)}clearTimeout(mvEnter.t);mvEnter.t=setTimeout(()=>ve.classList.remove("mv-in"),700)}
+function mvEnter(ve){if(mvOff())return;/* скорость: принудительный пересчёт стилей всей страницы нужен, только если анимация уже идёт и её надо перезапустить */if(ve.classList.contains("mv-in")){ve.classList.remove("mv-in");void ve.offsetWidth}ve.classList.add("mv-in");try{cuRun(ve)}catch(e){eLog(e)}clearTimeout(mvEnter.t);mvEnter.t=setTimeout(()=>ve.classList.remove("mv-in"),700)}
 const flipSnap=(sel,key)=>{const m=new Map();document.querySelectorAll(sel).forEach(e=>{const k=key(e);if(k)m.set(k,e.getBoundingClientRect())});return m};
 function flipRun(snap,sel,key){if(mvOff()||!snap.size)return;document.querySelectorAll(sel).forEach(e=>{const k=key(e);if(!k)return;const a=snap.get(k),b=e.getBoundingClientRect();try{if(!a)e.animate([{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"none"}],{duration:200,easing:"cubic-bezier(.16,1,.3,1)"});else{const dx=a.left-b.left,dy=a.top-b.top;if(dx||dy)e.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:"none"}],{duration:200,easing:"cubic-bezier(.16,1,.3,1)"})}}catch(x){}})}
 const flipWg=e=>e.dataset.wg||"",flipScr=e=>e.dataset.scrb?e.dataset.scrb+":"+[...e.parentNode.children].indexOf(e):e.dataset.scrbBar?"bar:"+e.dataset.scrbBar:"";
