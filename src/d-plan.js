@@ -116,13 +116,13 @@ if(!D.getElementById("plcss")){const s=D.createElement("style");s.id="plcss";s.t
 const CK='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
 /* ---------- оплаты: свои (владелец) и все ожидающие (создатель) ---------- */
-const PS={uid:null,mine:[],all:[],crUid:null,sel:"",year:false};
+const PS={uid:null,mine:[],all:[],allSt:"",crUid:null,sel:"",year:false};
 function subMine(){if(!U||!SID||PS.uid===U.uid)return;PS.uid=U.uid;
  const un=db.collection("payReqs").where("uid","==",U.uid).onSnapshot(q=>{PS.mine=q.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.shop===SID).sort((a,b)=>(+b.ts||0)-(+a.ts||0));payRefresh();if(tab==="set")dq()},e=>{eLog(e);PS.uid=null;setTimeout(()=>{if(tab==="set")dq()},3000)});
  subs.push(()=>{un();PS.uid=null;PS.mine=[]})}
 function subAll(){if(!U||!CRT||PS.crUid===U.uid)return;PS.crUid=U.uid;
- const un=db.collection("payReqs").where("st","in",["new","inv","paid"]).onSnapshot(q=>{PS.all=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(+a.ts||0)-(+b.ts||0));if(tab==="shops")dq()},e=>{eLog(e);PS.crUid=null;setTimeout(()=>{if(tab==="shops")dq()},3000)}/* подписка оборвалась (например, вход ещё не готов) — через 3 с подписаться заново, иначе список оплат так и останется пустым */);
- subs.push(()=>{un();PS.crUid=null;PS.all=[]})}
+ const un=db.collection("payReqs").where("st","in",["new","inv","paid"]).onSnapshot(q=>{PS.allSt="ok";PS.all=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(+a.ts||0)-(+b.ts||0));if(tab==="shops")dq()},e=>{eLog(e);PS.allSt="err";if(tab==="shops")dq();setTimeout(()=>{PS.crUid=null;if(tab==="shops")dq()},3000)}/* подписка оборвалась (например, вход ещё не готов) — через 3 с подписаться заново, иначе список оплат так и останется пустым */);
+ subs.push(()=>{un();PS.crUid=null;PS.all=[];PS.allSt=""})}
 const open=()=>PS.mine.find(x=>["new","inv","paid"].includes(x.st)),last=()=>PS.mine[0];
 
 /* ---------- «Настройки → Тариф» ---------- */
@@ -181,7 +181,8 @@ function limit(need,what){const x=PL.find(q=>q[0]===need)||PL[1],t=TRF[plId()],i
 
 /* ---------- создатель: оплаты всех магазинов (экран «Магазины на Posy») ---------- */
 function crPays(){if(!CRT)return"";subAll();const L=PS.all,st={new:"просит счёт",inv:"счёт выставлен",paid:"говорит: оплатил"};
- if(!L.length)return`<p class="crlead" style="margin-top:0">Оплат тарифов, которые ждут проверки, нет.</p>`;
+ /* «оплат нет» пишем только после ответа базы: иначе создатель на медленной связи решит, что никто не платил */
+ if(!L.length)return`<p class="crlead" id="crpst" role="status" style="margin-top:0">${PS.allSt==="ok"?"Оплат тарифов, которые ждут проверки, нет.":PS.allSt==="err"?"Оплаты тарифов не загрузились. Пробую ещё раз…":"Загружаю оплаты тарифов…"}</p>`;
  return`<div class="pl-pay"><h2>Оплаты тарифов · ${L.length}</h2>${L.map(r=>`<article data-id="${esc(r.id)}"><div class="hd"><b>${esc(r.shopName||r.shop)}</b><b>${fmt(r.sum)}</b></div>
  <p class="sb">«${esc(PN[r.plan]||r.plan)}», ${r.per==="y"?"год":"месяц"} · ${esc(st[r.st]||r.st)} · ${new Date(+r.ts).toLocaleString("ru-RU",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</p>
  <p class="sb">Счёт Kaspi на номер <b style="color:var(--ink)">${esc(r.kphone||"")}</b>${r.email?" · "+esc(r.email):""}</p>

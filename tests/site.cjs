@@ -257,9 +257,10 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   if(await pg.locator('#v [data-a=sk_more]').count()){await pg.locator('#v [data-a=sk_more]').first().click();await pg.waitForTimeout(400);ok(await pg.locator('#m [data-a=sk_go]').count()>0&&await pg.locator('#m [data-a=sk_go][data-id=k]').count()===0,"флорист не видит «Контроль» в меню склада")}
   else ok(await pg.evaluate(()=>!document.querySelector('#v [data-id=k][data-a=s_sv],#v [data-id=k][data-a=sk_go]')),"флорист не видит «Контроль»: склада на его экране нет ("+await pg.evaluate(()=>tab+" · "+((document.querySelector("#v h1")||{}).textContent||""))+")");await pg.context().close()}
  /* Окончательная версия: задачи на смену, премия за план, пачки, разделы склада, проверка оплат, квитанция, доступ, чаты, 24/7 */
- {const td=new Date().toLocaleDateString("sv-SE");
-  await put("orders","fz1",{client:"Айгерим",phone:"+7 701 222 33 44",bn:"Розы 25",st:2,loc:"main",by:"x",date:td,time:"18:00",ts:Date.now()-5e6,p:300000,pre:50000});
-  await put("orders","fz2",{client:"Бота",phone:"+7 701 222 33 45",bn:"Пионы",st:1,loc:"main",by:"x",date:td,time:"19:00",ts:Date.now()-4e6,p:250000});
+ /* рабочий день сайта заканчивается в 01:00. Заказ «принят» сейчас и на текущий рабочий день: со временем «час назад» проверка падала при запуске с 00:00 до 02:20 */
+ {const td=new Date(Date.now()-36e5).toLocaleDateString("sv-SE");
+  await put("orders","fz1",{client:"Айгерим",phone:"+7 701 222 33 44",bn:"Розы 25",st:2,loc:"main",by:"x",date:td,time:"18:00",ts:Date.now()-2e3,p:300000,pre:50000});
+  await put("orders","fz2",{client:"Бота",phone:"+7 701 222 33 45",bn:"Пионы",st:1,loc:"main",by:"x",date:td,time:"19:00",ts:Date.now()-1e3,p:250000});
   await put("inventory","ev1",{name:"Эвкалипт",cat:"Зелень",unit:"пачка",qty:3,pk:6,sell:6000,buy:3000});
   const ow=await lg("tilegen615@gmail.com");
   ok(await ow.evaluate(()=>FX("ckl")===false&&FX("prem")===false),"задачи на смену и премия по умолчанию выключены");

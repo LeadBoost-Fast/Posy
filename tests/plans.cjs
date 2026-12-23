@@ -49,7 +49,8 @@ const shot = async (pg, name) => { const b = (await pg.screenshot({ type: "jpeg"
   if (vc) await fetch(vc.oobLink).catch(() => {});
   await Promise.all([pg.waitForNavigation({ timeout: 30000 }).catch(() => {}), pg.click('[data-sg="vok"]')]);
   await pg.waitForFunction(() => typeof S !== "undefined" && S && typeof SHOP !== "undefined" && SHOP.plan, null, { timeout: 30000 }).catch(() => {});
-  await pg.waitForTimeout(1500);
+  await pg.waitForFunction(() => typeof SH !== "undefined" && SH && SH.name, null, { timeout: 30000 }).catch(() => {});
+  await pg.waitForTimeout(500);
   const me = await pg.evaluate(() => ({ sid: SID, own: !!(S && S.own), plan: (SHOP.plan || {}).id, pid: plId(), set: (SH || {}).name, err: (document.querySelector(".sgerr") || {}).textContent || "" }));
   ok(me.sid && /^test-tsvety-[a-z0-9]{4}$/.test(me.sid) && me.own, "1.4 магазин создан, владелец вошёл в него сам", JSON.stringify(me));
   ok(me.plan === "trial" && me.pid === "biz", "1.5 пробный месяц: открыто всё из «Бизнеса»", JSON.stringify(me));
@@ -110,9 +111,9 @@ const shot = async (pg, name) => { const b = (await pg.screenshot({ type: "jpeg"
 
   // 5. создатель видит оплату и включает тариф
   const c = await login(br, "mainadmin"); c.pg.on("pageerror", e => errs.push("creator: " + e.message));
-  await c.pg.evaluate(() => { tab = "shops"; CRS = null; draw(); }); await c.pg.waitForSelector(".pl-pay article", { timeout: 20000 }).catch(() => {});
+  await c.pg.evaluate(() => { tab = "shops"; CRS = null; draw(); }); await c.pg.waitForSelector(".pl-pay article", { timeout: 60000 }).catch(() => {});
   const art = c.pg.locator(".pl-pay article").filter({ hasText: "Тест Цветы" });
-  {const n1 = await art.count(), dg = n1 ? "" : JSON.stringify(await c.pg.evaluate(async () => { let q = ""; try { q = (await db.collection("payReqs").where("st", "in", ["new", "inv", "paid"]).get()).size } catch (e) { q = "ERR " + e.code } return { CRT: !!CRT, tab, plx: !!window.PLX, q, pay: ((document.querySelector(".pl-pay") || {}).innerText || "").slice(0, 120), err: (window.ERRL || []).slice(-5).map(x => x[1]) } }));
+  {const n1 = await art.count(), dg = n1 ? "" : JSON.stringify(await c.pg.evaluate(async () => { let q = ""; try { q = (await db.collection("payReqs").where("st", "in", ["new", "inv", "paid"]).get()).size } catch (e) { q = "ERR " + e.code } return { CRT: !!CRT, tab, plx: !!window.PLX, q, pay: ((document.querySelector(".pl-pay,#crpst") || {}).innerText || "").slice(0, 120), err: (window.ERRL || []).slice(-5).map(x => x[1]) } }));
   ok(n1 === 1 && /\+77012223344/.test(await art.innerText()), "5.1 создатель видит оплату «Тест Цветы» и номер для счёта Kaspi " + dg);}
   await shot(c.pg, "creator");
   await art.locator('[data-pl="cr_ok"]').click(); await c.pg.waitForTimeout(2500);
