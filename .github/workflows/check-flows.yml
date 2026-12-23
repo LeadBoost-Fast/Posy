@@ -52,6 +52,12 @@ jobs:
         run: |
           npx --prefix tests firebase emulators:exec --only firestore,auth --project mirflowersbase \
             "node tests/seed.cjs && node tests/no-server.cjs"
+      - name: Программа для своего сервера вместо Firebase Functions
+        if: always()
+        run: |
+          for a in "" functions.cjs functions-chats.cjs; do
+            npx --prefix tests firebase emulators:exec --only firestore,auth,storage --project mirflowersbase "node tests/ps-server.cjs $a" || bad=1
+          done; [ -z "$bad" ]
       - name: Свой магазин и тарифы (регистрация, оплата Kaspi, закрытые разделы)
         if: always()
         run: |

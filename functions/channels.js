@@ -19,7 +19,7 @@ async function hookShop(req){const q=req.query.s;if(q===undefined)return"";const
 // Адрес webhook из запроса сайта: проверенный узел + магазин и остальные параметры
 function hookUrl(url,S,q={}){
   let u=null;try{u=new URL(url)}catch(e){}
-  if(!u||u.protocol!=="https:"||!/(cloudfunctions\.net|run\.app)$/.test(u.hostname))throw new HttpsError("invalid-argument","Неверный адрес webhook");
+  if(!u||u.protocol!=="https:"||!(/(cloudfunctions\.net|run\.app)$/.test(u.hostname)||(process.env.PUBLIC_URL&&u.href.startsWith(process.env.PUBLIC_URL.replace(/\/+$/,"")+"/api/"))))throw new HttpsError("invalid-argument","Неверный адрес webhook");
   u.search="";for(const [k,v] of Object.entries({...q,...(S?{s:S}:{})}))u.searchParams.set(k,v);
   return u.href;
 }
@@ -37,6 +37,7 @@ async function saveBuf(S,buf,ct,dir){
   const bucket=admin.storage().bucket(),token=crypto.randomUUID();
   const path=`${pre(S)}chmedia/${safe(dir)}/${Date.now()}_${crypto.randomBytes(3).toString("hex")}.${EXT[ct]||"bin"}`;
   await bucket.file(path).save(buf,{contentType:ct,metadata:{cacheControl:"public, max-age=31536000",metadata:{firebaseStorageDownloadTokens:token}}});
+  if(bucket.publicUrl&&bucket.name==="disk")return bucket.publicUrl(path,token); // свой сервер (server/app): файл лежит на его диске
   return `https://firebasestorage.googleapis.com/v0/b/${bucket.name}/o/${encodeURIComponent(path)}?alt=media&token=${token}`;
 }
 async function saveDataUrl(S,u,dir){

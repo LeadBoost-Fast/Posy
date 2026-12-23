@@ -20,6 +20,10 @@
 	# Для мониторинга: открыть /health, должно ответить ok
 	respond /health "ok" 200
 
+	# Функции Posy (server/app); пока они не запущены, /api отвечает 502, сайт при этом работает
+	handle /api/* {
+		reverse_proxy app:3000
+	}
+
 	file_server
-	# Этап 1: reverse_proxy /api/* app:3000
 }

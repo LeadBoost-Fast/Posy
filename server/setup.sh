@@ -27,7 +27,8 @@ else
   echo "ВНИМАНИЕ: ключа SSH нет, вход по паролю оставлен. Добавьте ключ и запустите скрипт снова."
 fi
 echo "== 6. Папки =="
-mkdir -p "$APP_DIR"/{data/postgres,data/caddy,backups,uploads}
+mkdir -p "$APP_DIR"/{data/postgres,data/caddy,data/app,app,site,backups,uploads}
+chown 1000:1000 "$APP_DIR/data/app"
 cp -n "$(dirname "$0")"/docker-compose.yml "$(dirname "$0")"/Caddyfile "$(dirname "$0")"/backup.sh "$APP_DIR"/ 2>/dev/null || true
 chmod +x "$APP_DIR/backup.sh" 2>/dev/null || true
 [ -f "$APP_DIR/.env" ] || { cat > "$APP_DIR/.env" <<ENV

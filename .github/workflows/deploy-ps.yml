@@ -44,4 +44,8 @@ jobs:
           printf '%s\n' "$K" > ~/.ssh/ps_key && chmod 600 ~/.ssh/ps_key
           test -f dist/ps-site/site/index.html
           rsync -az --delete -e "ssh -i ~/.ssh/ps_key -o StrictHostKeyChecking=accept-new" dist/ps-site/site/ "$U@$H:/opt/crm/site/"
+          # Функции Posy: код обновляется всегда, запускаются только если на сервере уже есть app.env и ключ Firebase
+          mkdir -p dist/ps-app && cp server/app/Dockerfile server/app/worker.js dist/ps-app/ && cp -r functions dist/ps-app/functions && rm -rf dist/ps-app/functions/node_modules
+          rsync -az --delete -e "ssh -i ~/.ssh/ps_key" dist/ps-app/ "$U@$H:/opt/crm/app/"
+          ssh -i ~/.ssh/ps_key "$U@$H" 'cd /opt/crm && if [ -s app.env ] && [ -s firebase-key.json ]; then docker compose --profile app up -d --build app; else echo "Функции не запущены: нет app.env или firebase-key.json"; fi'
           echo "Выложено: $(cat dist/ps-site/site/site-version.txt | head -1)"

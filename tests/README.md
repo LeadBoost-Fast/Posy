@@ -33,6 +33,8 @@ npx playwright install chromium
 
 `node tests/seed.cjs && node tests/no-server.cjs` (только эмуляторы firestore и auth): сайт, когда функции и хранилище не отвечают. Номера заказов ставит сайт, правила не дают выбрать или повторить номер, фото сжимается и остаётся в записи.
 
+`node tests/ps-server.cjs` (эмуляторы firestore, auth, storage): программа `server/app/worker.js` для своего сервера вместо Firebase Functions. С именем набора (`functions.cjs`, `functions-chats.cjs`) гоняет его поверх этой программы.
+
 ## Чего здесь нет
 Проверки облачных функций (сообщения «готов», «курьер выехал», отзыв) требуют эмулятора функций и имитации Evolution API. Они прогонялись отдельно, в репозиторий пока не вынесены.
 

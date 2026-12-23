@@ -1,6 +1,6 @@
 # Сервисы CRM на одном сервере. Запуск: cd /opt/crm && docker compose up -d
-# База данных (PostgreSQL) и HTTPS-прокси (Caddy) готовы. Сам сервер приложения (app) появится на Этапе 1:
-# до этого раздел закомментирован.
+# База данных (PostgreSQL) и HTTPS-прокси (Caddy) готовы. Функции Posy (app) включаются
+# отдельно, когда на сервере есть app.env и ключ Firebase.
 services:
   db:
     image: postgres:16
@@ -22,9 +22,17 @@ services:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - ./data/caddy:/data
       - ./site:/srv/site:ro
-#  app:                       # Этап 1: сервер CRM (Node.js)
-#    build: ./app
-#    restart: unless-stopped
-#    env_file: .env
-#    depends_on: [db]
-#    volumes: ["./uploads:/uploads"]
+  # Функции Posy вместо Firebase Functions (server/app). Нужны app.env и firebase-key.json, см. server/app/README.md.
+  # Запуск: docker compose --profile app up -d --build
+  app:
+    profiles: ["app"]
+    build: ./app
+    restart: unless-stopped
+    env_file: app.env
+    environment:
+      DATA_DIR: /data
+      GOOGLE_APPLICATION_CREDENTIALS: /run/firebase-key.json
+    volumes:
+      - ./data/app:/data
+      - ./firebase-key.json:/run/firebase-key.json:ro
+    stop_grace_period: 30s

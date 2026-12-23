@@ -50,6 +50,8 @@ function mNode(x,y){if(x.nodeType!==1){if(x.nodeValue!==y.nodeValue)x.nodeValue=
  mKids(x,y);
  if(tg==="SELECT"&&!act){let i=[...y.options].findIndex(o=>o.hasAttribute("selected"));if(i<0)i=0;if(x.selectedIndex!==i)x.selectedIndex=i}}
 const cfg={apiKey:"AIzaSyCDxDJvmIOw8R0kP7bNbiBHYDAOqY_9cSQ",authDomain:"mirflowersbase.firebaseapp.com",projectId:"mirflowersbase",storageBucket:"mirflowersbase.firebasestorage.app",messagingSenderId:"142575786641",appId:"1:142575786641:web:de2d1b79b076894c29fd30"};
+/* адрес серверных функций: свой сервер (shop.config.js, поле api) или Firebase */
+const FNB=(window.SHOP_CFG||{}).api?String(window.SHOP_CFG.api).replace(/\/*$/,"/"):"https://"+FNR+"-"+cfg.projectId+".cloudfunctions.net/";
 const NOCFG=cfg.apiKey.startsWith("ВСТАВЬТЕ");
 if(typeof firebase==="undefined"){throw new Error("Firebase SDK не загрузился. Откройте сайт по Wi‑Fi или отключите блокировщик рекламы.")}
 firebase.initializeApp(cfg);/* защита от ботов (App Check, reCAPTCHA v3): включается, когда в shop.config.js вписан открытый ключ сайта appCheck.
@@ -4634,7 +4636,7 @@ function noFix(l){if(!S||!U||NOX||!["admin","operator","florist","assistant"].in
    try{await db.runTransaction(async t=>{const d=await t.get(or),c=await t.get(cr);if(!d.exists||d.data().no)return;const k=((c.exists&&+c.data().n)||0)+1;t.set(cr,{n:k,at:Date.now(),o:o.id});t.update(or,{no:k})})}
    catch(e){eLog(e);if(e&&e.code==="permission-denied"){NOX=1;setTimeout(()=>{NOX=0},6e5)}else setTimeout(()=>noFix(O),2e4);NOQ[o.id]=n+1}})},o.by===uid?2500:9000+Math.random()*6000)})}
 const FNC=n=>async d=>{d={...d,sid:SID};const u=auth.currentUser;if(!u)throw{code:"unauthenticated",message:"Войдите в систему"};
- let r;try{const tok=await u.getIdToken();r=await fetch(window.__EMU?"http://127.0.0.1:5001/"+cfg.projectId+"/"+FNR+"/"+n:"https://"+FNR+"-"+cfg.projectId+".cloudfunctions.net/"+n,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+tok},body:JSON.stringify({data:d})})}
+ let r;try{const tok=await u.getIdToken();r=await fetch(window.__EMU?"http://127.0.0.1:5001/"+cfg.projectId+"/"+FNR+"/"+n:FNB+n,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+tok},body:JSON.stringify({data:d})})}
  catch(e){const call=()=>firebase.app().functions(FNR).httpsCallable(n)(d);try{return await call()}catch(e2){if(!/^messaging\//.test(String(e2&&e2.code||"")))throw e2;await swFix();return await call()}}
  const j=await r.json().catch(()=>({}));
  if(!r.ok||j.error){const e=j.error||{};throw{code:String(e.status||"internal").toLowerCase().replace(/_/g,"-"),message:e.message||"Ошибка функции"}}
@@ -5403,7 +5405,7 @@ const EXPC=[["subs","Подписки"],["orders","Заказы"],["customers","
 const CHF={wa:[["token","Постоянный токен доступа (Meta)"],["phoneId","Phone number ID"],["verify","Токен проверки webhook (придумайте любой)"],["secret","App Secret (по желанию, для проверки подписи)"]],ig:[["token","Токен доступа Instagram (Page/IG)"],["verify","Токен проверки webhook (придумайте любой)"],["secret","App Secret (по желанию)"]],tg:[["token","Токен бота от @BotFather"],["secret","Секрет webhook (любые латинские буквы и цифры)"]]},
 CHH={wa:"waHook",ig:"igHook",tg:"tgHook",wag:"waGreenHook"},
 waM=()=>{const m=((SH.channels||{}).wa||{}).mode||"evo";return m==="green"||m==="waha"?"evo":m},waG=()=>waM()==="evo",CHFE=[["evurl","Адрес сервера Evolution API (https://…)"],["evkey","API-ключ (AUTHENTICATION_API_KEY)"],["einst","Имя номера на сервере Evolution (если CRM пишет «instance does not exist»)"]],WAST={stopped:"сервер остановлен",failed:"ошибка сервера",authorized:"телефон привязан",notAuthorized:"нужно отсканировать QR-код",blocked:"номер заблокирован WhatsApp",sleepMode:"телефон без интернета",starting:"запускается",yellowCard:"WhatsApp ограничил отправку"},
-hookUrl=k=>"https://"+FNR+"-"+cfg.projectId+".cloudfunctions.net/"+CHH[k]+(SID&&k!=="wag"?"?s="+SID:"");/* wag — адрес дополняет сервер */
+hookUrl=k=>FNB+CHH[k]+(SID&&k!=="wag"?"?s="+SID:"");/* wag — адрес дополняет сервер */
 /* Кто ведёт чат: у каждого магазина по-своему (свой номер на точку или один на все) */
 function chOwnCard(){if(!sad())return"";return `<h2>Кто ведёт чат</h2><form id="chof" class="card"><p class="mut" style="margin-top:0">Сотрудник нажимает в чате «Взять себе» — чат его, он в «Мои». Передать коллеге или отдать всем можно там же. Забрать чужой чат может любой сотрудник с доступом к чатам.</p>
  <label class="row" style="color:var(--ink)">Скрывать чужие чаты из общего списка<input name="h" type="checkbox" style="width:26px;min-height:26px" ${SH.chHideTaken!==false?"checked":""}></label><p class="mut" style="font-size:13px;margin:0 0 12px">Чат, который ведёт другой, не горит непрочитанным и не мешает. Посмотреть его можно в фильтре «Взяли другие».</p>

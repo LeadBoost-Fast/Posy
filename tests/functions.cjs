@@ -108,6 +108,7 @@ const MIN = 6e4, H = 36e5;
   ok(await au("allium", "inventory", "[9,3]"), "6.2 правка остатка без истории отмечена во втором магазине");
 
   // 7. копии: отдельно по магазинам, чужие не видны
+  if (process.env.PS_FILES) { const box = require("../server/app/worker.js").disk(process.env.PS_FILES, ""); admin.storage().bucket = () => box; } /* свой сервер хранит копии на диске */
   const bk = admin.storage().bucket(), names = async p => (await bk.getFiles({ prefix: p }))[0].map(f => f.name);
   await db.doc("inventory/i1").set({ name: "Тюльпан Mir", qty: 1 });
   await bk.file("backups/shops/allium/2020-01-01/orders.json").save("[]"); await bk.file("backups/shops/beta/2020-01-01/orders.json").save("[]"); await bk.file("backups/2020-01-01/orders.json").save("[]");
@@ -119,7 +120,7 @@ const MIN = 6e4, H = 36e5;
   ok(nn.includes(`backups/${day()}/orders.json`) && nn.includes(`backups/shops/beta/${day()}/orders.json`) && !nn.some(n => n.startsWith("backups/shops/blk/")), "7.4 ночная копия всех незаблокированных магазинов", nn);
   r = [await call("invBackup", mAdm, { sid: "" }), await call("invBackup", aAdm, { sid: "allium" })].map(x => (x.items || []).map(i => i.doc.name).join());
   ok(r[0] === "Тюльпан Mir" && r[1] === "Роза", "7.5 поиск в копиях показывает склад только своего магазина", r);
-  ok(no(await call("invBackup", aFl, { sid: "allium" })) && no(await call("backupNow", aOwn, { sid: "beta" })) && no(await call("backupNow", aOwn, { sid: "" })), "7.6 копии: флористу и чужому владельцу отказано");
+  ok(/PERMISSION_DENIED|UNAUTHENTICATED/.test((await call("invBackup", aFl, { sid: "allium" })).err) && no(await call("backupNow", aOwn, { sid: "beta" })) && no(await call("backupNow", aOwn, { sid: "" })), "7.6 копии: флористу и чужому владельцу отказано");
 
   const bad = N.filter(x => !x).length; console.log(bad ? `ИТОГ: не прошло ${bad} из ${N.length}` : `ИТОГ: все ${N.length} проверок прошли`);
   process.exit(bad ? 1 : 0);
