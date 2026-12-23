@@ -67,7 +67,7 @@ async function palettes(br) {
   for (const n of names) for (const [t, x] of await Promise.all(["light", "dark"].map(async t => [t, await one(n, t)]))) {
     ok(x.w > 0 && x.art > 0 && !x.er.length && !seen.has(x.src) && cr(x.bg, x.fg) >= 7 && cr(x.bg, x.ac) >= 3 && (lum(x.bg) > .3) === (t === "light"), "заставка «" + n + "», " + (t === "light" ? "светлая" : "тёмная"), x); seen.add(x.src);
   }
-  ok((await one("Мята", "light", "pal")).src.includes("lilies"), "дизайн «Палитра»: на заставке лилии");
+  ok((await one("Мята", "light", "pal")).src.includes("cream"), "дизайн «Палитра»: на заставке кремовый пион");
 }
 (async () => {
   const br = await L.chromium.launch(); L.serve();

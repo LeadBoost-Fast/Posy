@@ -20,14 +20,14 @@
 </head><body>
 <script>/* Заставка в цветах палитры Bento, которую выбрали на этом устройстве (th.p), светлая или тёмная. До первого входа и в «Палитре» — лилии.
    Запись: фото, фон (цвет края фото, чтобы надпись стояла на том же тоне), буквы, цветок и полоска, кольцо, вход фото (a приближается, b сбоку, c снизу, d отдаляется с поворотом). Букеты целиком в кадре — с «*». */
-window.BOOTP={"":[["lilies","#EADABF","#2C2A1C","#55663A","#A9AE86","a"]],
+window.BOOTP={"":[["cream*","#EADABF","#2C2A1C","#55663A","#A9AE86","a"]],
 "Ч/Б":[["mono-l","#E9E9E7","#0B0B0B","#0B0B0B","#8F8F8C","a"],["mono-d*","#0E0E10","#F5F5F3","#F5F5F3","#77777B","c"]],
-"Жемчуг":[["pearl-l","#EBE7E2","#3D3536","#96626A","#CDB3B3","b"],["pearl-d","#2A2422","#F3ECE8","#D8B0B4","#846A6B","d"]],
-"Нежная роза":[["rose-l","#EFE1E2","#43333A","#A65D6C","#D3A9B1","d"],["rose-d*","#191214","#F6E9EC","#E3AAB5","#7E5861","c"]],
-"Персик":[["peach-l","#EED8C5","#43342C","#A3643C","#D0A483","c"],["peach-d","#19130F","#F7EBE1","#E8B995","#86654C","a"]],
-"Лаванда":[["lavender-l","#E0DAEE","#342E48","#7462AE","#B0A4D3","b"],["lavender-d","#141029","#EEEAFA","#BDB0EA","#685F92","d"]],
+"Жемчуг":[["pearl-l*","#EBE7E2","#3D3536","#96626A","#CDB3B3","b"],["pearl-d*","#2A2422","#F3ECE8","#D8B0B4","#846A6B","d"]],
+"Нежная роза":[["rose-l*","#EFE1E2","#43333A","#A65D6C","#D3A9B1","d"],["rose-d*","#191214","#F6E9EC","#E3AAB5","#7E5861","c"]],
+"Персик":[["peach-l","#EED8C5","#43342C","#A3643C","#D0A483","c"],["peach-d*","#19130F","#F7EBE1","#E8B995","#86654C","a"]],
+"Лаванда":[["lavender-l*","#E0DAEE","#342E48","#7462AE","#B0A4D3","b"],["lavender-d","#141029","#EEEAFA","#BDB0EA","#685F92","d"]],
 "Мята":[["mint-l","#DBE7E1","#2C3A35","#3F7D69","#98BCAF","a"],["mint-d*","#0E1513","#E6F3EE","#9FD0C0","#557A6E","c"]],
-"Сумерки":[["dusk-l","#EFE6F0","#2E2734","#7D5F8A","#BDA6C6","d"],["dusk-d*","#1D1A26","#F0E9EF","#E0C2D2","#7F6A7B","b"]],
+"Сумерки":[["dusk-l*","#EFE6F0","#2E2734","#7D5F8A","#BDA6C6","d"],["dusk-d*","#1D1A26","#F0E9EF","#E0C2D2","#7F6A7B","b"]],
 "Туман":[["mist-l","#D9E4EB","#27303A","#4D7189","#9DB4C3","b"],["mist-d*","#171C22","#E9EEF1","#A9C6D8","#5D7280","c"]]};
 (function(){try{var t={},m="";try{t=JSON.parse(localStorage.getItem("th")||"{}")||{};m=localStorage.getItem("t")||"auto"}catch(e){}
  var n=t.v5!=="pal"&&BOOTP[t.p]&&t.p?t.p:"",dk=!!n&&(m==="dark"||(m!=="light"&&matchMedia("(prefers-color-scheme:dark)").matches)),x=BOOTP[n][dk?1:0],s=document.documentElement.style,l=document.createElement("link");
