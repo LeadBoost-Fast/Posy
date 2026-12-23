@@ -37,6 +37,11 @@ jobs:
         run: |
           npx --prefix tests firebase emulators:exec --only firestore,auth,storage,functions --project mirflowersbase \
             "node tests/seed.cjs && node tests/shops.cjs"
+      - name: Серверные функции в нескольких магазинах (номера, пароли, push, смены, копии)
+        if: always()
+        run: |
+          npx --prefix tests firebase emulators:exec --only firestore,auth,storage,functions --project mirflowersbase \
+            "node tests/functions.cjs"
       - name: Свой магазин и тарифы (регистрация, оплата Kaspi, закрытые разделы)
         if: always()
         run: |

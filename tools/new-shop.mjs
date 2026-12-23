@@ -92,7 +92,7 @@ export function bundle(slug,out){
   fs.writeFileSync(path.join(dist,"firestore.rules"),sub(rd("firestore.rules")));
   cp(R("storage.rules"),path.join(dist,"storage.rules"));
   copyDir(R("functions"),path.join(dist,"functions"),x=>x==="node_modules"||x.endsWith(".log"));
-  for(const f of ["index.js","channels.js"]){const p=path.join(dist,"functions",f);fs.writeFileSync(p,sub(fs.readFileSync(p,"utf8")))}
+  for(const f of ["index.js","channels.js","shop.js"]){const p=path.join(dist,"functions",f);fs.writeFileSync(p,sub(fs.readFileSync(p,"utf8")))}
   const fj=JSON.parse(rd("firebase.json"));delete fj.emulators;
   fj.hosting={public:"site",ignore:["firebase.json","**/.*"],headers:[{source:"**/*.@(js|css|png)",headers:[{key:"Cache-Control",value:"public, max-age=31536000, immutable"}]},{source:"{index.html,firebase-messaging-sw.js,shop.config.js,*.html}",headers:[{key:"Cache-Control",value:"no-cache"}]}]};
   fs.writeFileSync(path.join(dist,"firebase.json"),JSON.stringify(fj,null,2)+"\n");
