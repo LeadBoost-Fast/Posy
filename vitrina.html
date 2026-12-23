@@ -207,7 +207,7 @@ function closeSheet(){$("ov").classList.remove("on");document.body.style.overflo
 document.addEventListener("click",e=>{const b=e.target.closest("[data-l]");if(b){LG=b.dataset.l;try{localStorage.vl=LG}catch(x){}if(DEMO){D=demoData();ITEMS=D.items}draw();return}
  const c=e.target.closest("[data-tag]");if(c){TAG=c.dataset.tag;const g=document.querySelector(".tags"),was=g.classList.contains("st");draw();if(was)$("main").scrollIntoView();return}
  if(e.target.id==="again"){location.reload();return}const i=e.target.closest(".it");if(i){sheet(i.dataset.id);return}
- if(e.target.id==="cl"||e.target===$("ov"))closeSheet()});
+ if(e.target.closest("#cl")||e.target===$("ov"))closeSheet()});
 document.addEventListener("change",e=>{if(e.target.id==="sort"){SORT=e.target.value;draw()}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&CUR)closeSheet()});
 async function load(){
