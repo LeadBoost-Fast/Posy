@@ -587,7 +587,7 @@ auth.onAuthStateChanged(async u=>{await FSREADY;/* регистрация сво
  subs.push(sdb().collection("shiftRequests").where("st","==","wait").onLd("shiftReqs",s=>{SR=s.docs.map(d=>({id:d.id,...d.data()}));dq()},e=>{SR=[];}));subs.push(sdb().collection("otReqs").where("date",">=",addD(today(),-62)).onLd("otReqs",s=>{OTR=s.docs.map(d=>({id:d.id,...d.data()}));dq()},e=>{OTR=[]}));subs.push(sdb().collection("stockReqs").where("st","==","wait").onLd("stockReqs",s=>{SQ=s.docs.map(d=>({id:d.id,...d.data()}));dq()},e=>{SQ=[];}));
  if(own()||adm())subs.push(sdb().collection("layouts").onLd("layouts",q=>{LAYALL={};q.docs.forEach(d=>{LAYALL[d.id]=d.data()});if(tab==="home"&&!LAYEDIT||tab==="set")dq()},e=>eLog(e)));
   else{const k="role_"+S.role,kt=S.title?"title_"+S.title:"";["all",k,kt].filter(Boolean).forEach(id=>subs.push(sdb().collection("layouts").doc(id).onSnapshot(d=>{if(d.exists)LAYALL[id]=d.data();else delete LAYALL[id];if(tab!=="home"||!LAYEDIT)dq()},e=>eLog(e))))}
-  subs.push(sdb().collection("layouts").doc(U.uid).onLd("layoutMe",d=>{LAY=d.exists?d.data():null;if(!d.exists&&!d.metadata.fromCache){const p=hbP();if((p.o&&p.o.length)||(p.off&&p.off.length))laySave(layDef())}if(tab==="home"&&!LAYEDIT)dq()},e=>eLog(e)));  subs.push(sdb().collection("settings").doc("main").onLd("settings",d=>{SH=d.exists?d.data():{};try{if(PSP)SH.pay=PSP;Object.assign(SH,LSP)}catch(e){}/* несохранённые живые правки главнее старого ответа базы */if(LC.some(l=>l.active!==false))SH.split=true;applySet();dq();if(CFG.wizard&&S&&own()&&!d.metadata.fromCache&&!SH.setupDone&&!wzShown){wzShown=1;setTimeout(wizard,700)}},e=>toast("Настройки: "+er(e))));rpSubs();
+  subs.push(sdb().collection("layouts").doc(U.uid).onLd("layoutMe",d=>{LAY=d.exists?d.data():null;if(!d.exists&&!d.metadata.fromCache){const p=hbP();if((p.o&&p.o.length)||(p.off&&p.off.length))laySave(layDef())}if(tab==="home"?!LAYEDIT:!SCREDIT)dq()},e=>eLog(e)));  subs.push(sdb().collection("settings").doc("main").onLd("settings",d=>{SH=d.exists?d.data():{};try{if(PSP)SH.pay=PSP;Object.assign(SH,LSP)}catch(e){}/* несохранённые живые правки главнее старого ответа базы */if(LC.some(l=>l.active!==false))SH.split=true;applySet();dq();if(CFG.wizard&&S&&own()&&!d.metadata.fromCache&&!SH.setupDone&&!wzShown){wzShown=1;setTimeout(wizard,700)}},e=>toast("Настройки: "+er(e))));rpSubs();
  uiLoad();/* создатель Posy после входа видит список магазинов; где он был — запомнено («Продолжить») */if(CRT){let fresh=true;try{fresh=!sessionStorage.getItem("crIn");sessionStorage.setItem("crIn","1")}catch(e){}if(fresh){if(tab&&tab!=="shops")STO.set("crTab",tab);tab="shops"}}draw();setTimeout(wlShow,600)});
 
 /* ===== Загрузка и пустота (декабрь 2026) =====
@@ -1030,8 +1030,10 @@ wgNew("livew","Живая картина","l",()=>adm()||own(),()=>`<h2 style="m
 if(typeof ICO!=="undefined"&&!ICO.live)ICO.live="M3 12h4l3-8 4 16 3-8h4";
 /* ===== Настроить любой экран: скрыть и переставить блоки (кроме главной, карты и чатов) ===== */
 let SCREDIT=false;const SCRSKIP=["home","map","chats","tc","more","help"];
+/* классы анимаций живут секунду: в имя блока их брать нельзя, иначе сохранённая настройка его не найдёт; из прежних записей они убираются при чтении */
+const SCRTMP=/^(mo2|mv-in|rv|rv-in|flash)$/,scrIds=a=>[...new Set((Array.isArray(a)?a:[]).map(x=>String(x).replace(/_(mo2|mv_in|rv_in|rv|flash)(?=_)/g,"")))];
 const scrSlug=x=>String(x).toLowerCase().replace(/[^a-zа-яё0-9]+/g,"_").replace(/^_|_$/g,"").slice(0,40)||"x",
- scrSig=e=>e.tagName.toLowerCase()+(e.id?"#"+e.id:"")+"."+[...e.classList].filter(c=>!/^(on|open|sel|act|seen|late|hot|new|fresh|ok|warn)$/.test(c)&&!/^(wg|scr)-/.test(c)).sort().join("."),
+ scrSig=e=>e.tagName.toLowerCase()+(e.id?"#"+e.id:"")+"."+[...e.classList].filter(c=>!/^(on|open|sel|act|seen|late|hot|new|fresh|ok|warn)$/.test(c)&&!/^(wg|scr)-/.test(c)&&!SCRTMP.test(c)).sort().join("."),
  scrSkipEl=e=>e.classList.contains("fab")||e.classList.contains("scr-bar")||e.classList.contains("scr-top")||e.classList.contains("scr-btn");
 /* блоки экрана: всё после заголовка H1; «заголовок H2 + всё до следующего H2» и «подряд одинаковые элементы» (список заказов) считаются одним блоком */
 function scrBlocks(v){const kids=[...v.children],hi=kids.findIndex(e=>e.tagName==="H1");if(hi<0)return[];const rest=kids.slice(hi+1).filter(e=>!scrSkipEl(e)),out=[],cnt={};let i=0;
@@ -1041,7 +1043,8 @@ function scrBlocks(v){const kids=[...v.children],hi=kids.findIndex(e=>e.tagName=
    title=(e.tagName==="INPUT"?(e.placeholder||"Поле ввода"):(e.innerText||e.textContent||"").trim().replace(/\s+/g," ").slice(0,36))||e.tagName.toLowerCase();if(els.length>1)title="Список: "+title}
   i++;out.push({id,els,title})}return out}
 const scrTplDoc=()=>(S&&S.title&&LAYALL["title_"+S.title]&&LAYALL["title_"+S.title].scr?LAYALL["title_"+S.title]:null)||(S&&LAYALL["role_"+S.role]&&LAYALL["role_"+S.role].scr?LAYALL["role_"+S.role]:null)||(LAYALL.all&&LAYALL.all.scr?LAYALL.all:null),
- scrCfg=t=>{const own1=LAY&&LAY.scr&&LAY.scr[t],d=scrTplDoc(),tp=d&&d.scr[t];return layLocked()?(tp||null):(own1||tp||null)};
+ scrCfg=t=>{const c=scrCfg0(t);return c&&{...c,o:c.o&&scrIds(c.o),h:c.h&&scrIds(c.h)}},
+ scrCfg0=t=>{const own1=LAY&&LAY.scr&&LAY.scr[t],d=scrTplDoc(),tp=d&&d.scr[t];return layLocked()?(tp||null):(own1||tp||null)};
 function scrApply(){const v=$("v");if(!v||!S||SCRSKIP.includes(tab)||RV.v)return;
  v.querySelectorAll(".scr-bar,.scr-top,.scr-btn"+(SCREDIT?",.scr-ic":"")).forEach(x=>x.remove());v.classList.remove("scr-flex");v.querySelectorAll("[data-scrb]").forEach(x=>{x.style.order="";x.classList.remove("scr-h","scr-dim");x.removeAttribute("data-scrb")});
  const B=scrBlocks(v);if(B.length<2)return;const c=scrCfg(tab)||{},o0=(Array.isArray(c.o)?c.o:[]).filter(id=>B.some(b=>b.id===id)),o=[...o0,...B.map(b=>b.id).filter(id=>!o0.includes(id))],h=new Set(Array.isArray(c.h)?c.h:[]);
@@ -1086,7 +1089,7 @@ const tabViews=()=>({home,shops:shopsV,orders:()=>shl().orders(),team,me,set:set
 let STD=null;
 const audName=a=>a==="me"?"Для меня":a==="all"?"Все сотрудники":a.startsWith("role_")?(RL[a.slice(5)]||a):((TT().find(x=>"title_"+x.id===a)||{}).name||a),
  audList=()=>sad()?["me","all",...Object.keys(RL).filter(r=>r!=="owner"&&(r!=="courier"||cOn())).map(r=>"role_"+r),...TT().filter(t=>t.base!=="courier"||cOn()).map(t=>"title_"+t.id)]:["me"],
- stCfg=(t,a)=>{const c=a==="me"?scrCfg(t):(LAYALL[a]&&LAYALL[a].scr&&LAYALL[a].scr[t]);return{o:[...((c&&c.o)||[])],h:[...((c&&c.h)||[])]}},
+ stCfg=(t,a)=>{const c=a==="me"?scrCfg(t):(LAYALL[a]&&LAYALL[a].scr&&LAYALL[a].scr[t]);return{o:scrIds(c&&c.o),h:scrIds(c&&c.h)}},
  stTabs=()=>(window.TALL||[]).filter(t=>!STSKIP.includes(t[0]));
 function stHtml(t){const keep=tab;let h="";try{tab=t;h=scoped(()=>{const f=tabViews()[t];return f?f():""})}catch(e){eLog(e);h=""}finally{tab=keep}return h}
 function stOpen(t,a){if(!S||!stTabs().some(x=>x[0]===t))return;STD={tab:t,aud:a||"me",cfg:null};STD.cfg=stCfg(t,STD.aud);modal(hd(esc(GLB[t]||t))+'<div id="stbody"></div>');stRender()}
