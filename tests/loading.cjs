@@ -83,7 +83,7 @@ const T = {
   async empty(br) {
     const u = await user("pusto@x.kz"); put("members/" + u, { shop: "pusto" }); put("shops/pusto", { name: "Пустой", ownerUid: u, owner: u }); put("shops/pusto/staff/" + u, { name: "Новый", email: "pusto@x.kz", role: "owner", active: true }); put("shops/pusto/settings/main", { name: "Пустой", setupDone: true }); await flush();
     const { ctx, pg } = await open(br, "pusto@x.kz"); await pg.waitForFunction(() => !Object.values(LDS).includes("wait"), null, { timeout: 30000 }).catch(() => {}); await pg.waitForTimeout(700);
-    const left = [], st = await pg.evaluate(() => Object.entries(LDS).filter(x => x[1] !== "ok").map(x => x.join("="))); for (const t of await tabs(pg)) { const s = await see(pg, t); if (s.sk || s.wait || s.st || s.off) left.push(t); }
+    const left = [], st = await pg.evaluate(() => Object.entries(LDS).filter(x => x[1] !== "ok").map(x => x.join("="))); for (const t of await tabs(pg)) { let s = await see(pg, t); /* «Финансы» догружают неоплаченные заказы при открытии: даём ответу прийти, как в slow */ for (let i = 0; i < 25 && (s.sk || s.wait || s.st || s.off); i++) { await pg.waitForTimeout(400); s = await see(pg, t); } if (s.sk || s.wait || s.st || s.off) left.push(t); }
     ok(!left.length && !st.length, "пустой магазин: заготовок нет", left.join(", ") + " | " + st.join(", "));
     ok(/Ничего не найдено/.test((await see(pg, "orders")).t), "пустой магазин: «Заказы» честно пустые"); ok(/0 ₸/.test((await see(pg, "fin")).t.replace(/\u00a0/g, " ")), "пустой магазин: «Финансы» честно 0 ₸"); await ctx.close();
   },
