@@ -1,0 +1,68 @@
+/* Рабочие экраны сотрудников (23.12.2026): крупнее на телефоне, короткая главная, список по дням, новый заказ по шагам.
+   Только размеры и строение; фон, рамку и тень кнопок задаёт assets/bento3/bento3.css. «Палитра» размеры ставит сама. */
+
+/* телефон: кнопка не ниже 44px, подписи не мельче 13px */
+@media(max-width:899px){
+ :root[data-ds]:not([data-palitra]) :is(#v,#m) .btn.s{min-height:44px!important;padding:9px 15px;font-size:14px}
+ :root[data-ds]:not([data-palitra]) :is(#v,#m) .btn{font-size:15px}
+ :root[data-ds]:not([data-palitra]) :is(#v,#m) .btn.big{font-size:17px}
+ :root[data-ds]:not([data-palitra]) :is(#v,#m) .chip{min-height:44px!important;font-size:14px}
+ :root[data-ds]:not([data-palitra]) :is(#v,#m) .chip small{font-size:13px}
+ :root[data-ds]:not([data-palitra]) :is(#v,#m) label:not(.chip):not(.pmt){font-size:14px}
+ :root[data-ds]:not([data-palitra]) :is(#v,#m) .pill{font-size:13px}
+ :root[data-ds]:not([data-palitra]) :is(#v,#m) :is(.mut,small){font-size:max(13px,1em)}
+ :root[data-ds]:not([data-palitra]) :is(.oc5t,.oc5o,.oc5c){font-size:13px}
+ :root[data-ds]:not([data-palitra]) .oc5a .btn{min-height:44px!important}
+ :root[data-ds]:not([data-palitra]) .oc5a .oc5p{min-height:48px!important;font-size:16px}
+ :root[data-ds]:not([data-palitra]) #m .sx{width:44px;height:44px}
+ :root[data-ds]:not([data-palitra]) #m .qch{gap:8px}
+ :root[data-ds]:not([data-palitra]) #m .qch .chip{padding:8px 15px;font-size:14px}
+ :root[data-ds]:not([data-palitra]) #m .pkc{gap:6px}
+ :root[data-ds]:not([data-palitra]) #m .pkc button{min-height:44px;min-width:44px;font-size:14px;padding:6px 12px}
+ :root[data-ds]:not([data-palitra]) #v .scr-ic{position:relative}
+ :root[data-ds]:not([data-palitra]) #v .scr-ic::after{content:"";position:absolute;inset:-6px}
+ :root[data-ds]:not([data-palitra]) :is(#v,#m) summary{min-height:44px;display:flex;align-items:center;gap:8px}
+ :root[data-ds]:not([data-palitra]) #v a.mut[data-a]{min-height:44px;display:flex!important;align-items:center;justify-content:center}
+ :root[data-ds]:not([data-palitra]) #v .chips,:root[data-ds]:not([data-palitra]) #m .chips{gap:8px}
+}
+
+/* сворачиваемые списки */
+.foldb{width:100%;margin-top:8px}
+.wgp .foldb{margin-top:12px}
+.hmall{width:100%;margin:10px 0 4px}
+.hmore{width:100%;min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;border:1px solid var(--btnrim3,var(--line));border-radius:22px;background:var(--btn3,var(--card));color:var(--ink);font:inherit;text-align:left;cursor:pointer;box-shadow:var(--lift3,none)}
+.hmore b{display:block;font-size:16px}
+.hmore small{display:block;font-size:13.5px;color:var(--mut);margin-top:2px}
+.hmch{flex:none;width:11px;height:11px;margin:-5px 4px 0 0;border:solid currentColor;border-width:0 2px 2px 0;rotate:45deg;transition:rotate .2s}
+.hmore[aria-expanded=true] .hmch{rotate:225deg;margin-top:5px}
+
+/* список заказов по дням */
+#v .og .ogh{grid-column:1/-1;margin:14px 2px 2px}
+#v .og .ogh:first-child{margin-top:2px}
+#v .og>.foldb{grid-column:1/-1;margin:0}
+
+/* новый заказ по шагам */
+#m .sh:has(#of.ofst){min-height:min(720px,86dvh);display:flex;flex-direction:column}
+#m .sh:has(#of.ofst)>.sx{align-self:flex-end;flex:none;margin-bottom:-40px}
+#of.ofst{flex:1;display:flex;flex-direction:column}
+#of.ofst>*{flex:none}
+#of.ofst>:is(.tuchip,.btn:not(#bqadd)){align-self:flex-start}
+#of.ofst>.ofa{margin-top:auto}
+body:has(#of.ofst) #toast{bottom:calc(128px + env(safe-area-inset-bottom))}
+#of.ofst[data-ofst="0"]>[data-ofn]:not([data-ofn="0"]),#of.ofst[data-ofst="1"]>[data-ofn]:not([data-ofn="1"]),#of.ofst[data-ofst="2"]>[data-ofn]:not([data-ofn="2"]),#of.ofst[data-ofst="3"]>[data-ofn]:not([data-ofn="3"]),#of.ofst>.ofhd{display:none!important}
+.ofsteps{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:6px 0 14px}
+.ofsteps button{display:grid;justify-items:center;gap:5px;min-height:62px;padding:4px 0;border:0;background:none;color:var(--mut);font:inherit;font-size:14px;cursor:pointer;position:relative}
+.ofsteps button+button::before{content:"";position:absolute;top:20px;right:calc(50% + 21px);width:calc(100% - 38px);height:2px;border-radius:2px;background:color-mix(in srgb,var(--ink) 16%,transparent)}
+.ofsteps i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;font-style:normal;font-weight:700;font-size:15px;color:var(--ink);background:var(--btn3,var(--card));border:1px solid var(--btnrim3,var(--line))}
+.ofsteps .ok i{font-size:0;background:color-mix(in srgb,var(--ac) 20%,var(--card));border-color:color-mix(in srgb,var(--ac) 60%,transparent)}
+.ofsteps .ok i::before{content:"";width:6px;height:11px;margin-top:-3px;border:solid var(--ink);border-width:0 2px 2px 0;rotate:45deg}
+.ofsteps [aria-current]{color:var(--ink);font-weight:700}
+.ofsteps [aria-current] i{outline:2px solid var(--ac);outline-offset:2px}
+.ofrc{display:grid;gap:1px;border-radius:18px;overflow:hidden;margin:0 0 14px;border:1px solid var(--btnrim3,var(--line));background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.ofrc button{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:9px 14px;border:0;background:var(--btn3,var(--card));color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.ofrc span{min-width:0}.ofrc b,.ofrc small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ofrc b{font-size:15px}.ofrc small{font-size:13.5px;color:var(--mut)}
+.ofrc em{flex:none;font-style:normal;font-size:13.5px;color:var(--mut)}
+#of.ofst .ofa .ofbk{flex:0 0 54px!important;width:54px;min-width:0!important;padding:0!important;display:grid;place-items:center}#of.ofst .ofbk svg{margin:0}
+#of.ofst[data-ofst="0"] .ofbk,#of.ofst[data-ofst="3"] .ofnx,#of.ofst:not([data-ofst="3"]):not(.ofready) .ofmk{display:none}
+#of.ofst .ofa .ofnx{order:3}
