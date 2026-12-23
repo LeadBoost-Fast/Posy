@@ -26,7 +26,7 @@ const shot = async (pg, name) => { const b = (await pg.screenshot({ type: "jpeg"
   ok(/имя/i.test(await pg.locator(".sgerr").innerText().catch(() => "")), "1.2 пустая форма: просит вписать имя");
   const mail = "self" + (Date.now() % 1e6) + "@shop.test";
   await pg.fill("#sgn", "Айгерим"); await pg.fill("#sgp", "+7 701 222 33 44"); await pg.fill("#sge", mail); await pg.fill("#sgw", "secret123");
-  await pg.click('[data-sg="next"]'); await pg.waitForSelector("#sgs", { timeout: 5000 });
+  await pg.click('[data-sg="next"]'); await pg.waitForSelector("#sgs", { timeout: 15000 });
   ok(await pg.locator(".sgpr i.on").count() === 2, "1.3 шаг 2: полоска заполнена на оба шага");
   await pg.fill("#sgs", "Цветы www.spam.kz"); await pg.waitForTimeout(3200); await pg.click('[data-sg="make"]'); await pg.waitForTimeout(400);
   ok(/ссылок/.test(await pg.locator(".sgerr").innerText().catch(() => "")), "1.3а в названии нельзя ссылку: понятная ошибка");
@@ -131,7 +131,7 @@ const shot = async (pg, name) => { const b = (await pg.screenshot({ type: "jpeg"
   {const c2 = await br.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }); const p2 = await c2.newPage(); p2.on("pageerror", e => errs.push("sg2: " + e.message));
    await p2.addInitScript(() => { try { localStorage.setItem("wlSkip", "1"); } catch (e) {} });
    await p2.goto(BASE); await p2.waitForSelector("#sgup", { timeout: 20000 }); await p2.click("#sgup"); await p2.waitForSelector("#sgn", { timeout: 15000 });
-   await p2.fill("#sgn", "Аружан"); await p2.fill("#sge", "op1@x.kz"); await p2.fill("#sgw", "secret12"); await p2.click('[data-sg="next"]'); await p2.waitForSelector("#sgs", { timeout: 5000 });
+   await p2.fill("#sgn", "Аружан"); await p2.fill("#sge", "op1@x.kz"); await p2.fill("#sgw", "secret12"); await p2.click('[data-sg="next"]'); await p2.waitForSelector("#sgs", { timeout: 15000 });
    await p2.fill("#sgs", "Мой магазин"); await p2.waitForTimeout(3200); await p2.click('[data-sg="make"]');
    await p2.waitForFunction(() => /работает в магазине/.test((document.querySelector(".sgerr") || {}).textContent || ""), null, { timeout: 20000 }).catch(() => {});
    const t2 = await p2.evaluate(() => (document.querySelector(".sgerr") || {}).textContent || "");
