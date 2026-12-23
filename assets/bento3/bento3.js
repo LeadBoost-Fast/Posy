@@ -171,8 +171,8 @@ function icon(i){return '<i class="b3gem" aria-hidden="true"><svg viewBox="0 0 6
   // dsHero runs both after applying preferences and after a role or account change.
   dsHero=function(){native.dsHero();sync()};
   guestOn=function(){native.guestOn();sync()};
-  meLine=function(){
-    const h=native.meLine(), t=thGet();
+  meLine=function(bare){
+    const h=native.meLine(bare), t=thGet();
     if(!active(t))return h;
     const label=kk()?"Безендіру":"Оформление";
     return h.replace('<div class="megr">',`<div class="megr"><button type="button" class="b3quick" aria-label="${label}" title="${label}">${icon(marked(t))}</button>`);
