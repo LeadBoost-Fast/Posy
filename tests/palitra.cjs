@@ -14,12 +14,14 @@ async function florist(br) {
   const op = await L.login(br, "operator"), id = await add(op.pg, { card: "Мама, с днём рождения!" });
   const s = await L.login(br, "florist"), p = s.pg;
   ok(!(await p.evaluate(() => "palitra" in document.documentElement.dataset)), "по умолчанию у флориста Bento");
-  await pick(p); await p.locator(".palsheet .palgo").first().waitFor({ timeout: 15000 }).catch(() => { });
+  await pick(p);
+  /* сразу после входа главная ещё грузит данные: ждём кнопку, а не время */
+  await p.locator(".palsheet .palgo").first().waitFor({ timeout: 15000 }).catch(() => {});
   ok(await p.locator(".palsheet .palgo").count() === 1, "главная: одно главное действие");
   ok(await p.evaluate(() => getComputedStyle(document.getElementById("palbg")).backgroundImage.includes("gradient")), "главная: позади капли букета");
   /* «Начать сборку» спрашивает подтверждение, как в Bento, и берёт заказ на себя */
   await p.evaluate(id => { const b = document.createElement("button"); b.dataset.a = "adv"; b.dataset.id = id; document.getElementById("v").appendChild(b); b.click() }, id);
-  await p.locator("#tcy").click(); await p.waitForTimeout(1500);
+  await p.locator("#tcy").click(); await p.waitForFunction(id => { const o = O.find(x => x.id === id); return o && +o.st === 1 }, id, { timeout: 15000 }).catch(() => { });
   let o = await st(p, id); ok(o && o.st === 1 && o.me, "заказ взят в работу");
   await p.evaluate(id => detail(id), id); await p.waitForTimeout(700);
   ok(await p.locator(".palasm .paltk button").count() === 4, "сборка: состав и записка в списке");
@@ -90,7 +92,7 @@ async function office(br) {
   const step = () => p.evaluate(() => document.getElementById("of").dataset.step), next = async () => { await p.locator(".palnext").click(); await p.waitForTimeout(150) };
   ok(await step() === "0" && await p.locator('#of [name="phone"]').isVisible() && !(await p.locator("#bqs").isVisible()), "новый заказ: на экране только первый шаг");
   await p.locator('#of .ofa button[type="submit"],#of .ofa .btn:not([type])').first().click(); await p.waitForTimeout(400); ok(await step() === "0", "без телефона заказ не создаётся и остаётся на шаге клиента");
-  const nc = "Шаги " + Date.now(); await p.locator('#of [name="phone"]').fill("+7 700 123 45 67"); await p.locator('#of [name="client"]').fill(nc); await next(); ok(await step() === "1" && await p.locator("#bqs").isVisible(), "«Дальше» открывает букет");
+  const nc = "Шаги " + Date.now(); await p.locator('#of [name="phone"]').fill("+7 70" + String(Date.now()).slice(-9)); await p.locator('#of [name="client"]').fill(nc); await next(); ok(await step() === "1" && await p.locator("#bqs").isVisible(), "«Дальше» открывает букет");
   const bars = () => p.evaluate(() => document.querySelector(".palform .palbars i").style.getPropertyValue("--p")), b0 = await bars();
   await p.evaluate(() => [...document.querySelectorAll("#bqs [data-bc]")].find(b => /роза/i.test(b.textContent)).click()); await p.waitForTimeout(400);
   ok(await bars() !== b0, "новый заказ: капли появляются от выбранных цветов");
