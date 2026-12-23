@@ -508,3 +508,9 @@ html:root[data-b3][data-view3][data-t] :is(#v,#m) :is(.skc2,.chips,.gtab,.lkseg)
 @media(hover:hover){
  html:root[data-b3][data-t][data-ds]:not(.guest) :is(#v,#m) :is(.btn,.chip:not(.on),.skib,.stcg,.st-tile,.ab,.scr-ic):not(:disabled):hover{box-shadow:var(--lifthi3)!important}
 }
+
+/* ===== Section headings (23.12.2026) =====
+   Larger, in full ink, with a short bar of the palette colour. No face, rim or shadow, so they never read as buttons. */
+html:root[data-b3][data-t][data-ds]:not(.guest) #v h2{position:relative;padding-left:15px;font-size:20px;font-weight:800;line-height:1.25;letter-spacing:-.025em;color:var(--ink);text-shadow:0 0 14px var(--bg),0 0 5px var(--bg)}
+html:root[data-b3][data-t][data-ds]:not(.guest) #v h2::before{content:"";position:absolute;left:0;top:50%;width:5px;height:1.05em;margin:-.525em 0 0;border-radius:9px;background:var(--ac)}
+html:root[data-b3][data-t][data-ds]:not(.guest) #v :is(.lkh,.card h3){font-size:14px;font-weight:700;color:color-mix(in srgb,var(--ink) 88%,var(--card))}
