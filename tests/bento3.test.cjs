@@ -66,6 +66,11 @@ function test(){
   assert(old.thGet().p==="Туман"&&!("v5" in old.thGet())&&!old.thGet().acl,"colour moved");
   assert(old.root.dataset.b3==="7"&&old.root.dataset.wall3==="2","wallpaper kept");
   assert(!("palette" in old.look())&&old.look().finishes[5].wall===4,"other colours kept");
+  // Tiles match the page: a colour with its own wallpaper shows it, a colour without one shows none.
+  const tile=(x,i)=>x.panel().match(new RegExp('<button[^>]*data-b3-pick="'+i+'"[^>]*>'))[0];
+  assert(tile(old,5).includes("w3-4")&&tile(old,7).includes("w3-2")&&!/--scene|w3-/.test(tile(old,1)),"tile shows the saved wallpaper");
+  const bare=start({p:"Мята"},{finishes:{5:{wall:0},6:{wall:0},7:{strength:0}}});
+  assert([5,6,7].every(i=>tile(bare,i).includes("--scene:none"))&&!tile(bare,2).includes("--scene"),"tile without wallpaper");
   // First Bento 3.0 version: one wallpaper for everything.
   const first=start({p:"Мята",v5:"b3"},{palette:"Персик",wall:3,glass:60});
   assert(first.look().finishes[3].wall===3&&first.look().finishes[3].glass===60,"oldest settings");
