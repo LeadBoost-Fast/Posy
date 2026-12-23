@@ -9,6 +9,8 @@ name: Проверка сценариев на тестовой базе
 # Новую проверку допишите в tests/ci.sh и в самую короткую часть ниже (секунды видны в «Итоге» каждой части).
 on:
   pull_request:
+  push:
+    branches: [main, master]
   workflow_dispatch:
 
 # Новый коммит в тот же PR останавливает прогон прошлого: его итог уже не нужен, а машины он занимает
@@ -17,7 +19,20 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # После слияния в main проверки не повторяются, только обновляется кэш инструментов, общий для всех PR
+  tools:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: ./.github/actions/test-tools
+
   flows:
+    if: github.event_name != 'push'
     name: ${{ matrix.part }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -45,26 +60,9 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      # Инструменты берутся из кэша; ключ меняется вместе с версиями, тогда они скачиваются заново
-      - name: Инструменты из кэша
-        id: tools
-        uses: actions/cache@v4
-        with:
-          path: |
-            tests/node_modules
-            ~/.cache/ms-playwright
-            ~/.cache/firebase/emulators
-          key: tools-${{ runner.os }}-firebase12.19.0-tools15.35.0-playwright1.63.0
+      - uses: ./.github/actions/test-tools
       - name: Зависимости облачных функций
         run: npm ci --prefix functions
-      - name: Инструменты проверки (Firebase для страницы, эмуляторы, браузер)
-        if: steps.tools.outputs.cache-hit != 'true'
-        run: |
-          npm i --prefix tests --no-save --no-audit --no-fund firebase@12.19.0 firebase-tools@15.35.0 playwright@1.63.0
-          npx --prefix tests playwright install chromium
-          for e in firestore storage; do npx --prefix tests firebase setup:emulators:$e; done
-      - name: Системные библиотеки и шрифты для браузера
-        run: npx --prefix tests playwright install-deps chromium
       - name: "Проверки: ${{ matrix.checks }}"
         run: bash tests/ci.sh ${{ matrix.checks }}
       - name: Отчёты и снимки
