@@ -26,6 +26,8 @@ jobs:
         run: |
           npm i --prefix tests --no-save --no-audit --no-fund firebase@12.19.0 firebase-tools@15.35.0 playwright@1.63.0
           npx --prefix tests playwright install --with-deps chromium
+      - name: Страницы для клиентов (витрина и статус заказа)
+        run: node tests/client-pages.cjs
       - name: Сценарии и проверка нажатий
         env:
           CLICK_MAX: "20"

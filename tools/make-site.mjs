@@ -25,6 +25,8 @@ for (const f of fs.readdirSync(ROOT)) if (/^d-[a-z0-9-]+\.js$/.test(f) || /^icon
 for (const m of page.matchAll(/(?:src|href)="(assets\/bento3\/[^"?]+)/g)) if (fs.existsSync(path.join(ROOT, "assets/bento3"))) for (const f of fs.readdirSync(path.join(ROOT, "assets/bento3"))) files.add("assets/bento3/" + f);
 // дизайн «Палитра»: стили и скрипт
 for (const m of page.matchAll(/(?:src|href)="(assets\/palitra\/[^"?]+)/g)) files.add(m[1]);
+// лепестки на страницах для клиентов (vitrina.html, status.html)
+for (const f of fs.readdirSync(path.join(ROOT, "assets/client"))) files.add("assets/client/" + f);
 // скрипт и стили сайта, на которые ссылается страница (с хэшем в имени)
 const refs = [...page.matchAll(/(?:src|href)="(assets\/app\.[0-9a-f]{8}\.(?:js|css))"/g)].map(m => m[1]);
 if (refs.length < 2) die("в index.html нет ссылок на assets/app.*.js и .css");
