@@ -16,8 +16,8 @@
 
 /* полоски позади содержимого */
 #palbg{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;transform-origin:bottom}
-:root[data-palview=work] #palbg{opacity:1}
-:root[data-palview=work] #palbg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.14),transparent 40%,rgba(10,20,15,.14))}
+:root[data-palview] #palbg{opacity:1}
+:root[data-palview] #palbg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.14),transparent 40%,rgba(10,20,15,.14))}
 :root[data-t=dark] #palbg{filter:brightness(.86)}
 #palbg.grow{animation:palgrow .7s cubic-bezier(.2,.8,.2,1)}
 @keyframes palgrow{from{transform:scaleY(.2)}to{transform:none}}
@@ -25,8 +25,8 @@
 /* стекло */
 :root[data-palitra] .palsheet{position:relative;isolation:isolate;box-sizing:border-box;padding:20px 16px 24px;border-radius:28px;color:var(--ink);background:var(--paltint);-webkit-backdrop-filter:var(--palfx);backdrop-filter:var(--palfx);box-shadow:inset 0 0 0 1px var(--palrim),0 6px 34px rgba(19,36,29,.22)}
 :root[data-palitra] .palgr{position:absolute;inset:0;z-index:-1;border-radius:inherit;opacity:.2;mix-blend-mode:overlay;pointer-events:none}
-:root[data-palview=work][data-ds=b2]:not(.lite) :is(#tb,#nav){background:var(--palpill)!important;-webkit-backdrop-filter:var(--palfx)!important;backdrop-filter:var(--palfx)!important;border:0!important;box-shadow:inset 0 0 0 1px var(--palrim),0 8px 28px rgba(19,36,29,.16)!important}
-:root[data-palview=work] #nav button:not(.plus){color:var(--ink)}
+:root[data-palview][data-ds=b2]:not(.lite) :is(#tb,#nav){background:var(--palpill)!important;-webkit-backdrop-filter:var(--palfx)!important;backdrop-filter:var(--palfx)!important;border:0!important;box-shadow:inset 0 0 0 1px var(--palrim),0 8px 28px rgba(19,36,29,.16)!important}
+:root[data-palview] #nav button:not(.plus){color:var(--ink)}
 :root[data-palitra][data-ds] #nav button.on{background:var(--palin);color:var(--ink)}
 :root[data-palitra][data-ds] #nav button.plus{background:var(--palac)!important;color:#fff!important}
 @media(max-width:899px){:root[data-palitra] #nav button{letter-spacing:-.02em}}
@@ -35,9 +35,20 @@
 :root[data-palview=work] .palsheet>.palrest:not(:last-child){margin-top:14px}
 /* одна карточка смены: верхняя, пока смена не начата */
 :root[data-palview=work] .palsheet:has(>.palrest:not(:last-child) .shc) .palrest:last-child .shc{display:none}
-@media(max-width:899px){:root[data-palview=work][data-ds] #tb{margin:10px 10px 0;top:10px;border-radius:22px}}
+@media(max-width:899px){:root[data-palview][data-ds] #tb{margin:10px 10px 0;top:10px;border-radius:22px}}
 :root[data-palview=work][data-ds=b2] #v{padding-top:0;padding-left:10px;padding-right:10px}
-:root[data-palview=work] #v .mo2,:root[data-palview=work] #v .palsheet{animation:none;filter:none;transform:none}
+/* лист въезжает целиком (без размытия самого листа: оно ломает стекло), строки на нём — по очереди */
+@keyframes palrise{from{opacity:0;transform:translate3d(var(--mdx,0),36px,0)}}
+@keyframes palrowin{from{opacity:0;translate:0 14px}}
+:root[data-palview=work][data-ds=b2] #v.mv-in>.palsheet,:root[data-palview=work][data-ds=b2] #v .palsheet.mo2{animation:palrise .5s cubic-bezier(.2,.85,.25,1) backwards!important;will-change:auto}
+:root[data-palview=work].dsin .palsheet :is(.paltime,h1,.palsub,.palgo,.palrow){animation:palrowin .42s cubic-bezier(.2,.85,.25,1) backwards}
+:root[data-palview=work].dsin .palsheet h1{animation-delay:50ms}
+:root[data-palview=work].dsin .palsheet .palsub{animation-delay:90ms}
+:root[data-palview=work].dsin .palsheet .palgo{animation-delay:130ms}
+:root[data-palview=work].dsin .palsheet .palrow{animation-delay:170ms}
+:root[data-palview=work].dsin .palsheet .palrow:nth-child(2){animation-delay:205ms}
+:root[data-palview=work].dsin .palsheet .palrow:nth-child(3){animation-delay:240ms}
+:root[data-palview=work].dsin .palsheet .palrow:nth-child(n+4){animation-delay:275ms}
 :root[data-palitra] .palpeek{display:block;width:100%;height:112px;padding:0;border:0;background:none;cursor:pointer}
 :root[data-palitra] .paltime{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 :root[data-palitra] .paltime b{font-size:54px;line-height:1;font-weight:300;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
@@ -71,6 +82,103 @@
 :root[data-palitra][data-ds] .palrest :is(.card,.tile,.wgt,.oc5){background:var(--palin)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:0!important;box-shadow:none!important;color:var(--ink)}
 :root[data-palitra][data-ds] .palrest .card :is(.card,.tile){background:none!important}
 :root[data-palitra] .palrest :is(.wg,.wgrid){min-width:0}
+
+/* ===== Остальные разделы: лист матового стекла поверх полосок раздела, на нём плоские карточки ===== */
+:root[data-palitra]{--palcard:rgba(255,255,255,.62);--palctl:rgba(255,255,255,.72)}
+:root[data-palitra][data-t=dark]{--palcard:rgba(20,34,28,.6);--palctl:rgba(255,255,255,.13)}
+:root[data-palview=sec]{--mut:color-mix(in srgb,var(--ink) 82%,transparent)}
+:root[data-palview=sec][data-ds=b2] #v{position:relative;isolation:isolate}
+/* стекло — отдельным слоем: на самом #v оно сдвинуло бы закреплённые внутри кнопки и строку чата */
+:root[data-palview=sec][data-ds=b2] #v::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:28px;pointer-events:none;background:var(--palsec);-webkit-backdrop-filter:var(--palfx);backdrop-filter:var(--palfx);box-shadow:inset 0 0 0 1px var(--palrim),0 6px 34px rgba(19,36,29,.18)}
+:root[data-palitra]{--palsec:rgba(250,252,251,.58)}
+:root[data-palitra][data-t=dark]{--palsec:rgba(13,25,20,.5)}
+@media(max-width:899px){:root[data-palview=sec][data-ds=b2] #v{margin:34px 8px 0;padding-left:12px;padding-right:12px;padding-top:12px}}
+@media(min-width:900px){:root[data-palview=sec][data-ds=b2] #v{margin-top:26px;margin-bottom:26px;padding-top:20px}}
+:root[data-palview=sec][data-ds=b2] #v :is(.card,.tile,.kpi,.stl,.vcard,.mest>div,.bt,.st-tile,.skpi){background:var(--palcard)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:0!important;box-shadow:none!important}
+:root[data-palview=sec][data-ds=b2] #v :is(.card,.tile,.kpi) :is(.card,.tile,.kpi){background:var(--palin)!important}
+:root[data-palview=sec][data-ds=b2] :is(#v,#m) :is(.btn.g,.btn.s:not(.r),.chip:not(.on),.gtab,.skib,.sksort,.wor,input:not([type=checkbox],[type=radio],[type=range],[type=color]),textarea,select){background-color:var(--palctl)!important;background-image:none!important;border-color:transparent!important;box-shadow:none!important}
+:root[data-palview=sec][data-ds=b2] #v :is(input:not([type=checkbox],[type=radio],[type=range],[type=color]),textarea,select){box-shadow:inset 0 0 0 1px var(--palln)!important}
+:root[data-palview=sec][data-ds=b2] :is(#v,#m) :is(.btn:not(.g,.r,.s)){background:var(--palac)!important;color:#fff!important;border-color:transparent!important;box-shadow:none!important}
+:root[data-palview=sec][data-ds=b2] :is(#v,#m) :is(.chip.on,.gtab button.on){background:var(--palac)!important;color:#fff!important;border-color:transparent!important;box-shadow:none!important}
+:root[data-palview=sec][data-ds=b2] #v .oav{color:transparent!important;border-radius:8px;border:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
+
+:root[data-palview=sec][data-ds=b2] :is(#v,#m) .btn.s:not(.r){color:var(--ink)!important}
+
+/* длинный лист: размытие держит прилипающая плёнка высотой в окно, а не весь лист */
+:root[data-palitra] .pallong{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+.palglass{position:absolute;inset:0;z-index:-1;border-radius:inherit;overflow:clip;pointer-events:none;box-shadow:0 6px 34px rgba(19,36,29,.22)}
+.palglass>i{position:sticky;top:0;display:block;height:100vh;height:100lvh;border-radius:inherit;background:var(--paltint);-webkit-backdrop-filter:var(--palfx);backdrop-filter:var(--palfx)}
+.palglass::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px var(--palrim)}
+:root[data-palitra] .palpeek[aria-hidden]{cursor:default}
+
+/* главная владельца, администратора и оператора */
+:root[data-palitra] .palday{display:flex;justify-content:space-between;gap:12px;font-size:15px;font-variant-numeric:tabular-nums}
+:root[data-palkind=day][data-ds] .palsheet h1{margin:18px 0 8px;font-size:27px;font-weight:300}
+:root[data-palitra] .palask{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--palln)}
+:root[data-palitra] .palask>i{height:44px;border-radius:6px;box-shadow:0 0 0 1px rgba(255,255,255,.25)}
+:root[data-palitra] .palask b{display:block;font-weight:500;font-size:16px;line-height:1.25;overflow-wrap:anywhere}
+:root[data-palitra] .palask small{display:block;margin-top:2px;font-size:13px;line-height:1.3;overflow-wrap:anywhere}
+:root[data-palitra] .palask button{min-height:44px;padding:0 14px;border:0;border-radius:12px;background:var(--palac);color:#fff;font:inherit;font-size:14px;font-weight:500;cursor:pointer}
+:root[data-palitra] .palman{display:grid;grid-template-columns:44px minmax(0,1fr) 64px;gap:12px;align-items:center;width:100%;min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left}
+:root[data-palitra] button.palman{cursor:pointer}
+:root[data-palitra] .palman b{display:block;font-weight:500;font-size:16px}
+:root[data-palitra] .palman small{font-size:13px}
+:root[data-palitra] .palav{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:var(--palin);font-weight:500}
+
+/* список заказов */
+@media(max-width:899px){:root[data-palkind=orders] #v>.gtab,:root[data-palkind=orders] #v .gtab{margin-top:14px}}
+:root[data-palkind=orders][data-ds] #v .palsheet h1{margin:0 0 12px;font-size:28px;font-weight:300}
+:root[data-palkind=orders] .palsheet{--mut:color-mix(in srgb,var(--ink) 84%,transparent)}
+:root[data-palitra] .palseg{display:flex;gap:8px;margin:12px -16px 0;padding:0 16px 4px;overflow-x:auto;scrollbar-width:none}
+:root[data-palitra][data-ds] .palseg button{flex:none;display:flex;align-items:center;gap:7px;min-height:44px;padding:0 15px;border:0;border-radius:14px;background:var(--palin)!important;color:var(--ink)!important;font:inherit;font-size:15px;font-weight:500;box-shadow:none!important;transform:none;cursor:pointer}
+:root[data-palitra][data-ds] .palseg button :is(b,span,small){all:unset;order:1;font-size:15px}
+:root[data-palitra][data-ds] .palseg button b{order:2;font-variant-numeric:tabular-nums}
+:root[data-palitra] .palseg button::before,:root[data-palitra] .palseg button::after{display:none!important}
+:root[data-palitra][data-ds] .palseg button.on{color:#fff!important}
+:root[data-palitra][data-ds] #v .palseg button.on{background:var(--palac)!important}
+:root[data-palkind=orders][data-ds] #v .palsheet :is(.chip:not(.on),.btn.g,.btn.s){background:var(--palctl)!important;color:var(--ink)!important;border:0!important;box-shadow:none!important}
+:root[data-palkind=orders][data-ds] #v .palsheet :is(.chip.on,.btn:not(.g,.s,.r),.palact>.btn:first-child:not(.g,.r)){background:var(--palac)!important;color:#fff!important;border:0!important;box-shadow:none!important}
+:root[data-palkind=orders][data-ds] #v .palsheet .card{background:var(--palin)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:0!important;box-shadow:none!important}
+:root[data-palkind=orders] .palsheet .rvbs{display:none}
+:root[data-palkind=orders][data-ds] #v #q{background:var(--palctl)!important;color:var(--ink)!important;border:0!important;box-shadow:inset 0 0 0 1px var(--palln)!important}
+:root[data-palitra] :is(#v,#m) ::placeholder{color:color-mix(in srgb,var(--ink) 66%,transparent)!important;opacity:1}
+:root[data-palitra] .palo .cmt{background:var(--palin)!important}
+:root[data-palkind][data-ds] #v .palsheet :is(h1,h1 button){font-weight:400!important}
+:root[data-palitra] .palrest .btn{white-space:nowrap}
+:root[data-palitra] .palo{padding:14px 0;border-bottom:1px solid var(--palln)}
+:root[data-palitra] .palo:last-child{border-bottom:0}
+:root[data-palitra] .paltags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+:root[data-palitra][data-ds] .palo .pill{margin:0;padding:5px 10px;border:0;border-radius:9px;background:var(--palin)!important;color:var(--ink)!important;font-size:13px;font-weight:500;box-shadow:none;letter-spacing:0;text-transform:none}
+:root[data-palitra][data-ds] .palo .pill.warn{color:var(--palbad)!important}
+:root[data-palitra] .palo .cmt{margin-top:8px;font-size:14px}
+:root[data-palitra] .palact{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+:root[data-palitra][data-ds] .palact .btn{flex:1 1 auto;width:auto;min-height:46px;margin:0;border-radius:12px;font-size:15px;font-weight:500}
+
+/* карточка заказа и форма заказа */
+:root[data-palitra] .palasm:is(.palord,.palform){padding-top:calc(124px + env(safe-area-inset-top))}
+:root[data-palitra] .palasm:is(.palord,.palform) .palsheet{display:block;--mut:color-mix(in srgb,var(--ink) 84%,transparent)}
+:root[data-palitra][data-ds] .palord .dh{margin:0;padding:0;border:0;background:none!important;box-shadow:none;--sk:var(--palac)}
+:root[data-palitra][data-ds] .palord .dh h1{display:flex;justify-content:space-between;align-items:baseline;gap:14px;font-size:25px!important}
+:root[data-palitra] .palat{flex:none;font-weight:300;font-variant-numeric:tabular-nums}
+:root[data-palitra][data-ds] .palord .pill{border:0;border-radius:9px;background:var(--palin)!important;color:var(--ink)!important;font-size:13px;font-weight:500;box-shadow:none}
+:root[data-palitra][data-ds] .palord .pill:is(.warn,.bad){color:var(--palbad)!important}
+:root[data-palitra][data-ds] :is(.palord,.palform) .card{background:var(--palin)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:0!important;box-shadow:none!important}
+:root[data-palitra][data-ds] #m .palord .dact{background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+:root[data-palitra][data-ds] .palord :is(.qa>*,.btn.g,.btn.r){background:var(--palin)!important;color:var(--ink)!important;border:0!important;border-radius:14px;box-shadow:none!important}
+:root[data-palitra][data-ds] .palord .btn.r{color:var(--palbad)!important}
+:root[data-palitra][data-ds] :is(.palord,.palform) .btn:not(.g,.r,.s){background:var(--palac)!important;color:#fff!important;border:0!important;border-radius:14px;box-shadow:none!important}
+:root[data-palitra] .palcomp{padding:4px 0 8px}
+:root[data-palitra] .palcomp small{font-size:13px}
+:root[data-palitra] .palcomp span{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:42px}
+:root[data-palitra] .palcomp i{width:26px;height:30px;border-radius:5px;box-shadow:inset 0 0 0 1px rgba(19,36,29,.1)}
+:root[data-palitra] .palcomp b{font-weight:400;overflow-wrap:anywhere}
+:root[data-palitra] .palcomp em{font-style:normal;font-variant-numeric:tabular-nums}
+:root[data-palitra][data-ds] .palform :is(input:not([type=checkbox],[type=radio]),textarea,select){background-color:var(--palctl)!important;color:var(--ink);border-color:transparent!important;box-shadow:inset 0 0 0 1px var(--palln)!important}
+:root[data-palitra][data-ds] .palform :is(.btn.g,.btn.s,.chip){background:var(--palctl)!important;color:var(--ink)!important;border-color:transparent!important;box-shadow:none!important}
+:root[data-palitra][data-ds] .palform :is(.chip.on,.chip:has(input:checked)){background:var(--palac)!important;color:#fff!important}
+:root[data-palitra][data-ds] .palform .scpb{background:var(--palctl)!important;border:0;border-radius:14px;box-shadow:inset 0 0 0 1px var(--palln)!important}
+:root[data-palitra][data-ds] .palform .ofs{font-size:17px;font-weight:500;color:var(--ink)}
+:root[data-palitra][data-ds] .palform #of .ofa{margin:14px -16px -24px;padding:10px 16px calc(14px + env(safe-area-inset-bottom));border:0;background:color-mix(in srgb,var(--bg) 90%,transparent)!important}
 
 /* окно сборки */
 :root[data-palitra][data-ds] .ov:has(.palasm){background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
@@ -107,14 +215,19 @@
 :root[data-palitra] .palacts button{min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
 
 @media(min-width:900px){
- :root[data-palview=work] #palbg{left:240px}
+ :root[data-palview] #palbg{left:240px}
  :root[data-palview=work][data-ds=b2] #v{max-width:720px}
+ :root[data-palkind=day][data-ds=b2] #v,:root[data-palkind=orders][data-ds=b2] #v{max-width:1080px}
+ :root[data-palitra] .palcols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:36px}
+ :root[data-palkind=orders] .palsheet .og{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px;align-items:start}
+ :root[data-palkind] #v .pallong{padding:24px 26px 30px}
+ :root[data-palitra] .palasm:is(.palord,.palform){padding-left:0;padding-right:0}
 }
 /* слабый телефон, «меньше прозрачности» или старый браузер: без размытия, но с плотной подложкой — текст остаётся читаемым */
-:root[data-palitra].lite{--paltint:rgba(250,252,251,.9);--palpill:rgba(250,252,251,.94);--palfx:none}
-:root[data-palitra][data-t=dark].lite{--paltint:rgba(13,25,20,.9);--palpill:rgba(16,30,24,.94)}
+:root[data-palitra].lite{--palsec:rgba(250,252,251,.9);--paltint:rgba(250,252,251,.9);--palpill:rgba(250,252,251,.94);--palfx:none}
+:root[data-palitra][data-t=dark].lite{--palsec:rgba(13,25,20,.9);--paltint:rgba(13,25,20,.9);--palpill:rgba(16,30,24,.94)}
 :root[data-palitra].lite .palgr{display:none}
-@media(prefers-reduced-transparency:reduce){:root[data-palitra]{--paltint:rgba(250,252,251,.92)!important;--palpill:rgba(250,252,251,.95)!important}:root[data-palitra][data-t=dark]{--paltint:rgba(13,25,20,.92)!important;--palpill:rgba(16,30,24,.95)!important}}
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root[data-palitra]{--paltint:rgba(250,252,251,.9);--palpill:rgba(250,252,251,.94)}:root[data-palitra][data-t=dark]{--paltint:rgba(13,25,20,.9);--palpill:rgba(16,30,24,.94)}}
-@media(prefers-reduced-motion:reduce){:root[data-palitra]:not(.mvon) :is(#palbg,.palbars i::after){animation:none;transition:none}}
-:root[data-palitra].noanim :is(#palbg,.palbars i::after){animation:none;transition:none}
+@media(prefers-reduced-transparency:reduce){:root[data-palitra]{--palsec:rgba(250,252,251,.92)!important;--paltint:rgba(250,252,251,.92)!important;--palpill:rgba(250,252,251,.95)!important}:root[data-palitra][data-t=dark]{--palsec:rgba(13,25,20,.92)!important;--paltint:rgba(13,25,20,.92)!important;--palpill:rgba(16,30,24,.95)!important}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root[data-palitra]{--palsec:rgba(250,252,251,.9);--paltint:rgba(250,252,251,.9);--palpill:rgba(250,252,251,.94)}:root[data-palitra][data-t=dark]{--palsec:rgba(13,25,20,.9);--paltint:rgba(13,25,20,.9);--palpill:rgba(16,30,24,.94)}}
+@media(prefers-reduced-motion:reduce){:root[data-palitra]:not(.mvon) :is(#palbg,.palbars i::after,.palsheet,.palsheet *){animation:none;transition:none}}
+:root[data-palitra]:is(.noanim,.lite) :is(#palbg,.palbars i::after,.palsheet,.palsheet *){animation:none;transition:none}
