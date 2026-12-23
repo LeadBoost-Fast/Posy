@@ -1,0 +1,31 @@
+name: Инструменты проверок
+description: Firebase, эмуляторы, браузер и шрифты из кэша; если кэша нет, скачиваются и сохраняются в него
+runs:
+  using: composite
+  steps:
+    # Ключ меняется вместе с версиями. Кэш, сохранённый в main, виден всем PR; сохранённый в PR — только ему
+    - id: tools
+      uses: actions/cache@v4
+      with:
+        path: |
+          tests/node_modules
+          ~/.cache/ms-playwright
+          ~/.cache/firebase/emulators
+          ~/.local/share/fonts
+        key: tools2-${{ runner.os }}-firebase12.19.0-tools15.35.0-playwright1.63.0
+    - if: steps.tools.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        npm i --prefix tests --no-save --no-audit --no-fund firebase@12.19.0 firebase-tools@15.35.0 playwright@1.63.0
+        npx --prefix tests playwright install --with-deps chromium
+        for e in firestore storage; do npx --prefix tests firebase setup:emulators:$e; done
+        # Шрифты кладём в кэш: из архива Ubuntu они иногда качаются по 3 минуты
+        mkdir -p ~/.local/share/fonts
+        for p in fonts-freefont-ttf fonts-ipafont-gothic fonts-tlwg-loma-otf fonts-unifont fonts-wqy-zenhei; do
+          dpkg -L $p | grep -E '\.(ttf|otf|ttc)$' | xargs -I{} cp -L {} ~/.local/share/fonts/
+        done
+    # Библиотеки для браузера уже есть на машине GitHub. Если когда-нибудь не хватит, браузер не откроется и они доустановятся
+    - shell: bash
+      run: |
+        fc-cache -f
+        node -e 'require("./tests/node_modules/playwright").chromium.launch().then(b=>b.close())' || npx --prefix tests playwright install-deps chromium

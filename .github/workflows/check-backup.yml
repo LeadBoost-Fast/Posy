@@ -29,6 +29,6 @@ jobs:
           distribution: temurin
           java-version: 21
       - run: npm ci --prefix functions --ignore-scripts
-      - run: npm i --prefix tests --no-save --no-audit --no-fund firebase-tools@15.35.0
+      - uses: ./.github/actions/test-tools
       - name: Копия, удаление данных, восстановление на тестовой базе
         run: npx --prefix tests firebase emulators:exec --only firestore --project mirflowersbase "node tests/backup.cjs"

@@ -124,7 +124,7 @@ const T={ru:{retry:"Обновить",phone:"Телефон",cityL:"Город �
 kk:{retry:"Қайта жүктеу",phone:"Телефон",cityL:"Жеткізу қаласы",srch:"Букет іздеу",sbar:"Іздеу",call:"Байланыс",up:"Жоғары",deliv:"Жеткізумен гүлдер:",g2:"Екі баған",g1:"Бір баған",nf:"Ештеңе табылмады. Басқа сөзбен іздеңіз.",hold:"«{n}» мерекесіне алдын ала тапсырыс",holin:"{d} күннен кейін",holnow:"мереке қазір жүріп жатыр",holmsg:"Бізге жазыңыз, уақыт пен гүл шоғын алдын ала сақтап қоямыз.",holbtn:"Алдын ала тапсырыс беру",holwa:"Сәлеметсіз бе! «{n}» мерекесіне алдын ала тапсырыс бергім келеді.",all:"Барлығы",sort:"Сұрыптау",new:"Алдымен жаңалары",pa:"Арзандау",pd:"Қымбаттау",wa:"WhatsApp-та тапсырыс беру",ig:"Instagram",ig2:"Instagram-да қарау",addr:"Мекенжай",hours:"Жұмыс уақыты",none:"Витрина жақында ашылады",none2:"Сәлден кейін кіріңіз немесе бізге жазыңыз.",ask:"Бағасы сұраныс бойынша",ord:"Тапсырыс беру",name:"Атыңыз",date:"Күні",time:"Уақыты",pick:"Өзі алып кетеді",dlv:"Жеткізу",to:"Жеткізу мекенжайы",wish:"Тілектер (открытка, түс, себеп)",hint:"Түймені басыңыз: WhatsApp дайын хабарламамен ашылады. Бар-жоғын және уақытын растаймыз.",nowa:"Тапсырыс беру үшін бізге қоңырау шалыңыз.",errh:"Витрина жүктелмеді",err:"Интернетті тексеріп, «Қайта жүктеу» түймесін басыңыз.",demo:"Витринаның үлгісі: суреттер мен бағалар шартты",pop:"Танымал",all2:"Барлық букеттер",hit:"Хит",newb:"Жаңа",outb:"Қолда жоқ",outn:"Қазір бұл букет қолда жоқ. Бізге жазыңыз, дәл осындай не ұқсас букет таңдап береміз.",hi2:"Сәлеметсіз бе! Мына букет қызықтырады",hi3:"бірақ ол қолда жоқ. Ұқсасы бар ма?",rev:"Клиенттер пікірлері",askw:"Ұқсасын сұрау",tg:"Букет",hi:"Сәлеметсіз бе! Мына букетке тапсырыс бергім келеді",d:"Күні",t:"уақыты",dv:"Жеткізу",pk:"Өзі алып кетеді",nm:"Аты",ws:"Тілектер",lk:"Сілтеме"}};
 let LG="ru";try{LG=localStorage.vl||(/^kk/i.test(navigator.language)?"kk":"ru")}catch(e){}
 const t=k=>(T[LG]||T.ru)[k]||T.ru[k]||k;
-let BACK=null,READY=false,D=null,ITEMS=[],TAG="all",SORT="new",CUR=null,DEMO=Q.get("demo")==="1",MODE="",QS="",GV1=false;try{GV1=localStorage.vgv==="1"}catch(e){}
+let BACK=null,READY=false,D=null,ITEMS=[],TAG="all",SORT="new",CUR=null,DEMO=Q.get("demo")==="1",SHP=Q.get("s")||"",MODE="",QS="",GV1=false;try{GV1=localStorage.vgv==="1"}catch(e){}
 const IC={wa:'<path d="M3 21l1.6-4.8A9 9 0 1 1 8 19.5z"/><path d="M8.5 9.5c.5 2 2 3.6 4 4.4l1.2-1.1 2 .9-.4 1.6c-3.6.3-7.3-3.4-7-7l1.6-.4.9 2z"/>',ig:'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".8"/>',pin:'<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>'};
 const svg=p=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>';
 const money=n=>(+n>0?Math.round(+n).toString().replace(/\B(?=(\d{3})+(?!\d))/g," ")+" ₸":t("ask"));
@@ -189,7 +189,7 @@ function draw(){
 function wish(){const s=CUR,v=k=>(document.getElementById("o_"+k)||{}).value||"";const dv=document.getElementById("o_dv").getAttribute("aria-pressed")==="true";
  const dt=v("d"),tm=v("t");let dd="";if(dt){const p=dt.split("-");dd=p[2]+"."+p[1]}
  const L=[t("hi")+" «"+s.name+"»"+(+s.price>0?" ("+money(s.price)+")":"")+"."];if(dd||tm)L.push(t("d")+": "+(dd||"—")+(tm?", "+t("t")+": "+tm:""));L.push(dv?t("dv")+": "+(v("a")||"—"):t("pk"));if(v("n"))L.push(t("nm")+": "+v("n"));if(v("w"))L.push(t("ws")+": "+v("w"));
- L.push(t("lk")+": "+location.origin+location.pathname+"?b="+encodeURIComponent(s.id));return L.join("\n")}
+ L.push(t("lk")+": "+location.origin+location.pathname+"?"+(SHP?"s="+encodeURIComponent(SHP)+"&":"")+"b="+encodeURIComponent(s.id));return L.join("\n")}
 function sheet(id,keep){const s=ITEMS.find(i=>i.id===id);if(!s)return;CUR=s;const wa=waNum(D.wa),today=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
  let keepV={};if(keep){document.querySelectorAll("#sh [id^=o_]").forEach(e=>keepV[e.id]=e.value)}
  $("sh").innerHTML='<img class="big" src="'+esc(s.img)+'" alt="'+esc(s.name)+'"><div class="bd"><h2 id="shn">'+esc(s.name)+'</h2><div class="pr">'+money(s.price)+"</div>"+(s.desc?'<div class="ds">'+esc(s.desc)+"</div>":"")+
@@ -203,7 +203,7 @@ function sheet(id,keep){const s=ITEMS.find(i=>i.id===id);if(!s)return;CUR=s;cons
 const dvOn=()=>{const b=document.getElementById("o_dv");return !!b&&b.getAttribute("aria-pressed")==="true"};let WLAT=0;
 function webLead(s,dv){if(DEMO||!window.VDB||!D||D.crm===false||Date.now()-WLAT<20000)return;WLAT=Date.now();const v=k=>String((document.getElementById("o_"+k)||{}).value||"").trim();
  try{window.VDB.collection("webLeads").add({name:v("n").slice(0,60),phone:v("p").replace(/[^\d+ ()-]/g,"").slice(0,20),item:String(s.name||"").slice(0,80),iid:String(s.id||"").slice(0,40),price:Math.max(0,Math.round(+s.price||0)),date:v("d").slice(0,10),time:v("t").slice(0,5),dv:!!dv,addr:dv?v("a").slice(0,160):"",wish:v("w").slice(0,400),st:"new",ts:Date.now()}).catch(()=>{})}catch(e){}}
-function closeSheet(){$("ov").classList.remove("on");document.body.style.overflow="";CUR=null;if(BACK&&BACK.isConnected)BACK.focus({preventScroll:true});BACK=null;if(Q.has("b")){history.replaceState(null,"",location.pathname+(DEMO?"?demo=1":""))}}
+function closeSheet(){$("ov").classList.remove("on");document.body.style.overflow="";CUR=null;if(BACK&&BACK.isConnected)BACK.focus({preventScroll:true});BACK=null;if(Q.has("b")){history.replaceState(null,"",location.pathname+(DEMO?"?demo=1":SHP?"?s="+encodeURIComponent(SHP):""))}}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-l]");if(b){LG=b.dataset.l;try{localStorage.vl=LG}catch(x){}if(DEMO){D=demoData();ITEMS=D.items}draw();return}
  const c=e.target.closest("[data-tag]");if(c){TAG=c.dataset.tag;const g=document.querySelector(".tags"),was=g.classList.contains("st");draw();if(was)$("main").scrollIntoView();return}
  if(e.target.id==="again"){location.reload();return}const i=e.target.closest(".it");if(i){sheet(i.dataset.id);return}
@@ -214,7 +214,9 @@ async function load(){
  try{
   if(DEMO){D=demoData();$("demo").hidden=false;$("demo").textContent=t("demo")}
   else{firebase.initializeApp({apiKey:"AIzaSyCDxDJvmIOw8R0kP7bNbiBHYDAOqY_9cSQ",authDomain:"mirflowersbase.firebaseapp.com",projectId:"mirflowersbase",storageBucket:"mirflowersbase.firebasestorage.app",messagingSenderId:"142575786641",appId:"1:142575786641:web:de2d1b79b076894c29fd30"});
-   const db=firebase.firestore();if(window.__FSEMU)db.useEmulator("127.0.0.1",8080);window.VDB=db;let d;for(let n=0;;n++)try{d=await db.collection("pubShop").doc("main").get();break}catch(e){if(n>1||!navigator.onLine)throw e}/* база сдаётся через 10 секунд: на медленной сети пробуем ещё */;D=d.exists?d.data():null}
+   const db=firebase.firestore();if(window.__FSEMU)db.useEmulator("127.0.0.1",8080);
+   /* s — магазин в папке shops/<s>; без него Mirflowers. С испорченным s чужую витрину не показываем */
+   const okS=!SHP||/^[a-z0-9_-]{1,40}$/.test(SHP),base=SHP&&okS?db.collection("shops").doc(SHP):db;window.VDB=base;let d={exists:false};if(okS)for(let n=0;;n++)try{d=await base.collection("pubShop").doc("main").get();break}catch(e){if(n>1||!navigator.onLine)throw e}/* база сдаётся через 10 секунд: на медленной сети пробуем ещё */;D=d.exists?d.data():null}
   ITEMS=D&&D.on!==false?(D.items||[]).filter(i=>i&&i.id&&okImg(i.img)):[];
  }catch(e){MODE="err";D=null;addEventListener("online",()=>location.reload())}
  READY=true;draw();const b=Q.get("b");if(b&&ITEMS.some(i=>i.id===b))sheet(b)}
