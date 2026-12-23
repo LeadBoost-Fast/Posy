@@ -64,8 +64,20 @@ const FLOWERS = [
 const GREEN = ["Эвкалипт", "Рускус", "Салал", "Гипсофила", "Писташ"];
 const PACK = ["Лента атласная", "Плёнка матовая", "Бумага крафт", "Коробка шляпная", "Корзина малая", "Шар фольгированный", "Открытка", "Бенто", "Сладкий бокс"];
 
+// Функции на время заливки выключены. Иначе каждый залитый заказ будит несколько функций: они ещё минуту-две разбирают тысячи
+// событий, проверка идёт на забитой машине и падает случайно («заказ не получил номер», «форма не открылась»).
+const HUB = "http://" + (process.env.FIREBASE_EMULATOR_HUB || "127.0.0.1:4400") + "/functions/";
+const trig = on => fetch(HUB + (on ? "enable" : "disable") + "BackgroundTriggers", { method: "PUT" }).then(r => r.ok, () => false);
+let srv = false; // подняты ли функции
+async function quiet(f) {
+  await f(); if (!srv) return;
+  await new Promise(r => setTimeout(r, 1500)); // события последних записей должны дойти, пока функции выключены
+  if (!(await trig(true))) throw new Error("функции не включились обратно после заливки базы");
+}
+
 async function seed() {
   const L1 = "main", L2 = "p10";
+  srv = await trig(false);
   // инвентаризации прошлых прогонов мешают начать новую — удаляем их (остальные коллекции перезаписываются по тем же ID)
   for (const col of ["invCounts"]) {
     const l = await (await fetch(`${FS}/${col}?pageSize=300`, { headers: H })).json();
@@ -150,8 +162,10 @@ async function seed() {
     if (i % 23 === 0 && st < 4) { o.redoN = 1; o.redoAt = Date.now() - 36e5; o.redoBy = ops[0]; o.redoNote = "Не та лента"; o.rv = "redo"; }
     if (i % 31 === 0 && st < 4) Object.assign(o, { rqK: "cx", rqWhy: "Клиент передумал", rqBy: ops[1], rqN: "Оператор Ғалия", rqT: Date.now() - 36e5 });
     if (i % 29 === 0 && st < 4) Object.assign(o, { rqK: "p", rqP: Math.max(0, p - 3000), rqWhy: "Постоянный клиент", rqBy: ops[0], rqN: "Оператор Аружан", rqT: Date.now() - 2 * 36e5 });
+    if (srv) Object.assign(o, { no: i, trkAsked: "seed" }); // то, что иначе поставили бы функции orderNo и trackSend
     put(`orders/o${i}`, o);
   }
+  if (srv) put("counters/orders", { n: 300, at: Date.now() });
 
   // клиенты, заявки, сделки
   for (let i = 1; i <= 30; i++) { const phn = "7701" + String(1000000 + i); put(`customers/${phn}`, { name: i === 3 ? BAD[1] : pick(NAMES), phone: "+" + phn, prefs: i % 4 ? "" : "Любит белые розы", ...(i % 10 === 0 ? { co: "ТОО «Каспий Ойл»", coDeal: "Скидка 10%", coDisc: 10 } : {}), vip: i % 7 === 0 }); }
@@ -187,7 +201,7 @@ async function seed() {
   for (let i = 1; i <= 10; i++) put(`expenses/e${i}`, { cat: pick(["Аренда", "Цветы", "Зарплата", "Реклама"]), sum: int(5, 300) * 1000, date: day(-int(0, 30)), note: "", by: S["tilegen615@gmail.com"] });
   for (let i = 1; i <= 5; i++) put(`stockReqs/q${i}`, { kind: pick(["adj", "ed", "wo"]), iid: inv[i], name: "Роза", unit: "шт", q: int(0, 20), by: fls[0], byName: "Флорист Асель", st: "wait", ts: Date.now() - i * 36e5, loc: L1 });
 
-  await flush();
+  await quiet(flush);
   return { staff: S, orders: 300, inventory: n, chats: 60 };
 }
 

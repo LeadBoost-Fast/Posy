@@ -3,14 +3,39 @@ name: Проверка сценариев на тестовой базе
 # Для каждого PR: поднимаем эмуляторы Firebase (база, вход, файлы, облачные функции), заливаем тестовую базу
 # и проходим сквозные сценарии (заказ → сборка → приёмка → оплата → выдача, доставка, отмена, права) и
 # проверку нажатий у оператора. Если что-то сломано — PR красный, и изменение не стоит сливать.
+#
+# Проверки разложены по частям, которые идут одновременно: весь прогон длится столько, сколько самая долгая часть.
+# Имена проверок и команды — в tests/ci.sh. Каждая проверка идёт на своих чистых эмуляторах.
+# Новую проверку допишите в tests/ci.sh и в самую короткую часть ниже (секунды видны в «Итоге» каждой части).
 on:
   pull_request:
   workflow_dispatch:
 
+# Новый коммит в тот же PR останавливает прогон прошлого: его итог уже не нужен, а машины он занимает
+concurrency:
+  group: flows-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   flows:
+    name: ${{ matrix.part }}
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { part: "Заказы и страницы клиентов", id: flow, checks: "client flow desk" }
+          - { part: "Нажатия и заставка", id: click, checks: "click boot" }
+          - { part: "Магазины и функции", id: shops, checks: "shops functions chats" }
+          - { part: "Загрузка и тарифы", id: loading, checks: "loading plans" }
+          - { part: "Палитра и рабочие экраны", id: palitra, checks: "palitra work no-server" }
+          # Сайт как живой пользователь: витрина, настройки, меню снизу, разделы и вкладки, главная (site.cjs по частям)
+          - { part: "Сайт 1 из 5", id: site-1, checks: "site-1" }
+          - { part: "Сайт 2 из 5", id: site-2, checks: "site-2" }
+          - { part: "Сайт 3 из 5", id: site-3, checks: "site-3" }
+          - { part: "Сайт 4 из 5", id: site-4, checks: "site-4" }
+          - { part: "Сайт 5 из 5", id: site-5, checks: "site-5" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -20,106 +45,34 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+      # Инструменты берутся из кэша; ключ меняется вместе с версиями, тогда они скачиваются заново
+      - name: Инструменты из кэша
+        id: tools
+        uses: actions/cache@v4
+        with:
+          path: |
+            tests/node_modules
+            ~/.cache/ms-playwright
+            ~/.cache/firebase/emulators
+          key: tools-${{ runner.os }}-firebase12.19.0-tools15.35.0-playwright1.63.0
       - name: Зависимости облачных функций
         run: npm ci --prefix functions
       - name: Инструменты проверки (Firebase для страницы, эмуляторы, браузер)
+        if: steps.tools.outputs.cache-hit != 'true'
         run: |
           npm i --prefix tests --no-save --no-audit --no-fund firebase@12.19.0 firebase-tools@15.35.0 playwright@1.63.0
-          npx --prefix tests playwright install --with-deps chromium
-      - name: Страницы для клиентов (витрина и статус заказа)
-        run: node tests/client-pages.cjs
-      - name: Сценарии и проверка нажатий
-        env:
-          CLICK_MAX: "20"
-        run: |
-          npx --prefix tests firebase emulators:exec --only firestore,auth,storage,functions --project mirflowersbase \
-            "node tests/seed.cjs && node tests/audit-flow.cjs && node tests/seed.cjs && node tests/audit-click.cjs operator"
-      - name: Несколько магазинов (папка Allium и Mirflowers не видят друг друга)
-        if: always()
-        run: |
-          npx --prefix tests firebase emulators:exec --only firestore,auth,storage,functions --project mirflowersbase \
-            "node tests/seed.cjs && node tests/shops.cjs"
-      - name: Серверные функции в нескольких магазинах (номера, пароли, push, смены, копии)
-        if: always()
-        run: |
-          npx --prefix tests firebase emulators:exec --only firestore,auth,storage,functions --project mirflowersbase \
-            "node tests/functions.cjs"
-      - name: Чаты и сообщения клиентам в нескольких магазинах
-        if: always()
-        run: |
-          npx --prefix tests firebase emulators:exec --only firestore,auth,storage,functions --project mirflowersbase \
-            "node tests/functions-chats.cjs"
-      - name: Сайт без серверных функций и хранилища (оплата Firebase выключена)
-        if: always()
-        run: |
-          npx --prefix tests firebase emulators:exec --only firestore,auth --project mirflowersbase \
-            "node tests/seed.cjs && node tests/no-server.cjs"
-      - name: Свой магазин и тарифы (регистрация, оплата Kaspi, закрытые разделы)
-        if: always()
-        run: |
-          npx --prefix tests firebase emulators:exec --only firestore,auth,storage,functions --project mirflowersbase \
-            "node tests/seed.cjs && node tests/plans.cjs"
-      - name: Загрузка (заготовки вместо ложных нулей)
-        if: always()
-        run: |
-          npx --prefix tests firebase emulators:exec --only firestore,auth,storage,functions --project mirflowersbase \
-            "node tests/seed.cjs && node tests/loading.cjs"
-      - name: Дизайн «Палитра» (главная флориста и сборка)
-        if: always()
-        run: |
-          npx --prefix tests firebase emulators:exec --only firestore,auth,storage,functions --project mirflowersbase \
-            "node tests/seed.cjs && node tests/palitra.cjs"
-      - name: Рабочие экраны сотрудников (размеры, короткая главная, список по дням, заказ по шагам)
-        if: always()
-        run: |
-          npx --prefix tests firebase emulators:exec --only firestore,auth,storage,functions --project mirflowersbase \
-            "node tests/seed.cjs && node tests/work.cjs"
-      - name: Заставка запуска и переходы между разделами
-        if: always()
-        run: |
-          npx --prefix tests firebase emulators:exec --only firestore,auth,storage,functions --project mirflowersbase \
-            "node tests/seed.cjs && node tests/boot.cjs"
-      - name: Ноутбук (анимации, наведение, чаты в окне)
-        if: always()
-        run: |
-          npx --prefix tests firebase emulators:exec --only firestore,auth,storage,functions --project mirflowersbase \
-            "node tests/seed.cjs && node tests/desk-motion.cjs"
-      - name: Отчёты проверки
+          npx --prefix tests playwright install chromium
+          for e in firestore storage; do npx --prefix tests firebase setup:emulators:$e; done
+      - name: Системные библиотеки и шрифты для браузера
+        run: npx --prefix tests playwright install-deps chromium
+      - name: "Проверки: ${{ matrix.checks }}"
+        run: bash tests/ci.sh ${{ matrix.checks }}
+      - name: Отчёты и снимки
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: audit-reports
-          path: tests/out/audit/*.json
-          if-no-files-found: ignore
-
-  site:
-    # Сайт как живой пользователь: витрина, настройки, меню снизу («Ещё → Настроить меню»), разделы и вкладки, главная.
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 21
-      - name: Зависимости облачных функций
-        run: npm ci --prefix functions
-      - name: Инструменты проверки
-        run: |
-          npm i --prefix tests --no-save --no-audit --no-fund firebase@12.19.0 firebase-tools@15.35.0 playwright@1.63.0
-          npx --prefix tests playwright install --with-deps chromium
-      - name: Сайт целиком (site.cjs)
-        run: |
-          set -o pipefail
-          npx --prefix tests firebase emulators:exec --only firestore,auth,storage,functions --project mirflowersbase "node tests/site.cjs" | tee site.log
-          ! grep -q -E "^(FAIL |CRASH)" site.log
-      - name: Снимки экранов сайта
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: site-shots
-          path: tests/out/*.[pj][np]g
+          name: out-${{ matrix.id }}
+          path: |
+            tests/out/audit/*.json
+            tests/out/*.[pj][np]g
           if-no-files-found: ignore

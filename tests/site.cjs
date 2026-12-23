@@ -14,6 +14,9 @@ const putm=(c,id,o)=>fetch(`${FS}/${c}/${id}?`+Object.keys(o).map(k=>"updateMask
 const sign=async e=>(await(await fetch("http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signUp?key=x",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email:e,password:"secret12",returnSecureToken:true})})).json()).localId;
 const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==","base64");
 (async()=>{
+ /* Части, чтобы на GitHub они шли одновременно: SITE_PART=2/5 — только вторая. Без SITE_PART — все подряд. Каждая часть начинает с чистой базы и не должна ждать данных от другой.
+    Новая часть: поднять PARTS здесь и список частей в .github/workflows/check-flows.yml, иначе прогон остановится с ошибкой. */
+ const PARTS=5,[PN,PT]=(process.env.SITE_PART||"0/"+PARTS).split("/").map(Number),part=n=>!PN||PN===n;if(PT!==PARTS||!(PN>=0&&PN<=PARTS))throw new Error("SITE_PART="+process.env.SITE_PART+": в site.cjs частей "+PARTS);
  const N=globalThis.N=[],errs=globalThis.E=[];const ok=(c,m)=>N.push((c?"OK   ":"FAIL ")+m);
  for(const [e,role,nm] of [["tilegen615@gmail.com","admin","Владелец"],["adm@x.kz","admin","Админ"],["fl@x.kz","florist","Флорист"],["op@x.kz","operator","Оператор"],["co@x.kz","courier","Курьер"]]){const id=await sign(e);await put("staff",id,{role,active:true,email:e,name:nm})}
  await put("settings","main",{name:"Mirflowers",phone:"777 102 72 92 · +7 706 707 36 22",dayStart:"00:00"});/* день открыт с полуночи: иначе до 10:00 по умолчанию «до открытия» скрывает план и задачи, и проверка зависит от времени запуска */
@@ -23,6 +26,7 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
  const lg=async(e,vp)=>{const ctx=await br.newContext({...devices["iPhone 13"]}),pg=await ctx.newPage();pg.on("pageerror",x=>errs.push(e+": "+x.message));pg.on("dialog",d=>d.accept());await ctx.route("https://example.com/**",r=>r.fulfill({body:PNG,contentType:"image/png"}));
   await pg.goto("http://127.0.0.1:5078/");await pg.waitForTimeout(1200);await pg.locator('input[type=email]').first().fill(e);await pg.locator('input[type=password]').first().fill("secret12");await pg.locator('button:has-text("Войти")').first().tap();await pg.waitForFunction(()=>typeof S!=="undefined"&&S,null,{timeout:20000});await pg.waitForTimeout(2000);await pg.evaluate(()=>{locSave("main")});return pg};
  const doc=async()=>{const r=await fetch(FS+"/pubShop/main",{headers:{Authorization:"Bearer owner"}});return r.status===200?await r.json():null};
+ if(part(1)){
  /* 1. владелец настраивает */
  {const pg=await lg("tilegen615@gmail.com");await pg.evaluate(()=>{tab="set";SETS="cl";draw()});await pg.waitForTimeout(1500);
   ok(await pg.locator("#vtf").count()===1,"владелец видит карточку «Онлайн-витрина»");
@@ -257,6 +261,8 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
  {const pg=await lg("fl@x.kz");await pg.evaluate(()=>{tab="stock";sv="i";draw()});await pg.waitForTimeout(500);
   if(await pg.locator('#v [data-a=sk_more]').count()){await pg.locator('#v [data-a=sk_more]').first().click();await pg.waitForTimeout(400);ok(await pg.locator('#m [data-a=sk_go]').count()>0&&await pg.locator('#m [data-a=sk_go][data-id=k]').count()===0,"флорист не видит «Контроль» в меню склада")}
   else ok(await pg.evaluate(()=>!document.querySelector('#v [data-id=k][data-a=s_sv],#v [data-id=k][data-a=sk_go]')),"флорист не видит «Контроль»: склада на его экране нет ("+await pg.evaluate(()=>tab+" · "+((document.querySelector("#v h1")||{}).textContent||""))+")");await pg.context().close()}
+ }
+ if(part(2)){
  /* Окончательная версия: задачи на смену, премия за план, пачки, разделы склада, проверка оплат, квитанция, доступ, чаты, 24/7 */
  {const td=new Date().toLocaleDateString("sv-SE");
   await put("orders","fz1",{client:"Айгерим",phone:"+7 701 222 33 44",bn:"Розы 25",st:2,loc:"main",by:"x",date:td,time:"18:00",ts:Date.now()-5e6,p:300000,pre:50000});
@@ -569,6 +575,8 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   await pg.evaluate(async()=>{await db.collection("settings").doc("main").set({dealStale:10},{merge:true})});await pg.waitForTimeout(1200);
   ok(await pg.evaluate(()=>dealStaleN()===10&&!dealAttn().includes("Давняя сделка")),"воронка: порог «без движения» меняется в настройках");
   await pg.evaluate(async(a)=>{await db.collection("settings").doc("main").set({dealStale:3},{merge:true});await db.collection("deals").doc(a).delete()},sid);await pg.context().close()}
+ }
+ if(part(3)){
  /* оформление Posy: чёрно-белое по умолчанию, нежные цвета; «Цветника» нет */
  {const pg=await lg("tilegen615@gmail.com");
   ok(await pg.evaluate(()=>document.documentElement.dataset.pal==="Ч/Б"&&PAL0==="Ч/Б"&&document.documentElement.dataset.pz==="1"),"оформление: по умолчанию чёрно-белое, оно первое в списке");
@@ -809,6 +817,8 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   await pg.emulateMedia({reducedMotion:"reduce"});
   ok(await pg.evaluate(()=>{tab="stock";draw();return [...document.getElementById("v").children].every(e=>getComputedStyle(e).animationName==="none")}),"при настройке телефона «уменьшить движение» анимаций нет");
   await pg.context().close()}
+ }
+ if(part(4)){
  /* 4r. меню снизу: любые разделы */
  {const pg=await lg("adm@x.kz");const uid=await pg.evaluate(()=>U.uid);await pg.evaluate(()=>{tab="more";draw()});await pg.waitForTimeout(700);
   ok(await pg.locator('[data-a=pin_open]').count()===1,"в «Ещё» есть «Настроить меню снизу»");
@@ -1061,6 +1071,8 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   ok(p3===10,"приход в «Все точки» ушёл на точку из окна позиции: 7 + 3 = "+p3);
   await pg.evaluate(async()=>{locSave("main");await db.collection("locations").doc("p3").update({active:false})});
   await pg.evaluate(()=>modal(""));await pg.context().close()}
+ }
+ if(part(5)){
  /* 16. Компактно: витрина и каталог — одна кнопка и «⋯», чаты — поиск и фильтр одной строкой, карточка заказа без переносов */
  {const pg=await lg("tilegen615@gmail.com");await pg.waitForTimeout(900);
   await pg.evaluate(()=>{locSave("main");modal("");tab="show";vv="s";draw()});await pg.waitForTimeout(900);
@@ -1306,4 +1318,5 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
  /* 7. демо */
  {const ctx=await br.newContext({...devices["iPhone 13"]}),pg=await ctx.newPage();pg.on("pageerror",x=>errs.push("demo: "+x.message));await pg.goto("http://127.0.0.1:5078/vitrina.html?demo=1");await pg.waitForTimeout(1500);ok(await pg.locator("#main .it").count()===6,"демо: 6 карточек");await pg.screenshot({path:OUT+"/v-demo.png",fullPage:true});
   const c2=await br.newContext({viewport:{width:1280,height:860}}),p2=await c2.newPage();await p2.goto("http://127.0.0.1:5078/vitrina.html?demo=1");await p2.waitForTimeout(1200);await p2.screenshot({path:OUT+"/v-demo-desk.png"});await ctx.close();await c2.close()}
+ }
  console.log(N.join("\n"));console.log("ERRS",errs.length,errs.slice(0,5).join(" || "));await br.close();srv.close();process.exit(0)})().catch(e=>{console.log((globalThis.N||[]).join("\n"));console.log("ERRS-AT-CRASH",(globalThis.E||[]).join(" || "));console.log("CRASH",e.message.slice(0,300));process.exit(1)});
