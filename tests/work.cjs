@@ -13,7 +13,9 @@ const SMALL = root => {
   const txt = [...R.querySelectorAll(".btn,.chip,.pill,.mut,label,.oc5 *")].filter(vis).filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim().length > 1) && parseFloat(getComputedStyle(e).fontSize) < 12).map(e => e.textContent.trim().slice(0, 20));
   return { btn: [...new Set(btn)], txt: [...new Set(txt)] };
 };
-const sizes = async (pg, root, nm) => { const r = await pg.evaluate(SMALL, root); ok(!r.btn.length, nm + ": все кнопки не ниже 44px " + r.btn.slice(0, 4).join(", ")); ok(!r.txt.length, nm + ": нет текста мельче 12px " + r.txt.slice(0, 4).join(", ")); };
+// экран появляется с лёгким увеличением: пока оно идёт, все размеры чуть меньше настоящих
+const still = pg => pg.waitForFunction(() => document.getAnimations().every(a => a.playState !== "running" || a.effect.getComputedTiming().endTime === Infinity), null, { timeout: 8000, polling: 50 }).catch(() => {});
+const sizes = async (pg, root, nm) => { await still(pg); const r = await pg.evaluate(SMALL, root); ok(!r.btn.length, nm + ": все кнопки не ниже 44px " + r.btn.slice(0, 4).join(", ")); ok(!r.txt.length, nm + ": нет текста мельче 12px " + r.txt.slice(0, 4).join(", ")); };
 const step = pg => pg.evaluate(() => document.getElementById("of").dataset.ofst);
 
 async function home(br, role) {
