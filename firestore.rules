@@ -78,12 +78,23 @@ service cloud.firestore {
       let p = get(/databases/$(database)/documents/settings/main).data.get('pol', {});
       return p.get(k, dflt) in ['ok', 'mark'];
     }
+    // Номер заказа с сайта (когда серверные функции не работают): только пока номера нет, только следующий по счётчику
+    // и только вместе со счётчиком в одной записи. Счётчик и заказ проверяют друг друга, поэтому номер нельзя выбрать, пропустить или повторить
+    function noOk(id) {
+      let c = /databases/$(database)/documents/counters/orders;
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['no'])
+        && !('no' in resource.data)
+        && request.resource.data.no is int
+        && getAfter(c).data.o == id
+        && getAfter(c).data.n == request.resource.data.no
+        && (exists(c) ? get(c).data.get('n', 0) : 0) + 1 == request.resource.data.no;
+    }
     function orderMarksOk() {
       let d = request.resource.data;
       let r = resource.data;
       let k = d.diff(r).affectedKeys();
       let boss = isAdmin() || isOwner();
-      // номер заказа (no) выдаёт только сервер
+      // номер заказа (no) меняется только через noOk
       return !k.hasAny(['no'])
         && setsSelfOrEmpty(d, k, 'paidBy')
         && setsSelfOrEmpty(d, k, 'accBy')
@@ -120,7 +131,7 @@ service cloud.firestore {
         && request.resource.data.get('by', request.auth.uid) == request.auth.uid
         && request.resource.data.get('paidBy', request.auth.uid) == request.auth.uid
         && !('no' in request.resource.data);
-      allow update: if (isWork() && orderMarksOk()
+      allow update: if (isWork() && noOk(id)) || (isWork() && orderMarksOk()
           && (isOpRole() || !request.resource.data.diff(resource.data).affectedKeys()
                .hasAny(['paid','paidAt','paidBy','accBy','accAt','redoN','redoAt','redoBy','redoNote']))) ||
         // Курьер отмечает доставку с фото
@@ -402,10 +413,16 @@ service cloud.firestore {
       allow read, create: if isAdmin() || isOwner();
       allow update, delete: if isOwner();
     }
-    // Счётчик номеров заказов: ведёт только сервер
+    // Счётчик номеров заказов: ведёт сервер, а без него сайт: только +1 и только вместе с номером в заказе o (см. noOk)
     match /counters/{id} {
       allow read: if isActive();
-      allow write: if false;
+      allow create, update: if isWork() && id == 'orders'
+        && request.resource.data.keys().hasOnly(['n','at','o'])
+        && request.resource.data.n is int && request.resource.data.o is string
+        && request.resource.data.n == (resource == null ? 0 : resource.data.get('n', 0)) + 1
+        && !('no' in get(/databases/$(database)/documents/orders/$(request.resource.data.o)).data)
+        && getAfter(/databases/$(database)/documents/orders/$(request.resource.data.o)).data.no == request.resource.data.n;
+      allow delete: if false;
     }
     match /audit/{id} {
       allow read: if isAdmin() || isOwner();
@@ -584,12 +601,23 @@ service cloud.firestore {
         let p = get(/databases/$(database)/documents/shops/$(shop)/settings/main).data.get('pol', {});
         return p.get(k, dflt) in ['ok', 'mark'];
       }
+      // Номер заказа с сайта (когда серверные функции не работают): только пока номера нет, только следующий по счётчику
+      // и только вместе со счётчиком в одной записи. Счётчик и заказ проверяют друг друга, поэтому номер нельзя выбрать, пропустить или повторить
+      function noOkS(id) {
+        let c = /databases/$(database)/documents/shops/$(shop)/counters/orders;
+        return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['no'])
+          && !('no' in resource.data)
+          && request.resource.data.no is int
+          && getAfter(c).data.o == id
+          && getAfter(c).data.n == request.resource.data.no
+          && (exists(c) ? get(c).data.get('n', 0) : 0) + 1 == request.resource.data.no;
+      }
       function orderMarksOkS() {
         let d = request.resource.data;
         let r = resource.data;
         let k = d.diff(r).affectedKeys();
         let boss = isAdminS() || isOwnerS();
-        // номер заказа (no) выдаёт только сервер
+        // номер заказа (no) меняется только через noOk
         return !k.hasAny(['no'])
           && setsSelfOrEmptyS(d, k, 'paidBy')
           && setsSelfOrEmptyS(d, k, 'accBy')
@@ -626,7 +654,7 @@ service cloud.firestore {
           && request.resource.data.get('by', request.auth.uid) == request.auth.uid
           && request.resource.data.get('paidBy', request.auth.uid) == request.auth.uid
           && !('no' in request.resource.data);
-        allow update: if (isWorkS() && orderMarksOkS()
+        allow update: if (isWorkS() && noOkS(id)) || (isWorkS() && orderMarksOkS()
             && (isOpRoleS() || !request.resource.data.diff(resource.data).affectedKeys()
                  .hasAny(['paid','paidAt','paidBy','accBy','accAt','redoN','redoAt','redoBy','redoNote']))) ||
           // Курьер отмечает доставку с фото
@@ -908,10 +936,16 @@ service cloud.firestore {
         allow read, create: if isAdminS() || isOwnerS();
         allow update, delete: if isOwnerS();
       }
-      // Счётчик номеров заказов: ведёт только сервер
+      // Счётчик номеров заказов: ведёт сервер, а без него сайт: только +1 и только вместе с номером в заказе o (см. noOk)
       match /counters/{id} {
         allow read: if isActiveS();
-        allow write: if false;
+        allow create, update: if isWorkS() && id == 'orders'
+          && request.resource.data.keys().hasOnly(['n','at','o'])
+          && request.resource.data.n is int && request.resource.data.o is string
+          && request.resource.data.n == (resource == null ? 0 : resource.data.get('n', 0)) + 1
+          && !('no' in get(/databases/$(database)/documents/shops/$(shop)/orders/$(request.resource.data.o)).data)
+          && getAfter(/databases/$(database)/documents/shops/$(shop)/orders/$(request.resource.data.o)).data.no == request.resource.data.n;
+        allow delete: if false;
       }
       match /audit/{id} {
         allow read: if isAdminS() || isOwnerS();
