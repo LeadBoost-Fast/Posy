@@ -760,7 +760,7 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   await ow.locator('.scr-bar [data-a=scr_hide][data-id="'+qid+'"]').click();await ow.waitForTimeout(500);
   await ow.locator('[data-a=scr_role]').click();await ow.waitForTimeout(500);await ow.locator('[data-a=scr_put][data-id=role_florist]').click();await ow.waitForTimeout(1200);
   const rd=(await(await fetch(FS+"/layouts/role_florist",{headers:{Authorization:"Bearer owner"}})).json()).fields||{};ok(JSON.stringify(rd.scr||{}).includes(qid),"экран «Заказы» сохранён как основа для роли «Флорист»");
-  const fl=await lg("fl@x.kz");await fl.evaluate(()=>{tab="orders";draw()});await fl.waitForTimeout(1200);
+  const fl=await lg("fl@x.kz");await fl.evaluate(()=>{tab="orders";draw()});/* основа роли приходит отдельным ответом базы, на медленной машине позже 1,2 с: ждём до 12 с */await fl.waitForFunction(()=>{const q=document.querySelector("#q");return tab==="orders"&&!!document.querySelector("#v [data-scrb]")&&(!q||q.offsetParent===null)},null,{timeout:12000}).catch(()=>{});
   ok(await fl.evaluate(()=>{const q=document.querySelector("#q");return !q||q.offsetParent===null}),"флорист без своей настройки видит экран по основе роли (поиск скрыт)");
   await fl.context().close();
   await ow.evaluate(async()=>{await db.collection("layouts").doc("role_florist").delete();await db.collection("layouts").doc(U.uid).set({scr:{}},{mergeFields:["scr"]})});await ow.context().close()}
