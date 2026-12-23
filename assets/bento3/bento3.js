@@ -156,11 +156,22 @@ function icon(i){return '<i class="b3gem" aria-hidden="true"><svg viewBox="0 0 6
     }`;
 
   }
+  // A tile shows what the page will really look like: the wallpaper saved for that colour, or none.
+  function sceneOf(i,cur){
+    const saved=prefs.finishes?.[i]||{},n=i===cur?wall():saved.wall;
+    if(n===0||(i===cur?finish():saved).strength===0)return ["","--scene:none;"];
+    if(n===7){
+      const own=i===cur?photo:STO.get(account+".photo."+i)||(saved.legacy?STO.get(account+".photo"):"")||"";
+      return /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(own)?["",`--scene:url(${own});`]:["",""];
+    }
+    return Number.isInteger(n)&&n>0&&n<9?[" w3-"+n,"--scene:var(--art3,none);"]:["",""];
+  }
   function grid(t) {
+    readLook();
     const dark = root.dataset.t==="dark", cur=index(t);
     return '<div class="b3grid">'+PZN.map((n,i)=>{
-      const p=PALS[n][dark?"d":"l"];
-      return `<button type="button" class="b3swatch" aria-pressed="${i===cur}" data-b3-pick="${i}" style="--tone:${colors[i][+dark]};--base:${p[0]};--fg:${p[3]}">${icon(i)}<span>${kk()?kkNames[i]:i?n:"Чёрно-белое"}</span><i aria-hidden="true" class="b3tick">✓</i></button>`;
+      const p=PALS[n][dark?"d":"l"],[art,scene]=sceneOf(i,cur);
+      return `<button type="button" class="b3swatch${art}" aria-pressed="${i===cur}" data-b3-pick="${i}" style="${scene}--tone:${colors[i][+dark]};--base:${p[0]};--fg:${p[3]}">${icon(i)}<span>${kk()?kkNames[i]:i?n:"Чёрно-белое"}</span><i aria-hidden="true" class="b3tick">✓</i></button>`;
     }).join("")+'</div>';
   }
   // Settings: colours, emblem and wallpaper inside the common "Оформление" card (themeCard in app.js).

@@ -1821,17 +1821,35 @@ html.guest input::placeholder{color:#B3A6AA!important;font-weight:400!important;
 #wdt:not([hidden]){animation:lvIn .5s cubic-bezier(.34,1.45,.64,1) both}
 @media(prefers-reduced-motion:reduce){:root:not(.mvon) :is(.lvsv,.lvok.on,.lvok.on::after,.lvin,.lvout,.psc input.psup,.psc input.psdn,.lvpk,.lvbad,#wdt){animation:none!important}:root:not(.mvon) :is(.psrow,.psrow>span,#v .chip){transition:none!important}}
 
-/* Загрузка: заготовки вместо ложных нулей. Появляются с задержкой 0,12 с, чтобы экран не мигал при быстрой связи */
-.ldsk{display:block;height:12px;margin:9px 0;border-radius:7px;background:color-mix(in srgb,var(--ink) 13%,transparent)}
-:not(.ldc0)>.ldsk{display:inline-block;height:.7em;margin:0;vertical-align:baseline;max-width:100%}
-.ldt{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.ldt .card{margin:0}@media(max-width:560px){.ldt3>:first-child{grid-column:1/-1}}.ldt .ldsk:first-child{height:22px}
-.ldsay{margin:8px 2px;color:var(--mut);font-size:13px}
+/* Загрузка: заготовки вместо ложных нулей. Повторяют вид раздела, цвет берут у палитры, по карточкам волной идёт мягкий свет.
+   Появляются с задержкой 0,12 с, чтобы экран не мигал при быстрой связи. --k — место карточки в волне */
+.ldsk{display:block;height:12px;margin:9px 0;border-radius:7px;background:color-mix(in srgb,var(--ac) 16%,color-mix(in srgb,var(--ink) 7%,transparent))}
+:not(.ldc0,.ldc0 *)>.ldsk{display:inline-block;height:.7em;margin:0;vertical-align:baseline;max-width:100%;animation:ldPu 1.6s ease-in-out infinite}
+.ldv{position:relative}
+.ldc0{position:relative;overflow:hidden}
+.ldw>.ldc0{animation:ldUp .5s cubic-bezier(.16,1,.3,1) calc(.12s + var(--k,0)*45ms) both}
+.ldc0::after{content:""!important;display:block!important;position:absolute!important;inset:0!important;width:auto!important;height:auto!important;margin:0!important;border:0!important;border-radius:inherit;background:linear-gradient(100deg,transparent 28%,color-mix(in srgb,var(--ac) 13%,color-mix(in srgb,var(--card,#fff) 45%,transparent)) 50%,transparent 72%)!important;transform:translateX(-100%);opacity:1!important;pointer-events:none;animation:ldSw 2.1s cubic-bezier(.45,.05,.4,1) calc(var(--k,0)*110ms + .3s) infinite}
+.ldt{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:10px}.ldt .card,.ldg .card{margin:0}@media(max-width:560px){.ldt3>:first-child{grid-column:1/-1}}.ldt .ldsk:last-child{height:24px;border-radius:9px}
+.ldg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.ldg .ldph{height:auto;aspect-ratio:1.15;margin:0 0 12px;border-radius:14px}
+.ldrp,.ldra{display:flex;align-items:center;gap:14px}.ldrp>div,.ldra>div{flex:1;min-width:0}:is(.ldrp,.ldra)>.ldsk{flex:none;margin:0}.ldrp>.ldph{width:56px;height:56px;border-radius:14px}.ldra>.ldph{width:44px;height:44px;border-radius:50%}
+.ldrl{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.ldch>div{display:flex;align-items:flex-end;gap:3%;height:132px;margin-top:14px}.ldch>div>.ldsk{flex:1;margin:0;border-radius:7px 7px 3px 3px;transform-origin:50% 100%;animation:ldGr 2.8s cubic-bezier(.45,0,.3,1) calc(var(--i)*90ms) infinite alternate both}
+.ldsay{display:flex;align-items:center;gap:10px;min-height:44px;margin:6px 2px 10px;color:var(--mut);font-size:14px}.ldsay p{margin:0;flex:1}.ldsay .btn{flex:none}
+.ldfl{flex:none;width:38px;height:38px;overflow:visible;fill:none;stroke:var(--ac);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.ldfl>*{stroke-dasharray:1.02;animation:ldDr 3.4s cubic-bezier(.45,.05,.3,1) infinite both}.ldfl>:nth-child(n+2){animation-delay:.25s}
 .ldst{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 2px;color:var(--mut);font-size:13px}.ldst .btn{flex:none}
 .ldoff{text-align:center}
-.ldw,.ldsay{animation:ldIn .2s .12s both}.ldc0 .ldsk{animation:ldPu 1.6s ease-in-out infinite}
-@keyframes ldIn{from{opacity:0}}@keyframes ldPu{50%{opacity:.45}}
-@media(prefers-reduced-motion:reduce){:root:not(.mvon) :is(.ldw,.ldsay,.ldsk){animation:none!important}}
-:root:is(.noanim,.lite) .ldsk{animation:none}
+.ldsay{animation:ldIn .3s .12s both}
+/* заготовка уходит, под ней поднимаются данные */
+#v>.ldx.ldx{position:absolute!important;z-index:2;margin:0!important;overflow:hidden;pointer-events:none;will-change:opacity,transform;animation:ldOut .42s cubic-bezier(.4,0,.2,1) both!important}
+#v>.ldx :is(.ldc0,.ldc0::after,.ldsk,.ldsay,.ldfl>*){animation:none!important}#v>.ldx>:is(h1,.row,.chips){visibility:hidden}
+@keyframes ldIn{from{opacity:0}}@keyframes ldPu{50%{opacity:.45}}@keyframes ldUp{from{opacity:0;transform:translate3d(0,14px,0)}}
+@keyframes ldSw{0%{transform:translateX(-100%)}65%,100%{transform:translateX(100%)}}
+@keyframes ldGr{from{transform:scaleY(.42)}to{transform:none}}
+@keyframes ldDr{0%{stroke-dashoffset:1.02;opacity:0}8%{opacity:1}55%,78%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:.12}}
+@keyframes ldOut{to{opacity:0;transform:translate3d(0,-8px,0) scale(.992)}}
+@media(prefers-reduced-motion:reduce){:root:not(.mvon) :is(.ldc0,.ldc0::after,.ldsay,.ldsk,.ldfl>*){animation:none!important}}
+:root:is(.noanim,.lite) :is(.ldc0,.ldc0::after,.ldsay,.ldsk,.ldfl>*){animation:none!important}
 
 /* «Горит» на главной: слово на кнопке не рвётся на две строки */
 .dn-hot .ln>span{min-width:0;overflow-wrap:anywhere}.dn-hot .ln>.btn{flex:none;white-space:nowrap}

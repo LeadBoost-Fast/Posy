@@ -116,7 +116,12 @@ async function newOrder(pg) {
   const oid3 = await mkOrder("Отмена " + Date.now() % 100000, "+7 701 555 44 35", false);
   await op.pg.waitForFunction(id => O.some(x => x.id === id && !x._pend), oid3, { timeout: 15000 }).catch(() => {});
   await op.pg.evaluate(id => { modal(""); detail(id); }, oid3); await op.pg.waitForTimeout(600);
-  await op.pg.locator('#m [data-a="cx"]').first().evaluate(e => e.click()); await op.pg.waitForTimeout(1600);
+  // окно заказа перерисовывается, когда сервер дописывает заказ: нажатие по уже заменённой кнопке пропадает, поэтому нажимаем, пока форма не откроется
+  for (let k = 0; k < 6 && !(await op.pg.locator("#cxf").count()); k++) {
+    const hit = await op.pg.evaluate(() => { const b = document.querySelector('#m [data-a="cx"]'); if (b) b.click(); return !!b; });
+    if (!hit) await op.pg.evaluate(id => { modal(""); detail(id); }, oid3);
+    await op.pg.waitForTimeout(1600);
+  }
   const cxf = await op.pg.locator("#cxf").count(); if (cxf) { await op.pg.fill('#cxf [name=why]', "Клиент передумал"); await op.pg.locator("#cxf .btn.r").click(); await op.pg.waitForTimeout(2500); }
   const q3 = await doc("orders/" + oid3);
   ok(fv(q3, "st") === 5 && fv(q3, "cxWhy") === "Клиент передумал", "3.1 неоплаченный: оператор отменил сам с причиной (права действий: «с отметкой»)", "форма отмены " + cxf + ", st=" + fv(q3, "st"));
