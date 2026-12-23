@@ -15,6 +15,8 @@ async function florist(br) {
   const s = await L.login(br, "florist"), p = s.pg;
   ok(!(await p.evaluate(() => "palitra" in document.documentElement.dataset)), "по умолчанию у флориста Bento");
   await pick(p);
+  /* сразу после входа главная ещё грузит данные: ждём кнопку, а не время */
+  await p.locator(".palsheet .palgo").first().waitFor({ timeout: 15000 }).catch(() => {});
   ok(await p.locator(".palsheet .palgo").count() === 1, "главная: одно главное действие");
   ok(await p.evaluate(() => getComputedStyle(document.getElementById("palbg")).backgroundImage.includes("gradient")), "главная: позади полоски букета");
   /* «Начать сборку» спрашивает подтверждение, как в Bento, и берёт заказ на себя */

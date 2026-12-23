@@ -1,5 +1,4 @@
-/* Bento 3.0 | The picker thumbnail is the only shared rule. */
-.v5b .b3gem{width:40px;height:40px;grid-row:span 2;align-self:center;justify-self:center}
+/* Bento: one design for every role (Bento 3.0 merged in, 23.12.2026). Active while :root has data-b3. */
 :root[data-b3]:not(.guest){
  --paper3:color-mix(in srgb,var(--bg) 61%,#f3f4f7);
  --edge3:color-mix(in srgb,var(--ink) 8%,transparent);
@@ -51,7 +50,6 @@
 :root[data-b3] #m .sh{background:var(--card);border:1px solid var(--edge3)}
 :root[data-b3] #m .sh:has(.b3panel){max-width:590px}
 :root[data-b3] .b3panel h1{margin:0 45px 18px 0}
-:root[data-b3] .lkc .lkb:has(>.pzl){display:none}
 :root[data-b3] .b3grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:3px 1px}
 :root[data-b3] .b3swatch{isolation:isolate;position:relative;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;padding:12px 4px 11px;gap:6px;border-radius:18px;background:radial-gradient(ellipse at 55% 36%,color-mix(in srgb,var(--tone) 18%,transparent),transparent 69%),var(--base);color:var(--fg);border:1px solid color-mix(in srgb,var(--tone) 16%,transparent);font:600 14px/1.35 var(--fh);overflow:hidden}
 :root[data-b3] .b3swatch[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--tone);border-color:transparent}
@@ -87,7 +85,7 @@
  :root[data-b3]:not(.lite,.noanim) #v .oc5.st-ring .pill.st{animation:b3Pulse .6s ease-out}
 }
 :root[data-b3]:is(.noanim,.lite) :is(.b3gem,.b3swatch,.b3quick,.mest>div,.dn-tile,.pt button,.wg,.stl,.oc5){animation:none!important;transition:none!important}
-@media(prefers-reduced-motion:reduce){:root[data-b3] :is(#v,#m,#nav,#tb) *,:root[data-b3] *::before,:root[data-b3] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media(prefers-reduced-motion:reduce){:root[data-b3]:not(.mvon) :is(#v,#m,#nav,#tb) *,:root[data-b3]:not(.mvon) *::before,:root[data-b3]:not(.mvon) *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
 @keyframes b3message{from{opacity:.25;transform:translateY(7px) scale(.97)}}
 @keyframes b3stroke{from{transform:scaleX(.04)}}
@@ -196,16 +194,11 @@
 /* Keep the same material behind the menu on both light and dark pages. */
 :root[data-b3] .queue3,:root[data-b3] .rest3{background:linear-gradient(147deg,#ffffff0e,transparent 58%),var(--milk3);border-top-color:#ffffff82}
 :root[data-b3][data-t=light]{--milk3:rgba(255,252,255,.69);--cast3:#ffffff52}
-:root[data-b3][data-ds][data-view3] #v .status3{display:flex;gap:6px;margin:11px -3px 12px;padding:3px;overflow-x:auto;scrollbar-width:none}
-:root[data-b3] .status3::-webkit-scrollbar{display:none}
-:root[data-b3][data-view3] #v .status3 button,
 :root[data-b3][data-view3] #v .chips .chip{
  white-space:nowrap;flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;
  font:600 14px/1.2 var(--fh);letter-spacing:-.02em;min-height:40px;border-radius:99px;
  padding:0 14px;cursor:pointer;border:1px solid var(--rim3);background:var(--cast3);color:var(--text3);box-shadow:inset 0 1px 1px #fff2}
-:root[data-b3] .status3 button b{font-weight:750}
-:root[data-b3] .status3 button i{display:none}
-:root[data-b3][data-view3] #v :is(.chips,.status3,.gtab) button.on{
+:root[data-b3][data-view3] #v :is(.chips,.gtab) button.on{
  background:var(--chip3)!important;color:var(--bg)!important;border-color:transparent!important;box-shadow:0 3px 9px #11071f23}
 :root[data-b3][data-view3] #v :is(.gtab,#q,.oc5 .oc5k){
  background:var(--line3)!important;box-shadow:inset 0 1px 3px #1b0e2a14;border:1px solid var(--rim3);color:var(--text3)}
@@ -227,7 +220,7 @@
  background:var(--cast3)!important;border:1px solid var(--rim3)!important;color:var(--text3)!important;box-shadow:inset 0 1px 2px #fff3!important;min-height:42px}
 :root[data-b3][data-view3] :is(#v .oc5 .acts,#m .qa) .btn:first-child{
  background:var(--chip3)!important;color:var(--bg)!important}
-:root[data-b3] :is(.work3,.status3,.days3) button:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+:root[data-b3] :is(.work3,.days3) button:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
 @media(max-width:899px){
  :root[data-b3][data-view3] #m .ov>.sh{border-radius:32px 32px 0 0}
  :root[data-b3][data-view3=orders][data-ds] #v{padding:15px 12px}
@@ -237,7 +230,7 @@
  :root[data-b3] .desk3 button{width:100%;margin:14px 0;padding:13px;text-align:center;border-radius:20px}
 }
 @media(prefers-reduced-motion:no-preference){
- :root[data-b3]:not(.lite,.noanim) :is(.work3,.status3,.days3) button:active{transform:scale(.965)}
+ :root[data-b3]:not(.lite,.noanim) :is(.work3,.days3) button:active{transform:scale(.965)}
  :root[data-b3]:not(.lite,.noanim) .queue3{transition:background-color .38s,color .23s}
  :root[data-b3]:not(.lite,.noanim).dsin .ticket3{animation:b3Enter .34s var(--ease3) var(--delay) backwards}
  :root[data-b3]:not(.lite,.noanim) .modes3 button:active svg{transform:rotate(35deg)}
@@ -453,8 +446,6 @@ html:root[data-b3][data-view3] #v .rest3.rest3{
 html:root[data-b3][data-view3] #v .rest3 .wg-b>.card:only-child{
  border:0!important;box-shadow:none!important;margin:0
 }
-:root[data-b3] .summary3{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:10px 14px;margin:10px 0;border-radius:var(--round3);background:color-mix(in srgb,var(--card) 78%,transparent);color:var(--ink);font-size:14px;font-weight:600}
-:root[data-b3] .summary3 small{font-size:13px;line-height:1.4;font-weight:500}
 :root[data-b3] .work3 .metrics3 button{min-width:0}
 :root[data-b3] .work3 .metrics3 span{white-space:normal;overflow-wrap:anywhere}
 @media(max-width:410px){
@@ -462,3 +453,34 @@ html:root[data-b3][data-view3] #v .rest3 .wg-b>.card:only-child{
  :root[data-b3] #v .work3 .qhead3 h1{font-size:19px}
  :root[data-b3] .work3 .qhead3 button{padding-inline:6px}
 }
+
+/* ===== One Bento (23.12.2026) ===== */
+/* Selected controls take a soft shade of the palette, not a solid dark fill. */
+html:root[data-b3][data-t]{--pick3:color-mix(in srgb,var(--ac) 15%,var(--card));--pickline3:color-mix(in srgb,var(--ac) 46%,transparent)}
+html:root[data-b3][data-t=dark]{--pick3:color-mix(in srgb,var(--ac) 26%,var(--card))}
+html:root[data-b3][data-view3] #v :is(.chips,.gtab,.lkseg) button.on,html:root[data-b3] .tabs3 button[aria-pressed=true]{
+ background:var(--pick3)!important;color:var(--ink)!important;border-color:var(--pickline3)!important;box-shadow:inset 0 0 0 1px var(--pickline3),0 3px 10px #11071f12!important}
+html:root[data-b3][data-view3] :is(#v .oc5 .acts,#m .qa) .btn:first-child,html:root[data-b3][data-view3] #m .sh .dmain .btn.big:not(.g){
+ background:var(--ac)!important;color:var(--on)!important;border-color:transparent!important}
+/* Home: greeting, day total, what is late, then the queue. */
+html:root[data-b3][data-ds] #v:has(.work3)>.megr{position:relative;margin:4px 4px 14px}
+html:root[data-b3][data-ds] #v:has(.work3)>.megr h1{margin:2px 0 0}
+:root[data-b3] #v:has(.work3)>.megr .b3quick{display:none}
+:root[data-b3] .summary3{display:grid;gap:9px;padding:12px 14px;margin:10px 0 0;border-radius:var(--round3);background:var(--film3);border:1px solid var(--rim3);-webkit-backdrop-filter:var(--frost3);backdrop-filter:var(--frost3);color:var(--ink);font-size:14px;font-weight:500}
+:root[data-b3] .summary3 span{display:flex;justify-content:space-between}
+:root[data-b3] .summary3 i{display:block;height:5px;border-radius:9px;background:var(--line3);overflow:hidden}
+:root[data-b3] .summary3 em{display:block;height:100%;border-radius:9px;background:var(--ac)}
+html:root[data-b3][data-ds][data-view3] #v .overview3 .dn-hot{margin:10px 0 0;padding:14px 16px;background:linear-gradient(120deg,color-mix(in srgb,var(--bad) 13%,transparent),transparent 75%),var(--film3)!important;-webkit-backdrop-filter:var(--frost3);backdrop-filter:var(--frost3)}
+/* The main figure of a role sits on glass too, so it uses the page ink. */
+html:root[data-b3][data-ds][data-view3] #v .mest .mest-b{background:linear-gradient(115deg,color-mix(in srgb,var(--ac) 20%,transparent),transparent 85%),var(--film3)!important;color:var(--ac)}
+html:root[data-b3][data-ds][data-view3] #v .mest .mest-b b{color:var(--ink)}
+html:root[data-b3][data-ds][data-view3] #v .mest .mest-b span{color:var(--mut)}
+html:root[data-b3][data-ds] #tb .tba{color:#fff!important}
+/* A veil keeps headings that lie on the wallpaper readable. */
+html:root[data-b3][data-t][data-wall3] body:before{background-image:linear-gradient(165deg,color-mix(in srgb,var(--bg) 74%,transparent),color-mix(in srgb,var(--bg) 34%,transparent) 55%,color-mix(in srgb,var(--bg) 58%,transparent)),var(--art3,none)!important}
+html:root[data-b3][data-t][data-wall3="9"] body:before{background-image:linear-gradient(165deg,color-mix(in srgb,var(--bg) 74%,transparent),color-mix(in srgb,var(--bg) 34%,transparent) 55%,color-mix(in srgb,var(--bg) 58%,transparent)),var(--scene)!important}
+/* Phones: one frosted sheet, narrow margins. */
+@media(max-width:899px){:root[data-b3][data-ds][data-view3] #v{width:calc(100% - 12px);margin-top:8px;padding:14px 10px}}
+/* Light mode of the site: no blur, no wallpaper, dense surfaces. */
+html:root.lite[data-b3][data-t][data-ds]{--frost3:none;--milk3:var(--card);--cast3:var(--c2);--film3:var(--card)}
+html:root.lite[data-b3] body:before{display:none!important}

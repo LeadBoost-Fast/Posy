@@ -71,6 +71,6 @@ async function palettes(br) {
 }
 (async () => {
   const br = await L.chromium.launch(); L.serve();
-  await Promise.all([design(br, "", "Bento"), design(br, "b3", "Bento 3.0"), design(br, "pal", "Палитра")]); await calm(br); await palettes(br);
+  await Promise.all([design(br, "", "Bento"), design(br, "pal", "Палитра")]); await calm(br); await palettes(br);
   await br.close(); console.log(bad ? "Не прошло: " + bad : "Всё прошло"); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error("CRASH", e); process.exit(1) });
