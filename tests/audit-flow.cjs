@@ -57,7 +57,7 @@ async function newOrder(pg) {
   await op.pg.fill('#of [name=phone]', "+7 701 555 44 33"); await op.pg.click('#of [name=client]'); await op.pg.waitForTimeout(300); await op.pg.keyboard.type(nm, { delay: 20 });
   await op.pg.evaluate(() => { const e = document.querySelector('#of [name=bn]'); if (e) e.value = "Тест 25 роз"; });
   await op.pg.evaluate(() => { const e = document.querySelector('#of .bqp'); if (e) { e.value = "20000"; e.dispatchEvent(new Event("input", { bubbles: true })); } });
-  const save = op.pg.locator("#of .acts .btn:not(.g)").last(); await save.dblclick(); await op.pg.waitForTimeout(2500);
+  const save = op.pg.locator("#of .ofmk").last(); await save.dblclick(); await op.pg.waitForTimeout(2500);
   const mine = await findBy("orders", "client", nm);
   ok(mine.length === 1, "1.1 оператор создал заказ (двойное нажатие «Создать» — один заказ)", "заказов с этим именем: " + mine.length);
   const oid = mine[0] && mine[0].name.split("/").pop();
@@ -88,8 +88,8 @@ async function newOrder(pg) {
   // 5. доставка: новый заказ с доставкой, выставить курьеру, курьер принимает, доставлено
   await op.pg.evaluate(() => { modal(""); tab = "orders"; draw(); }); await newOrder(op.pg);
   const nm2 = "Доставка " + Date.now() % 100000; await op.pg.fill('#of [name=phone]', "+7 701 555 44 34"); await op.pg.click('#of [name=client]'); await op.pg.waitForTimeout(300); await op.pg.keyboard.type(nm2, { delay: 20 }); await op.pg.evaluate(() => { const e = document.querySelector('#of .bqp'); if (e) { e.value = "15000"; e.dispatchEvent(new Event("input", { bubbles: true })); } });
-  if (await op.pg.locator('#of select[name=dv]').count()) { const dvb = op.pg.locator('#of .segc [data-sv="1"]'); if (await dvb.count()) await dvb.click(); else await op.pg.selectOption('#of select[name=dv]', "1"); await op.pg.waitForTimeout(200); await op.pg.fill('#of [name=addr]', "12 мкр 34").catch(() => {}); }
-  await op.pg.locator("#of .acts .btn:not(.g)").last().click(); await op.pg.waitForTimeout(2200);
+  await op.pg.locator('#of .ofsteps [data-ofs="2"]').click(); if (await op.pg.locator('#of select[name=dv]').count()) { const dvb = op.pg.locator('#of .segc [data-sv="1"]'); if (await dvb.count()) await dvb.click(); else await op.pg.selectOption('#of select[name=dv]', "1"); await op.pg.waitForTimeout(200); await op.pg.fill('#of [name=addr]', "12 мкр 34").catch(() => {}); }
+  await op.pg.locator("#of .ofmk").last().click(); await op.pg.waitForTimeout(2200);
   let d2 = null; for (let k = 0; k < 10; k++) { d2 = (await findBy("orders", "client", nm2))[0]; if (d2 && fv(d2, "dv") === true) break; await op.pg.waitForTimeout(500); } const oid2 = d2 && d2.name.split("/").pop();
   ok(!!oid2 && fv(d2, "dv") === true, "2.1 заказ с доставкой создан", "dv=" + fv(d2, "dv"));
   if (oid2) {
@@ -111,7 +111,7 @@ async function newOrder(pg) {
   const mkOrder = async (nm, phone, paid) => { await op.pg.evaluate(() => { modal(""); tab = "orders"; draw(); }); await newOrder(op.pg);
     await op.pg.fill('#of [name=phone]', phone); await op.pg.click('#of [name=client]'); await op.pg.waitForTimeout(300); await op.pg.keyboard.type(nm, { delay: 20 });
     await op.pg.evaluate(paid => { const e = document.querySelector('#of .bqp'); if (e) { e.value = "9000"; e.dispatchEvent(new Event("input", { bubbles: true })); } const c = document.querySelector('#of [name=paid]'); if (c && paid) c.checked = true; }, paid);
-    await op.pg.locator("#of .acts .btn:not(.g)").last().click(); await op.pg.waitForTimeout(2200);
+    await op.pg.locator("#of .ofmk").last().click(); await op.pg.waitForTimeout(2200);
     const d = (await findBy("orders", "client", nm))[0]; return d && d.name.split("/").pop(); };
   const oid3 = await mkOrder("Отмена " + Date.now() % 100000, "+7 701 555 44 35", false);
   await op.pg.waitForFunction(id => O.some(x => x.id === id && !x._pend), oid3, { timeout: 15000 }).catch(() => {});

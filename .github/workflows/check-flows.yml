@@ -69,6 +69,11 @@ jobs:
         run: |
           npx --prefix tests firebase emulators:exec --only firestore,auth,storage,functions --project mirflowersbase \
             "node tests/seed.cjs && node tests/palitra.cjs"
+      - name: Рабочие экраны сотрудников (размеры, короткая главная, список по дням, заказ по шагам)
+        if: always()
+        run: |
+          npx --prefix tests firebase emulators:exec --only firestore,auth,storage,functions --project mirflowersbase \
+            "node tests/seed.cjs && node tests/work.cjs"
       - name: Заставка запуска и переходы между разделами
         if: always()
         run: |

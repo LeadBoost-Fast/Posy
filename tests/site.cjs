@@ -142,7 +142,8 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   const pg=await lg("tilegen615@gmail.com");await pg.evaluate(()=>{tab="orders";draw()});await pg.waitForTimeout(1800);
   /* «Найдено: N» видно только при поиске или фильтре; без них считаем карточки заказов */
   const cnt=async()=>{await pg.waitForTimeout(450);const p=pg.locator("p.mut",{hasText:"Найдено"});if(await p.count())return +(((await p.first().innerText()).match(/\d+/)||[0])[0]);return await pg.locator("#v .oc").count()};
-  const base=await cnt();ok(base>=3,"поиск: всего заказов в списке "+base);
+  /* s2 и s3 выданы: в «Активных» их нет, но поиск ниже находит и их */
+  const base=await cnt();ok(base>=1&&!/Живой клиент/.test(await pg.locator("#v").innerText()),"поиск: в «Активных» только невыданные, всего "+base);
   const type=async q=>{await pg.locator("#q").fill("");await pg.locator("#q").pressSequentially(q,{delay:25})};
   await type("айгер");ok(await cnt()===1,"поиск «айгер» → 1");ok(await pg.evaluate(()=>document.activeElement&&document.activeElement.id==="q"),"поле поиска остаётся в фокусе, пока печатаешь");
   await type("ёлкина");ok(await cnt()===1,"«ёлкина» (ё) → 1");await type("елкина");ok(await cnt()===1,"«елкина» (е) → 1");
@@ -265,6 +266,8 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   ok(await ow.evaluate(()=>FX("ckl")===false&&FX("prem")===false),"задачи на смену и премия по умолчанию выключены");
   await ow.evaluate(async()=>{await db.collection("settings").doc("main").set({fx:{ckl:true,prem:true},pvFrom:Date.now()-864e5},{merge:true})});await ow.waitForTimeout(1500);
   const fl=await lg("fl@x.kz");await fl.evaluate(()=>{tab="home";draw()});await fl.waitForTimeout(1500);
+  ok(await fl.evaluate(()=>document.querySelectorAll(".ckc .cki").length===3),"задачи на смену свёрнуты до трёх ближайших");
+  await fl.locator('[data-a=fold][data-id=ck]').click();await fl.locator('[data-a=fold][data-id=more]').click();await fl.waitForTimeout(400);
   ok(await fl.evaluate(()=>document.querySelectorAll(".ckc .cki").length===8),"флорист видит задачи на смену своей профессии (список магазина)");
   /* «План дня» скрыт до открытия магазина (01:00–10:00 по часам браузера) — для этой проверки только в памяти страницы считаем магазин круглосуточным, чтобы она не зависела от времени запуска */
   const preH=await fl.evaluate(()=>{const p=typeof dayPre==="function"&&dayPre();if(p){window.__h24=SH.h24;SH.h24=true;draw()}return p});if(preH)await fl.waitForTimeout(500);
@@ -867,7 +870,7 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
  /* 4t. «Заказы»: без дублей фильтров */
  {const pg=await lg("op@x.kz");await pg.evaluate(()=>{tab="orders";draw()});await pg.waitForTimeout(900);
   ok(await pg.locator(".pt button").count()===4,"в «Заказах» 4 плитки этапов с числами");
-  const ch=(await pg.locator('.chips [data-a=f]').allTextContents()).join("|");ok(ch==="Все|Выданы|Отменены","кнопки фильтра без дублей плиток: "+ch);
+  const ch=(await pg.locator('.chips [data-a=f]').allTextContents()).join("|");ok(ch==="Активные|Выданы|Отменены","кнопки фильтра без дублей плиток: "+ch);
   await pg.locator('.pt [data-a=f]').nth(1).click();await pg.waitForTimeout(500);ok(await pg.evaluate(()=>fs==="1"),"нажатие на плитку «В сборке» включает фильтр");
   await pg.locator('.chips [data-a=f][data-id=""]').click();await pg.waitForTimeout(500);ok(await pg.evaluate(()=>fs===""),"«Все» сбрасывает фильтр");
   await pg.context().close()}
@@ -993,6 +996,7 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   const a=await pg.evaluate(()=>{const f=document.getElementById("of"),t=f.innerText;return {tiles:[...f.querySelectorAll(".pmt b")].map(x=>x.textContent),old:/Заказ полностью оплачен/.test(t),prew:document.getElementById("prew").hidden,secs:[...f.querySelectorAll(".ofs")].map(x=>x.textContent),emo:/🧾|📄/.test(f.innerHTML)}});
   ok(a.tiles.join("|")==="Не оплачен|Предоплата|Оплачен"&&!a.old&&a.prew&&!a.emo,"новый заказ: оплата одним выбором «Не оплачен / Предоплата / Оплачен», без галочки и смайликов "+JSON.stringify(a));
   ok(["Клиент","Букет","Когда и как","Оплата"].every(x=>a.secs.includes(x)),"новый заказ: форма разбита на разделы: "+a.secs.join("|"));
+  await pg.locator('#of .ofsteps [data-ofs="3"]').click();
   await pg.locator('#of .pmt:has([value=pre])').click();await pg.waitForTimeout(200);
   const b=await pg.evaluate(()=>{const f=document.getElementById("of");return {prew:document.getElementById("prew").hidden,paid:f.elements.paid.checked,lbl:document.getElementById("pyl").textContent}});
   ok(!b.prew&&!b.paid&&b.lbl==="Способ оплаты","«Предоплата» показывает поле суммы и не ставит «оплачен» "+JSON.stringify(b));
