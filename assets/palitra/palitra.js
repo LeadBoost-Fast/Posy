@@ -62,20 +62,18 @@
   const drop = o => blend(hues(o));
   /* наполнение капли = шаг заказа: 0 контур, 1 половина, 2 полная, 3 полная с кольцом (в пути), 4 и 5 бледная */
   const dropI = (o, cls) => `<i class="pald s${+o.st || 0}${cls ? " " + cls : ""}" style="--d:${drop(o)}" aria-hidden="true"></i>`;
-  /* крупные капли позади стекла: три сверху видны чётко, три ниже — только сквозь матовый лист */
-  const BACKS = [[84, 58, 112], [50, 112, 58], [17, 46, 38]], AURA = [[6, 48, 190], [98, 66, 170], [38, 98, 210]];
-  const disc = (c, x, y, r) => `radial-gradient(circle ${r}px at ${x}% ${y},${mix(c, "#ffffff", .8)} 0,${c} ${r - 1}px,transparent ${r}px)`;
-  const auras = c => AURA.map((a, i) => disc(c[(i + 1) % c.length], a[0], a[1] + "%", a[2])).join(",");
-  const pool = c => BACKS.map((b, i) => disc(c[i % c.length], b[0], b[1] + "px", b[2])).join(",") + "," + auras(c);
+  /* позади стекла живые лепестки: одно серое фото, его окрашивают настоящие цвета букета, дня или раздела */
+  const PETALS = "url(assets/palitra/petals.webp?v=2)";
+  const petals = c => { const L = c.slice(0, 3).map(x => mix(x, "#ffffff", .86)); if (L.length < 2) L.push(mix(c[0], "#ffffff", .62)); return `linear-gradient(105deg,${L.map((x, i) => `${x} ${Math.round(12 + 76 * i / (L.length - 1))}%`).join(",")}),${PETALS}` };
 
-  /* ===== Включение: признак на странице, шрифт, капли позади содержимого ===== */
+  /* ===== Включение: признак на странице, шрифт, лепестки позади содержимого ===== */
   let back = null, heroNow = null;
   function font() {
     if (document.getElementById("palfont")) return;
     const l = document.createElement("link"); l.id = "palfont"; l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Geologica:wght@300;400;500;600&display=swap";
     document.head.appendChild(l);
   }
-  /* у каждой группы разделов свои цвета: по каплям позади видно, где вы */
+  /* у каждой группы разделов свои цвета: по цвету лепестков видно, где вы */
   const SECT = [
     [/^(orders|cur|map|fl)$/, ["#B3122B", "#C52A40", "#E0607E", "#EE8FA6", "#F3B48F", "#7FA08F"]],
     [/^(chats|crm|deals|leads|tpl|tc)$/, ["#8FA9DD", "#A98BD6", "#D9A3D8", "#EFA3BC", "#DDE4DA"]],
@@ -110,9 +108,9 @@
     if (!back) { back = document.createElement("div"); back.id = "palbg"; back.setAttribute("aria-hidden", "true"); document.body.prepend(back) }
     const t = k || "sec:" + (typeof tab === "undefined" ? "home" : tab); let C = !k ? sect(t.slice(4)) : heroNow && k !== "orders" ? hues(heroNow) : dayHues();
     if (C[0] === GREY[0]) C = sect("home"); /* состав букета неизвестен */
-    const p = pool(C);
+    const p = petals(C);
     root.style.setProperty("--palhue", blend(C));
-    /* капли вырастают при переходе; когда меняется сам день (новый заказ, букет готов) — просто обновляются */
+    /* лепестки проявляются при переходе; когда меняется сам день (новый заказ, букет готов) — просто обновляются */
     if (back.dataset.p !== p) { const grow = back.dataset.k !== t || k === "work"; back.dataset.p = p; back.dataset.k = t; back.style.backgroundImage = p; if (grow) { back.classList.remove("grow"); void back.offsetWidth; back.classList.add("grow") } }
     /* открытая вкладка всегда на виду, даже если она последняя в ряду */
     if (tabSeen !== t) { tabSeen = t; setTimeout(() => { const b = document.querySelector("#v>.gtab button.on"); const g = b && b.parentNode; if (g) { const x = b.offsetLeft - g.firstElementChild.offsetLeft; g.scrollLeft = Math.max(x - 60, x + b.offsetWidth + 40 - g.clientWidth) } }, 60) }
@@ -185,7 +183,7 @@
   const SKIP = ["me", "next", "main", "wd"];
   const restHtml = () => { const w = layGet().filter(i => !SKIP.includes(i.id)).map(wgHtml).join(""); return `<div class="palrest"><div class="dg">${chatWait()}${alerts()}</div>${rvBar()}<div class="wgrid">${w}</div></div>` };
 
-  /* ===== Окно сборки: отмечаете, что взяли, и капли букета наполняются ===== */
+  /* ===== Окно сборки: отмечаете, что взяли, и лепестки набирают цвет ===== */
   const tickKey = id => "palasm:" + id;
   const ticks = id => { try { const a = JSON.parse(STO.get(tickKey(id)) || "[]"); return new Set(Array.isArray(a) ? a : []) } catch (e) { return new Set() } };
   function tickSave(id, set) {
@@ -201,19 +199,14 @@
     return L.map(x => { const n = seen[x.t] = (seen[x.t] || 0) + 1; return { ...x, k: x.t + (n > 1 ? "#" + n : "") + "|" + x.q } });
   }
   const swatch = x => x.flower ? blend(x.c) : ((PACK.find(p => p[0].test(x.t)) || [0, x.note ? "#FFFFFF" : "#CBD5CF"])[1]);
-  /* каждый вид цветка в букете — своя капля, размер по количеству */
-  function dropsOf(G, f) {
-    const all = G.reduce((a, g) => a + g.c, 0), size = G.map(g => 34 + 92 * Math.sqrt(g.c / all)), k = Math.min(1, 330 / size.reduce((a, x) => a + x - 12, 0));
-    return G.map((g, i) => { const x = f(i); return `<i style="--p:${blend(g.tones)};--s:${Math.round(size[i] * k)}px"${x.k ? ` data-k="${esc(x.k)}"` : ""} class="${x.on ? "on" : ""}"></i>` }).join("");
-  }
+  /* лепестки набирают цвет по мере сборки: доля отмеченного */
+  const share = (L, T) => L.length ? (L.filter(x => T.has(x.k)).length / L.length).toFixed(2) : 1;
   const doneTxt = (o, left) => left ? say("Отметьте ещё ", "Тағы белгілеңіз: ") + left : o.needPhoto && FX("photoAuto") ? say("Букет готов, снять фото", "Гүл шоғы дайын, фотоға түсіру") : say("Букет готов", "Гүл шоғы дайын");
   function asmHtml(o) {
-    const L = toTake(o), T = ticks(o.id), G = stems(o), names = L.filter(x => x.flower), left = L.filter(x => !T.has(x.k)).length, l = leftTxt(o), n = next(o), busy = xfPend(o);
+    const L = toTake(o), T = ticks(o.id), left = L.filter(x => !T.has(x.k)).length, l = leftTxt(o), n = next(o), busy = xfPend(o);
     const other = o.takenBy && o.takenBy !== U.uid ? say("Собирает ", "Жинап жатқан: ") + esc(nm(o.takenBy)) + ". " : "";
     const pay = o.paid ? "" : ", " + say("не оплачен", "төленбеген"), card = String(o.card || "").trim();
-    /* капли идут в том же порядке, что цветы в списке */
-    const bars = dropsOf(G, i => names[i] ? { k: names[i].k, on: T.has(names[i].k) } : { on: 1 });
-    return `<div class="palasm" data-det="${esc(o.id)}" data-asm="${esc(o.id)}"><div class="palbars" aria-hidden="true" style="background-image:${auras(hues(o))}">${bars}</div>
+    return `<div class="palasm" data-det="${esc(o.id)}" data-asm="${esc(o.id)}"><div class="palbars" aria-hidden="true" style="--done:${share(L, T)};background-image:${petals(hues(o))}"></div>
     <div class="palbar"><button type="button" class="palib" data-a="x" aria-label="${say("Назад", "Артқа")}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></button><button type="button" class="palib palfull" data-plb="full" data-id="${esc(o.id)}">${say("Весь заказ", "Толық тапсырыс")}</button></div>
     <section class="palsheet">${GRAIN}<div class="palasmh"><h1>${name1(o)}</h1><b class="${l.bad ? "bad" : ""}">${clock(o)}</b></div>
     <p class="palsub">${other}${whoGets(o)}${pay}</p>
@@ -322,27 +315,26 @@
     return '<div class="palpeek" aria-hidden="true"></div>' + sheet(h);
   }
 
-  /* ===== Карточка заказа и форма заказа: те же поля и кнопки, сверху капли букета ===== */
+  /* ===== Карточка заказа и форма заказа: те же поля и кнопки, сверху лепестки в цвет букета ===== */
   const BACK = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg>';
-  const frame = (bars, cls, html) => `<div class="palasm ${cls}"><div class="palbars" aria-hidden="true"${bars.bg ? ` style="background-image:${bars.bg}"` : ""}>${bars.h}</div><div class="palbar"><button type="button" class="palib" data-a="x" aria-label="${say("Назад", "Артқа")}">${BACK}</button></div>${sheet(html)}</div>`;
+  const frame = (bars, cls, html) => `<div class="palasm ${cls}"><div class="palbars" aria-hidden="true" style="background-image:${bars}"></div><div class="palbar"><button type="button" class="palib" data-a="x" aria-label="${say("Назад", "Артқа")}">${BACK}</button></div>${sheet(html)}</div>`;
   function ordCard(h) {
     const t = document.createElement("template"); t.innerHTML = h;
     const dh = t.content.querySelector(".dh[data-det]"), id = dh.dataset.det, o = O.find(x => x.id === id) || (typeof OX !== "undefined" && OX.get(id)); if (!o) return h;
     const h1 = dh.querySelector("h1"), ln = [...t.content.querySelectorAll(".dk .ln")].find(x => x.firstElementChild && x.firstElementChild.textContent === "Состав"), P = parts(o);
     if (h1) h1.insertAdjacentHTML("beforeend", `<span class="palat">${clock(o)}</span>`);
     if (ln && P.length) { ln.insertAdjacentHTML("beforebegin", `<div class="palcomp"><small>${say("Состав", "Құрамы")}</small>${P.map(p => `<span><i style="background:${swatch({ flower: !!p.tones, c: p.tones, t: p.name })}" aria-hidden="true"></i><b>${esc(p.name)}</b><em>${esc(p.q)}</em></span>`).join("")}</div>`); ln.remove() }
-    return frame(barsOf(o), "palord", t.innerHTML);
+    return frame(petals(hues(o)), "palord", t.innerHTML);
   }
-  const barsOf = o => ({ h: dropsOf(stems(o), () => ({ on: 1 })), bg: auras(hues(o)) });
-  const NEUTRAL = { h: [58, 92, 44].map(x => `<i style="--p:${blend(GREY)};--s:${x}px"></i>`).join(""), bg: auras(GREY) };
+  const NEUTRAL = petals(GREY);
   /* цветы, которые уже выбраны в форме: новый заказ — кнопками со склада, изменение — строкой состава */
   function formBars() {
     const f = document.getElementById("of"), i = document.querySelector(".palform .palbars"); if (!f || !i) return;
     const L = [...f.querySelectorAll("#bqs .bqsel [data-bi]")].map(x => { const it = INV0.find(y => y.id === x.dataset.bi); return it && +x.value > 0 ? invNm(it) + " ×" + x.value : "" }).filter(Boolean);
     const comp = L.length ? L.join(", ") : (f.elements.comp && f.elements.comp.value) || "", bn = [...f.querySelectorAll(".bqn")].map(x => x.value).join(" ") || (f.elements.bn && f.elements.bn.value) || "";
-    const has = comp || KIND.some(k => k[0].test(bn)), p = has ? barsOf({ id: "form", bn, comp }) : NEUTRAL;
+    const has = comp || KIND.some(k => k[0].test(bn)), p = has ? petals(hues({ id: "form", bn, comp })) : NEUTRAL;
     f.style.setProperty("--d", has ? drop({ id: "form", bn, comp }) : blend(GREY)); stepMarks(f);
-    if (i.dataset.p === p.h) return; i.dataset.p = p.h; i.innerHTML = p.h; i.style.backgroundImage = p.bg;
+    if (i.dataset.p !== p) { i.dataset.p = p; i.style.backgroundImage = p }
   }
   /* новый заказ по шагам: поля и проверки те же, на экране только один шаг. Капля шага наполнена, когда в нём есть всё нужное */
   const STEPS = [["Клиент", "Клиент"], ["Букет", "Гүл"], ["Доставка", "Жеткізу"], ["Оплата", "Төлем"]];
@@ -407,7 +399,7 @@
     const box = b.closest("[data-asm]"), id = box.dataset.asm, o = O.find(x => x.id === id); if (!o) return;
     const T = ticks(id), key = b.dataset.k, now = !T.has(key); now ? T.add(key) : T.delete(key); tickSave(id, T);
     b.setAttribute("aria-pressed", String(now));
-    box.querySelectorAll(".palbars [data-k]").forEach(i => { if (i.dataset.k === key) i.classList.toggle("on", now) });
+    box.querySelector(".palbars").style.setProperty("--done", share(toTake(o), T));
     const left = box.querySelectorAll('.paltk [aria-pressed="false"]').length, go = box.querySelector(".palgo");
     if (go) { go.disabled = left > 0; go.textContent = doneTxt(o, left) }
   });
@@ -440,7 +432,7 @@
   v5Pick = function () {
     if (!may()) return native.v5Pick();
     const a = on(), icon = '<i class="palic" aria-hidden="true"></i>', b = (k, act, t, s, ic) => `<button type="button" class="v5b lkt ${act ? "on" : ""}" aria-pressed="${act}" onclick="setV5('${k}')">${ic}<b>${t}</b><small>${s}</small></button>`;
-    const me = b(KEY, a, "Палитра", say("Капли цвета и матовое стекло", "Түс тамшылары мен күңгірт шыны"), icon);
+    const me = b(KEY, a, "Палитра", say("Живые лепестки и матовое стекло", "Тірі күлтелер мен күңгірт шыны"), icon);
     return `<div class="lkb v5pk"><div class="lkh">${say("Дизайн", "Дизайн")}</div><div class="v5g lkd">${b("", !a, "Bento", say("Обычный вид", "Әдеттегі түрі"), '<i class="lks" style="--b:var(--bg);--a:var(--ac)" aria-hidden="true"><s></s></i>')}${me}</div></div>`;
   };
   sync();

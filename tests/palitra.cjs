@@ -18,17 +18,17 @@ async function florist(br) {
   /* сразу после входа главная ещё грузит данные: ждём кнопку, а не время */
   await p.locator(".palsheet .palgo").first().waitFor({ timeout: 15000 }).catch(() => {});
   ok(await p.locator(".palsheet .palgo").count() === 1, "главная: одно главное действие");
-  ok(await p.evaluate(() => getComputedStyle(document.getElementById("palbg")).backgroundImage.includes("gradient")), "главная: позади капли букета");
+  ok(await p.evaluate(() => getComputedStyle(document.getElementById("palbg")).backgroundImage.includes("gradient")), "главная: позади лепестки в цвет букета");
   /* «Начать сборку» спрашивает подтверждение, как в Bento, и берёт заказ на себя */
   await p.evaluate(id => { const b = document.createElement("button"); b.dataset.a = "adv"; b.dataset.id = id; document.getElementById("v").appendChild(b); b.click() }, id);
   await p.locator("#tcy").click(); await p.waitForFunction(id => { const o = O.find(x => x.id === id); return o && +o.st === 1 }, id, { timeout: 15000 }).catch(() => { });
   let o = await st(p, id); ok(o && o.st === 1 && o.me, "заказ взят в работу");
   await p.evaluate(id => detail(id), id); await p.waitForTimeout(700);
   ok(await p.locator(".palasm .paltk button").count() === 4, "сборка: состав и записка в списке");
-  ok(await p.locator(".palbars i").count() === 2, "сборка: две капли (розы, эвкалипт)");
+  const done = () => p.evaluate(() => +document.querySelector(".palbars").style.getPropertyValue("--done")); ok(await done() === 0, "сборка: лепестки ещё бледные");
   ok(await p.locator(".palasm .palgo").isDisabled(), "сборка: «готов» закрыт, пока не всё отмечено");
   await p.locator(".paltk button").nth(0).click();
-  ok(await p.locator(".palbars i.on").count() === 1, "отметка наполняет свою каплю");
+  ok(await done() === .25, "отметка добавляет лепесткам цвет");
   /* заказ изменился на сервере — окно обновилось, отметка осталась */
   await op.pg.evaluate(id => sdb().collection("orders").doc(id).update({ note: "Без шипов", updatedAt: TS() }), id);
   ok(await p.locator(".palasm").getByText("Без шипов").waitFor({ timeout: 10000 }).then(() => true, () => false), "чужая правка видна в открытом окне");
@@ -93,9 +93,9 @@ async function office(br) {
   ok(await step() === "0" && await p.locator('#of [name="phone"]').isVisible() && !(await p.locator("#bqs").isVisible()), "новый заказ: на экране только первый шаг");
   await p.locator('#of .ofa button[type="submit"],#of .ofa .btn:not([type])').first().click(); await p.waitForTimeout(400); ok(await step() === "0", "без телефона заказ не создаётся и остаётся на шаге клиента");
   const nc = "Шаги " + Date.now(); await p.locator('#of [name="phone"]').fill("+7 70" + String(Date.now()).slice(-9)); await p.locator('#of [name="client"]').fill(nc); await next(); ok(await step() === "1" && await p.locator("#bqs").isVisible(), "«Дальше» открывает букет");
-  const bars = () => p.evaluate(() => document.querySelector(".palform .palbars i").style.getPropertyValue("--p")), b0 = await bars();
+  const bars = () => p.evaluate(() => document.querySelector(".palform .palbars").style.backgroundImage), b0 = await bars();
   await p.evaluate(() => [...document.querySelectorAll("#bqs [data-bc]")].find(b => /роза/i.test(b.textContent)).click()); await p.waitForTimeout(400);
-  ok(await bars() !== b0, "новый заказ: капли появляются от выбранных цветов");
+  ok(await bars() !== b0, "новый заказ: лепестки берут цвет выбранных цветов");
   ok(await p.locator(".palform #of .ofa button").count() >= 2, "новый заказ: кнопки сохранения на месте");
   await next(); ok(await p.locator('#of [name="date"]').isVisible(), "третий шаг: время и доставка"); await next(); ok(await step() === "3" && !(await p.locator(".palnext").isVisible()), "последний шаг: оплата");
   await p.locator('.palstep button').nth(0).click(); ok(await p.locator('#of [name="client"]').inputValue() === nc, "возврат к первому шагу ничего не стирает");
@@ -104,14 +104,14 @@ async function office(br) {
   await p.evaluate(id => { modal(""); return sdb().collection("orders").doc(id).update({ st: 5, updatedAt: TS() }) }, id).catch(e => ok(false, "отмена проверочного заказа: " + e.message));
   noErr(s, "оператор"); await s.ctx.close();
 }
-/* остальные разделы: капли своего раздела, матовый лист, капля букета в карточках заказов */
+/* остальные разделы: лепестки своего раздела, матовый лист, капля букета в карточках заказов */
 async function sections(br) {
   const s = await L.login(br, "owner"), p = s.pg; await pick(p);
   const seen = {};
   for (const t of ["cur", "chats", "stock", "fin", "sched"]) {
     await p.evaluate(k => { tab = k; draw() }, t); await p.waitForTimeout(500);
     const r = await p.evaluate(() => ({ view: document.documentElement.dataset.palview, bg: getComputedStyle(document.getElementById("palbg")).backgroundImage, glass: getComputedStyle(document.getElementById("v"), "::before").backdropFilter }));
-    ok(r.view === "sec" && r.bg.includes("gradient") && r.glass.includes("blur"), t + ": капли раздела и матовый лист"); seen[r.bg] = 1;
+    ok(r.view === "sec" && r.bg.includes("gradient") && r.glass.includes("blur"), t + ": лепестки раздела и матовый лист"); seen[r.bg] = 1;
   }
   ok(Object.keys(seen).length === 5, "у каждой группы разделов свои цвета");
   await p.evaluate(() => { tab = "cur"; draw() }); await p.waitForTimeout(500);
