@@ -1,0 +1,84 @@
+/* «Магазины на Posy» и «Новый магазин» (23.12.2026): видит только создатель. Цвета и стекло берутся из темы человека,
+   как на остальных экранах, поэтому светлая и тёмная темы не смешиваются. */
+html.crmode :is(nav,#tb,.fab),html.crmode #v :is(.scr-ic,.scr-top,.scr-bar){display:none!important}
+html.crmode:not(#_) body{padding-bottom:0;padding-left:0!important}
+html.crmode #v#v{max-width:960px;margin-left:auto;margin-right:auto;padding:18px 16px calc(24px + env(safe-area-inset-bottom))}
+.crhd{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.crlogo{display:flex;align-items:center;gap:7px;font-size:18px;letter-spacing:.2em;color:var(--ink)}
+.crlogo svg{width:20px;height:20px;margin-right:.2em;fill:none;stroke:var(--ac);stroke-width:4;stroke-linecap:round}
+.crpill{font-size:13px;color:var(--mut)}
+.crtop{display:grid;gap:14px;margin:22px 0 18px}
+#v .crh1.crh1{margin:0;font-size:28px;line-height:1.15}
+.crlead,.crnone,.crfail{margin:6px 0 0;font-size:15px;line-height:1.45;color:var(--mut)}
+.crnone{padding:20px 0;text-align:center}.crfail{color:var(--bad);margin-bottom:12px}
+#v .crnew{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;font-size:16px}
+.crnew svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.crlist{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
+.crw{display:flex;align-items:stretch;min-width:0;border-radius:20px;background:color-mix(in srgb,var(--card) 82%,transparent);border:1px solid var(--btnrim3,var(--line));color:var(--ink)}
+.crw[hidden]{display:none}
+.crw.now{margin-bottom:14px;border-color:color-mix(in srgb,var(--ac) 62%,transparent)}
+#v .crrow{flex:1;min-width:0;display:flex;align-items:center;gap:13px;padding:13px 4px 13px 13px;min-height:74px;border:0;border-radius:19px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.cric{width:46px;height:46px;flex:none;display:grid;place-items:center;border-radius:14px;font-size:20px;font-weight:600;background:color-mix(in srgb,var(--ac) 18%,var(--card));color:var(--ink)}
+.crtx{flex:1;min-width:0;display:grid;gap:3px;overflow-wrap:anywhere}
+.crnm{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px}.crnm b{font-size:17px;font-weight:600;line-height:1.25}
+.crsub{font-size:14px;line-height:1.4;color:var(--mut)}
+.crsub>span+span::before{content:" · "}
+.crsub .soon{color:var(--warn);font-weight:600}
+.crt{font-size:13px;line-height:1;padding:4px 8px;border-radius:99px;color:var(--ink);background:color-mix(in srgb,var(--ink) 11%,transparent)}
+.crt.new{background:color-mix(in srgb,var(--ac) 24%,transparent)}
+.crt.bad{color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}
+.crgo{justify-self:start;margin-top:5px;padding:8px 16px;border-radius:99px;font-size:15px;font-weight:600;background:var(--ac);color:var(--on)}
+.crw.crbl :is(.cric,b,.crsub){opacity:.72}
+#v .crmore{flex:none;width:52px;display:grid;place-items:center;border:0;border-radius:19px;background:none;color:var(--mut);cursor:pointer}
+.crmore svg{width:22px;height:22px;fill:currentColor}
+:is(.crrow,.crmore,.cropt):focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.crrow:active{scale:.99}
+@media(hover:hover) and (pointer:fine){#v :is(.crrow,.crmore):hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}}
+#v .crq{width:100%;margin:0 0 12px}
+.crfoot{display:flex;flex-direction:column;align-items:center;gap:4px;margin:26px 0 0;font-size:14px;color:var(--mut)}
+.crfoot button{min-height:44px;padding:0 16px;border:0;background:none;color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+@media(min-width:900px){#crf .ofa.ofa{margin-left:-24px;margin-right:-24px;padding-left:24px;padding-right:24px}}
+@media(min-width:760px){
+ html.crmode #v#v{padding:24px 28px 32px}
+ .crtop{grid-template-columns:1fr auto;align-items:end}#v .crnew{padding-left:22px;padding-right:22px}
+}
+
+/* окно «⋯» и итог */
+#m .sh:has(.crinfo,.crdone){display:flex;flex-direction:column}#m .sh:has(.crinfo,.crdone)>.sx{align-self:flex-end;flex:none;margin-bottom:-40px}#m .sh:has(.crinfo,.crdone)>h1{padding-right:52px;overflow-wrap:anywhere}
+.crinfo{display:grid;gap:14px}
+.crinfo dl{margin:4px 0 0}.crinfo dl div{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}
+.crinfo dt{color:var(--mut)}.crinfo dd{margin:0;text-align:right;overflow-wrap:anywhere}
+.crinfo .btn{width:100%}.crdz{padding-top:2px}.crdz .crhint{margin:0 0 8px}
+#m .btn.crblk[data-b="0"]{color:var(--bad)!important}
+.crdone{display:grid;justify-items:center;gap:6px;text-align:center;padding:26px 0 14px}
+.crdone h1{margin:10px 0 0;font-size:24px}.crdone p{margin:4px 0;line-height:1.5;overflow-wrap:anywhere}.crdone .crdn{font-size:18px;font-weight:600}.crdone .btn{width:100%;margin-top:10px}
+.crok{width:64px;height:64px;display:grid;place-items:center;border-radius:50%;background:color-mix(in srgb,var(--ok) 20%,transparent)}
+.crok svg{width:32px;height:32px;fill:none;stroke:var(--ok);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+
+/* новый магазин по шагам: строение шагов общее с новым заказом (work.css) */
+#crf.ofst .ofa.ofa{background:color-mix(in srgb,var(--card) 60%,transparent);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+#crf .ofmk{white-space:nowrap}#crf .ofmk.g{padding-left:10px;padding-right:10px}
+#crf section{display:grid;gap:16px;align-content:start}
+#crf[data-ofst="0"] section:not([data-ofn="0"]),#crf[data-ofst="1"] section:not([data-ofn="1"]),#crf[data-ofst="2"] section:not([data-ofn="2"]),#crf[data-ofst="3"] section:not([data-ofn="3"]){display:none}
+#crf :is(.crf>label,.crlb),.crinfo form>label{display:block;margin:0 0 6px!important;font-size:15px!important;font-weight:600;color:var(--ink)!important}
+#crf label small{margin-left:6px;font-size:13px;font-weight:400;color:var(--mut)}
+#crf section>.crlb{margin:0 0 -8px!important}
+#crf :is(.crf input,.crhrs input){width:100%;min-height:50px;margin:0;font-size:16px}
+.crhint{margin:6px 0 0;font-size:14px;line-height:1.45;color:var(--mut)}#crf section>.crhint{margin:0}
+.crhint:has(>[hidden]:only-child){display:none}
+.crerr{margin:6px 0 0;font-size:14px;line-height:1.4;color:var(--bad)}
+:is(#crf,#crof) input[aria-invalid]{border-color:var(--bad)!important}
+.crdr{margin:0;font-size:14px;color:var(--mut)}.crdr button{min-height:32px;padding:0 4px;border:0;background:none;color:var(--ink);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#crf .crpre{margin:-4px 0 0}#crf .crpre .btn{width:100%}
+#crf .crct{margin:-6px 0 0;flex-wrap:wrap;overflow:visible}
+.cropts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cropt{display:grid;align-content:start;gap:4px;padding:13px 14px;border-radius:18px;border:1px solid var(--btnrim3,var(--line));background:var(--btn3,var(--card));color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.cropt b{font-size:16px}.cropt small{font-size:13.5px;line-height:1.35;color:var(--mut)}
+.cropt.on{background:color-mix(in srgb,var(--ac) 18%,var(--card));box-shadow:inset 0 0 0 2px var(--ac)}
+.crhrs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;color:var(--mut)}
+#crf .crck{display:flex;align-items:center;gap:12px;min-height:48px;margin:0;font-size:15px!important;color:var(--ink)!important;cursor:pointer}
+#crf .crck input{width:24px;height:24px;min-height:24px;flex:none;margin:0}
+#crf .crck small{display:block;margin:2px 0 0}
+
+/* меню на этом экране нет: содержимое и фон занимают всю ширину и на ноутбуке */
+html.crmode:not(#_) #palbg{left:0}

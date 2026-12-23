@@ -181,7 +181,7 @@ function limit(need,what){const x=PL.find(q=>q[0]===need)||PL[1],t=TRF[plId()],i
 
 /* ---------- создатель: оплаты всех магазинов (экран «Магазины на Posy») ---------- */
 function crPays(){if(!CRT)return"";subAll();const L=PS.all,st={new:"просит счёт",inv:"счёт выставлен",paid:"говорит: оплатил"};
- if(!L.length)return`<p class="crlead" style="margin-top:0">Оплат тарифов, которые ждут проверки, нет.</p>`;
+ if(!L.length)return"";
  return`<div class="pl-pay"><h2>Оплаты тарифов · ${L.length}</h2>${L.map(r=>`<article data-id="${esc(r.id)}"><div class="hd"><b>${esc(r.shopName||r.shop)}</b><b>${fmt(r.sum)}</b></div>
  <p class="sb">«${esc(PN[r.plan]||r.plan)}», ${r.per==="y"?"год":"месяц"} · ${esc(st[r.st]||r.st)} · ${new Date(+r.ts).toLocaleString("ru-RU",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</p>
  <p class="sb">Счёт Kaspi на номер <b style="color:var(--ink)">${esc(r.kphone||"")}</b>${r.email?" · "+esc(r.email):""}</p>

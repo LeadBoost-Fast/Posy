@@ -691,17 +691,54 @@ async function crLoad(){if(!CRT||CRL)return;CRL=1;try{const q=await db.collectio
   await Promise.all(L.map(async x=>{x.locN=await cnt(db.collection("shops").doc(x.id).collection("locations"))}));
   CRS={root:{id:"",name:CFG.name||"Mirflowers",city:"",locN:await cnt(db.collection("locations"))},list:L.sort((a,b)=>(+b.createdAt||0)-(+a.createdAt||0))}}catch(e){eLog(e);CRS={err:er(e),list:[]}}CRL=0;if(tab==="shops")draw()}
 /* Экран «Магазины» — уровень Posy, а не магазина: без меню, шапки и разделов магазина.
-   Почему: создатель вышел из магазина и выбирает, куда зайти; разделы Mirflowers здесь путают. */
+   Почему: создатель вышел из магазина и выбирает, куда зайти; разделы Mirflowers здесь путают.
+   Цвета берутся из темы, как на остальных экранах (src/ds/shops.css): свои светлые цвета на тёмной теме не читались.
+   Нажатие на строку — зайти; почта владельца и блокировка — в окне «⋯», чтобы не задеть случайно. */
+let CRQ="";
+const crHas=(x,q)=>[x.name,x.city,x.owner].some(v=>String(v||"").toLowerCase().includes(q)),
+ crSoon=x=>{const p=x.plan||{},t=+p.trial||(p.id==="trial"?+p.until:0)||0;return!x.partner&&t>Date.now()&&t-Date.now()<7*864e5},
+ crTags=x=>(x.blocked?'<span class="crt bad">заблокирован</span>':"")+(x.test?'<span class="crt">тестовый</span>':"")+(x.self&&+x.createdAt>Date.now()-7*864e5?'<span class="crt new">новый</span>':"");
 function shopsV(){const logo=`<div class="crhd"><span class="crlogo" role="img" aria-label="Posy"><span aria-hidden="true">P</span><svg aria-hidden="true" viewBox="0 0 100 100"><circle cx="50" cy="50" r="20"/><path d="M50 50A20 20 0 0 1 50 30A20 20 0 0 1 50 50M50 50A20 20 0 0 1 67.32 40A20 20 0 0 1 50 50M50 50A20 20 0 0 1 67.32 60A20 20 0 0 1 50 50M50 50A20 20 0 0 1 50 70A20 20 0 0 1 50 50M50 50A20 20 0 0 1 32.68 60A20 20 0 0 1 50 50M50 50A20 20 0 0 1 32.68 40A20 20 0 0 1 50 50"/></svg><span aria-hidden="true">SY</span></span><span class="crpill">создатель</span></div>`;
- if(!CRT)return home();if(!CRS){crLoad();return logo+`<h1 class="crh1">Магазины на Posy</h1><div class="crrow"><span class="mut">Загружаю список…</span></div>`}
- const bt=String(STO.get("crTab")||"home"),lb=((draw.T||[]).find(t=>t[0]===bt)||[,,"Главная"])[2];let n=0;
- const row=(x,cur)=>(x.id&&!cur?`<div class="crw${x.blocked?" crbl":""}">`:"")+`<button type="button" class="crrow crr${n++%3}${cur?" on":""}" data-a="cr_go" data-id="${esc(cur?SID:x.id||"")}"><span class="cric" aria-hidden="true">${esc(String(x.name||"?").trim().charAt(0).toUpperCase())}</span><span class="crtx"><span class="crnm"><b>${esc(x.name||x.id)}</b>${x.test?'<span class="crt">тестовый</span>':""}</span><span class="crsub">${cur?"Вы остановились: "+esc(lb):[x.city?esc(x.city):"",x.locN!=null?x.locN+" "+pl(x.locN,"точка","точки","точек"):"",x.id?plLbl(x):""].filter(Boolean).join(" · ")||"&nbsp;"}</span><span class="crgo">${cur?"Продолжить":"Зайти"} ›</span></span></button>`+(x.id&&!cur?`<div class="crmeta">${x.blocked?'<span class="crbt">Заблокирован</span>':""}${x.self&&+x.createdAt>Date.now()-7*864e5?'<span class="crnw">новый</span>':""}${x.owner?`<span class="crow">${esc(x.owner)}</span>`:""}<button type="button" class="crblk" data-a="cr_blk" data-id="${esc(x.id)}" data-b="${x.blocked?1:0}">${x.blocked?"Разблокировать":"Заблокировать"}</button></div></div>`:"");
- return logo+`<h1 class="crh1">Магазины на Posy</h1><p class="crlead">Магазины других владельцев. Вы можете зайти в любой и проверить, как он работает. Владельцы и сотрудники этот экран не видят.</p>
- ${CRS.err?`<div class="crrow" style="color:var(--bad)">Список не загрузился: ${esc(CRS.err)}</div>`:""}
- ${window.PLX?PLX.crPays():(plLoad(()=>{if(tab==="shops")dq()}),"")}
- ${CRS.root?row(CRS.root,!SID):""}${CRS.list.map(x=>row(x,x.id===SID)).join("")}
- <button type="button" class="crnew" data-a="cr_new"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Новый магазин</button>
+ if(!CRT)return home();if(!CRS){crLoad();return logo+`<h1 class="crh1">Магазины на Posy</h1><p class="crlead">Загружаю список…</p>`}
+ const bt=String(STO.get("crTab")||"home"),lb=((draw.T||[]).find(t=>t[0]===bt)||[,,"Главная"])[2],q=CRQ.trim().toLowerCase();
+ const row=(x,cur)=>{const nm=x.name||x.id;return`<div class="crw${cur?" now":""}${x.blocked?" crbl":""}" data-n="${esc([x.name,x.city,x.owner].filter(Boolean).join(" ").toLowerCase())}"${!cur&&q&&!crHas(x,q)?" hidden":""}><button type="button" class="crrow${cur?" on":""}" data-a="cr_go" data-id="${esc(cur?SID:x.id||"")}"><span class="cric" aria-hidden="true">${esc(String(nm||"?").trim().charAt(0).toUpperCase())}</span><span class="crtx"><span class="crnm"><b>${esc(nm)}</b>${crTags(x)}</span><span class="crsub">${cur?`<span>Вы остановились: ${esc(lb)}</span>`:[x.city?`<span>${esc(x.city)}</span>`:"",x.locN!=null?`<span>${x.locN+" "+pl(x.locN,"точка","точки","точек")}</span>`:"",x.id?`<span${crSoon(x)?' class="soon"':""}>${plLbl(x)}</span>`:"<span>основной магазин</span>"].filter(Boolean).join("")}</span>${cur?'<span class="crgo">Продолжить</span>':""}</span></button>${x.id?`<button type="button" class="crmore" data-a="cr_more" data-id="${esc(x.id)}" aria-label="Управление магазином ${esc(nm)}"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>`:""}</div>`};
+ /* сверху магазин, где вы были, внизу заблокированные */
+ const all=[...(CRS.root?[CRS.root]:[]),...CRS.list],cur=all.find(x=>(x.id||"")===(SID||"")),rest=all.filter(x=>x!==cur).sort((a,b)=>(a.blocked?1:0)-(b.blocked?1:0)),pays=window.PLX?PLX.crPays():(plLoad(()=>{if(tab==="shops")dq()}),"");
+ return logo+`<div class="crtop"><div><h1 class="crh1">Магазины на Posy</h1><p class="crlead">Нажмите на магазин, чтобы зайти. Этот экран видите только вы.</p></div><button type="button" class="btn crnew" data-a="cr_new"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Новый магазин</button></div>
+ ${CRS.err?`<p class="crfail" role="alert">Список не загрузился: ${esc(CRS.err)}</p>`:""}
+ ${pays}
+ ${cur?row(cur,true):""}
+ ${rest.length>5?`<input class="crq" type="search" id="crq" value="${esc(CRQ)}" placeholder="Название, город или почта" aria-label="Найти магазин" autocomplete="off">`:""}
+ <div class="crlist">${rest.map(x=>row(x,false)).join("")}</div><p class="crnone"${q&&!rest.some(x=>crHas(x,q))?"":" hidden"}>Ничего не нашлось</p>
  <div class="crfoot"><span>${esc((U&&U.email)||"")}</span><button type="button" data-a="out">Выйти из аккаунта</button></div>`}
+document.addEventListener("input",e=>{if(e.target.id!=="crq")return;CRQ=e.target.value;const q=CRQ.trim().toLowerCase();let n=0;document.querySelectorAll("#v .crlist .crw").forEach(x=>{const y=!q||x.dataset.n.includes(q);x.hidden=!y;if(y)n++});const z=document.querySelector("#v .crnone");if(z)z.hidden=n>0});
+/* окно «⋯»: владелец, тариф, блокировка */
+function crMore(id){const x=((CRS&&CRS.list)||[]).find(y=>y.id===id);if(!x)return;const nm=x.name||id,li=(k,v)=>v?`<div><dt>${k}</dt><dd>${v}</dd></div>`:"";
+ modal(hd(esc(nm))+`<div class="crinfo"><dl>${li("Город",esc(x.city||""))}${li("Точек",x.locN!=null?String(x.locN):"")}${li("Тариф",plLbl(x))}${li("Телефон",esc(x.phone||""))}${li("Создан",+x.createdAt?new Date(+x.createdAt).toLocaleDateString("ru-RU",{day:"numeric",month:"long",year:"numeric"}):"")}${li("Владелец",x.owner?esc(x.owner):"")}</dl>
+ ${x.owner?`<button type="button" class="btn g" data-a="cr_msg" data-id="${esc(id)}">Скопировать приглашение для владельца</button>`:`<form id="crof" novalidate><label for="crofe">Почта владельца</label><input id="crofe" name="o" type="email" maxlength="120" placeholder="owner@mail.kz" autocomplete="off"><p class="crhint">Владельцу придёт письмо, чтобы задать пароль. Он войдёт и сразу попадёт в свой магазин.</p><button class="btn g">Добавить владельца</button></form>`}
+ <div class="crdz"><p class="crhint">${x.blocked?"Магазин заблокирован: владелец и сотрудники не могут войти.":"Если заблокировать, владелец и сотрудники не смогут войти. Данные не удаляются."}</p><button type="button" class="btn g crblk" data-a="cr_blk" data-id="${esc(id)}" data-b="${x.blocked?1:0}">${x.blocked?"Разблокировать":"Заблокировать"}</button></div></div>
+ <div class="acts"><button type="button" class="btn g" data-a="x">Закрыть</button><button type="button" class="btn" data-a="cr_go" data-id="${esc(id)}">Зайти в магазин</button></div>`);
+ const f=$("crof");if(f)f.onsubmit=ev=>{ev.preventDefault();const em=f.elements.o.value.trim().toLowerCase();if(!crMail(em))return crBad(f,"o","Проверьте почту: нужен адрес вида owner@mail.kz");
+  run(async()=>{const r=await crOwn(id,em);if(r.st!=="ok")return crBad(f,"o",r.msg);await db.collection("shops").doc(id).update({owner:em});CRS=null;draw();crDone({id,name:nm,em,own:r,add:1})})}}
+const crMail=t=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(t),
+ /* ошибка под самим полем, а не всплывающая плашка: видно, что именно исправить */
+ crBad=(f,n,t)=>{const i=f.elements[n];if(!i)return;let p=i.parentElement.querySelector(".crerr");if(!p){p=document.createElement("p");p.className="crerr";p.id="crerr_"+n;p.setAttribute("role","alert");i.after(p)}p.textContent=t;i.setAttribute("aria-invalid","true");i.setAttribute("aria-describedby",p.id);i.focus();i.addEventListener("input",()=>{p.remove();i.removeAttribute("aria-invalid");i.removeAttribute("aria-describedby")},{once:true})},
+ crInv=(name,em)=>`Здравствуйте! Магазин «${name}» в Posy готов.\n1. Откройте письмо, которое пришло на ${em}, и задайте пароль. Если письма нет, проверьте «Спам».\n2. Войдите с этой почтой: ${location.origin+location.pathname}`;
+/* владелец магазина: аккаунт, профиль, справочник и письмо для пароля */
+async function crOwn(id,em){const base=db.collection("shops").doc(id);let sec=null;
+ try{sec=secApp("cr"+Date.now());const pw=Array.from(crypto.getRandomValues(new Uint8Array(18))).map(x=>(x%36).toString(36)).join("")+"A1!",c=await sec.auth().createUserWithEmailAndPassword(em,pw);
+  await base.collection("staff").doc(c.user.uid).set({name:"Владелец",email:em,role:"owner",active:true,createdAt:TS()});
+  await db.collection("members").doc(c.user.uid).set({shop:id,ts:Date.now(),by:U.uid});
+  let mail=true;try{await sec.auth().sendPasswordResetEmail(em)}catch(x){mail=false;eLog(x)}return{st:"ok",mail}}
+ catch(x){return{st:"err",msg:x.code==="auth/email-already-in-use"?"Эта почта уже занята другим аккаунтом. Укажите другую.":"Владельца добавить не удалось: "+er(x)}}
+ finally{if(sec){try{await sec.auth().signOut();await sec.delete()}catch(x){}}}}
+/* итог: что получилось и что сделать дальше (раньше была короткая плашка, её не успевали прочесть) */
+function crDone(o){const r=o.own,ok=r&&r.st==="ok";
+ modal(`<div class="crdone"><span class="crok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><h1>${o.add?"Владелец добавлен":"Магазин создан"}</h1><p class="crdn">${esc(o.name)}</p>
+ ${ok?`<p>${r.mail?`Письмо для пароля отправлено на <b>${esc(o.em)}</b>.`:`Аккаунт <b>${esc(o.em)}</b> готов, но письмо не ушло. Владелец может нажать «Забыли пароль?» на экране входа.`}</p><button type="button" class="btn g" data-a="cr_msg" data-id="${esc(o.id)}" data-n="${esc(o.name)}" data-e="${esc(o.em)}">Скопировать приглашение для владельца</button>`
+  :r?`<p class="crerr" role="alert">${esc(r.msg)}</p><p>Магазин работает. Добавить владельца можно в списке: «⋯» рядом с магазином.</p>`
+  :`<p>Владельца можно добавить позже: «⋯» рядом с магазином в списке.</p>`}</div>
+ <div class="acts"><button type="button" class="btn g" data-a="x">К списку</button><button type="button" class="btn" data-a="cr_go" data-id="${esc(o.id)}">Зайти в магазин</button></div>`)}
 /* латиницей из названия: «Allium Flowers» → allium-flowers, «Цветы Актау» → tsvety-aktau */
 const crSlug=t=>{const M={а:"a",б:"b",в:"v",г:"g",д:"d",е:"e",ё:"e",ж:"zh",з:"z",и:"i",й:"y",к:"k",л:"l",м:"m",н:"n",о:"o",п:"p",р:"r",с:"s",т:"t",у:"u",ф:"f",х:"h",ц:"ts",ч:"ch",ш:"sh",щ:"sch",ъ:"",ы:"y",ь:"",э:"e",ю:"yu",я:"ya",ә:"a",ғ:"g",қ:"k",ң:"n",ө:"o",ұ:"u",ү:"u",һ:"h",і:"i"};
  return String(t||"").toLowerCase().split("").map(c=>M[c]!==undefined?M[c]:c).join("").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,30)||"shop"};
@@ -709,53 +746,90 @@ const CRINV=[["Роза красная","Розы","шт",50,20,900],["Роза 
 /* Готовые данные магазинов из карточек 2GIS (адрес, телефон, часы, Instagram, место на карте).
    Почему: владельцу сайта не нужно перепечатывать — одна кнопка заполняет форму, остаётся проверить и нажать «Создать». */
 const CRPRE=[{k:"allium",src:"2GIS",n:"Allium Flower",c:"Актау",p:"41 мкр, 21 (Manhattan)",a:"Актау, 41-й микрорайон, 21, ЖК Manhattan",ph:"+7 777 186 9743",wa:"+7 777 186 9743",ig:"allium.flower_aqtau",h1:"10:00",h2:"01:00",lat:43.685861,lng:51.13918,gis:"https://2gis.kz/aktau/geo/70000001119042230"}];
-function crNew(){if(!CRT)return;const have=n=>((CRS&&CRS.list)||[]).some(x=>String(x.name||"").trim().toLowerCase()===n.toLowerCase()),pre=CRPRE.filter(x=>!have(x.n));
- const tg=(k,t,on)=>`<button type="button" class="chip ${on?"on":""}" data-k="${k}">${t}</button>`;
- modal(hd("Новый магазин")+`<form id="crf">
- ${pre.length?`<div class="crpre">${pre.map(x=>`<button type="button" class="btn g s" data-pre="${x.k}">Заполнить: ${esc(x.n)} (${x.src})</button>`).join("")}</div>`:""}
- <label>Какой магазин</label><div class="chips" id="crk">${tg("work","Рабочий",1)}${tg("test","Тестовый",0)}</div><input type="hidden" name="k" value="work">
- <p class="mut" id="crkh" style="font-size:12px;margin:4px 0 0">Рабочий — настоящий магазин: владелец и сотрудники работают в нём каждый день.</p>
- <label>Название</label><input name="n" required maxlength="60">
- <label>Город</label><input name="c" maxlength="40">
- <label>Первая точка</label><input name="p" required maxlength="60" placeholder="Например: 15 мкр, 3">
- <label>Адрес точки</label><input name="a" maxlength="120">
- <label>Телефон</label><input name="ph" type="tel" maxlength="60" placeholder="+7 777 000 00 00">
- <label>WhatsApp для заказов</label><input name="wa" type="tel" maxlength="40" placeholder="+7 777 000 00 00">
- <label>Instagram</label><input name="ig" maxlength="80" placeholder="имя аккаунта или ссылка">
- <label>Часы работы</label><div class="row" style="gap:8px"><input name="h1" type="time" value="09:00" style="flex:1"><span class="mut">до</span><input name="h2" type="time" value="21:00" style="flex:1"></div>
- <input type="hidden" name="lat"><input type="hidden" name="lng"><p class="mut" id="crgeo" style="font-size:12px;margin:6px 0 0">Место на карте владелец задаст потом в «Настройки → Точки».</p>
- <label>Почта владельца (можно позже)</label><input name="o" type="email" maxlength="120" placeholder="owner@mail.kz">
- <p class="mut" style="font-size:12px;margin-top:2px">Если указать — владельцу придёт письмо, чтобы задать пароль. Он войдёт и сразу попадёт в свой магазин.</p>
- <label class="row" style="color:var(--ink)"><span>Добавить примеры товаров на склад</span><input name="s" type="checkbox" style="width:26px;min-height:26px;flex:none"></label>
- ${btns("Создать магазин")}</form>`);
- const F=$("crf"),E=F.elements;
- $("crk").onclick=e=>{const b=e.target.closest("[data-k]");if(!b)return;E.k.value=b.dataset.k;$("crk").querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b));$("crkh").textContent=b.dataset.k==="test"?"Тестовый — для проверки Posy, помечается «тестовый» в списке.":"Рабочий — настоящий магазин: владелец и сотрудники работают в нём каждый день."};
- F.querySelectorAll("[data-pre]").forEach(b=>b.onclick=()=>{const x=CRPRE.find(p=>p.k===b.dataset.pre);if(!x)return;
-  [["n","n"],["c","c"],["p","p"],["a","a"],["ph","ph"],["wa","wa"],["ig","ig"],["h1","h1"],["h2","h2"],["lat","lat"],["lng","lng"]].forEach(([f,k])=>{E[f].value=x[k]??""});
-  $("crgeo").innerHTML=`📍 Место на карте взято из ${x.src}. <a href="${esc(x.gis)}" target="_blank" rel="noopener">Открыть карточку</a>`;toast("Заполнено по "+x.src+" — проверьте и нажмите «Создать магазин»")});
- F.onsubmit=ev=>{ev.preventDefault();const v=k=>String(E[k].value||"").trim(),name=v("n"),pt=v("p"),em=v("o").toLowerCase(),test=v("k")==="test",h1=v("h1")||"09:00",h2=v("h2")||"21:00",lat=parseFloat(v("lat")),lng=parseFloat(v("lng"));if(!name||!pt)return toast("Укажите название и первую точку");
-  const wa=v("wa")?vtWa(v("wa")):"",ig=vtIg(v("ig"));if(v("wa")&&!wa)return toast("Номер WhatsApp не распознан. Впишите один номер, например +7 777 000 00 00");
+/* Новый магазин по шагам: Магазин → Адрес → Связь → Владелец. Обязательны только название и адрес: как только они есть,
+   «Создать магазин» доступна на любом шаге. Набранное хранится до закрытия вкладки (телефон может перезагрузить страницу, пока ищут адрес в 2GIS). */
+const CRST=["Магазин","Адрес","Связь","Владелец"],CRDK="crDraft",
+ crDraft=v=>{try{if(v===undefined)return JSON.parse(sessionStorage.getItem(CRDK)||"null");if(v)sessionStorage.setItem(CRDK,JSON.stringify(v));else sessionStorage.removeItem(CRDK)}catch(e){}return null};
+function crNew(){if(!CRT)return;const L=(CRS&&CRS.list)||[],same=n=>L.some(x=>String(x.name||"").trim().toLowerCase()===String(n).trim().toLowerCase()),pre=CRPRE.filter(x=>!same(x.n)),
+  cities=[...new Set([...L.map(x=>String(x.city||"").trim()),"Актау","Алматы","Астана","Шымкент"].filter(Boolean))].slice(0,4),D=crDraft();
+ const opt=(k,t,d,on)=>`<button type="button" class="cropt${on?" on":""}" data-k="${k}" aria-pressed="${on?"true":"false"}"><b>${t}</b><small>${d}</small></button>`,
+  fld=(n,t,inp,hint)=>`<div class="crf"><label for="cr_${n}">${t}</label>${inp}${hint?`<p class="crhint">${hint}</p>`:""}</div>`,
+  may=" <small>необязательно</small>";
+ modal(hd("Новый магазин")+`<form id="crf" class="ofst" data-ofst="0" novalidate autocomplete="off">
+ <div class="ofsteps" role="group" aria-label="Шаги создания магазина">${CRST.map((x,i)=>`<button type="button" data-ofs="${i}"><i aria-hidden="true">${i+1}</i><span>${x}</span></button>`).join("")}</div>
+ <input type="hidden" name="k" value="work"><input type="hidden" name="lat"><input type="hidden" name="lng">
+ <section data-ofn="0">
+ ${D?`<p class="crdr">Продолжаем с того, что вы уже ввели. <button type="button" id="crclr">Начать заново</button></p>`:""}
+ ${fld("n","Название",`<input id="cr_n" name="n" maxlength="60" placeholder="Например: Цветы Актау" enterkeyhint="next">`,`<span id="crdup" hidden>Магазин с таким названием уже есть. Можно создать ещё один.</span>`)}
+ ${pre.length?`<div class="crpre">${pre.map(x=>`<button type="button" class="btn g s" data-pre="${x.k}">Заполнить из ${x.src}: ${esc(x.n)}</button>`).join("")}</div>`:""}
+ ${fld("c","Город"+may,`<input id="cr_c" name="c" maxlength="40" enterkeyhint="next">`)}<div class="chips crct">${cities.map(c=>`<button type="button" class="chip" data-c="${esc(c)}">${esc(c)}</button>`).join("")}</div>
+ <p class="crlb" id="crkl">Для чего магазин</p><div class="cropts" id="crk" role="group" aria-labelledby="crkl">${opt("work","Рабочий","Владелец и сотрудники работают в нём каждый день",1)}${opt("test","Тестовый","Чтобы проверить Posy, в списке будет пометка",0)}</div>
+ </section>
+ <section data-ofn="1">
+ ${fld("a","Адрес",`<input id="cr_a" name="a" maxlength="120" placeholder="Например: Актау, 15 мкр, 3" enterkeyhint="next">`,"Клиенты увидят его на витрине и при самовывозе.")}
+ ${fld("p","Короткое название точки"+may,`<input id="cr_p" name="p" maxlength="60" placeholder="Например: 15 мкр" enterkeyhint="next">`,"Для сотрудников. Если не заполнить, возьмём адрес. Другие точки владелец добавит сам.")}
+ <p class="crlb" id="crhl">Часы работы каждый день</p><div class="crhrs" role="group" aria-labelledby="crhl"><input name="h1" type="time" value="09:00" aria-label="Открытие"><span aria-hidden="true">–</span><input name="h2" type="time" value="21:00" aria-label="Закрытие"></div>
+ <p class="crhint" id="crgeo">Место на карте владелец отметит в «Настройки → Точки».</p>
+ </section>
+ <section data-ofn="2">
+ <p class="crhint crint">Всё на этом шаге можно заполнить позже.</p>
+ ${fld("ph","Телефон магазина",`<input id="cr_ph" name="ph" type="tel" maxlength="60" placeholder="+7 777 000 00 00" enterkeyhint="next">`)}
+ <label class="crck"><input name="ws" type="checkbox" checked><span>WhatsApp на этом же номере</span></label>
+ <div id="crwa" hidden>${fld("wa","WhatsApp для заказов",`<input id="cr_wa" name="wa" type="tel" maxlength="40" placeholder="+7 777 000 00 00" enterkeyhint="next">`)}</div>
+ ${fld("ig","Instagram",`<input id="cr_ig" name="ig" maxlength="80" placeholder="имя аккаунта или ссылка" autocapitalize="none" enterkeyhint="next">`)}
+ </section>
+ <section data-ofn="3">
+ ${fld("o","Почта владельца"+may,`<input id="cr_o" name="o" type="email" maxlength="120" placeholder="owner@mail.kz" autocapitalize="none" enterkeyhint="done">`,"Владельцу придёт письмо, чтобы задать пароль. Можно добавить позже.")}
+ <label class="crck"><input name="s" type="checkbox"><span>Добавить на склад примеры товаров<small>6 позиций: розы, тюльпаны, упаковка</small></span></label>
+ <p class="crlb">Проверьте</p><div class="ofrc"></div>
+ </section>
+ <div class="acts ofa"><button type="button" class="btn g ofbk" data-ofs="b" aria-label="Назад"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></button><button type="button" class="btn ofnx" data-ofs="n">Дальше</button><button class="btn g ofmk">Создать магазин</button></div></form>`);
+ const F=$("crf"),E=F.elements,v=k=>String(E[k].value||"").trim(),waSrc=()=>E.ws.checked?v("ph"):v("wa"),
+  /* что не так на шаге: [поле, подсказка] или ничего */
+  bad=[()=>v("n")?null:["n","Впишите название магазина"],()=>v("a")?null:["a","Впишите адрес точки"],
+   ()=>waSrc()&&!vtWa(waSrc())?[E.ws.checked?"ph":"wa","Номер не распознан. Впишите один номер, например +7 777 000 00 00"]:null,
+   ()=>v("o")&&!crMail(v("o"))?["o","Проверьте почту: нужен адрес вида owner@mail.kz"]:null],
+  kind=k=>{E.k.value=k==="test"?"test":"work";$("crk").querySelectorAll("[data-k]").forEach(x=>{const on=x.dataset.k===E.k.value;x.classList.toggle("on",on);x.setAttribute("aria-pressed",String(on))})},
+  geo=g=>{$("crgeo").innerHTML=g?`Место на карте взято из ${g.src}. <a href="${esc(g.gis)}" target="_blank" rel="noopener">Открыть карточку</a>`:"Место на карте владелец отметит в «Настройки → Точки»."},
+  marks=()=>{if(!F.isConnected)return;const n=+F.dataset.ofst,k=bad.map(f=>!f());
+   F.querySelectorAll(".ofsteps button").forEach((b,i)=>{b.classList.toggle("ok",k[i]&&(i<n||i<2));if(i===n)b.setAttribute("aria-current","step");else b.removeAttribute("aria-current")});
+   F.classList.toggle("ofready",k[0]&&k[1]);F.querySelector(".ofmk").classList.toggle("g",n<3);
+   $("crdup").hidden=!(v("n")&&same(v("n")));$("crwa").hidden=E.ws.checked;F.querySelectorAll("[data-c]").forEach(b=>{const on=b.dataset.c===v("c");b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on))});
+   if(n===3){const R=[[0,v("n")||"Название не указано",[v("c"),E.k.value==="test"?"тестовый":"рабочий"].filter(Boolean).join(" · ")],[1,v("a")||"Адрес не указан",(v("h1")||"09:00")+"–"+(v("h2")||"21:00")],[2,v("ph")||"Телефон не указан",[waSrc()?"WhatsApp "+(E.ws.checked?"на этом номере":v("wa")):"",vtIg(v("ig"))?"@"+vtIg(v("ig")):""].filter(Boolean).join(" · ")]];
+    F.querySelector(".ofrc").innerHTML=R.map(x=>`<button type="button" data-ofs="${x[0]}"><span><b>${esc(x[1])}</b><small>${esc(x[2])}</small></span><em>Изменить</em></button>`).join("")}},
+  go=n=>{F.dataset.ofst=n;marks();const sh=F.closest(".sh");if(sh)sh.scrollTop=0},
+  /* первый шаг с ошибкой до шага n: открыть его и показать, что исправить */
+  stop=n=>{for(let i=0;i<=n;i++){const b=bad[i]();if(b){go(i);crBad(F,b[0],b[1]);return true}}return false},
+  keep=()=>{const d={};["k","n","c","p","a","ph","wa","ig","h1","h2","lat","lng","o"].forEach(k=>d[k]=E[k].value);d.ws=E.ws.checked;d.s=E.s.checked;if(d.n||d.a||d.ph||d.ig||d.o)crDraft(d);else crDraft(null)};
+ if(D){Object.keys(D).forEach(k=>{if(!E[k])return;if(E[k].type==="checkbox")E[k].checked=!!D[k];else E[k].value=D[k]});kind(D.k);const g=CRPRE.find(x=>String(x.lat)===D.lat);if(g)geo(g);$("crclr").onclick=()=>{crDraft(null);crNew()}}
+ marks();
+ F.addEventListener("input",ev=>{/* адрес поменяли — место на карте от старого адреса больше не подходит */if(ev.target.name==="a"&&v("lat")){E.lat.value=E.lng.value="";geo(null)}marks();keep()});F.addEventListener("change",()=>{marks();keep()});
+ F.addEventListener("click",ev=>{const b=ev.target.closest("[data-ofs],[data-k],[data-c],[data-pre]");if(!b)return;const n=+F.dataset.ofst,k=b.dataset.ofs;
+  if(k==="n"){if(!stop(n))go(Math.min(3,n+1))}else if(k==="b")go(Math.max(0,n-1));else if(k!=null){if(+k<=n||!stop(+k-1))go(+k)}
+  else if(b.dataset.k){kind(b.dataset.k);keep()}else if(b.dataset.c){E.c.value=b.dataset.c;marks();keep()}
+  else{const x=CRPRE.find(p=>p.k===b.dataset.pre);if(!x)return;["n","c","p","a","ph","wa","ig","h1","h2","lat","lng"].forEach(f=>{E[f].value=x[f]??""});E.ws.checked=x.wa===x.ph;geo(x);marks();keep();toast("Заполнено из "+x.src+". Проверьте и нажмите «Создать магазин»")}});
+ /* «Далее» на клавиатуре телефона ведёт к следующему полю или шагу, а не создаёт магазин раньше времени */
+ F.addEventListener("keydown",ev=>{const x=ev.target;if(ev.key!=="Enter"||ev.isComposing||x.tagName!=="INPUT"||x.type==="checkbox"||F.dataset.ofst==="3")return;ev.preventDefault();
+  const a=[...F.querySelectorAll("section input:not([type=checkbox])")].filter(z=>z.offsetParent),nx=a[a.indexOf(x)+1];if(nx)nx.focus();else{x.blur();F.querySelector(".ofnx").click()}});
+ F.onsubmit=ev=>{ev.preventDefault();if(stop(3))return;const name=v("n"),addr=v("a"),pt=v("p")||addr.slice(0,60),em=v("o").toLowerCase(),test=v("k")==="test",h1=v("h1")||"09:00",h2=v("h2")||"21:00",lat=parseFloat(v("lat")),lng=parseFloat(v("lng")),wa=waSrc()?vtWa(waSrc()):"",ig=vtIg(v("ig")),inv=E.s.checked;
   run(async()=>{let id=crSlug(name),k=1;while((await db.collection("shops").doc(id).get()).exists){k++;id=crSlug(name).slice(0,27)+"-"+k}
-   const base=db.collection("shops").doc(id),b=db.batch(),now=Date.now(),loc="main",addr=v("a")||pt,hours=`Ежедневно ${h1}–${h2}`;
+   const base=db.collection("shops").doc(id),b=db.batch(),now=Date.now(),loc="main",hours=`Ежедневно ${h1}–${h2}`;
    b.set(base,{name,city:v("c"),test,phone:v("ph"),createdAt:now,createdBy:U.uid,owner:em||""});
    /* первая точка — основная точка магазина (mainLoc и addr в настройках), как у Mirflowers; следующие владелец добавит сам */
    b.set(base.collection("settings").doc("main"),{name,mainLoc:pt,addr,phone:v("ph"),hours,dayStart:h1,dayEnd:h2,fx:{},icats:["Розы","Тюльпаны","Зелень","Упаковка","Материалы"],...(isFinite(lat)&&isFinite(lng)?{locGeo:{main:{lat,lng}}}:{}),updatedAt:TS()});
    /* витрина для клиентов: данные заполнены, но выключена — включит владелец, когда добавит букеты */
    if(wa||ig)b.set(base.collection("pubShop").doc("main"),{on:false,name,wa,ig,addr,hours,city:v("c"),updatedAt:TS()});
-   if(E.s.checked)CRINV.forEach((x,i)=>b.set(base.collection("inventory").doc("p"+(i+1)),{name:x[0],cat:x[1],unit:x[2],qty:x[3],qs:{[loc]:x[3]},min:x[4],sell:x[5],...(x[2]==="пачка"?{pk:6}:{}),updatedAt:TS()}));
-   await b.commit();
-   let ownMsg="";if(em){try{const sec=secApp("cr"+now),pw=Array.from(crypto.getRandomValues(new Uint8Array(18))).map(x=>(x%36).toString(36)).join("")+"A1!";
-     const c=await sec.auth().createUserWithEmailAndPassword(em,pw);await base.collection("staff").doc(c.user.uid).set({name:"Владелец",email:em,role:"owner",active:true,createdAt:TS()});
-     await db.collection("members").doc(c.user.uid).set({shop:id,ts:Date.now(),by:U.uid});try{await sec.auth().sendPasswordResetEmail(em)}catch(x){eLog(x)}try{await sec.auth().signOut();await sec.delete()}catch(x){}ownMsg=" Владельцу отправлено письмо для пароля."}
-    catch(x){ownMsg=x.code==="auth/email-already-in-use"?" Почта владельца уже занята другим аккаунтом — владельца добавьте позже.":" Владельца добавить не удалось: "+er(x)}}
-   modal("");CRS=null;toast("Магазин «"+name+"» создан."+ownMsg);draw()})}}
+   if(inv)CRINV.forEach((x,i)=>b.set(base.collection("inventory").doc("p"+(i+1)),{name:x[0],cat:x[1],unit:x[2],qty:x[3],qs:{[loc]:x[3]},min:x[4],sell:x[5],...(x[2]==="пачка"?{pk:6}:{}),updatedAt:TS()}));
+   await b.commit();crDraft(null);
+   /* владелец не добавился — убираем его почту из карточки, чтобы в списке было видно: владельца ещё нет */
+   const own=em?await crOwn(id,em):null;if(own&&own.st!=="ok")await base.update({owner:""}).catch(eLog);
+   CRS=null;draw();crDone({id,name,em,own})})}}
 /* создатель Posy: заблокировать подозрительный магазин (внутрь никого не пустит сайт и правила базы) или разблокировать */
 document.addEventListener("click",e=>{const b=e.target.closest('[data-a="cr_blk"]');if(!b||!S||!CRT)return;e.preventDefault();e.stopImmediatePropagation();const id=b.dataset.id,on=b.dataset.b!=="1",x=((CRS&&CRS.list)||[]).find(y=>y.id===id)||{};
  if(!confirm(on?`Заблокировать магазин «${x.name||id}»? Владелец и сотрудники не смогут войти и ничего менять, пока вы не разблокируете. Данные не удаляются.`:`Разблокировать магазин «${x.name||id}»?`))return;
- run(async()=>{await db.collection("shops").doc(id).update(on?{blocked:true,blockedAt:Date.now()}:{blocked:false,blockedAt:0});toast(on?"Магазин заблокирован":"Магазин разблокирован");CRS=null;draw()})});
-document.addEventListener("click",e=>{const b=e.target.closest('[data-a="cr_list"],[data-a="cr_go"],[data-a="cr_new"]');if(!b||!S||!CRT)return;e.preventDefault();e.stopImmediatePropagation();const a=b.dataset.a;
- if(a==="cr_list"){modal("");if(tab!=="shops")STO.set("crTab",tab);CRS=null;tab="shops";draw();scrollTo(0,0)}else if(a==="cr_new")crNew();else{const id=b.dataset.id||"";if(id===SID){const bt=String(STO.get("crTab")||"home");tab=bt!=="shops"?bt:"home";draw();scrollTo(0,0)}else crGo(id)}},true);
-(function(){const s=document.createElement("style");s.textContent=".crbar{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin:0 0 12px;padding:10px 14px;min-height:44px;box-sizing:border-box;border:0;border-radius:14px;background:#2B2326;color:#F6EEF0;font:inherit;font-size:13px;text-align:left;cursor:pointer}.crbar b{font-weight:600}.crbar .crgo{font-weight:600;color:#F2C9D6;white-space:nowrap}.crrow{display:flex;align-items:center;gap:12px}html.crmode nav,html.crmode #tb,html.crmode .fab,html.crmode .crbar{display:none!important}.crhd{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:6px 2px 4px}.crlogo{font-size:22px;letter-spacing:-.01em}.crhd .mut{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.crfoot{display:flex;justify-content:center;margin:18px 0 8px}.crrow.on{border-color:var(--ac)}.cric{width:44px;height:44px;border-radius:14px;flex:none;display:grid;place-items:center;font-size:20px;background:color-mix(in srgb,var(--ac) 14%,var(--card));color:var(--ac)}.crtx{flex:1;min-width:0;overflow-wrap:anywhere}.crt{font-size:11px}.crhere{font-size:13px}.crpre{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}.crpre .btn{flex:1 1 auto}.crnew{display:block;width:100%;min-height:52px;margin:6px 0 10px;border-radius:18px;border:1.5px dashed color-mix(in srgb,var(--ac) 60%,transparent);background:none;color:var(--ac);font:inherit;font-weight:600;cursor:pointer}";document.head.appendChild(s)})();
+ run(async()=>{await db.collection("shops").doc(id).update(on?{blocked:true,blockedAt:Date.now()}:{blocked:false,blockedAt:0});modal("");toast(on?"Магазин заблокирован":"Магазин разблокирован");CRS=null;draw()})});
+document.addEventListener("click",e=>{const b=e.target.closest('[data-a="cr_list"],[data-a="cr_go"],[data-a="cr_new"],[data-a="cr_more"],[data-a="cr_msg"]');if(!b||!S||!CRT)return;e.preventDefault();e.stopImmediatePropagation();const a=b.dataset.a;
+ if(a==="cr_list"){modal("");if(tab!=="shops")STO.set("crTab",tab);CRS=null;tab="shops";draw();scrollTo(0,0)}else if(a==="cr_new")crNew();else if(a==="cr_more")crMore(b.dataset.id);else if(a==="cr_msg"){const x=((CRS&&CRS.list)||[]).find(y=>y.id===b.dataset.id)||{};cpTxt(crInv(b.dataset.n||x.name||"",b.dataset.e||x.owner||""))}else{const id=b.dataset.id||"";if(id===SID){const bt=String(STO.get("crTab")||"home");tab=bt!=="shops"?bt:"home";draw();scrollTo(0,0)}else crGo(id)}},true);
 /* доставка: сотрудник выставляет заказ (dvPost) → любой курьер принимает → забирает («Забрал, еду», st 3) → «Доставлено» */
 /* Окно работы: собирать и отдавать курьеру можно не раньше чем за WINH часов до срока («Сделать до» или время клиента) */
 const WINH=10,isFresh=o=>(o.date||today())<=today()||soonOk(o),/* свежие: на сегодня, просроченные и те, до срока которых ≤ 10 ч (например, 00:22 ночью) */dueMs=o=>{const m=mkOf(o)||(o.date?o.date+"T"+((o.time||"23:59").slice(0,5)):"");const t=m?new Date(m).getTime():NaN;return isNaN(t)?0:t},
