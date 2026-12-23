@@ -25,7 +25,8 @@ h1,h2,h3{font-weight:500;letter-spacing:-.015em;line-height:1.15;margin:0;overfl
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 :root{--top:clamp(150px,24vh,300px)}
 body{display:flex;flex-direction:column}
-.shop{position:absolute;z-index:2;left:0;right:0;max-width:600px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 22px 0;font-weight:600;font-size:22px;letter-spacing:-.02em;line-height:1.25;overflow-wrap:anywhere}.shop small{display:block;font-weight:400;font-size:15px;letter-spacing:0}
+.shop{position:absolute;z-index:2;left:0;right:0;max-width:600px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 130px 0 22px;font-weight:600;font-size:22px;letter-spacing:-.02em;line-height:1.25;overflow-wrap:anywhere}.shop small{display:block;font-weight:400;font-size:15px;letter-spacing:0}
+.lang{position:absolute;z-index:3;top:calc(14px + env(safe-area-inset-top));right:max(18px,calc(50% - 282px));display:flex;background:var(--in);border-radius:14px;padding:2px}.lang button{border:0;background:none;border-radius:12px;min-width:44px;height:44px;cursor:pointer;font-size:14px}.lang button[aria-pressed=true]{background:var(--solid);font-weight:600}
 .sheet{flex:1;display:flex;flex-direction:column;width:100%;max-width:600px;margin-left:auto;margin-right:auto;padding:28px 22px 0}
 .st{font-size:clamp(30px,8.6vw,38px)}
 .bn{margin:8px 0 0;font-size:17px;color:var(--mut);overflow-wrap:anywhere}
@@ -40,7 +41,7 @@ li.d{color:var(--ink)}li.d i{background:var(--btn);box-shadow:none}
 li.c{color:var(--ink);font-weight:500;font-size:18px}li.c i{background:linear-gradient(to top,var(--btn) 50%,transparent 50%);box-shadow:inset 0 0 0 2px var(--btn)}
 .note{color:var(--mut);font-size:14px;margin:20px 0 24px}
 .bar{position:sticky;bottom:0;margin:auto -22px 0;padding:12px 22px calc(12px + env(safe-area-inset-bottom));display:flex;gap:10px;background:var(--solid);box-shadow:0 -1px 0 var(--ln)}
-.bar a,.rbtn{flex:1;display:flex;align-items:center;justify-content:center;gap:9px;min-height:56px;border:0;border-radius:16px;font-weight:500;text-decoration:none;font-size:16px;cursor:pointer}
+.bar a{padding:0 10px}.bar a,.rbtn{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:9px;min-height:56px;border:0;border-radius:16px;font-weight:500;text-decoration:none;font-size:16px;cursor:pointer}
 .call{box-shadow:inset 0 0 0 1px var(--ln)}.wa,.rbtn{background:var(--btn);color:var(--on)}.bar svg{width:20px;height:20px}
 ol:last-child{margin-bottom:28px}
 #rate:not(:empty){margin-top:28px;padding:22px 0 4px;border-top:1px solid var(--ln)}
@@ -48,10 +49,11 @@ ol:last-child{margin-bottom:28px}
 .stars{display:flex;gap:4px;margin:12px 0 14px -6px}.stars button{border:0;background:none;padding:0;width:52px;height:52px;cursor:pointer;font-size:42px;line-height:1;color:var(--ln)}.stars button.on,.got{color:#c98a00}@media(prefers-color-scheme:dark){.stars button.on,.got{color:#f0b93a}}.got{font-size:32px;letter-spacing:4px;margin-bottom:8px}
 .rate textarea{display:block;width:100%;min-height:88px;border:1px solid var(--ln);border-radius:14px;padding:12px 14px;font-size:16px;background:var(--in);resize:vertical}.rate textarea::placeholder{color:var(--mut);opacity:1}
 .rbtn{width:100%;margin-top:18px}.rbtn:disabled{opacity:.5;cursor:default}
-@media(min-width:700px){.sheet{padding-left:40px;padding-right:40px}.shop{padding-left:40px;padding-right:40px}.bar{margin-left:-40px;margin-right:-40px;padding-left:40px;padding-right:40px}}
+@media(min-width:700px){.sheet{padding-left:40px;padding-right:40px}.shop{padding-left:40px}.bar{margin-left:-40px;margin-right:-40px;padding-left:40px;padding-right:40px}}
 </style></head><body>
 <div class="pt"><i></i></div><div class="pt sharp"><i></i></div>
 <div class="shop" id="shop">Mirflowers<small>Статус заказа</small></div>
+<div class="lang" role="group" aria-label="Язык / Тіл"><button type="button" data-l="ru">RU</button><button type="button" data-l="kk">KZ</button></div>
 <div class="sheet">
  <main id="main" aria-live="polite"><div class="sk" style="width:76%;height:36px"></div><div class="sk" style="width:48%;height:18px;margin:14px 0 34px"></div><div class="sk" style="width:62%;height:18px;margin:24px 0"></div><div class="sk" style="width:54%;height:18px;margin:24px 0"></div><div class="sk" style="width:58%;height:18px;margin:24px 0"></div><p class="slow" id="slow" role="status"></p></main>
  <div id="rate"></div>
@@ -59,7 +61,7 @@ ol:last-child{margin-bottom:28px}
  <div class="bar" id="bar" hidden></div>
 </div>
 <script>/* до скриптов базы: на медленной сети они грузятся долго */
-setTimeout(function(){var s=document.getElementById("slow");if(s)s.textContent="Интернет медленный, статус ещё загружается"},6000)</script>
+setTimeout(function(){var s=document.getElementById("slow"),k=/^kk/i.test(navigator.language);try{k=(localStorage.vl||(k?"kk":"ru"))==="kk"}catch(e){}if(s)s.textContent=k?"Интернет баяу, тапсырыс күйі әлі жүктелуде":"Интернет медленный, статус ещё загружается"},6000)</script>
 <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore-compat.js"></script>
 <script>
@@ -68,40 +70,53 @@ const $=id=>document.getElementById(id),k=new URLSearchParams(location.search).g
 const col=n=>(/^[a-z0-9_-]{1,40}$/.test(shp)?fdb.collection("shops").doc(shp):fdb).collection(n);/* s — магазин в папке shops/<s>; без него Mirflowers */
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const svg=p=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';
-const MON=["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
-const hd=(d,t)=>{if(!d)return"";const td=new Date().toLocaleDateString("sv-SE"),tm=new Date(Date.now()+864e5).toLocaleDateString("sv-SE");const w=d===td?"сегодня":d===tm?"завтра":(+d.slice(8))+" "+MON[+d.slice(5,7)-1];return w+(t?" в\u00a0"+t.slice(0,5):"")};
+/* язык общий с витриной: localStorage.vl */
+const T={ru:{ttl:"Статус заказа",s0:"Заказ принят",s1:"Собираем букет",s2:"Букет готов",s2p:"Готов, можно забирать",s3:"Курьер в пути",s4:"Доставлен",s4p:"Выдан",s5:"Заказ отменён",cx:"Если это ошибка, позвоните или напишите нам.",dv:"Доставка",pk:"Получение",td:"сегодня",tm:"завтра",at:" в\u00a0",upd:"Страница обновляется сама",off:"Нет связи. Показан статус на ",call:"Позвонить",again:"Обновить",eh:"Статус не загрузился",ep:"Проверьте интернет, страница попробует ещё раз сама.",nh:"Заказ не найден",np:"Проверьте ссылку или напишите нам.",
+ rl:"Оценка будет доступна позже",rl2:"Поставить оценку можно после того, как вы получите заказ.",rh:"Как вам букет?",rp:"Поставьте оценку, нам важно ваше мнение",rc:"Комментарий",rc2:"Комментарий (необязательно)",rs:"Отправить",rs2:"Отправляю…",re:"Не отправилось, попробуйте ещё раз",rt:"Спасибо за оценку!",r5:"Оценка {n} из 5",rg:"Будем рады, если оставите отзыв в 2ГИС, это очень помогает нам",rgb:"Оставить отзыв в 2ГИС",ro:"Рады, что вам понравилось",rb:"Нам жаль, что что-то пошло не так. Мы уже знаем и свяжемся с вами.",
+ mon:["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"]},
+kk:{ttl:"Тапсырыс күйі",s0:"Тапсырыс қабылданды",s1:"Букетті жинап жатырмыз",s2:"Букет дайын",s2p:"Дайын, алып кетуге болады",s3:"Курьер жолда",s4:"Жеткізілді",s4p:"Берілді",s5:"Тапсырыстан бас тартылды",cx:"Бұл қателік болса, бізге қоңырау шалыңыз немесе жазыңыз.",dv:"Жеткізу:",pk:"Алып кету:",td:"бүгін",tm:"ертең",at:", сағат\u00a0",upd:"Бет өзі жаңарып тұрады",off:"Байланыс жоқ. Соңғы жаңарту уақыты: ",call:"Қоңырау шалу",again:"Қайта жүктеу",eh:"Тапсырыс күйі жүктелмеді",ep:"Интернетті тексеріңіз, бет өзі қайта жүктеп көреді.",nh:"Тапсырыс табылмады",np:"Сілтемені тексеріңіз немесе бізге жазыңыз.",
+ rl:"Бағалау кейінірек ашылады",rl2:"Тапсырысты алғаннан кейін баға қоя аласыз.",rh:"Букет ұнады ма?",rp:"Баға қойыңыз, сіздің пікіріңіз біз үшін маңызды",rc:"Пікір",rc2:"Пікір (міндетті емес)",rs:"Жіберу",rs2:"Жіберіп жатырмыз…",re:"Жіберілмеді, қайталап көріңіз",rt:"Бағаңызға рақмет!",r5:"Баға: 5-тен {n}",rg:"2ГИС-те пікір қалдырсаңыз, қуанамыз, бұл бізге көп көмектеседі",rgb:"2ГИС-те пікір қалдыру",ro:"Ұнағанына қуаныштымыз",rb:"Бірдеңе дұрыс болмағаны үшін өкінеміз. Бұл туралы білеміз, сізбен хабарласамыз.",
+ mon:["қаңтар","ақпан","наурыз","сәуір","мамыр","маусым","шілде","тамыз","қыркүйек","қазан","қараша","желтоқсан"]}};
+let LG="ru";try{LG=localStorage.vl==="kk"||(!localStorage.vl&&/^kk/i.test(navigator.language))?"kk":"ru"}catch(e){}
+const t=x=>T[LG][x];
+const hd=(d,tm)=>{if(!d)return"";const td=new Date().toLocaleDateString("sv-SE"),tw=new Date(Date.now()+864e5).toLocaleDateString("sv-SE");return(d===td?t("td"):d===tw?t("tm"):(+d.slice(8))+" "+t("mon")[+d.slice(5,7)-1])+(tm?t("at")+tm.slice(0,5):"")};
+const head=n=>{$("shop").innerHTML=esc(n)+"<small>"+t("ttl")+"</small>";document.title=n+" · "+t("ttl").toLowerCase();document.documentElement.lang=LG;document.querySelectorAll(".lang button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.l===LG)))};
 const RV=new URLSearchParams(location.search).get("r")==="1";/* r=1 — ссылка на оценку, её шлют только после выдачи */
 let RS=0,RD=null;
 async function rateUi(d){const box=$("rate");if(!RV||d.st===5){box.innerHTML="";return}
- if(d.st!==4){RD=null;box.innerHTML='<div class="rate"><h2>Оценка будет доступна позже</h2><p>Поставить оценку можно после того, как вы получите заказ.</p></div>';return}if(RD)return;RD=d;
+ if(d.st!==4){RD=null;box.innerHTML='<div class="rate"><h2>'+t("rl")+'</h2><p>'+t("rl2")+'</p></div>';return}if(RD)return;RD=d;
  let r=null;try{const x=await col("reviews").doc(k).get();if(x.exists)r=x.data()}catch(e){}
  if(r)return rateDone(r.s,d);
- box.innerHTML='<div class="rate"><h2>Как вам букет?</h2><p>Поставьте оценку, нам важно ваше мнение</p><div class="stars">'+[1,2,3,4,5].map(i=>'<button type="button" data-s="'+i+'" aria-label="'+i+'">★</button>').join("")+'</div><textarea id="rc" maxlength="500" aria-label="Комментарий" placeholder="Комментарий (необязательно)"></textarea><button class="rbtn" id="rsend" disabled>Отправить</button></div>';
+ box.innerHTML='<div class="rate"><h2>'+t("rh")+'</h2><p>'+t("rp")+'</p><div class="stars">'+[1,2,3,4,5].map(i=>'<button type="button" data-s="'+i+'" aria-label="'+i+'">★</button>').join("")+'</div><textarea id="rc" maxlength="500" aria-label="'+t("rc")+'" placeholder="'+t("rc2")+'"></textarea><button class="rbtn" id="rsend" disabled>'+t("rs")+'</button></div>';
  box.querySelector(".stars").onclick=e=>{const b=e.target.closest("button");if(!b)return;RS=+b.dataset.s;box.querySelectorAll(".stars button").forEach(x=>x.classList.toggle("on",+x.dataset.s<=RS));$("rsend").disabled=false};
- $("rsend").onclick=async()=>{if(!RS)return;$("rsend").disabled=true;$("rsend").textContent="Отправляю…";const c=$("rc").value.trim().slice(0,500);
-  try{await col("reviews").doc(k).set(c?{s:RS,c}:{s:RS});rateDone(RS,d)}catch(e){$("rsend").disabled=false;$("rsend").textContent="Не отправилось, попробуйте ещё раз"}}}
+ $("rsend").onclick=async()=>{if(!RS)return;$("rsend").disabled=true;$("rsend").textContent=t("rs2");const c=$("rc").value.trim().slice(0,500);
+  try{await col("reviews").doc(k).set(c?{s:RS,c}:{s:RS});rateDone(RS,d)}catch(e){$("rsend").disabled=false;$("rsend").textContent=t("re")}}}
 function rateDone(s,d){const st="★".repeat(s)+"☆".repeat(5-s);
- $("rate").innerHTML='<div class="rate"><div class="got" role="img" aria-label="Оценка '+s+' из 5">'+st+'</div><h2>Спасибо за оценку!</h2>'+(s>=4?(d.rev?'<p>Будем рады, если оставите отзыв в 2ГИС, это очень помогает нам</p><a class="rbtn" href="'+esc(d.rev)+'" target="_blank" rel="noopener">Оставить отзыв в 2ГИС</a>':'<p>Рады, что вам понравилось</p>'):'<p>Нам жаль, что что-то пошло не так. Мы уже знаем и свяжемся с вами.</p>')+'</div>'}
-function draw(d){rateUi(d);
- const shop=d.shop||"Mirflowers";$("shop").innerHTML=esc(shop)+"<small>Статус заказа</small>";document.title=shop+" · статус заказа";
- const steps=d.dv?[[0,"Заказ принят"],[1,"Собираем букет"],[2,"Букет готов"],[3,"Курьер в пути"],[4,"Доставлен"]]:[[0,"Заказ принят"],[1,"Собираем букет"],[2,"Готов, можно забирать"],[4,"Выдан"]];
+ $("rate").innerHTML='<div class="rate"><div class="got" role="img" aria-label="'+t("r5").replace("{n}",s)+'">'+st+'</div><h2>'+t("rt")+'</h2>'+(s>=4?(d.rev?'<p>'+t("rg")+'</p><a class="rbtn" href="'+esc(d.rev)+'" target="_blank" rel="noopener">'+t("rgb")+'</a>':'<p>'+t("ro")+'</p>'):'<p>'+t("rb")+'</p>')+'</div>'}
+function draw(d){const rated=rateUi(d);
+ const shop=d.shop||"Mirflowers";head(shop);
+ const steps=d.dv?[[0,t("s0")],[1,t("s1")],[2,t("s2")],[3,t("s3")],[4,t("s4")]]:[[0,t("s0")],[1,t("s1")],[2,t("s2p")],[4,t("s4p")]];
  const root=document.documentElement.style;
  /* лепестки набирают цвет вместе с заказом: принят — почти серые, готов — в полном цвете */
- if(d.st===5){root.setProperty("--gr","1");$("steps").innerHTML="";$("main").innerHTML='<h1 class="st">Заказ отменён</h1><p class="bn">'+esc(d.bn||"")+'</p><p class="note">Если это ошибка, позвоните или напишите нам.</p>'}
+ if(d.st===5){root.setProperty("--gr","1");$("steps").innerHTML="";$("main").innerHTML='<h1 class="st">'+t("s5")+'</h1><p class="bn">'+esc(d.bn||"")+'</p><p class="note">'+t("cx")+'</p>'}
  else{const cur=Math.max(0,steps.findIndex(s=>s[0]===d.st)),done=cur===steps.length-1;
   root.setProperty("--gr",String([.85,.45][cur]||0));
-  $("main").innerHTML='<h1 class="st">'+esc(steps[cur][1])+'</h1><p class="bn">'+esc(d.bn||"")+'</p>'+(d.date&&d.st<4?'<p class="when">'+(d.dv?"Доставка ":"Получение ")+esc(hd(d.date,d.time))+'</p>':"");
-  $("steps").innerHTML='<ol>'+steps.map((s,i)=>'<li class="'+(i<cur||done?"d":i===cur?"c":"")+'"'+(i===cur?' aria-current="step"':"")+'><i></i><span>'+esc(s[1])+'</span></li>').join("")+'</ol>'+(done?"":'<p class="note" id="upd">Страница обновляется сама</p>')}
+  $("main").innerHTML='<h1 class="st">'+esc(steps[cur][1])+'</h1><p class="bn">'+esc(d.bn||"")+'</p>'+(d.date&&d.st<4?'<p class="when">'+t(d.dv?"dv":"pk")+" "+esc(hd(d.date,d.time))+'</p>':"");
+  $("steps").innerHTML='<ol>'+steps.map((s,i)=>'<li class="'+(i<cur||done?"d":i===cur?"c":"")+'"'+(i===cur?' aria-current="step"':"")+'><i></i><span>'+esc(s[1])+'</span></li>').join("")+'</ol>'+(done?"":'<p class="note" id="upd">'+t("upd")+'</p>')}
  let dig=String(d.phone||"").split(/[·,;\/|\n]|\s{2,}/)[0].replace(/\D/g,"");if(dig.length===11&&dig[0]==="8")dig="7"+dig.slice(1);else if(dig.length===10)dig="7"+dig;/* номер без +7 («777 102 72 92») становится 7777102729 → 77771027292 */
- if(dig.length>=11&&dig.length<=15){$("bar").innerHTML='<a class="call" href="tel:+'+dig+'">'+svg('<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>')+'Позвонить</a><a class="wa" href="https://wa.me/'+dig+'" target="_blank" rel="noopener">'+svg('<path d="M3 21l1.6-4.8A9 9 0 1 1 8 19.5z"/><path d="M8.5 9.5c.5 2 2 3.6 4 4.4l1.2-1.1 2 .9-.4 1.6c-3.6.3-7.3-3.4-7-7l1.6-.4.9 2z"/>')+'WhatsApp</a>';$("bar").hidden=false}}
-const fail=(h,p,again)=>{$("steps").innerHTML="";$("main").innerHTML='<h1 class="st">'+h+'</h1><p class="bn">'+p+'</p>'+(again?'<button class="rbtn" type="button" onclick="location.reload()">Обновить</button>':"")};
+ if(dig.length>=11&&dig.length<=15){$("bar").innerHTML='<a class="call" href="tel:+'+dig+'">'+svg('<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>')+t("call")+'</a><a class="wa" href="https://wa.me/'+dig+'" target="_blank" rel="noopener">'+svg('<path d="M3 21l1.6-4.8A9 9 0 1 1 8 19.5z"/><path d="M8.5 9.5c.5 2 2 3.6 4 4.4l1.2-1.1 2 .9-.4 1.6c-3.6.3-7.3-3.4-7-7l1.6-.4.9 2z"/>')+'WhatsApp</a>';$("bar").hidden=false}return rated}
+const fail=(h,p,again)=>{$("steps").innerHTML="";$("main").innerHTML='<h1 class="st">'+h+'</h1><p class="bn">'+p+'</p>'+(again?'<button class="rbtn" type="button" onclick="location.reload()">'+t("again")+'</button>':"")};
 /* «Не найден» только когда база так ответила; обрыв связи не стирает уже показанный статус */
-let LAST="",AT="";
+let LAST="",AT="",CUR=null,NF=0,ERR=0;const SHOP0=$("shop").firstChild.textContent;head(SHOP0);
+/* смена языка перерисовывает то, что на экране; выбранная оценка и комментарий остаются */
+document.querySelector(".lang").onclick=async e=>{const b=e.target.closest("button");if(!b||b.dataset.l===LG)return;LG=b.dataset.l;try{localStorage.vl=LG}catch(x){}
+ if(NF)return none();if(!LAST){head(SHOP0);if(ERR)fail(t("eh"),t("ep"),1);else if($("slow"))$("slow").textContent="";return}
+ const c=$("rc")?$("rc").value:"",s=RS;RD=null;await draw(CUR);if($("rc")){$("rc").value=c;if(s)document.querySelector('.stars [data-s="'+s+'"]').click()}};
 async function load(){if(!/^[a-f0-9]{24}$/.test(k))return none();
- let d;try{if(!fdb)throw 0;d=await col("pubOrders").doc(k).get()}catch(e){if(!LAST)fail("Статус не загрузился","Проверьте интернет, страница попробует ещё раз сама.",1);else if($("upd"))$("upd").textContent="Нет связи. Показан статус на "+AT;return}
+ let d;try{if(!fdb)throw 0;d=await col("pubOrders").doc(k).get()}catch(e){if(!LAST){ERR=1;fail(t("eh"),t("ep"),1)}else if($("upd"))$("upd").textContent=t("off")+AT;return}
  if(!d.exists)return none();
  AT=new Date().toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});const o=d.data(),sig=JSON.stringify(o)+new Date().toDateString();
- if(sig!==LAST){LAST=sig;draw(o)}else if($("upd"))$("upd").textContent="Страница обновляется сама"}
-function none(){LAST="";$("rate").innerHTML="";$("bar").hidden=true;if(shp)$("shop").innerHTML="Posy<small>Статус заказа</small>";document.documentElement.style.setProperty("--gr","1");fail("Заказ не найден","Проверьте ссылку или напишите нам.")}
+ if(sig!==LAST){LAST=sig;CUR=o;NF=ERR=0;draw(o)}else if($("upd"))$("upd").textContent=t("upd")}
+function none(){LAST="";$("rate").innerHTML="";$("bar").hidden=true;head(shp?"Posy":SHOP0);document.documentElement.style.setProperty("--gr","1");NF=1;fail(t("nh"),t("np"))}
 load();setInterval(()=>{if(fdb)load();else if(navigator.onLine)location.reload()},30000);addEventListener("online",()=>{if(!fdb)location.reload();else load()});
 </script></body></html>
