@@ -68,6 +68,7 @@ const today = () => new Date().toLocaleDateString("sv-SE");
 
   // 4. создатель Posy: Mirflowers по умолчанию, заходит в Allium и обратно
   const c = await run("mainadmin");
+  await c.pg.waitForSelector(".crrow.on", { timeout: 15000 }).catch(() => {}); // список магазинов приходит с сервера отдельно от входа
   const c00 = await c.pg.evaluate(() => ({ tab, cont: (document.querySelector(".crrow.on") || {}).textContent || "", nav: getComputedStyle(document.querySelector("nav")).display, tb: document.getElementById("tb") ? getComputedStyle(document.getElementById("tb")).display : "none", back: !!document.querySelector('#v [data-a="back"]') }));
   { const b = (await c.pg.screenshot({ type: "jpeg", quality: 60 })).toString("base64"); for (let i = 0; i < b.length; i += 6000) console.log(`SHOPSHEET shops ${i / 6000} ${b.slice(i, i + 6000)}`); }
   ok(c00.tab === "shops" && /Продолжить/.test(c00.cont) && /Вы остановились/.test(c00.cont) && c00.nav === "none" && c00.tb === "none" && !c00.back, "4.0 после входа — экран «Магазины» без меню и шапки магазина, у текущего «Продолжить»", JSON.stringify(c00));
