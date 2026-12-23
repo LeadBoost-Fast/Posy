@@ -1,6 +1,6 @@
 // Несколько магазинов в одной базе: магазин в папке (shops/allium) и Mirflowers (корень) не видят данные друг друга,
 // сотрудник попадает в свой магазин, создатель Posy заходит в любой. Запуск: эмуляторы + node tests/seed.cjs, затем node tests/shops.cjs
-const fs = require("fs"), path = require("path"), { chromium, login, OUT } = require("./audit-lib.cjs");
+const fs = require("fs"), path = require("path"), { chromium, login, OUT, BASE } = require("./audit-lib.cjs");
 const PRJ = "mirflowersbase", FS = `http://127.0.0.1:8080/v1/projects/${PRJ}/databases/(default)/documents`, AUTH = "http://127.0.0.1:9099";
 const H = { "content-type": "application/json", Authorization: "Bearer owner" };
 const N = [], ok = (c, m, extra) => { N.push({ ok: !!c, m, extra }); console.log(new Date().toISOString().slice(11, 19) + " " + (c ? "OK   " : "FAIL ") + m + (extra && !c ? " — " + extra : "")); };
@@ -228,6 +228,27 @@ const today = () => new Date().toLocaleDateString("sv-SE");
 
   ok(!errs.length, "ошибок JS: " + errs.length, errs.slice(0, 3).join(" | "));
   fs.writeFileSync(path.join(OUT, "shops.json"), JSON.stringify({ N, errs }, null, 1));
+  // онлайн-витрина: у каждого магазина своя; покупатель без входа видит её букеты, заявка попадает в её папку
+  {
+    const shop = (name, item) => ({ on: true, name, slogan: name, wa: "77771234567", items: [{ id: "x1", name: item, price: 9000, tag: "", desc: "", img: "https://example.com/a.png", ts: 1 }] });
+    await put("pubShop/main", shop("Mirflowers", "Букет Mirflowers")); await put("shops/allium/pubShop/main", shop("Allium Flowers", "Букет Allium"));
+    const cx = await br.newContext({ viewport: { width: 390, height: 844 } }), PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
+    await cx.route("https://example.com/**", r => r.fulfill({ body: PNG, contentType: "image/png" }));
+    for (const [q, want] of [["", "Букет Mirflowers"], ["?s=allium", "Букет Allium"]]) {
+      const p = await cx.newPage(); await p.goto(BASE + "vitrina.html" + q); await p.waitForSelector("#main .it", { timeout: 15000 }).catch(() => {});
+      const names = await p.locator("#main .it .n").allInnerTexts(); ok(names.join() === want, "6.1 витрина" + (q || " без магазина в ссылке") + ": свои букеты", names.join());
+      if (q) {
+        await p.locator("#main .it").first().click(); await p.locator("#o_n").fill("Покупатель"); await p.locator("#o_go").evaluate(a => { a.removeAttribute("target"); a.addEventListener("click", e => e.preventDefault()); }); await p.locator("#o_go").click(); await p.waitForTimeout(2000);
+        const L = async d => ((await get(d + "webLeads")) || {}).documents || [], a = await L("shops/allium/"), m = await L("");
+        ok(a.length === 1 && a[0].fields.name.stringValue === "Покупатель" && !m.some(x => (x.fields.name || {}).stringValue === "Покупатель"), "6.2 заявка с витрины Allium записана только в её папку", a.length + "/" + m.length);
+      }
+      await p.close();
+    }
+    await cx.close();
+    const u = await c.pg.evaluate(() => { const was = SID, r = []; try { for (const s of [null, "allium"]) { SID = s; r.push(vtUrl()); } } finally { SID = was; } return r; });
+    ok(/vitrina\.html$/.test(u[0]) && /vitrina\.html\?s=allium$/.test(u[1]), "6.3 ссылка на витрину в настройках ведёт в свой магазин", u.join(" "));
+  }
+
   const failed = N.filter(x => !x.ok).length; console.log(failed ? "ИТОГ: не прошло " + failed + " из " + N.length : "ИТОГ: все " + N.length + " проверок прошли");
   await br.close(); process.exit(failed ? 1 : 0);
 })().catch(e => { console.error("CRASH", e.message); process.exit(1); });

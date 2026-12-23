@@ -3344,7 +3344,7 @@ function shopInfo(){return !adm()&&(SH.phone||SH.addr||SH.hours)?`<div class="ca
 /* ===== Онлайн-витрина (публичная страница vitrina.html): документ pubShop/main ===== */
 let VT=null,VTL=0;
 const vtDoc=()=>sdb().collection("pubShop").doc("main"),
- vtUrl=()=>new URL("vitrina.html",(SH.siteUrl||new URL(".",location.href).href)).href,
+ vtUrl=()=>new URL("vitrina.html"+(SID?"?s="+SID:""),(SH.siteUrl||new URL(".",location.href).href)).href,/* s — магазин в папке shops/<s>, как в pubUrl */
  vtWa=s=>{/* в поле «Телефон» магазина может быть несколько номеров через · , ; — берём первый */let d=String(s||"").split(/[·,;\/|\n]|\s{2,}|\s(?:и|или)\s/)[0].replace(/\D/g,"");if(d.length===11&&d[0]==="8")d="7"+d.slice(1);else if(d.length===10)d="7"+d;return d.length>=11&&d.length<=15?d:""},
  vtFmt=d=>/^7\d{10}$/.test(d)?"+7 "+d.slice(1,4)+" "+d.slice(4,7)+" "+d.slice(7,9)+" "+d.slice(9):d?"+"+d:"",
  vtIg=s=>String(s||"").replace(/^https?:\/\/(www\.)?instagram\.com\//i,"").replace(/^@/,"").replace(/[\/?#].*$/,"").replace(/[^A-Za-z0-9._]/g,""),
