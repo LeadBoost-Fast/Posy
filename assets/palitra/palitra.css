@@ -194,7 +194,8 @@
 /* лепестки в окнах сборки, карточки и нового заказа; при сборке белая дымка уходит с каждой отметкой */
 :root[data-palitra] .palbars{--done:1;position:absolute;inset:0;overflow:hidden;background-size:100% 100%,cover;background-position:0 0,50% 0;background-blend-mode:multiply}
 :root[data-palitra] .palbars::after{content:"";position:absolute;inset:0;background:var(--bg);opacity:calc((1 - var(--done))*.6);transition:opacity .6s}
-:root[data-palitra][data-t=dark] .palbars{filter:brightness(.7) saturate(1.25)}
+:root[data-palitra][data-t=dark] .palbars{filter:brightness(.8) saturate(1.4)}
+:root[data-palitra][data-t=dark] .palbars::after{opacity:calc((1 - var(--done))*.4)}
 
 /* стебель: строки списка нанизаны на тонкую линию */
 :root[data-palitra] .palpeek{display:block;width:100%;height:104px;padding:0;border:0;background:none}

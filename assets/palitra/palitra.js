@@ -64,7 +64,9 @@
   const dropI = (o, cls) => `<i class="pald s${+o.st || 0}${cls ? " " + cls : ""}" style="--d:${drop(o)}" aria-hidden="true"></i>`;
   /* позади стекла живые лепестки: одно серое фото, его окрашивают настоящие цвета букета, дня или раздела */
   const PETALS = "url(assets/palitra/petals.webp?v=2)";
-  const petals = c => { const L = c.slice(0, 3).map(x => mix(x, "#ffffff", .86)); if (L.length < 2) L.push(mix(c[0], "#ffffff", .62)); return `linear-gradient(105deg,${L.map((x, i) => `${x} ${Math.round(12 + 76 * i / (L.length - 1))}%`).join(",")}),${PETALS}` };
+  /* белые и серые цветы: тёплый сливочный тон, иначе серое фото выглядит грязным */
+  const warm = x => { const v = [1, 3, 5].map(p => parseInt(x.slice(p, p + 2), 16)); return Math.max(...v) - Math.min(...v) < 36 ? mix(x, "#FFC9A8", .4) : x };
+  const petals = c => { const L = c.slice(0, 3).map(x => mix(warm(x), "#ffffff", .86)); if (L.length < 2) L.push(mix(warm(c[0]), "#ffffff", .62)); return `linear-gradient(105deg,${L.map((x, i) => `${x} ${Math.round(12 + 76 * i / (L.length - 1))}%`).join(",")}),${PETALS}` };
 
   /* ===== Включение: признак на странице, шрифт, лепестки позади содержимого ===== */
   let back = null, heroNow = null;

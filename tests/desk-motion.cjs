@@ -5,7 +5,8 @@ const N = [], ok = (c, m, extra) => { N.push(!!c); console.log((c ? "OK   " : "F
 const go = async (pg, f) => { await pg.evaluate(f); await pg.waitForTimeout(1200); };
 const print = (name, buf) => { const b = buf.toString("base64"); for (let i = 0; i < b.length; i += 6000) console.log(`DESKSHEET ${name} ${i / 6000} ${b.slice(i, i + 6000)}`); };
 
-async function hoverLift(pg) {
+/* lift: подъёма ждём до 5 с и при необходимости наводим заново. Почему: пришли данные, карточка перерисована, а курсор браузер на новую карточку ещё не «положил» */
+async function hoverLift(pg, lift) {
   const sel = "#v :is(.tile,.card,.bt,.wgt,.kpi)[data-a]";
   const el = pg.locator(sel).first();
   if (!(await el.count())) return { found: false };
@@ -13,7 +14,8 @@ async function hoverLift(pg) {
   await pg.mouse.move(2, 2); await pg.waitForTimeout(300);
   const a = await el.evaluate(e => getComputedStyle(e).translate);
   await el.hover(); await pg.waitForTimeout(400);
-  const b = await el.evaluate(e => getComputedStyle(e).translate);
+  let b = await el.evaluate(e => getComputedStyle(e).translate);
+  for (let i = 0; lift && i < 10 && !(parseFloat(String(b).split(" ")[1]) < -1.9); i++) { await pg.mouse.move(2, 2); await el.hover(); await pg.waitForTimeout(450); b = await el.evaluate(e => getComputedStyle(e).translate); }
   return { found: true, a, b };
 }
 
@@ -35,7 +37,7 @@ async function hoverLift(pg) {
     ok(await pg.evaluate(() => document.documentElement.classList.contains("mvon") && RM() === false && fxOk()), `${name}: кнопка включила анимации на этом устройстве`);
     // 2. Отклик на курсор (анимации включены вручную)
     await go(pg, () => { tab = "home"; draw(); scrollTo(0, 0); });
-    const h = await hoverLift(pg);
+    const h = await hoverLift(pg, true);
     ok(h.found && h.a !== h.b && Math.abs(parseFloat(String(h.b).split(" ")[1]) + 2) < 0.1, `${name}: карточка приподнимается при наведении`, h);/* -1.99966px в середине перехода тоже считается */
     // без ручного включения при «меньше движения» — без сдвига
     await pg.evaluate(() => setMo(0)); await pg.waitForTimeout(500);

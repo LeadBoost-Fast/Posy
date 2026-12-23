@@ -15,6 +15,8 @@ const HINT = /Вернуть|Нажмите на клетку|цифры вни�
 async function open(br, role, o = {}) {
   L.serve();
   const ctx = o.ctx || await br.newContext({ viewport: L.SIZES[o.size || "phone"], isMobile: (o.size || "phone") === "phone" }), pg = await ctx.newPage(), errs = [], net = { ms: 0 };
+  /* сайт сам перезагрузил страницу посреди проверки: пишем причину, иначе в журнале остаётся только «context was destroyed» */
+  let opened = 0; pg.on("framenavigated", async f => { if (f === pg.mainFrame() && opened++) console.log("страница перезагружена, " + role + ": " + await pg.evaluate(() => JSON.stringify({ fsReset: localStorage.fsReset, autoRl: localStorage.autoRl, bootRl: sessionStorage.bootRl, diag: localStorage.hangDiag })).catch(e => e.message)); });
   pg.on("pageerror", e => errs.push(e.message)); pg.on("dialog", d => d.accept());
   await ctx.route(FSRE, async r => { if (net.ms) await new Promise(x => setTimeout(x, net.ms)); r.continue().catch(() => {}); });
   await pg.addInitScript(lang => { try { localStorage.setItem("wlSkip", "1"); localStorage.setItem("lang", lang); } catch (e) {} }, o.lang || "ru");
