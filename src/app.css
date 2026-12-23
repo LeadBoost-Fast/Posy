@@ -1795,3 +1795,15 @@ html.guest input::placeholder{color:#B3A6AA!important;font-weight:400!important;
 #v .chip[data-psa]:active,#v .chip[data-lsa]:active{transform:scale(.92)}
 #wdt:not([hidden]){animation:lvIn .5s cubic-bezier(.34,1.45,.64,1) both}
 @media(prefers-reduced-motion:reduce){:root:not(.mvon) :is(.lvsv,.lvok.on,.lvok.on::after,.lvin,.lvout,.psc input.psup,.psc input.psdn,.lvpk,.lvbad,#wdt){animation:none!important}:root:not(.mvon) :is(.psrow,.psrow>span,#v .chip){transition:none!important}}
+
+/* Загрузка: заготовки вместо ложных нулей. Появляются с задержкой 0,12 с, чтобы экран не мигал при быстрой связи */
+.ldsk{display:block;height:12px;margin:9px 0;border-radius:7px;background:color-mix(in srgb,var(--ink) 13%,transparent)}
+:not(.ldc0)>.ldsk{display:inline-block;height:.7em;margin:0;vertical-align:baseline;max-width:100%}
+.ldt{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.ldt .card{margin:0}@media(max-width:560px){.ldt3>:first-child{grid-column:1/-1}}.ldt .ldsk:first-child{height:22px}
+.ldsay{margin:8px 2px;color:var(--mut);font-size:13px}
+.ldst{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 2px;color:var(--mut);font-size:13px}.ldst .btn{flex:none}
+.ldoff{text-align:center}
+.ldw,.ldsay{animation:ldIn .2s .12s both}.ldc0 .ldsk{animation:ldPu 1.6s ease-in-out infinite}
+@keyframes ldIn{from{opacity:0}}@keyframes ldPu{50%{opacity:.45}}
+@media(prefers-reduced-motion:reduce){:root:not(.mvon) :is(.ldw,.ldsay,.ldsk){animation:none!important}}
+:root:is(.noanim,.lite) .ldsk{animation:none}
