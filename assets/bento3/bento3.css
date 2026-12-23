@@ -484,3 +484,27 @@ html:root[data-b3][data-t][data-wall3="9"] body:before{background-image:linear-g
 /* Light mode of the site: no blur, no wallpaper, dense surfaces. */
 html:root.lite[data-b3][data-t][data-ds]{--frost3:none;--milk3:var(--card);--cast3:var(--c2);--film3:var(--card)}
 html:root.lite[data-b3] body:before{display:none!important}
+
+/* ===== Buttons stand off the page (23.12.2026) =====
+   An opaque face, a visible rim and a soft shadow: glass buttons used to melt into the background in light palettes. */
+html:root[data-b3][data-t]{
+ --btn3:color-mix(in srgb,var(--card) 88%,#fff);--btnrim3:color-mix(in srgb,var(--ink) 21%,var(--card));
+ --lift3:0 1px 2px color-mix(in srgb,var(--ink) 17%,transparent),0 4px 11px color-mix(in srgb,var(--ink) 13%,transparent);
+ --lifthi3:0 2px 3px color-mix(in srgb,var(--ink) 19%,transparent),0 7px 17px color-mix(in srgb,var(--ink) 18%,transparent);
+ --pick3:color-mix(in srgb,var(--ac) 21%,var(--card));--pickline3:color-mix(in srgb,var(--ac) 72%,transparent)}
+html:root[data-b3][data-t=dark]{
+ --btn3:color-mix(in srgb,var(--ink) 13%,var(--card));--btnrim3:color-mix(in srgb,var(--ink) 27%,var(--card));
+ --lift3:0 1px 2px #0007,0 4px 11px #0005;--lifthi3:0 2px 4px #0008,0 7px 17px #0007;
+ --pick3:color-mix(in srgb,var(--ac) 32%,var(--card))}
+html:root[data-b3][data-t][data-ds]:not(.guest) :is(#v,#m) :is(.btn.g,.chip:not(.on,.olive),.skib:not(.on),.sklow,.stcg,.st-tile,.ab,.scr-ic,.hdb>button,.skc2>button:not(.on),.chfl>button:not(.on),.vcb,.scpb,.sx,.qhead3>button,.v5b:not(.on)){
+ background:var(--btn3)!important;border:1px solid var(--btnrim3)!important;box-shadow:var(--lift3)!important}
+html:root[data-b3][data-t][data-ds]:not(.guest) :is(#v .oc5 .acts .btn:not(:first-child),#m .qa .btn:not(:first-child),#m .qa .qb){
+ background:var(--btn3)!important;border-color:var(--btnrim3)!important;box-shadow:var(--lift3)!important}
+html:root[data-b3][data-t][data-ds]:not(.guest) :is(#v,#m) :is(.btn:not(.g),.skchip,.b3swatch:not([aria-pressed=true]),.pt button:not(.on),.desk3 button,.metrics3 button){box-shadow:var(--lift3)!important}
+@media(min-width:900px){html:root[data-b3][data-t][data-ds]:not(.guest) #tb .tbpt{box-shadow:var(--lift3)}}
+html:root[data-b3][data-t][data-ds]:not(.guest) #v .skc2>button.on{background:var(--pick3)!important;color:var(--ink)!important;border-color:var(--pickline3)!important}
+html:root[data-b3][data-view3][data-t] :is(#v,#m) :is(.skc2,.chips,.gtab,.lkseg) button.on,html:root[data-b3][data-t] #v .tabs3 button[aria-pressed=true]{
+ box-shadow:inset 0 0 0 1px var(--pickline3),var(--lift3)!important}
+@media(hover:hover){
+ html:root[data-b3][data-t][data-ds]:not(.guest) :is(#v,#m) :is(.btn,.chip:not(.on),.skib,.stcg,.st-tile,.ab,.scr-ic):not(:disabled):hover{box-shadow:var(--lifthi3)!important}
+}
