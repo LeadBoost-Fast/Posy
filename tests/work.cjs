@@ -38,6 +38,7 @@ async function orders(br) {
   ok(L.length > 3 && L.every(o => o.st < 4), "заказы: в «Активных» нет выданных и отменённых");
   ok(L[0].d === td, "заказы: сверху сегодняшние"); const T = L.filter(o => o.d === td && o.t).map(o => o.t); ok(T.join() === [...T].sort().join() || T.length < 2, "заказы: сегодняшние по времени " + T.slice(0, 5).join(" "));
   ok((await pg.locator("#v .ogh").allInnerTexts())[0] === "Сегодня", "заказы: разбиты по дням");
+  ok((await pg.locator("#v .ogh").allInnerTexts()).includes("Не закрыты с прошлых дней") && await pg.locator('#v [data-a=fold][data-id="old"]').count() === 1, "заказы: незакрытые с прошлых дней видны и свёрнуты");
   await pg.locator('#v .chip[data-a=f][data-id="5"]').click(); await pg.waitForTimeout(600); L = await st(); ok(L.length && L.every(o => o.st === 5), "заказы: отменённые в своей вкладке");
   await go(pg, () => { fs = ""; const o = O.find(x => +x.st === 4 && x.client); fq = o.client; draw(); }); L = await st(); ok(L.some(o => o.st === 4), "заказы: поиск находит и выданные");
   ok(L.findIndex(o => o.st > 3) >= L.filter(o => o.st < 4).length, "заказы: в поиске активные выше завершённых");
