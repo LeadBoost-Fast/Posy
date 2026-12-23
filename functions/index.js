@@ -13,7 +13,7 @@ const admin=require("firebase-admin");
 const {FieldValue:FV}=require("firebase-admin/firestore");
 const {FieldPath}=require("firebase-admin/firestore");
 const KEY=defineSecret("ANTHROPIC_API_KEY");
-const {TOP,D,C,mail,isTopMail,blocked,eachShop,caller,adminOnly}=require("./shop");
+const {TOP,SHOP_RE,D,C,mail,isTopMail,blocked,eachShop,caller,adminOnly}=require("./shop");
 
 // Проверка: кто вызывает и можно ли ему трогать этого сотрудника. Возвращает {s,mine}: магазин и принадлежит ли ему аккаунт
 async function check(req,uid){
@@ -82,11 +82,11 @@ async function aiText(sys,msgs,maxTok,json){
   return aiClaude(sys,msgs,maxTok);
 }
 
+// Подсказками пользуются рабочие роли своего магазина; в папках — ещё владелец и создатель Posy
+async function aiAccess(req){const c=await caller(req);if(!(c.s&&c.top)&&!(c.active&&OPS.includes(c.role)))throw new HttpsError("permission-denied","Нет доступа")}
 // ИИ-подсказка ответа клиенту. Оператор видит черновик и сам нажимает «Отправить»
 exports.aiReply=onCall({secrets:[KEY]},async req=>{
-  if(!req.auth)throw new HttpsError("unauthenticated","Войдите в систему");
-  const me=await admin.firestore().doc("staff/"+req.auth.uid).get();
-  if(!me.exists||me.data().active!==true||!["admin","operator","florist","assistant"].includes(me.data().role))throw new HttpsError("permission-denied","Нет доступа");
+  await aiAccess(req);
   const d=req.data||{},sh=d.shop||{};
   const sys=`Ты помощник цветочного магазина ${sh.name||""}. Напиши один ответ клиенту: коротко, по делу, без приветствия и лишних слов, с 1-2 уместными смайликами. Не выдумывай цены, состав и наличие: если не знаешь, напиши, что уточнишь у флориста. Данные магазина: адрес ${sh.addr||"—"}, телефон ${sh.phone||"—"}, часы ${sh.hours||"—"}. Верни только текст ответа.`;
   const m=[];
@@ -98,9 +98,7 @@ exports.aiReply=onCall({secrets:[KEY]},async req=>{
 
 // ИИ заполняет заказ по переписке: возвращает поля, а сотрудник проверяет их в форме и сам нажимает «Создать заказ»
 exports.aiOrder=onCall({secrets:[KEY]},async req=>{
-  if(!req.auth)throw new HttpsError("unauthenticated","Войдите в систему");
-  const me=await admin.firestore().doc("staff/"+req.auth.uid).get();
-  if(!me.exists||me.data().active!==true||!["admin","operator","florist","assistant"].includes(me.data().role))throw new HttpsError("permission-denied","Нет доступа");
+  await aiAccess(req);
   const d=req.data||{},sh=d.shop||{},now=new Date();
   const dt=now.toLocaleDateString("sv-SE",{timeZone:"Asia/Aqtau"}),wd=now.toLocaleDateString("ru-RU",{timeZone:"Asia/Aqtau",weekday:"long"}),tm=now.toLocaleTimeString("ru-RU",{timeZone:"Asia/Aqtau",hour:"2-digit",minute:"2-digit",hour12:false});
   const cat=(d.bq||[]).slice(0,60).map(b=>String(b.n||"").slice(0,60)+" — "+(+b.p||0)+" ₸").join("\n");
@@ -298,11 +296,11 @@ exports.pushLowStock=onDocumentUpdated({...OPT,document:"inventory/{id}"},pushLo
 exports.orderStatus=onRequest({...OPT,maxInstances:5},async(req,res)=>{
   res.set("Cache-Control","no-store");
   const t=String(req.query.t||"");
-  if(!/^[a-f0-9]{24}$/.test(t))return res.status(404).json({error:"not_found"});
-  const db=admin.firestore();
-  const q=await db.collection("orders").where("pub","==",t).limit(1).get();
+  const S=String(req.query.s||"");
+  if(!/^[a-f0-9]{24}$/.test(t)||(S&&!SHOP_RE.test(S)))return res.status(404).json({error:"not_found"});
+  const q=await C(S,"orders").where("pub","==",t).limit(1).get();
   if(q.empty)return res.status(404).json({error:"not_found"});
-  const o=q.docs[0].data(),s=await db.doc("settings/main").get(),sh=s.exists?s.data():{};
+  const o=q.docs[0].data(),s=await D(S,"settings/main").get(),sh=s.exists?s.data():{};
   res.json({shop:sh.name||"",phone:sh.phone||"",bn:o.bn||"",st:+o.st||0,dv:!!o.dv,date:o.date||"",time:o.time||""});
 });
 
@@ -377,16 +375,16 @@ Object.assign(exports,require("./channels"));
 const crypto=require("crypto");
 const SITE_DEF="https://leadboost-fast.github.io/Posy/";
 const RV_DELAY=60*60*1000;
-async function pubDoc(db,ref,o,sh){
+async function pubDoc(S,ref,o,sh){
   let k=String(o.pub||"");
   if(!/^[a-f0-9]{24}$/.test(k)){k=crypto.randomBytes(12).toString("hex");await ref.update({pub:k})}
   const rev=((sh.revUrl||{})[o.loc||"main"])||((sh.revUrl||{}).all)||"";
-  await db.doc("pubOrders/"+k).set({bn:o.bn||"",st:+o.st||0,dv:!!o.dv,date:o.date||"",time:o.time||"",shop:sh.name||"",phone:sh.phone||"",rev,ts:Date.now()},{merge:true});
+  await D(S,"pubOrders/"+k).set({bn:o.bn||"",st:+o.st||0,dv:!!o.dv,date:o.date||"",time:o.time||"",shop:sh.name||"",phone:sh.phone||"",rev,ts:Date.now()},{merge:true});
   return k;
 }
-async function chatOf(db,o){
+async function chatOf(S,o){
   const np=WA.normPhone(o.phone),ids=[...new Set([o.chat,o.pk||String(o.phone||"").replace(/\D/g,"")?"wa_"+(o.pk||String(o.phone||"").replace(/\D/g,"")):"",np?"wa_"+np:""].filter(Boolean))];
-  for(const id of ids){const c=await db.doc("chats/"+id).get();if(c.exists){const d=c.data();if(d.grp&&d.grp!==id){const g=await db.doc("chats/"+d.grp).get();if(g.exists)return g}return c}}
+  for(const id of ids){const c=await D(S,"chats/"+id).get();if(c.exists){const d=c.data();if(d.grp&&d.grp!==id){const g=await D(S,"chats/"+d.grp).get();if(g.exists)return g}return c}}
   return null;
 }
 const MSG=require("./msgs"),WA=require("./channels").__wa;
@@ -399,32 +397,35 @@ function chatReady(cd,now){
 }
 // Кому и куда писать по заказу. Есть чат с клиентом — пишем в него (для WhatsApp на Evolution API окно 24 часа не действует).
 // Чата нет, но в заказе есть номер — если номер есть в WhatsApp, создаём чат и пишем первыми. Иначе {why}.
-async function clientTarget(db,o){
-  const c=await chatOf(db,o);
+async function clientTarget(S,o){
+  const c=await chatOf(S,o);
   if(c){const cd=c.data();
-    if(cd.ch==="wa"&&await WA.waEvo(o.loc,cd.wi))return{ref:c.ref};
+    if(cd.ch==="wa"&&await WA.waEvo(S,o.loc,cd.wi))return{ref:c.ref};
     const why=chatReady(cd,Date.now());return why?{why}:{ref:c.ref}}
   const num=WA.normPhone(o.phone);if(!num)return{why:"nophone"};
-  const ev=await WA.waEvo(o.loc);if(!ev)return{why:"nochat"};
-  if(!(await WA.waHas(ev,num)))return{why:"nowa"};
-  return{ref:db.doc("chats/wa_"+num),create:{ch:"wa",wi:ev.iid,name:o.client||"Клиент",phone:"+"+num,handle:"",loc:o.loc||"main",st:"open",resp:"",nIn:0,nOut:0,firstTs:0,firstReplyTs:0,leadId:""}}}
+  const ev=await WA.waEvo(S,o.loc);if(!ev)return{why:"nochat"};
+  if(!(await WA.waHas(S,ev,num)))return{why:"nowa"};
+  return{ref:D(S,"chats/wa_"+num),create:{ch:"wa",wi:ev.iid,name:o.client||"Клиент",phone:"+"+num,handle:"",loc:o.loc||"main",st:"open",resp:"",nIn:0,nOut:0,firstTs:0,firstReplyTs:0,leadId:""}}}
 // Кладёт сообщение в очередь отправки (его подхватит sendChannelMsg) и отмечает заказ
-function queueMsg(db,tgt,oid,orderRef,t,auto,byName,orderUpd){
-  const b=db.batch(),ts=Date.now(),last={last:t,lastDir:"out",lastTs:ts};
+function queueMsg(tgt,oid,orderRef,t,auto,byName,orderUpd){
+  const b=admin.firestore().batch(),ts=Date.now(),last={last:t,lastDir:"out",lastTs:ts};
   if(tgt.create)b.set(tgt.ref,{...tgt.create,...last,unread:0,ts});else b.update(tgt.ref,last);
   b.set(tgt.ref.collection("msgs").doc(),{dir:"out",t,ts,by:"",byName,st:"pending",auto,oid});
   b.update(orderRef,typeof orderUpd==="function"?orderUpd(ts):orderUpd);
   return b.commit();
 }
+// страница статуса: у магазина в папке в ссылке есть &s=<магазин>
+const statusQ=(S,k)=>"status.html?t="+k+(S?"&s="+S:"");
 const siteOf=sh=>String(sh.siteUrl||SITE_DEF).replace(/\/?$/,"/");
 // Копия заказа для страницы статуса держится актуальной и при правках с сервера
-exports.pubMirror=onDocumentUpdated({...OPT,document:"orders/{id}"},async e=>{
+async function pubMirrorH(e){const S=e.params.shop||"";
   const a=e.data.before.data(),b=e.data.after.data();
   if(!/^[a-f0-9]{24}$/.test(String(b.pub||"")))return;
   if(["st","dv","date","time","bn"].every(k=>String(a[k]??"")===String(b[k]??"")))return;
-  const db=admin.firestore(),s=await db.doc("settings/main").get();
-  await pubDoc(db,e.data.after.ref,b,s.exists?s.data():{});
-});
+  const s=await D(S,"settings/main").get();
+  await pubDoc(S,e.data.after.ref,b,s.exists?s.data():{});
+}
+exports.pubMirror=onDocumentUpdated({...OPT,document:"orders/{id}"},pubMirrorH);
 // Заказ создан → если в сайте уже есть чат с клиентом, шлём ссылку на статус (без формы оценки)
 /* Номер заказа: №1, №2, №3… по всему магазину. Выдаёт сервер при создании заказа через общий счётчик counters/orders
    (транзакция — номера не повторяются, даже если заказы создают одновременно). С сайта поле no записать нельзя (правила). */
@@ -435,81 +436,86 @@ async function orderNoH(e){const S=e.params.shop||"";
   catch(err){console.error("orderNo",e.params.id,err)}
 }
 exports.orderNo=onDocumentCreated({...OPT,document:"orders/{id}"},orderNoH);
-exports.trackSend=onDocumentCreated({...OPT,document:"orders/{id}"},async e=>{
+async function trackSendH(e){const S=e.params.shop||"";
   const snap=e.data;if(!snap)return;
-  const o=snap.data(),db=admin.firestore();
+  const o=snap.data();
   if(o.trkAsked||+o.st>=4)return;
   try{
-    const s=await db.doc("settings/main").get(),sh=s.exists?s.data():{};
+    const s=await D(S,"settings/main").get(),sh=s.exists?s.data():{};
     if(sh.trkOff||(sh.fx||{}).linkSend===true)return;/* linkSend: ссылку уже отправляет сайт при создании заказа */
-    const tg=await clientTarget(db,o);
+    const tg=await clientTarget(S,o);
     if(tg.why){await snap.ref.update({trkAsked:tg.why});return}
-    const k=await pubDoc(db,snap.ref,o,sh),link=siteOf(sh)+"status.html?t="+k;
-    await queueMsg(db,tg,snap.id,snap.ref,MSG.trackText(sh,link),"track","Авто: заказ",ts=>({trkAsked:ts,pub:k}));
+    const k=await pubDoc(S,snap.ref,o,sh),link=siteOf(sh)+statusQ(S,k);
+    await queueMsg(tg,snap.id,snap.ref,MSG.trackText(sh,link),"track","Авто: заказ",ts=>({trkAsked:ts,pub:k}));
   }catch(err){console.error("trackSend",e.params.id,err);await snap.ref.update({trkAsked:"err"}).catch(()=>{})}
-});
+}
+exports.trackSend=onDocumentCreated({...OPT,document:"orders/{id}"},trackSendH);
 // Заказ стал «Готов» → клиенту в чат уходит сообщение о готовности (один раз на заказ)
-exports.readySend=onDocumentUpdated({...OPT,document:"orders/{id}"},async e=>{
+async function readySendH(e){const S=e.params.shop||"";
   const a=e.data.before.data(),b=e.data.after.data();
   if(!(+b.st===2&&+a.st!==2)||b.rdyAsked)return;
-  const db=admin.firestore(),ref=e.data.after.ref;
+  const ref=e.data.after.ref;
   try{
-    const s=await db.doc("settings/main").get(),sh=s.exists?s.data():{};
+    const s=await D(S,"settings/main").get(),sh=s.exists?s.data():{};
     const t=MSG.readyText(sh,b);
     if(!t){await ref.update({rdyAsked:"off"});return}
-    const tg=await clientTarget(db,b);
+    const tg=await clientTarget(S,b);
     if(tg.why){await ref.update({rdyAsked:tg.why});return}
-    await queueMsg(db,tg,e.params.id,ref,t,"ready","Авто: готов",ts=>({rdyAsked:ts}));
+    await queueMsg(tg,e.params.id,ref,t,"ready","Авто: готов",ts=>({rdyAsked:ts}));
   }catch(err){console.error("readySend",e.params.id,err);await ref.update({rdyAsked:"err"}).catch(()=>{})}
-});
+}
+exports.readySend=onDocumentUpdated({...OPT,document:"orders/{id}"},readySendH);
 // Доставка: заказ стал «Курьер в пути» → клиенту сообщение, что курьер выехал (один раз на заказ)
-exports.waySend=onDocumentUpdated({...OPT,document:"orders/{id}"},async e=>{
+async function waySendH(e){const S=e.params.shop||"";
   const a=e.data.before.data(),b=e.data.after.data();
   if(!(+b.st===3&&+a.st!==3)||b.wayAsked||!b.dv)return;
-  const db=admin.firestore(),ref=e.data.after.ref;
+  const ref=e.data.after.ref;
   try{
-    const s=await db.doc("settings/main").get(),sh=s.exists?s.data():{};
+    const s=await D(S,"settings/main").get(),sh=s.exists?s.data():{};
     const t=MSG.wayText(sh,b);
     if(!t){await ref.update({wayAsked:"off"});return}
-    const tg=await clientTarget(db,b);
+    const tg=await clientTarget(S,b);
     if(tg.why){await ref.update({wayAsked:tg.why});return}
-    await queueMsg(db,tg,e.params.id,ref,t,"way","Авто: курьер",ts=>({wayAsked:ts}));
+    await queueMsg(tg,e.params.id,ref,t,"way","Авто: курьер",ts=>({wayAsked:ts}));
   }catch(err){console.error("waySend",e.params.id,err);await ref.update({wayAsked:"err"}).catch(()=>{})}
-});
-exports.reviewArm=onDocumentUpdated({...OPT,document:"orders/{id}"},async e=>{
+}
+exports.waySend=onDocumentUpdated({...OPT,document:"orders/{id}"},waySendH);
+async function reviewArmH(e){const S=e.params.shop||"";
   const a=e.data.before.data(),b=e.data.after.data();
   if(!(+b.st===4&&+a.st!==4)||b.rate||b.rvAsked||b.rvAskAt)return;
-  const s=await admin.firestore().doc("settings/main").get(),m=s.exists?+s.data().revDelayMin:NaN;
+  const s=await D(S,"settings/main").get(),m=s.exists?+s.data().revDelayMin:NaN;
   await e.data.after.ref.update({rvAskAt:Date.now()+(isFinite(m)&&m>=0?m*6e4:RV_DELAY)});/* settings.revDelayMin — задержка в минутах, по умолчанию 60 */
-});
-async function reviewAskRun(){
-  const db=admin.firestore(),now=Date.now(),q=await db.collection("orders").where("rvAskAt","<=",now).limit(40).get();
+}
+exports.reviewArm=onDocumentUpdated({...OPT,document:"orders/{id}"},reviewArmH);
+async function reviewAskRun(S){
+  const now=Date.now(),q=await C(S,"orders").where("rvAskAt","<=",now).limit(40).get();
   if(q.empty)return;
-  const s=await db.doc("settings/main").get(),sh=s.exists?s.data():{};
+  const s=await D(S,"settings/main").get(),sh=s.exists?s.data():{};
   const del=FV.delete();
   for(const d of q.docs){const o=d.data();
     try{
       if(+o.st!==4){await d.ref.update({rvAskAt:del});continue}/* статус откатили — не просим; снова «Выдан» → запустится заново */
       if(o.rate||sh.revOff||sh.revMode==="off"){await d.ref.update({rvAskAt:del,rvAsked:"skip"});continue}
-      const tg=await clientTarget(db,o);
+      const tg=await clientTarget(S,o);
       if(tg.why){await d.ref.update({rvAskAt:del,rvAsked:tg.why});continue}
-      const k=await pubDoc(db,d.ref,o,sh),link=String(sh.siteUrl||SITE_DEF).replace(/\/?$/,"/")+"status.html?t="+k+"&r=1";/* r=1 — страница показывает форму оценки */
+      const k=await pubDoc(S,d.ref,o,sh),link=String(sh.siteUrl||SITE_DEF).replace(/\/?$/,"/")+statusQ(S,k)+"&r=1";/* r=1 — страница показывает форму оценки */
       const plan=MSG.reviewPlan(sh,o,link);
       if(!plan){await d.ref.update({rvAskAt:del,rvAsked:"skip"});continue}
-      await queueMsg(db,tg,d.id,d.ref,plan.text,"review","Авто: отзыв",ts=>({rvAskAt:del,rvAsked:ts,rvMode:plan.mode,pub:k}));
+      await queueMsg(tg,d.id,d.ref,plan.text,"review","Авто: отзыв",ts=>({rvAskAt:del,rvAsked:ts,rvMode:plan.mode,pub:k}));
     }catch(err){console.error("reviewAsk",d.id,err);await d.ref.update({rvAskAt:del,rvAsked:"err"}).catch(()=>{})}
   }
 }
-exports.reviewAsk=onSchedule({...OPT,schedule:"*/15 * * * *",timeZone:TZ},reviewAskRun);
+exports.reviewAsk=onSchedule({...OPT,schedule:"*/15 * * * *",timeZone:TZ,timeoutSeconds:300},()=>eachShop("reviewAsk",reviewAskRun));
 Object.defineProperty(exports,"__test",{value:{reviewAskRun},enumerable:false});
-exports.reviewIn=onDocumentCreated({...OPT,document:"reviews/{tok}"},async e=>{
+async function reviewInH(e){const S=e.params.shop||"";
   const r=e.data&&e.data.data();if(!r)return;
-  const db=admin.firestore(),q=await db.collection("orders").where("pub","==",e.params.tok).limit(1).get();
+  const q=await C(S,"orders").where("pub","==",e.params.tok).limit(1).get();
   if(q.empty)return;
   const od=q.docs[0],o=od.data(),s=Math.max(1,Math.min(5,Math.round(+r.s||0))),c=String(r.c||"").slice(0,500);
   await od.ref.update({rate:{s,c,at:Date.now()}});
-  if(s<=3)await push("","ord",u=>u.top||u.role==="admin",{imp:true,title:"Плохой отзыв: "+"★".repeat(s)+"☆".repeat(5-s),body:[o.bn||"Букет",o.client,c].filter(Boolean).join(" · "),tag:"rate_"+od.id,url:"/?o="+od.id});
-});
+  if(s<=3)await push(S,"ord",u=>u.top||u.role==="admin",{imp:true,title:"Плохой отзыв: "+"★".repeat(s)+"☆".repeat(5-s),body:[o.bn||"Букет",o.client,c].filter(Boolean).join(" · "),tag:"rate_"+od.id,url:"/?o="+od.id});
+}
+exports.reviewIn=onDocumentCreated({...OPT,document:"reviews/{tok}"},reviewInH);
 
 
 // ===== Журнал изменений на сервере (audit) =====
@@ -592,10 +598,11 @@ exports.auditInventory=onDocumentWrittenWithAuthContext({document:"inventory/{id
 // Ошибка одного обработчика не мешает остальным.
 const all=(...hs)=>async e=>{const r=await Promise.allSettled(hs.map(h=>h(e)));const bad=r.filter(x=>x.status==="rejected");bad.forEach(x=>console.error("магазин",e.params.shop,x.reason));if(bad.length)throw bad[0].reason};
 const SD="shops/{shop}/";
-exports.shopOrderNew=onDocumentCreated({...OPT,document:SD+"orders/{id}"},all(orderNoH,pushNewOrderH));
-exports.shopOrderUpd=onDocumentUpdated({...OPT,document:SD+"orders/{id}"},all(pushOrderChangeH));
+exports.shopOrderNew=onDocumentCreated({...OPT,document:SD+"orders/{id}"},all(orderNoH,pushNewOrderH,trackSendH));
+exports.shopOrderUpd=onDocumentUpdated({...OPT,document:SD+"orders/{id}"},all(pushOrderChangeH,pubMirrorH,readySendH,waySendH,reviewArmH));
 exports.shopLeadNew=onDocumentCreated({...OPT,document:SD+"leads/{id}"},all(pushNewLeadH));
-exports.shopChatMsg=onDocumentCreated({...OPT,document:SD+"chats/{cid}/msgs/{mid}"},all(pushClientMsgH));
+exports.shopChatMsg=onDocumentCreated({...OPT,document:SD+"chats/{cid}/msgs/{mid}",timeoutSeconds:90},all(WA.sendMsg,pushClientMsgH));
+exports.shopReviewNew=onDocumentCreated({...OPT,document:SD+"reviews/{tok}"},reviewInH);
 exports.shopReportNew=onDocumentCreated({...OPT,document:SD+"reports/{id}"},all(pushNewReportH));
 exports.shopStockUpd=onDocumentUpdated({...OPT,document:SD+"inventory/{id}"},all(pushLowStockH));
 exports.shopAuditOrders=audFn("orders",SD);

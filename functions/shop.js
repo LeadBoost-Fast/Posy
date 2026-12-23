@@ -40,4 +40,4 @@ async function caller(req){
 // Владелец, создатель Posy или действующий админ магазина
 async function adminOnly(req,msg){const c=await caller(req);if(!c.top&&!(c.active&&c.role==="admin"))throw new HttpsError("permission-denied",msg||"Только владелец и администратор");return c}
 
-module.exports={TOP,CREATOR,D,C,pre,mail,isTopMail,blocked,shopIds,eachShop,caller,adminOnly};
+module.exports={TOP,CREATOR,SHOP_RE,D,C,pre,mail,isTopMail,blocked,shopIds,eachShop,caller,adminOnly};

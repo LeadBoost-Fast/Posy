@@ -5342,7 +5342,7 @@ const EXPC=[["subs","Подписки"],["orders","Заказы"],["customers","
 const CHF={wa:[["token","Постоянный токен доступа (Meta)"],["phoneId","Phone number ID"],["verify","Токен проверки webhook (придумайте любой)"],["secret","App Secret (по желанию, для проверки подписи)"]],ig:[["token","Токен доступа Instagram (Page/IG)"],["verify","Токен проверки webhook (придумайте любой)"],["secret","App Secret (по желанию)"]],tg:[["token","Токен бота от @BotFather"],["secret","Секрет webhook (любые латинские буквы и цифры)"]]},
 CHH={wa:"waHook",ig:"igHook",tg:"tgHook",wag:"waGreenHook"},
 waM=()=>{const m=((SH.channels||{}).wa||{}).mode||"evo";return m==="green"||m==="waha"?"evo":m},waG=()=>waM()==="evo",CHFE=[["evurl","Адрес сервера Evolution API (https://…)"],["evkey","API-ключ (AUTHENTICATION_API_KEY)"],["einst","Имя номера на сервере Evolution (если CRM пишет «instance does not exist»)"]],WAST={stopped:"сервер остановлен",failed:"ошибка сервера",authorized:"телефон привязан",notAuthorized:"нужно отсканировать QR-код",blocked:"номер заблокирован WhatsApp",sleepMode:"телефон без интернета",starting:"запускается",yellowCard:"WhatsApp ограничил отправку"},
-hookUrl=k=>"https://"+FNR+"-"+cfg.projectId+".cloudfunctions.net/"+CHH[k];
+hookUrl=k=>"https://"+FNR+"-"+cfg.projectId+".cloudfunctions.net/"+CHH[k]+(SID&&k!=="wag"?"?s="+SID:"");/* wag — адрес дополняет сервер */
 /* Кто ведёт чат: у каждого магазина по-своему (свой номер на точку или один на все) */
 function chOwnCard(){if(!sad())return"";return `<h2>Кто ведёт чат</h2><form id="chof" class="card"><p class="mut" style="margin-top:0">Сотрудник нажимает в чате «Взять себе» — чат его, он в «Мои». Передать коллеге или отдать всем можно там же. Забрать чужой чат может любой сотрудник с доступом к чатам.</p>
  <label class="row" style="color:var(--ink)">Скрывать чужие чаты из общего списка<input name="h" type="checkbox" style="width:26px;min-height:26px" ${SH.chHideTaken!==false?"checked":""}></label><p class="mut" style="font-size:13px;margin:0 0 12px">Чат, который ведёт другой, не горит непрочитанным и не мешает. Посмотреть его можно в фильтре «Взяли другие».</p>
@@ -5481,7 +5481,7 @@ document.addEventListener("change",e=>{const i=e.target.closest("[data-pe]");if(
 
 // ===== Накладная с QR, ссылка статуса для клиента, автокопия =====
 const PUBRE=/^[a-f0-9]{24}$/;
-const pubUrl=k=>new URL("status.html?t="+k,location.href).href;
+const pubUrl=k=>new URL("status.html?t="+k+(SID?"&s="+SID:""),location.href).href;
 const pubBusy=new Set();
 const revOf=l=>{const k=l||"main",u=(SH.revUrl||{})[k];if(u)return u;const n=String(lname(k)||"").split(",")[0].trim(),f=n&&LKs().find(x=>/2ГИС/.test(x[0])&&x[0].includes(n));return f?f[1]+"/tab/reviews":""};
 const pubKeyOf=o=>[+o.st,o.date||"",o.time||"",o.dv?1:0,o.bn||"",revOf(o.loc)].join("|");

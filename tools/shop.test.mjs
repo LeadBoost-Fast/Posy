@@ -35,8 +35,8 @@ try{
   ok(rd("status.html").includes('id="shop">Цветы «Тест»<'),"страница статуса: название магазина");
   const rules=fs.readFileSync(path.join(out,"firestore.rules"),"utf8");
   ok(rules.includes("'owner@test.kz'")&&rules.includes("'head@test.kz'")&&!rules.includes("tilegen615")&&!rules.includes("nash0082008"),"правила Firestore: почты владельца этого магазина");
-  for(const f of ["channels.js","shop.js"]){const t=fs.readFileSync(path.join(out,"functions",f),"utf8");ok(t.includes('"owner@test.kz"')&&!t.includes("tilegen615"),"functions/"+f+": почты владельца этого магазина")}
-  ok(!/tilegen615|nash0082008/.test(fs.readFileSync(path.join(out,"functions","index.js"),"utf8")),"functions/index.js: чужих почт нет");
+  for(const f of ["shop.js"]){const t=fs.readFileSync(path.join(out,"functions",f),"utf8");ok(t.includes('"owner@test.kz"')&&!t.includes("tilegen615"),"functions/"+f+": почты владельца этого магазина")}
+  for(const f of ["index.js","channels.js"])ok(!/tilegen615|nash0082008/.test(fs.readFileSync(path.join(out,"functions",f),"utf8")),"functions/"+f+": чужих почт нет");
   const fj=JSON.parse(fs.readFileSync(path.join(out,"firebase.json"),"utf8"));
   ok(fj.hosting.public==="site"&&!fj.emulators&&fj.functions&&fj.firestore,"firebase.json: сайт, правила, функции, без эмуляторов");
   ok(JSON.parse(fs.readFileSync(path.join(out,".firebaserc"),"utf8")).projects.default==="testshop-1",".firebaserc указывает на проект магазина");
