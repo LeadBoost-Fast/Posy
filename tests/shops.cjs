@@ -152,15 +152,22 @@ const today = () => new Date().toLocaleDateString("sv-SE");
   const ao = await get("shops/allium-flower"), am2 = ((await (await fetch(`${FS}/shops/allium-flower/staff`, { headers: H })).json()).documents || []).map(d => d.fields.email.stringValue + ":" + d.fields.role.stringValue).join();
   ok(/занята/.test(bz) && !bo.fields.owner.stringValue && ao.fields.owner.stringValue === "own3@test.kz" && am2 === "own3@test.kz:owner", "4.1f1 владельца можно добавить позже через «⋯», занятая почта не принимается", JSON.stringify({ bz, am2 }));
   await c.pg.locator('#m .acts [data-a="x"]').click().catch(() => {}); await c.pg.waitForTimeout(500);
+  // один ключ 2ГИС на все магазины: ставит создатель, магазины читают и не могут изменить
+  { await c.pg.locator('[data-a="cr_gis"]').click(); await c.pg.fill("#crgkv", "test-key-2gis"); await c.pg.locator("#crgk .btn:not(.g)").click(); await c.pg.waitForTimeout(1500);
+    const f2 = await run("fl@allium.test"); await f2.pg.waitForTimeout(1500);
+    const g = await f2.pg.evaluate(async () => { const t = p => p.then(() => "ok", e => e.code); return { on: mapOn(), k: gisK(), city: cityN(), wr: await t(db.collection("posyCfg").doc("main").set({ gisKey: "x", ts: 1 })), root: await t(db.collection("orders").limit(1).get()), own: SH.gisKey || "" }; });
+    ok(g.on && g.k === "test-key-2gis" && !g.own && g.city === "Актау" && g.wr === "permission-denied" && g.root === "permission-denied", "4.1ж общий ключ 2ГИС работает в другом магазине; изменить его и увидеть чужие заказы нельзя", JSON.stringify(g)); await f2.ctx.close();
+    await c.pg.locator('[data-a="cr_gis"]').click(); await c.pg.locator("#crgko").click(); await c.pg.waitForTimeout(1200);
+    ok(((await get("posyCfg/main")).fields.gisKey || {}).stringValue === "" && await c.pg.evaluate(() => !mapOn()), "4.1з создатель может отключить 2ГИС"); }
   // удаление магазина: два подтверждения, данные остаются, магазин можно вернуть
   { const sid = "test-tsvety", mo = () => c.pg.locator(`[data-a="cr_more"][data-id="${sid}"]`), st = async () => (await get("shops/" + sid)).fields;
     await put(`shops/${sid}/pubShop/main`, { on: true, name: "Тест Цветы" });
     await mo().click(); await c.pg.locator('[data-a="cr_del"]').click(); await c.pg.locator('[data-a="cr_del2"]').click();
     const d0 = await c.pg.locator("#crdf .crrm").isDisabled(); await c.pg.fill("#crdn", "Другой"); const d1 = await c.pg.locator("#crdf .crrm").isDisabled(), b0 = await st();
-    await c.pg.fill("#crdn", "тест цветы"); await c.pg.locator("#crdf .crrm").click(); await c.pg.waitForSelector(".crdl", { timeout: 15000 }).catch(() => {});
+    await c.pg.fill("#crdn", "тест цветы"); await c.pg.locator("#crdf .crrm").click(); await c.pg.waitForSelector('[data-a="cr_dels"]', { timeout: 15000 }).catch(() => {});
     const b1 = await st(), v1 = (await get(`shops/${sid}/pubShop/main`)).fields, gone = await mo().count(), set = await get(`shops/${sid}/settings/main`);
     ok(d0 && d1 && !b0.deletedAt && b1.deletedAt && b1.blocked.booleanValue === true && v1.on.booleanValue === false && gone === 0 && !!set, "4.1д удалить магазин: два подтверждения и название, витрина закрыта, данные на месте", JSON.stringify({ d0, d1, gone, b1: !!b1.deletedAt }));
-    await c.pg.locator(".crdl").click(); await c.pg.locator(`[data-a="cr_back"][data-id="${sid}"]`).click(); await mo().waitFor({ timeout: 15000 }).catch(() => {});
+    await c.pg.locator('[data-a="cr_dels"]').click(); await c.pg.locator(`[data-a="cr_back"][data-id="${sid}"]`).click(); await mo().waitFor({ timeout: 15000 }).catch(() => {});
     const b2 = await st(), v2 = (await get(`shops/${sid}/pubShop/main`)).fields;
     ok(b2.blocked.booleanValue === false && v2.on.booleanValue === true && await mo().count() === 1, "4.1е удалённый магазин можно вернуть, витрина снова открыта"); await c.pg.waitForTimeout(500); }
   // цвета экрана берутся из темы: в тёмной теме текст читается
@@ -168,6 +175,7 @@ const today = () => new Date().toLocaleDateString("sv-SE");
   ok(con.dark.every(x => x > 140) && con.light.every(x => x < 120), "4.1f2 «Магазины на Posy»: в тёмной теме светлый текст, в светлой тёмный", JSON.stringify(con));
   const ash = await get("shops/allium-flower"), ast = await get("shops/allium-flower/settings/main"), apb = await get("shops/allium-flower/pubShop/main"), F = d => (d && d.fields) || {};
   const sv = (d, k) => (F(d)[k] || {}).stringValue;
+  { const pf = F(ash).plan && F(ash).plan.mapValue.fields, left = pf ? (Number(pf.until.integerValue || pf.until.doubleValue) - Date.now()) / 864e5 : 0; ok(pf && pf.id.stringValue === "trial" && left > 29 && left <= 30 && !(await get("shops/test-tsvety")).fields.plan, "4.1и обычный магазин получает пробный месяц, учебный без тарифа и бесплатный", String(left)); }
   ok(ash && F(ash).test.booleanValue === false && (sv(ast, "phone") || "").replace(/\D/g, "") === "77771869743" && sv(ast, "dayStart") === "10:00" && sv(ast, "dayEnd") === "01:00" && /41/.test(sv(ast, "mainLoc") || "") && apb && sv(apb, "ig") === "allium.flower_aqtau" && /77771869743/.test(sv(apb, "wa") || "") && F(apb).on.booleanValue === false,
     "4.1f настоящий магазин Allium Flower: телефон, часы 10:00–01:00, точка из адреса, витрина с WhatsApp и Instagram", JSON.stringify({ test: ash && F(ash).test, phone: sv(ast, "phone"), ds: sv(ast, "dayStart"), de: sv(ast, "dayEnd"), wa: sv(apb, "wa"), ig: sv(apb, "ig") }));
   await c.pg.evaluate(() => crGo("test-tsvety")); await c.pg.waitForTimeout(1500);
