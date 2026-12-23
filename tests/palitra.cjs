@@ -13,7 +13,7 @@ const st = (p, id) => p.evaluate(id => { const o = O.find(x => x.id === id); ret
 async function florist(br) {
   const op = await L.login(br, "operator"), id = await add(op.pg, { card: "Мама, с днём рождения!" });
   const s = await L.login(br, "florist"), p = s.pg;
-  ok(!(await p.evaluate(() => "pal" in document.documentElement.dataset)), "по умолчанию у флориста Bento");
+  ok(!(await p.evaluate(() => "palitra" in document.documentElement.dataset)), "по умолчанию у флориста Bento");
   await pick(p);
   ok(await p.locator(".palsheet .palgo").count() === 1, "главная: одно главное действие");
   ok(await p.evaluate(() => getComputedStyle(document.getElementById("palbg")).backgroundImage.includes("gradient")), "главная: позади полоски букета");
@@ -31,10 +31,10 @@ async function florist(br) {
   await op.pg.evaluate(id => sdb().collection("orders").doc(id).update({ note: "Без шипов", updatedAt: TS() }), id);
   ok(await p.locator(".palasm").getByText("Без шипов").waitFor({ timeout: 10000 }).then(() => true, () => false), "чужая правка видна в открытом окне");
   ok(await p.locator('.paltk [aria-pressed="true"]').count() === 1, "отметки пережили обновление");
-  await p.locator('[data-pal="full"]').click(); await p.waitForTimeout(500);
+  await p.locator('[data-plb="full"]').click(); await p.waitForTimeout(500);
   ok(await p.locator("#m .dh").count() === 1, "«Весь заказ» открывает обычную карточку");
   await p.evaluate(() => modal("")); await p.waitForTimeout(400); await p.evaluate(id => detail(id), id); await p.waitForTimeout(500);
-  await p.locator('[data-pal="short"]').click(); await p.waitForTimeout(400);
+  await p.locator('[data-plb="short"]').click(); await p.waitForTimeout(400);
   ok((await p.locator("#cmf textarea").inputValue()).startsWith("Не хватает"), "«Не хватает цветов» готовит комментарий");
   await p.evaluate(() => modal("")); await p.waitForTimeout(400); await p.evaluate(id => detail(id), id); await p.waitForTimeout(500);
   await p.locator('.palasm [data-a="xf_start"]').click(); await p.waitForTimeout(400);
@@ -45,9 +45,10 @@ async function florist(br) {
   await p.locator(".palasm .palgo").click(); await p.waitForTimeout(2500);
   o = await st(p, id); ok(o && o.st === 2 && o.rv === "wait", "заказ готов и ушёл на приёмку");
   await p.evaluate(() => { modal(""); setV5("") }); await p.waitForTimeout(700);
-  ok(await p.evaluate(() => !("pal" in document.documentElement.dataset) && !document.getElementById("palbg") && !document.querySelector(".palsheet")), "возврат к Bento убирает всё");
+  ok(await p.evaluate(() => PALS[document.documentElement.dataset.pal] !== undefined), "цвет Bento на месте: «Палитра» не занимает его признак");
+  ok(await p.evaluate(() => !("palitra" in document.documentElement.dataset) && !document.getElementById("palbg") && !document.querySelector(".palsheet")), "возврат к Bento убирает всё");
   noErr(s, "флорист"); noErr(op, "оператор");
-  ok(!(await op.pg.evaluate(() => { setV5("pal"); return "pal" in document.documentElement.dataset })), "оператору «Палитра» пока недоступна");
+  ok(!(await op.pg.evaluate(() => { setV5("pal"); return "palitra" in document.documentElement.dataset })), "оператору «Палитра» пока недоступна");
   await s.ctx.close(); await op.ctx.close();
 }
 async function looks(br, role, size, theme, lang) {

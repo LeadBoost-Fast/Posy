@@ -70,8 +70,8 @@
   }
   const worksHere = () => (typeof tab !== "undefined") && (tab === "fl" || (tab === "home" && ROLES.includes(S.role) && !LAYEDIT && !scrCfg("home")));
   function sync() {
-    if (!on()) { if ("pal" in root.dataset) { delete root.dataset.pal; delete root.dataset.palview } if (back) { back.remove(); back = null } return }
-    root.dataset.pal = "1"; font();
+    if (!on()) { if ("palitra" in root.dataset) { delete root.dataset.palitra; delete root.dataset.palview } if (back) { back.remove(); back = null } return }
+    root.dataset.palitra = "1"; font();
     const work = worksHere();
     if (work) root.dataset.palview = "work"; else delete root.dataset.palview;
     if (!back) { back = document.createElement("div"); back.id = "palbg"; back.setAttribute("aria-hidden", "true"); document.body.prepend(back) }
@@ -127,9 +127,9 @@
     return `<button type="button" class="palpeek"${h ? ` data-a="det" data-id="${esc(h.id)}" aria-label="${say("Открыть заказ", "Тапсырысты ашу")}: ${name1(h)}"` : " disabled"}></button>
     <section class="palsheet">${GRAIN}${top}${shift}
     ${q.fresh.length ? head(say("Потом", "Кейін"), say("ещё ", "тағы ") + q.fresh.length) + `<div class="pallist">${q.fresh.slice(0, cut).map(o => row(o)).join("")}</div>` : ""}
-    ${q.fresh.length > 5 ? `<button type="button" class="palmore" data-pal="all" aria-expanded="${all}">${all ? say("Свернуть", "Жию") : say("Показать ещё ", "Тағы көрсету: ") + (q.fresh.length - 5)}</button>` : ""}
+    ${q.fresh.length > 5 ? `<button type="button" class="palmore" data-plb="all" aria-expanded="${all}">${all ? say("Свернуть", "Жию") : say("Показать ещё ", "Тағы көрсету: ") + (q.fresh.length - 5)}</button>` : ""}
     ${others.length ? head(say("Сейчас собирают", "Қазір жиналуда"), others.length) + `<div class="pallist">${others.slice(0, allWork ? others.length : 5).join("")}</div>` : ""}
-    ${others.length > 5 ? `<button type="button" class="palmore" data-pal="allwork" aria-expanded="${allWork}">${allWork ? say("Свернуть", "Жию") : say("Показать ещё ", "Тағы көрсету: ") + (others.length - 5)}</button>` : ""}
+    ${others.length > 5 ? `<button type="button" class="palmore" data-plb="allwork" aria-expanded="${allWork}">${allWork ? say("Свернуть", "Жию") : say("Показать ещё ", "Тағы көрсету: ") + (others.length - 5)}</button>` : ""}
     ${q.wait ? `<p class="palnote">${say("На приёмке", "Қабылдауда")}: ${q.wait}</p>` : ""}
     ${q.later ? `<button type="button" class="palmore" data-a="al" data-id="orders|later">${say("Позже", "Кейінірек")}: ${q.later}</button>` : ""}
     ${rest || ""}</section>`;
@@ -163,16 +163,16 @@
     /* группы полосок идут в том же порядке, что цветы в списке */
     const bars = G.map((g, i) => `<i style="flex:${g.c} 1 0;--p:${paint(g.cols)}"${names[i] ? ` data-k="${esc(names[i].k)}"` : ""} class="${!names[i] || T.has(names[i].k) ? "on" : ""}"></i>`).join("");
     return `<div class="palasm" data-det="${esc(o.id)}" data-asm="${esc(o.id)}"><div class="palbars" aria-hidden="true">${bars}</div>
-    <div class="palbar"><button type="button" class="palib" data-a="x" aria-label="${say("Назад", "Артқа")}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></button><button type="button" class="palib palfull" data-pal="full" data-id="${esc(o.id)}">${say("Весь заказ", "Толық тапсырыс")}</button></div>
+    <div class="palbar"><button type="button" class="palib" data-a="x" aria-label="${say("Назад", "Артқа")}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></button><button type="button" class="palib palfull" data-plb="full" data-id="${esc(o.id)}">${say("Весь заказ", "Толық тапсырыс")}</button></div>
     <section class="palsheet">${GRAIN}<div class="palasmh"><h1>${name1(o)}</h1><b class="${l.bad ? "bad" : ""}">${clock(o)}</b></div>
     <p class="palsub">${other}${whoGets(o)}${pay}</p>
     ${o.rv === "redo" ? `<p class="palwarn">${say("Переделать", "Қайта жасау")}${o.redoNote ? ": " + esc(o.redoNote) : ""}</p>` : ""}
     ${o.img ? `<figure class="palpic"><img src="${bu(o.img)}" alt="${say("Пример букета", "Гүл шоғының үлгісі")}" data-lb="1"><figcaption>${say("Пример от клиента или из каталога", "Клиенттен немесе каталогтан алынған үлгі")}</figcaption></figure>` : ""}
-    ${L.length ? `<div class="paltk">${L.map(x => `<button type="button" data-pal="tick" data-k="${esc(x.k)}" aria-pressed="${T.has(x.k)}"><i style="background:${swatch(x)}" aria-hidden="true"></i><span>${esc(x.t)}</span><small>${esc(x.q)}</small><s aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></s></button>`).join("")}</div>` : `<p class="palnote">${say("Состав не указан. Откройте «Весь заказ», чтобы посмотреть детали.", "Құрамы көрсетілмеген. Толығырақ көру үшін «Толық тапсырыс» бөлімін ашыңыз.")}</p>`}
+    ${L.length ? `<div class="paltk">${L.map(x => `<button type="button" data-plb="tick" data-k="${esc(x.k)}" aria-pressed="${T.has(x.k)}"><i style="background:${swatch(x)}" aria-hidden="true"></i><span>${esc(x.t)}</span><small>${esc(x.q)}</small><s aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></s></button>`).join("")}</div>` : `<p class="palnote">${say("Состав не указан. Откройте «Весь заказ», чтобы посмотреть детали.", "Құрамы көрсетілмеген. Толығырақ көру үшін «Толық тапсырыс» бөлімін ашыңыз.")}</p>`}
     ${card ? `<div class="palcard"><small>${say("Текст записки", "Жазба мәтіні")}</small><p>${esc(card)}</p></div>` : ""}
     ${cmList(o)}
     <div class="palend">${busy ? `<p class="palnote">${say("Ждём, примет ли заказ ", "Тапсырысты қабылдауын күтеміз: ")}${esc(nm(o.xfTo))}</p>` : n ? `<button type="button" class="btn palgo" data-a="adv" data-id="${esc(o.id)}"${left ? " disabled" : ""}>${doneTxt(o, left)}</button>` : ""}
-    <div class="palacts">${xfMine(o) && !busy ? `<button type="button" data-a="xf_start" data-id="${esc(o.id)}">${say("Передать коллеге", "Әріптеске беру")}</button>` : "<span></span>"}<button type="button" data-pal="short" data-id="${esc(o.id)}">${say("Не хватает цветов", "Гүл жетпейді")}</button></div></div></section></div>`;
+    <div class="palacts">${xfMine(o) && !busy ? `<button type="button" data-a="xf_start" data-id="${esc(o.id)}">${say("Передать коллеге", "Әріптеске беру")}</button>` : "<span></span>"}<button type="button" data-plb="short" data-id="${esc(o.id)}">${say("Не хватает цветов", "Гүл жетпейді")}</button></div></div></section></div>`;
   }
   let full = "";
   const native = { detail, setV5, v5Pick, dsHero, guestOn, shl, modal };
@@ -185,8 +185,8 @@
   modal = function (h) { if (!h) full = ""; return native.modal.apply(this, arguments) };
 
   document.addEventListener("click", e => {
-    const b = e.target.closest("[data-pal]"); if (!b || !on()) return;
-    const k = b.dataset.pal;
+    const b = e.target.closest("[data-plb]"); if (!b || !on()) return;
+    const k = b.dataset.plb;
     if (k === "all") { all = !all; draw(); return }
     if (k === "allwork") { allWork = !allWork; draw(); return }
     if (k === "full") { full = b.dataset.id; native.detail(full); return }
