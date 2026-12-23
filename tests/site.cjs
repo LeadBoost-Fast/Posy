@@ -855,7 +855,7 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   await ow.locator('#stbody [data-a=stu_hide][data-id="'+qid+'"]').click();await ow.waitForTimeout(500);
   await ow.locator('[data-a=stu_apply]').click();await ow.waitForTimeout(1200);
   const da=(await(await fetch(FS+"/layouts/all",{headers:{Authorization:"Bearer owner"}})).json()).fields||{};ok(JSON.stringify(da.scr||{}).includes(qid),"настройка для всех записана (layouts/all)");
-  const fl=await lg("fl@x.kz");await fl.evaluate(()=>{tab="orders";draw()});await fl.waitForTimeout(1200);
+  const fl=await lg("fl@x.kz");await fl.evaluate(()=>{tab="orders";draw()});/* настройка «для всех» приходит отдельным ответом базы: ждём её до 12 с, раздел обязан обновиться сам */await fl.waitForFunction(()=>{const q=document.querySelector("#q");return LAYALL.all&&(!q||q.offsetParent===null)},null,{timeout:12000}).catch(()=>{});
   ok(await fl.evaluate(()=>{const q=document.querySelector("#q");return !q||q.offsetParent===null}),"флорист без своих настроек видит экран «для всех» (поиск скрыт)");
   ok(await fl.evaluate(()=>{tab="set";SETS="look";draw();return document.querySelectorAll("[data-a=stu_open]").length>0}),"у флориста тоже есть конструктор (в «Вид»)");
   await fl.evaluate(()=>stOpen("orders","me"));await fl.waitForTimeout(500);const fa=(await fl.locator(".st-aud .chip").allTextContents()).join("|");ok(fa==="Для меня","сотруднику доступно только «Для меня»: "+fa);
