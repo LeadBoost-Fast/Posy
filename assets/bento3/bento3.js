@@ -1,6 +1,8 @@
-/* Bento 3.0 — extension for the classic POSY bundle. No data listeners or order writes.
- * Registered after app.js. The initial theme pass can precede Firebase restore.
- * Native fixed V5 designs intentionally do not include b3: it follows the system theme.
+/* Bento — look and home for every role (Bento and Bento 3.0 are one design since 23.12.2026).
+ * No data listeners or order writes. Registered after app.js, before palitra.js.
+ * The initial theme pass can precede Firebase restore. The colour itself is th.p (setPal);
+ * wallpaper, emblem and glass are kept here per account and per colour.
+ * "Палитра" (th.v5="pal") switches this layer off and uses the plain BentoShell.
  */
 (function () {
   "use strict";
@@ -10,8 +12,8 @@
     ["#6040c6","#bda4ff"], ["#007357","#62e0b1"], ["#344bc0","#91aaff"], ["#415d77","#acd1ef"]
   ];
   const kkNames = ["Ақ-қара","Інжу","Нәзік раушан","Шабдалы","Лаванда","Жалбыз","Ымырт","Тұман"];
-  const active = t => typeof S!=="undefined" && !!S && S.own === true && !root.classList.contains("guest") && t.v5 === "b3";
-  const index = t => Math.max(0, PZN.indexOf(PZN.includes(readLook().palette) ? prefs.palette : t.p));
+  const active = t => typeof S!=="undefined" && !!S && !root.classList.contains("guest") && t.v5 !== "pal";
+  const index = t => Math.max(0, PZN.indexOf(t.p));
 const motifs=[['Хром','Хром'],['Жемчужная ветвь','Інжулі бұтақ'],['Роза','Раушан'],['Цветок персика','Шабдалы гүлі'],['Лаванда','Лаванда'],['Мята','Жалбыз'],['Колокольчики','Қоңыраугүлдер'],['Одуванчик','Бақбақ']];
 const repeatPetals=(n,path)=>Array.from({length:n},(_,j)=>'<path transform="rotate('+j*360/n+' 32 32)" d="'+path+'"/>').join('');
 const signs=[
@@ -27,7 +29,7 @@ repeatPetals(5,'M22.01 18.25C16 1 48 1 41.99 18.25')+'<circle cx="32" cy="32" r=
 function icon(i){return '<i class="b3gem" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round">'+signs[i]+'</svg></i>'}
   // Store only appearance preferences locally, scoped to the signed-in account.
   const profileKey=()=> "posy.b3."+(typeof U!=="undefined"&&U?U.uid:"local");
-  let account="",prefs={},photo="",loading=0;
+  let account="",prefs={},photo="",photoAt="",loading=0;
   function readLook(){
     const key=profileKey();
     const changed=account!==key;
@@ -38,16 +40,31 @@ function icon(i){return '<i class="b3gem" aria-hidden="true"><svg viewBox="0 0 6
       if(!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(photo))photo="";
     }
     if(changed){
-      prefs.finishes=prefs.finishes||null;
+      const before=STO.get(key)&&JSON.stringify(prefs);
+      adopt();
       if(!prefs.finishes)migrate();
-      loadPhoto();
+      if(before&&before!==JSON.stringify(prefs))STO.set(account,JSON.stringify(prefs));
     }
+    // The colour can change outside this file (setPal, reset), so follow it.
+    if(photoAt!==photoKey()){loading++;loadPhoto()}
     return prefs;
+  }
+  // Bento 3.0 kept its own colour. Move it to the common setting once.
+  function adopt(){
+    const t=thGet(),old=prefs.palette;
+    if(t.v5==="b3"){
+      delete t.v5;
+      if(PZN.includes(old)){t.p=t.pb=old;for(const k of ["acl","acd"])delete t[k]}
+      STO.set("th",JSON.stringify(t));
+      setTimeout(()=>{applyTheme();if(S)draw()});
+    }
+    delete prefs.palette;
   }
   // A palette owns its wallpaper, emblem and glass. Keep one uploaded photo per account.
   const photoKey=()=>account+".photo."+index(thGet());
   function loadPhoto(){
-    const legacy=finish().legacy;
+    photoAt=photoKey();
+    const legacy=prefs.finishes?.[index(thGet())]?.legacy;
     photo=STO.get(photoKey())||(legacy?STO.get(account+".photo"):"")||"";
     if(!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(photo))photo="";
   }
@@ -55,8 +72,7 @@ function icon(i){return '<i class="b3gem" aria-hidden="true"><svg viewBox="0 0 6
   function saveLook(patch){
     readLook();
     if(!prefs.finishes)migrate();
-    if("palette" in patch){loading++;prefs.palette=patch.palette;loadPhoto()}
-    else Object.assign(prefs.finishes[index(thGet())]??={},patch);
+    Object.assign(prefs.finishes[index(thGet())]??={},patch);
     STO.set(account,JSON.stringify(prefs));
   }
   function migrate(){
@@ -80,7 +96,7 @@ function icon(i){return '<i class="b3gem" aria-hidden="true"><svg viewBox="0 0 6
   function refresh(panel,open){
     keepY(()=>{sync();draw()});
     const host=panel||document.querySelector(".b3pick");
-    if(panel)panel.innerHTML='<h1>Bento 3.0</h1>'+grid(thGet())+controls(thGet());
+    if(panel)panel.innerHTML='<h1>'+look()+'</h1>'+grid(thGet())+controls(thGet());
     const section=host?.querySelectorAll("details")[open];
     if(section)section.open=true;
   }
@@ -105,32 +121,34 @@ function icon(i){return '<i class="b3gem" aria-hidden="true"><svg viewBox="0 0 6
     finally{URL.revokeObjectURL(url);el.value=""}
   });
   const kk = () => LANG === "kk";
+  const look = () => kk()?"Безендіру":"Оформление";
   const canMove = () => dsMotion() && !RMQ.matches;
-  const native = {setV5,v5Pick,meLine,dsHero,guestOn};
+  const native = {meLine,dsHero,guestOn};
   const tokenSheet = document.createElement("style");
   tokenSheet.id = "b3tokens";
   document.head.appendChild(tokenSheet);
   let previous = "";
   function sync(){
+    if(active(thGet()))readLook(); // may move the old Bento 3.0 colour into th
     const t = thGet();
     if (!active(t)) {
       if (previous) { loading++;delete root.dataset.fold3; delete root.dataset.view3; delete root.dataset.b3;delete root.dataset.wall3; tokenSheet.textContent=""; previous=""; }
       return;
     }
     const i = index(t), dark = root.dataset.t === "dark", mode = dark?"d":"l";
-    const p = PALS[PZN[i]][mode], accent=colors[i][+dark];
+    const p = PALS[PZN[i]][mode], own=t["ac"+mode], accent=/^#[a-f0-9]{6}$/i.test(own||"")?own:colors[i][+dark];
     const custom=t["ink"+mode], ink = /^#[a-f0-9]{6}$/i.test(custom||"") && Math.abs(lum(custom)-lum(p[0]))>.25 ? custom : p[3];
     const contrast=Math.min(100,Math.max(0,t.ct==null?50:+t.ct||0));
-    const key=[account,i,mode,ink,contrast,wall(),finish().strength,finish().glass,t.rd,finish().mark].join("-");
+    const key=[account,i,mode,ink,accent,contrast,wall(),finish().strength,finish().glass,t.rd,finish().mark].join("-");
     const meta=document.querySelector('meta[name="theme-color"]');
     if(meta&&meta.content!==p[0])meta.content=p[0];
     if(previous===key)return;
     previous=key;
     root.dataset.b3=String(i);root.dataset.wall3=String(wall());
     tokenSheet.textContent = `:root[data-b3][data-t]:not(.guest){
-      --bg:${p[0]};--card:${p[1]};--c2:${p[2]};--ac:${accent};--on:${dark?"#101019":"#ffffff"};
+      --bg:${p[0]};--card:${p[1]};--c2:${p[2]};--ac:${accent};--on:${accent===own?(lum(own)>.45?"#1a140e":"#ffffff"):dark?"#101019":"#ffffff"};
       --ink:color-mix(in srgb,${ink} ${100-Math.max(0,contrast-50)*1.6}%,${dark?"white":"black"});
-      --mut:color-mix(in srgb,var(--ink) ${Math.max(60,35+contrast*.5)}%,var(--bg));
+      --mut:color-mix(in srgb,var(--ink) ${Math.max(76,54+contrast*.5)}%,var(--bg));
       --line:color-mix(in srgb,var(--ink) ${9+contrast*.16}%,var(--bg));
       --glass:color-mix(in srgb,var(--card) 93%,transparent);
       --density3:${bound(finish().glass,28,100,44)}%;--intensity3:${bound(finish().strength,0,85,64)/100};
@@ -142,31 +160,17 @@ function icon(i){return '<i class="b3gem" aria-hidden="true"><svg viewBox="0 0 6
     const dark = root.dataset.t==="dark", cur=index(t);
     return '<div class="b3grid">'+PZN.map((n,i)=>{
       const p=PALS[n][dark?"d":"l"];
-      return `<button type="button" class="b3swatch" aria-pressed="${i===cur}" data-b3-pick="${i}" style="--tone:${colors[i][+dark]};--base:${p[0]};--fg:${p[3]}">${icon(i)}<span>${kk()?kkNames[i]:n}</span><i aria-hidden="true" class="b3tick">✓</i></button>`;
+      return `<button type="button" class="b3swatch" aria-pressed="${i===cur}" data-b3-pick="${i}" style="--tone:${colors[i][+dark]};--base:${p[0]};--fg:${p[3]}">${icon(i)}<span>${kk()?kkNames[i]:i?n:"Чёрно-белое"}</span><i aria-hidden="true" class="b3tick">✓</i></button>`;
     }).join("")+'</div>';
   }
-  // Keep the built-in design ordering, permissions and settings, including future V5 entries.
-  v5Pick=function(){
-    const original=native.v5Pick();
-    if(!original) return original;
-    const split=original.indexOf("</button>");
-    if(split<0) return original;
-    const t=thGet(), on=active(t);
-    let first=original.slice(0,split+9);
-    if(on) first=first.replace('lkt on"', 'lkt "').replace('aria-pressed="true"','aria-pressed="false"');
-    const add=`<button type="button" class="v5b lkt ${on?"on":""}" aria-pressed="${on}" onclick="setV5('b3')">${icon(marked(t))}<b>Bento 3.0</b><small>${kk()?"Түстер мен тұсқағаз":"Палитры и обои"}</small></button>`;
-    const picker=first+add+original.slice(split+9);
-    return on?picker+`<div class="lkb b3pick"><div class="lkh">${kk()?"Түс":"Цвет"}</div>${grid(t)}${controls(t)}</div>`:picker;
-  };
-  setV5=function(key){
-    if(key!=="b3") return native.setV5(key);
-    if(!S || S.own!==true) return;
-    keepY(()=>{
-      const t=thGet();
-      t.v5="b3";
-      if(!PZN.includes(readLook().palette))saveLook({palette:PZN[index(t)]});
-      STO.set("th",JSON.stringify(t));applyTheme();draw();
-    });
+  // Settings: colours, emblem and wallpaper inside the common "Оформление" card (themeCard in app.js).
+  window.bentoLook=()=>{const t=thGet();return active(t)?'<div class="b3pick">'+grid(t)+controls(t)+'</div>':""};
+  window.bentoReset=()=>{
+    const old=readLook();
+    for(let i=0;i<PZN.length;i++)localStorage.removeItem(account+".photo."+i);
+    localStorage.removeItem(account+".photo");
+    for(const k of Object.keys(old))delete old[k];
+    old.finishes={};photo="";photoAt="";previous="";loading++;STO.set(account,JSON.stringify(old));
   };
   // dsHero runs both after applying preferences and after a role or account change.
   dsHero=function(){native.dsHero();sync()};
@@ -174,7 +178,7 @@ function icon(i){return '<i class="b3gem" aria-hidden="true"><svg viewBox="0 0 6
   meLine=function(bare){
     const h=native.meLine(bare), t=thGet();
     if(!active(t))return h;
-    const label=kk()?"Безендіру":"Оформление";
+    const label=look();
     return h.replace('<div class="megr">',`<div class="megr"><button type="button" class="b3quick" aria-label="${label}" title="${label}">${icon(marked(t))}</button>`);
   };
   document.addEventListener("click",event=>{
@@ -183,7 +187,7 @@ function icon(i){return '<i class="b3gem" aria-hidden="true"><svg viewBox="0 0 6
     const t=thGet();
     if(!active(t))return;
     if(button.classList.contains("b3quick")){
-      modal('<div class="b3panel"><h1>Bento 3.0</h1>'+grid(t)+controls(t)+'</div>');
+      modal('<div class="b3panel"><h1>'+look()+'</h1>'+grid(t)+controls(t)+'</div>');
       return;
     }
     const option=button.dataset.look3;
@@ -198,9 +202,8 @@ function icon(i){return '<i class="b3gem" aria-hidden="true"><svg viewBox="0 0 6
     const i=Number(button.dataset.b3Pick);
     if(!Number.isInteger(i)||!PZN[i])return;
     const inPanel=button.closest(".b3panel");
-    saveLook({palette:PZN[i]});
-    keepY(()=>{sync();draw()});
-    if(inPanel)inPanel.innerHTML='<h1>Bento 3.0</h1>'+grid(thGet())+controls(thGet());
+    setPal(PZN[i]);
+    if(inPanel)inPanel.innerHTML='<h1>'+look()+'</h1>'+grid(thGet())+controls(thGet());
     const selected=(inPanel||document).querySelector('.b3swatch[aria-pressed="true"]');
     if(!selected)return;
     selected.focus({preventScroll:true});
@@ -241,7 +244,9 @@ function icon(i){return '<i class="b3gem" aria-hidden="true"><svg viewBox="0 0 6
       <span class="end3"><strong>${M((+o.p||0)+(+o.fee||0))}</strong><small>${tag}</small></span>
     </button>`;
   }
-  function workday(){
+  // The day total stays with those who already saw it on the home screen: owner and administrators.
+  const boss=()=>S.own===true||S.role==="admin";
+  function workday(hot){
     const now=today(),date=offset?addD(now,1):now,format=new Date(date+"T12:00:00").toLocaleDateString(kk()?"kk-KZ":"ru-RU",{day:"numeric",month:"long"});
     // Match the calendar date used by the native Orders filters.
     const day=O.filter(o=>o.date===date&&oK(o)!==5);
@@ -260,8 +265,9 @@ function icon(i){return '<i class="b3gem" aria-hidden="true"><svg viewBox="0 0 6
     return `<div class="work3"><section class="overview3">
       <div class="total3"><button type="button" data-a="hgo" data-t="orders" data-fd="${fd}"><span>${offset?say("Сумма заказов на завтра","Ертеңгі тапсырыстар сомасы"):say("Сумма заказов на сегодня","Бүгінгі тапсырыстар сомасы")} ${glyph("arrow")}</span><strong>${M(total)}</strong></button>
       <div class="modes3"><button type="button" data-mode3 aria-label="${say("Сменить тему","Тақырыпты өзгерту")}">${glyph(dark?"sun":"moon")}</button><button type="button" class="b3quick" aria-label="${say("Палитры","Түстер")}">${icon(marked(thGet()))}</button></div></div>
-      <div class="metrics3">${metric("orders",day.length,say("Заказов","Тапсырыс"),'data-t="orders" data-fd="'+fd+'"')}${metric("paid",unpaid,say("К оплате¹","Төлеуге¹"),'data-t="orders" data-fd="'+fd+'" data-fz="unpaid"')}${metric("team",shift,say("На смене","Ауысымда"),'data-t="ctrl"')}</div>
-      <div class="summary3"><span>${say("Выдано","Берілді")} · ${issued} / ${day.length}</span><small>${say("¹ Готовые, в пути и выданные без оплаты","¹ Төленбеген дайын, жолдағы және берілген тапсырыстар")}</small></div>
+      <div class="metrics3">${metric("orders",day.length,say("Заказов","Тапсырыс"),'data-t="orders" data-fd="'+fd+'"')}${metric("paid",unpaid,say("Ждут оплату","Төлем күтеді"),'data-t="orders" data-fd="'+fd+'" data-fz="unpaid"')}${metric("team",shift,say("На смене","Ауысымда"),'data-t="ctrl"')}</div>
+      ${day.length?`<div class="summary3"><span>${say("Выдано","Берілді")} <b>${issued} / ${day.length}</b></span><i><em style="width:${Math.round(issued/day.length*100)}%"></em></i></div>`:""}
+      ${hot}
       <div class="desk3"><button type="button" data-a="new">＋ ${say("Новый заказ","Жаңа тапсырыс")}</button></div>
     </section>
     <section class="queue3"><div class="qhead3"><div><h1>${say("В работе","Орындалуда")} <sup>${due.length}</sup></h1></div>
@@ -276,9 +282,14 @@ function icon(i){return '<i class="b3gem" aria-hidden="true"><svg viewBox="0 0 6
     const orig=shl, top=tbDraw;
     const shell={...BentoShell,id:"bento3",
       home(){
-        if(LAYEDIT||RV.v||scrCfg("home"))return BentoShell.home();
-        const widgets=layGet().filter(w=>w.id!=="me").map(w=>{
-          const html=wgHtml(w);
+        if(LAYEDIT||RV.v||scrCfg("home")||!boss()||soloOn())return BentoShell.home();
+        const items=layGet();
+        let hot="";
+        const widgets=items.filter(w=>w.id!=="me").map(w=>{
+          let html=wgHtml(w);
+          // What is late goes above the queue. The counters of this block are already in the queue tabs.
+          if(w.id==="day"&&html.includes("dn-hot")){hot=html.slice(html.indexOf('<div class="card dn-hot">')).replace(/<\/div><\/div>$/,"");return ""}
+          if(w.id==="day"&&html.includes("dn-tiles")&&!html.includes("dn-hero"))return "";
           // The shift may cross midnight. Keep its opening time and staff roster.
           if(w.id!=="day"||!html.includes("dn-hero"))return html;
           const count=O.filter(o=>wdOf(o)===wDay()&&oK(o)<4).length;
@@ -286,16 +297,7 @@ function icon(i){return '<i class="b3gem" aria-hidden="true"><svg viewBox="0 0 6
             say("На эту смену нет активных заказов","Осы ауысымда белсенді тапсырыс жоқ");
           return html.replace(/(class="card dn-hero"><span[^>]*>[^<]*<\/span><b>)[^<]*/,(_,prefix)=>prefix+title);
         }).join("");
-        return workday()+'<div class="wgrid rest3">'+widgets+'</div>';
-      },
-      orders(){
-        const html=BentoShell.orders();
-        if(SCREDIT||scrCfg("orders"))return html;
-        return html.replace(/(<div class="chips">)(?=<button [^>]*data-a="obv")/,'<div class="chips view3">')
-          .replace(/<div class="pt">([\s\S]*?)<\/div><div class="chips">([\s\S]*?)<\/div>/,(_,a,b)=>{
-            const ends=b.match(/<button [\s\S]*?<\/button>/g);
-            return ends?'<div class="status3">'+ends[0]+a+ends.slice(1).join("")+'</div>':_;
-          });
+        return (items.some(w=>w.id==="me")?meLine(1):"")+workday(hot)+'<div class="wgrid rest3">'+widgets+'</div>';
       }
     };
     shl=function(){
@@ -308,6 +310,7 @@ function icon(i){return '<i class="b3gem" aria-hidden="true"><svg viewBox="0 0 6
       top(...args);
       if(!active(thGet())){delete root.dataset.view3;return}
       root.dataset.view3=tab;
+      if(STO.get("fold3")==="1")root.dataset.fold3="";
       const brand=document.querySelector("#tb .tbl");
       if(brand&&!brand.querySelector(".b3gem"))brand.insertAdjacentHTML("afterbegin",icon(marked(thGet())));
       const header=document.getElementById("tb");
@@ -327,6 +330,7 @@ function icon(i){return '<i class="b3gem" aria-hidden="true"><svg viewBox="0 0 6
       const d=target.dataset;
       if(target.classList.contains("fold3")){
         const folded=root.toggleAttribute("data-fold3");
+        STO.set("fold3",folded?"1":"");
         target.setAttribute("aria-expanded",String(!folded));
         return;
       }

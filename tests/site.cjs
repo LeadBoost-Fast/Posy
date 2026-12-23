@@ -572,13 +572,13 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   ok(await pg.evaluate(()=>["Жемчуг","Нежная роза","Персик","Лаванда","Мята","Сумерки","Туман"].every(n=>PALS[n]&&PALS[n].l.length===6&&PALS[n].d.length===6&&PZ.includes(n))),"оформление: нежные цвета есть в списке (светлый и тёмный вид)");
   ok(await pg.evaluate(()=>{const c=x=>{const n=parseInt(x.slice(1),16),f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(n>>16&255)+.7152*f(n>>8&255)+.0722*f(n&255)},k=(a,b)=>{const x=c(a),y=c(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};return PZ.every(n=>["l","d"].every(m=>{const P=PALS[n][m];return k(P[3],P[0])>=7&&k(P[4],P[5])>=4.5&&k(P[4],P[0])>=3}))}),"оформление: во всех спокойных цветах текст и кнопки читаются (контраст)");
   ok(await pg.evaluate(()=>!!document.querySelector('link[href*="Cormorant"]')),"оформление: подключён шрифт заголовков");
-  {const d=await pg.evaluate(()=>{const m=(e,ps)=>getComputedStyle(e,ps).backgroundImage.includes("svg");tab="home";draw();const h=document.querySelector(".bento .b-hero"),hk=!!h&&m(h,"::after");tab="orders";draw();const t=document.querySelector("#v h1");return {h:!!h,hk,t:!!t,a:!!t&&m(t,"::after"),b:!!t&&m(t,"::before"),f:t?getComputedStyle(t).fontFamily:""}});ok(d.hk&&d.t&&d.a&&d.b&&/Cormorant|Lora/.test(d.f),"оформление Posy: цветок из линий на главной карточке, под заголовком и справа от него, заголовок шрифтом заставки "+JSON.stringify(d))}
+  {const d=await pg.evaluate(()=>{const m=(e,ps)=>getComputedStyle(e,ps).backgroundImage.includes("svg");tab="home";draw();const h=document.querySelector(".bento .b-hero"),hk=!!h&&m(h,"::after");tab="orders";draw();const t=document.querySelector("#v h1");return {h:!!h,hk,t:!!t,a:!!t&&m(t,"::after"),b:!!t&&m(t,"::before"),f:t?getComputedStyle(t).fontFamily:""}});ok(d.hk&&d.t&&d.a&&d.b&&/^"?Manrope/.test(d.f),"оформление Posy: цветок из линий на главной карточке, под заголовком и справа от него, заголовок шрифтом единого Bento "+JSON.stringify(d))}
   ok(await pg.evaluate(()=>PZ.every(n=>PZA[n]&&PZA[n][1].length>100&&PZA[n][2].length>40&&["spin","sway"].includes(PZA[n][3]))&&new Set(PZ.map(n=>PZA[n][1])).size===PZ.length),"оформление Posy: у каждого спокойного цвета свой цветок (большой рисунок и значок)");
   ok(await pg.evaluate(async()=>{const seen=[];for(const n of ["Лаванда","Туман","Ч/Б"]){setPal(n);/* смена палитры идёт через плавный переход: ждём, пока применится, до 2 с */for(let i=0;i<20&&document.documentElement.dataset.pal!==n;i++)await new Promise(r=>setTimeout(r,100));await new Promise(r=>setTimeout(r,120));const cs=getComputedStyle(document.documentElement);seen.push(cs.getPropertyValue("--pza").length>200&&document.documentElement.dataset.pzm===PZA[n][3]&&flr("tulip").includes(PZA[n][1].slice(0,60)))}return seen.every(Boolean)&&new Set(["Лаванда","Туман","Ч/Б"].map(n=>PZA[n][1])).size===3}),"оформление Posy: при смене цвета меняется цветок (на карточке и на пустых экранах)");
   ok(await pg.evaluate(()=>!STO.get("bp")),"заставка до входа не запоминает оформление магазина (всегда цвета Posy)");
   await pg.evaluate(()=>{tab="set";SETS="look";draw()});await pg.waitForTimeout(400);
-  ok(await pg.evaluate(()=>{const b=[...document.querySelectorAll(".pzt")];return b.length===PZ.length&&b[0].textContent.trim()==="Чёрно-белое"&&b[0].classList.contains("on")&&!b.some(x=>x.textContent.trim()==="Цветник")&&b.every(x=>!!x.querySelector("svg"))}),"настройки: цвета выбираются кнопками с названиями, чёрно-белое первое и отмечено, «Цветника» нет");
-  await pg.evaluate(()=>[...document.querySelectorAll(".pzt")].find(b=>b.textContent.trim()==="Персик").click());await pg.waitForTimeout(500);
+  ok(await pg.evaluate(()=>{const b=[...document.querySelectorAll(".b3swatch")];return b.length===PZ.length&&b[0].querySelector("span").textContent.trim()==="Чёрно-белое"&&b[0].getAttribute("aria-pressed")==="true"&&!b.some(x=>/Цветник/.test(x.textContent))&&b.every(x=>!!x.querySelector("svg"))}),"настройки: цвета выбираются кнопками с названиями, чёрно-белое первое и отмечено, «Цветника» нет");
+  await pg.evaluate(()=>[...document.querySelectorAll(".b3swatch")].find(b=>/Персик/.test(b.textContent)).click());await pg.waitForTimeout(500);
   ok(await pg.evaluate(()=>document.documentElement.dataset.pal==="Персик"&&document.documentElement.dataset.pz==="1"),"цвет «Персик» включается кнопкой");
   {const d=await pg.evaluate(async()=>{const c=themeCard();setPal("Тинт");await new Promise(r=>setTimeout(r,700));/* смена цвета идёт через плавный переход (moMorph) — значение применяется чуть позже */const p=thGet().p;return {old:(c.match(/Blooming Glass|Dark Elegance|Neon Flowers|Soft Dream|Прежние оформления|Космос/)||[""])[0],ds:Object.keys(DSYS).join(),p}});ok(!d.old&&d.ds==="b2"&&d.p==="Ч/Б","оформление: только Bento 2.0 (Космоса нет), цвета не из Bento не включаются "+JSON.stringify(d))}
   ok(await pg.evaluate(async()=>{const th=thGet();th.p="Цветник";STO.set("th",JSON.stringify(th));applyTheme();await new Promise(r=>setTimeout(r,300));return !PALS["Цветник"]&&!PZN.includes("Цветник")&&thGet().p!=="Цветник"&&PZN.includes(document.documentElement.dataset.pal)&&!document.getElementById("petals")}),"«Цветник» убран: у кого он был сохранён, включается цвет Bento, лепестков нет");
@@ -1098,8 +1098,8 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   const sh=await pg.evaluate(()=>{const e=document.querySelector("#m .sh");if(!e)return null;const c=getComputedStyle(e);return {bg:c.backgroundColor,bf:c.backdropFilter||c.webkitBackdropFilter||""}});
   ok(g.ds!=="b2"||(tr(sh)&&/blur/.test(sh.bf)),"стекло: всплывающее окно полупрозрачное с размытием "+JSON.stringify(sh));
   await pg.evaluate(()=>modal(""));await pg.waitForTimeout(300);
-  /* дизайны: Bento, Bento 3.0 и Палитра (V5 убраны 20.12) */
-  ok(await pg.evaluate(()=>Object.keys(V5).length===0&&[...v5Pick().matchAll(/<b>([^<]+)<\/b>/g)].map(m=>m[1]).join(",")==="Bento,Bento 3.0,Палитра"),"дизайны: Bento, Bento 3.0 и Палитра");
+  /* дизайны: один Bento (Bento 3.0 влит в него 23.12) и Палитра */
+  ok(await pg.evaluate(()=>Object.keys(V5).length===0&&[...v5Pick().matchAll(/<b>([^<]+)<\/b>/g)].map(m=>m[1]).join(",")==="Bento,Палитра"),"дизайны: Bento и Палитра");
   await pg.context().close()}
  /* 17б. Настройки → Вид на компьютере: кнопки работают настоящими нажатиями, страница остаётся на месте, у V5 вместо кнопок темы — пояснение */
  {const ctx=await br.newContext({viewport:{width:1280,height:860}}),pg=await ctx.newPage();pg.on("pageerror",x=>errs.push("look: "+x.message));
@@ -1116,12 +1116,12 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   ok(await pg.evaluate(()=>document.documentElement.style.zoom==="0.8")&&await here(),"размер интерфейса на компьютере: «Мельче» уменьшает страницу (80%)");
   await pg.locator('.chip[onclick="uizSet(\'n\')"]').click();await pg.waitForTimeout(400);ok(await pg.evaluate(()=>!document.documentElement.style.zoom),"размер интерфейса: «Обычный» возвращает 100%");
   await pg.evaluate(()=>{const e=document.querySelector(".v5pk");if(e)e.scrollIntoView({block:"center"})});await pg.waitForTimeout(300);const y0=await pg.evaluate(()=>scrollY);
-  await pg.locator(`.lkt[onclick="setV5('b3')"]`).click();await pg.waitForTimeout(900);
-  const v=await pg.evaluate(()=>({b3:!!document.documentElement.dataset.b3,y:scrollY,on:(document.querySelector(".lkt.on b")||{}).textContent}));
-  ok(v.b3&&v.on==="Bento 3.0"&&await here(),"Вид: Bento 3.0 включается, плитка отмечена "+JSON.stringify(v));
+  await pg.locator(`.lkt[onclick="setV5('pal')"]`).click();await pg.waitForTimeout(900);
+  const v=await pg.evaluate(()=>({b3:"b3" in document.documentElement.dataset,y:scrollY,on:(document.querySelector(".lkt.on b")||{}).textContent}));
+  ok(!v.b3&&v.on==="Палитра"&&await here(),"Вид: Палитра включается, плитка отмечена "+JSON.stringify(v));
   ok(Math.abs(v.y-y0)<160,"Вид: после выбора дизайна страница не прыгает наверх (было "+y0+", стало "+v.y+")");
   await pg.locator(`.lkt[onclick="setV5('')"]`).click();await pg.waitForTimeout(900);
-  ok(await pg.evaluate(()=>!document.documentElement.dataset.v5&&!document.documentElement.dataset.b3&&document.querySelectorAll(".lkseg .chip[onclick^=setTh]").length===3&&!!document.querySelector("#v .pzl"))&&await here(),"Вид: в Bento снова кнопки темы и палитры");
+  ok(await pg.evaluate(()=>!document.documentElement.dataset.v5&&!!document.documentElement.dataset.b3&&document.querySelectorAll(".lkseg .chip[onclick^=setTh]").length===3&&document.querySelectorAll("#v .b3swatch").length===8)&&await here(),"Вид: в Bento снова кнопки темы и палитры");
   await ctx.close()}
  /* 18. Настройки карточками: ручка у каждой карточки, порядок запоминается; «Как вы работаете» одной строкой */
  {const pg=await lg("tilegen615@gmail.com");await pg.waitForTimeout(900);

@@ -357,12 +357,11 @@
     if (!may()) return;
     keepY(() => { const t = thGet(); t.v5 = KEY; STO.set("th", JSON.stringify(t)); applyTheme(); draw() });
   };
-  /* выбор дизайна: владельцу — рядом с Bento и Bento 3.0; остальным — Bento или «Палитра» */
+  /* выбор дизайна: Bento или «Палитра» */
   v5Pick = function () {
     if (!may()) return native.v5Pick();
     const a = on(), icon = '<i class="palic" aria-hidden="true"></i>', b = (k, act, t, s, ic) => `<button type="button" class="v5b lkt ${act ? "on" : ""}" aria-pressed="${act}" onclick="setV5('${k}')">${ic}<b>${t}</b><small>${s}</small></button>`;
-    const me = b(KEY, a, "Палитра", say("Полоски букета и матовое стекло", "Гүл жолақтары мен күңгірт шыны"), icon), h = native.v5Pick();
-    if (h) return h.replace(/<\/div><p class="mut lkn">[\s\S]*?<\/p>/, () => me + `</div><p class="mut lkn">${say("«Палитра» работает во всех разделах. Каждый, кроме курьера, включает её у себя сам. Bento 3.0 видите только вы.", "«Палитра» барлық бөлімде жұмыс істейді. Курьерден басқа әркім оны өзінде өзі қосады. Bento 3.0 тек сізге көрінеді.")}</p>`);
+    const me = b(KEY, a, "Палитра", say("Полоски букета и матовое стекло", "Гүл жолақтары мен күңгірт шыны"), icon);
     return `<div class="lkb v5pk"><div class="lkh">${say("Дизайн", "Дизайн")}</div><div class="v5g lkd">${b("", !a, "Bento", say("Обычный вид", "Әдеттегі түрі"), '<i class="lks" style="--b:var(--bg);--a:var(--ac)" aria-hidden="true"><s></s></i>')}${me}</div></div>`;
   };
   sync();
