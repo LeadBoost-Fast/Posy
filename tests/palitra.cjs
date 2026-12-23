@@ -15,6 +15,8 @@ async function florist(br) {
   const s = await L.login(br, "florist"), p = s.pg;
   ok(!(await p.evaluate(() => "palitra" in document.documentElement.dataset)), "по умолчанию у флориста Bento");
   await pick(p);
+  /* сразу после входа главная ещё грузит данные: ждём кнопку, а не время */
+  await p.locator(".palsheet .palgo").first().waitFor({ timeout: 15000 }).catch(() => {});
   ok(await p.locator(".palsheet .palgo").count() === 1, "главная: одно главное действие");
   ok(await p.evaluate(() => getComputedStyle(document.getElementById("palbg")).backgroundImage.includes("gradient")), "главная: позади полоски букета");
   /* «Начать сборку» спрашивает подтверждение, как в Bento, и берёт заказ на себя */
@@ -48,8 +50,51 @@ async function florist(br) {
   ok(await p.evaluate(() => PALS[document.documentElement.dataset.pal] !== undefined), "цвет Bento на месте: «Палитра» не занимает его признак");
   ok(await p.evaluate(() => !("palitra" in document.documentElement.dataset) && !document.getElementById("palbg") && !document.querySelector(".palsheet")), "возврат к Bento убирает всё");
   noErr(s, "флорист"); noErr(op, "оператор");
-  ok(!(await op.pg.evaluate(() => { setV5("pal"); return "palitra" in document.documentElement.dataset })), "оператору «Палитра» пока недоступна");
+  const cu = await L.login(br, "courier");
+  ok(!(await cu.pg.evaluate(() => { setV5("pal"); return "palitra" in document.documentElement.dataset })), "курьеру «Палитра» пока недоступна"); await cu.ctx.close();
   await s.ctx.close(); await op.ctx.close();
+}
+/* главная, список, карточка и форма у оператора: те же действия, что в Bento */
+async function office(br) {
+  const s = await L.login(br, "operator"), p = s.pg, nm1 = "Палитра список " + Date.now(), id = await add(p, { bn: nm1 }); await pick(p);
+  const kind = () => p.evaluate(() => document.documentElement.dataset.palkind), go = async t => { await p.evaluate(k => { tab = k; draw() }, t); await p.waitForTimeout(600) };
+  await go("home"); ok(await kind() === "day" && await p.locator(".palday").count() === 1, "главная оператора: день в полосках");
+  const asks = await p.evaluate(() => O.filter(rvMine).length); ok(!asks || await p.locator('.palask [data-a="det"]').count() > 0, "главная: вопросы ведут в заказ");
+  ok(!(await p.locator(".palday").innerText()).includes("оплачено"), "оператор не видит выручку дня");
+  await go("orders"); ok(await kind() === "orders", "заказы: свой список");
+  const all = await p.evaluate(() => { const a = [...document.querySelectorAll("#v .palo .palrow")].map(x => x.dataset.id); return { n: a.length, u: new Set(a).size } }); ok(all.n > 0 && all.n === all.u, "заказы: ни один не повторяется (" + all.n + ")");
+  await p.locator("#q").fill(nm1); await p.waitForTimeout(900);
+  ok(await p.locator("#v .palo").count() === 1, "поиск находит заказ");
+  ok(await p.locator('#v .palo [data-a="adv"]').count() === 1, "в строке заказа есть его следующий шаг");
+  await p.locator("#v .palo .palrow").click(); await p.waitForTimeout(700);
+  ok(await p.locator(".palord .palcomp span").count() === 3, "карточка: состав строками");
+  ok(await p.locator('.palord [data-a="paid"]').count() > 0, "карточка: оплата на месте");
+  await p.evaluate(() => modal("")); await p.waitForTimeout(400); await p.locator("#q").fill(""); await p.waitForTimeout(600);
+  await p.locator('#v .palseg [data-id]').nth(1).click(); await p.waitForTimeout(600);
+  ok(await p.evaluate(() => { const s = [...document.querySelectorAll("#v .palo .palrow")].map(x => +O.find(o => o.id === x.dataset.id).st); return s.length > 0 && new Set(s).size === 1 }), "отбор по шагу заказа работает");
+  await p.evaluate(() => form()); await p.waitForTimeout(600);
+  const bars = () => p.evaluate(() => document.querySelector(".palform .palbars i").style.getPropertyValue("--p")), b0 = await bars();
+  await p.evaluate(() => [...document.querySelectorAll("#bqs [data-bc]")].find(b => /роза/i.test(b.textContent)).click()); await p.waitForTimeout(400);
+  ok(await bars() !== b0, "новый заказ: полоски появляются от выбранных цветов");
+  ok(await p.locator(".palform #of .ofa button").count() >= 2, "новый заказ: кнопки сохранения на месте");
+  await p.evaluate(id => { modal(""); return sdb().collection("orders").doc(id).update({ st: 5, updatedAt: TS() }) }, id).catch(e => ok(false, "отмена проверочного заказа: " + e.message));
+  noErr(s, "оператор"); await s.ctx.close();
+}
+/* остальные разделы: полоски своего раздела, матовый лист, полоски букета в карточках заказов */
+async function sections(br) {
+  const s = await L.login(br, "owner"), p = s.pg; await pick(p);
+  const seen = {};
+  for (const t of ["cur", "chats", "stock", "fin", "sched"]) {
+    await p.evaluate(k => { tab = k; draw() }, t); await p.waitForTimeout(500);
+    const r = await p.evaluate(() => ({ view: document.documentElement.dataset.palview, bg: getComputedStyle(document.getElementById("palbg")).backgroundImage, glass: getComputedStyle(document.getElementById("v"), "::before").backdropFilter }));
+    ok(r.view === "sec" && r.bg.includes("gradient") && r.glass.includes("blur"), t + ": полоски раздела и матовый лист"); seen[r.bg] = 1;
+  }
+  ok(Object.keys(seen).length === 5, "у каждой группы разделов свои цвета");
+  await p.evaluate(() => { tab = "cur"; draw() }); await p.waitForTimeout(500);
+  ok(await p.evaluate(() => { const a = document.querySelector("#v .oc[data-id] .oav"); return !a || getComputedStyle(a).backgroundImage.includes("gradient") }), "заказы: вместо буквы полоски букета");
+  await p.evaluate(() => setV5("")); await p.waitForTimeout(500);
+  ok(await p.evaluate(() => !document.documentElement.dataset.palview && getComputedStyle(document.getElementById("v"), "::before").content === "none"), "возврат к Bento снимает лист");
+  noErr(s, "разделы"); await s.ctx.close();
 }
 async function looks(br, role, size, theme, lang) {
   const t = [role, size, theme, lang].join("-"), s = await L.login(br, role, { size, theme, lang }), p = s.pg; await pick(p);
@@ -57,6 +102,11 @@ async function looks(br, role, size, theme, lang) {
     await p.evaluate(k => { tab = k; draw(); scrollTo(0, 0) }, tab); await p.waitForTimeout(1100);
     const w = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); ok(w <= 2, t + " " + tab + ": ничего не вылезает вбок");
     await p.screenshot({ path: path.join(SH, t + "-" + tab + ".png") });
+  }
+  if (role !== "florist") {
+    const c = await p.evaluate(() => (O.find(o => +o.st === 0 && compOf(o)) || {}).id); await p.evaluate(id => detail(id), c); await p.waitForTimeout(900); ok(await p.locator(".palord").count() === 1, t + ": карточка заказа"); await p.screenshot({ path: path.join(SH, t + "-card.png") });
+    await p.evaluate(() => modal("")); await p.waitForTimeout(400); await p.evaluate(() => form()); await p.waitForTimeout(700); ok(await p.locator(".palform").count() === 1, t + ": форма заказа"); await p.screenshot({ path: path.join(SH, t + "-form.png") });
+    noErr(s, t); await s.ctx.close(); return;
   }
   const id = await p.evaluate(() => (O.find(o => +o.st === 1 && /Роза|Тюльпан|Пион/.test(compOf(o))) || {}).id); await p.evaluate(id => detail(id), id); await p.waitForTimeout(900);
   ok(await p.locator(".palasm").count() === 1, t + ": окно сборки");
@@ -66,6 +116,7 @@ async function looks(br, role, size, theme, lang) {
 (async () => {
   const br = await L.chromium.launch();
   await florist(br);
-  await Promise.all([looks(br, "florist", "small", "light", "kk"), looks(br, "florist", "laptop", "dark", "ru"), looks(br, "owner", "phone", "light", "ru"), looks(br, "owner", "laptop", "light", "ru")]);
+  await Promise.all([office(br), sections(br)]);
+  await Promise.all([looks(br, "florist", "small", "light", "kk"), looks(br, "florist", "laptop", "dark", "ru"), looks(br, "owner", "phone", "light", "ru"), looks(br, "owner", "laptop", "light", "ru"), looks(br, "operator", "phone", "dark", "kk")]);
   await br.close(); console.log("ошибок:", bad); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error("CRASH", e); process.exit(1) });

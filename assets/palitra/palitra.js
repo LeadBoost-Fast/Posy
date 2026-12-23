@@ -1,13 +1,14 @@
 /* «Палитра» — дизайн поверх Bento: один стебель = одна цветная полоска, содержимое на матовом стекле.
  * Подключается после app.js и bento3.js. Меняет только вид: подписок на базу и записей в заказы здесь нет,
  * все действия идут через те же data-a, что и в Bento («adv», «xf_start», «cm_add», «det»).
- * Перенесены: главная флориста и помощника, раздел «Сборка», окно сборки заказа. Остальные разделы — вид Bento в цветах «Палитры».
+ * Перенесены: главная флориста и помощника, раздел «Сборка», окно сборки, главная владельца, администратора и оператора,
+ * список заказов, карточка заказа, новый заказ. Остальные разделы — вид Bento в цветах «Палитры».
  */
 (function () {
   "use strict";
-  const root = document.documentElement, KEY = "pal", ROLES = ["florist", "assistant"];
+  const root = document.documentElement, KEY = "pal", MAKERS = ["florist", "assistant"], ROLES = [...MAKERS, "operator", "admin"];
   const say = (ru, kz) => LANG === "kk" ? kz : ru;
-  /* выбрать может владелец, а также флорист и помощник: их экраны уже перенесены. У остальных ничего не меняется */
+  /* курьеру «Палитра» пока недоступна: его экраны ещё не перенесены */
   const may = () => typeof S !== "undefined" && !!S && (S.own === true || ROLES.includes(S.role));
   const on = () => may() && !root.classList.contains("guest") && thGet().v5 === KEY;
 
@@ -68,18 +69,61 @@
     const l = document.createElement("link"); l.id = "palfont"; l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Geologica:wght@300;400;500;600&display=swap";
     document.head.appendChild(l);
   }
-  const worksHere = () => (typeof tab !== "undefined") && (tab === "fl" || (tab === "home" && ROLES.includes(S.role) && !LAYEDIT && !scrCfg("home")));
+  /* у каждой группы разделов свои цвета: по полоскам позади видно, где вы */
+  const SECT = [
+    [/^(orders|cur|map|fl)$/, ["#B3122B", "#C52A40", "#E0607E", "#EE8FA6", "#F3B48F", "#7FA08F"]],
+    [/^(chats|crm|deals|leads|tpl|tc)$/, ["#8FA9DD", "#A98BD6", "#D9A3D8", "#EFA3BC", "#DDE4DA"]],
+    [/^(stock|prc|show|bq|gal)$/, ["#7FA08F", "#6C8F5C", "#DDE4DA", "#EE8FA6", "#F3B48F", "#4F8159"]],
+    [/^(fin|an|pv|st)$/, ["#4F8159", "#7FA08F", "#F2C95C", "#EFDFC4", "#6F9A63"]],
+    [/^(sched|rep|team|ctrl|jr|live|msh)$/, ["#F2B61F", "#F0815A", "#F3B48F", "#EFDFC4", "#7FA08F"]],
+    [/./, ["#EE8FA6", "#F3B48F", "#F2C95C", "#A98BD6", "#8FA9DD", "#7FA08F"]]
+  ];
+  const sectP = {};
+  const sectPaint = t => { const i = SECT.findIndex(x => x[0].test(t)); return sectP[i] = sectP[i] || paint(SECT[i][1].flatMap((c, k) => Array.from({ length: 4 }, (_, j) => shade(c, j, "s" + i + k)))) };
+  /* в списках заказов вместо буквы — полоски букета. Отдельными стилями, а не правкой карточек: перерисовка их не трогает */
+  let dots = null, dotsT = "";
+  function orderDots() {
+    if (!dots) { dots = document.createElement("style"); document.head.appendChild(dots) }
+    const by = new Map(O.map(o => [o.id, o]));
+    const t = [...document.querySelectorAll("#v .oc[data-id] .oav")].map(e => e.closest(".oc").dataset.id).filter((x, i, a) => by.has(x) && a.indexOf(x) === i).map(id => `:root[data-palitra][data-ds] #v .oc[data-id="${CSS.escape(id)}"] .oav{background:${ribbon(by.get(id))}!important}`).join("\n");
+    if (t !== dotsT) dots.textContent = dotsT = t;
+  }
+  /* какой экран «Палитры» открыт: work — работа флориста, day — главная владельца и оператора, orders — список заказов; "" — остальные разделы: состав из Bento на листе матового стекла */
+  function view() {
+    if (typeof tab === "undefined" || RV.v) return tab === "fl" ? "work" : "";
+    if (tab === "fl") return "work";
+    if (tab === "orders") return SCREDIT || scrCfg("orders") ? "" : "orders";
+    if (tab === "home" && !LAYEDIT && !scrCfg("home")) return MAKERS.includes(S.role) && !S.own ? "work" : "day";
+    return "";
+  }
   function sync() {
-    if (!on()) { if ("palitra" in root.dataset) { delete root.dataset.palitra; delete root.dataset.palview } if (back) { back.remove(); back = null } return }
+    if (!on()) { if ("palitra" in root.dataset) { delete root.dataset.palitra; delete root.dataset.palview; delete root.dataset.palkind } if (back) { back.remove(); back = null } if (dots) { dots.remove(); dots = null; dotsT = "" } return }
     root.dataset.palitra = "1"; font();
-    const work = worksHere();
-    if (work) root.dataset.palview = "work"; else delete root.dataset.palview;
+    const k = view();
+    root.dataset.palview = k ? "work" : "sec"; root.dataset.palkind = k || "sec"; orderDots();
     if (!back) { back = document.createElement("div"); back.id = "palbg"; back.setAttribute("aria-hidden", "true"); document.body.prepend(back) }
-    const p = work && heroNow ? ribbon(heroNow) : "";
-    if (back.dataset.p !== p) { back.dataset.p = p; back.style.backgroundImage = p; back.classList.remove("grow"); void back.offsetWidth; back.classList.add("grow") }
+    const t = k || "sec:" + (typeof tab === "undefined" ? "home" : tab), p = !k ? sectPaint(t.slice(4)) : k !== "work" ? dayBand() : heroNow ? ribbon(heroNow) : sectPaint("home");
+    /* полоски вырастают при переходе; когда меняется сам день (новый заказ, букет готов) — просто обновляются */
+    if (back.dataset.p !== p) { const grow = back.dataset.k !== t || k === "work"; back.dataset.p = p; back.dataset.k = t; back.style.backgroundImage = p; if (grow) { back.classList.remove("grow"); void back.offsetWidth; back.classList.add("grow") } }
     const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = root.dataset.t === "dark" ? "#101A16" : "#FAFCFB";
   }
+  /* все букеты дня слева направо по времени: собранные яркие, остальные бледные */
+  const dayList = () => O.filter(o => o.date === today() && +o.st !== 5).sort(byDt);
+  const mix = (hex, to, k) => "#" + [1, 3, 5].map(p => Math.round(parseInt(hex.slice(p, p + 2), 16) * k + parseInt(to.slice(p, p + 2), 16) * (1 - k)).toString(16).padStart(2, "0")).join("");
+  let bandKey = "", band = "";
+  function dayBand() {
+    const L = dayList().slice(0, 40), dark = root.dataset.t === "dark", paper = dark ? "#101A16" : "#FAFCFB", key = paper + L.map(o => o.id + (+o.st >= 2) + compOf(o) + (o.bn || "")).join("|");
+    if (key === bandKey) return band;
+    const S1 = L.map(o => { const c = stems(o).flatMap(g => g.cols), n = Math.min(c.length, Math.max(3, Math.floor(90 / L.length))); return { w: Math.sqrt(c.length) + 1, done: +o.st >= 2, cols: Array.from({ length: n }, (_, i) => c[Math.floor(i * c.length / n)]) } });
+    if (!S1.length) S1.push({ w: 1, done: true, cols: ["#DCE5E0", "#C9D8CF", "#EDF1EE", "#D3E0D9", "#E4EBE7", "#C9D8CF"].map(c => dark ? mix(c, paper, .4) : c) });
+    const all = S1.reduce((a, x) => a + x.w, 0), gap = S1.length > 1 ? .35 : 0, out = []; let at = 0;
+    S1.forEach(x => { const w = 100 * x.w / all, one = (w - gap) / x.cols.length; x.cols.forEach((c, i) => out.push(`${x.done ? c : mix(c, paper, dark ? .5 : .42)} ${(at + one * i).toFixed(2)}% ${(at + one * (i + 1)).toFixed(2)}%`)); if (gap) out.push(`${paper} ${(at + w - gap).toFixed(2)}% ${(at + w).toFixed(2)}%`); at += w });
+    bandKey = key; return band = "linear-gradient(90deg," + out.join(",") + ")";
+  }
   const GRAIN = '<svg class="palgr" aria-hidden="true" width="100%" height="100%"><filter id="palgr"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#palgr)"/></svg>';
+
+  /* длинный экран: размывается не весь лист в несколько тысяч точек, а прилипающая плёнка высотой в окно — иначе телефон тормозит */
+  const sheet = (html, cls) => `<section class="palsheet pallong${cls ? " " + cls : ""}"><div class="palglass" aria-hidden="true"><i>${GRAIN}</i></div>${html}</section>`;
 
   /* ===== Главная флориста: один ближайший заказ крупно, остальные строками ===== */
   const name1 = o => esc(o.bn || say("Заказ", "Тапсырыс"));
@@ -174,20 +218,115 @@
     <div class="palend">${busy ? `<p class="palnote">${say("Ждём, примет ли заказ ", "Тапсырысты қабылдауын күтеміз: ")}${esc(nm(o.xfTo))}</p>` : n ? `<button type="button" class="btn palgo" data-a="adv" data-id="${esc(o.id)}"${left ? " disabled" : ""}>${doneTxt(o, left)}</button>` : ""}
     <div class="palacts">${xfMine(o) && !busy ? `<button type="button" data-a="xf_start" data-id="${esc(o.id)}">${say("Передать коллеге", "Әріптеске беру")}</button>` : "<span></span>"}<button type="button" data-plb="short" data-id="${esc(o.id)}">${say("Не хватает цветов", "Гүл жетпейді")}</button></div></div></section></div>`;
   }
+
+  /* ===== Главная владельца, администратора и оператора: весь день в полосках, вопросы к человеку, кто чем занят ===== */
+  const SKIPDAY = ["me", "next", "wd"];
+  let allAsk = false;
+  function asks() {
+    const used = new Set(), out = [], add = (o, t, s, b) => { if (used.has(o.id)) return; used.add(o.id); out.push({ o, t, s, b }) }, at = o => name1(o) + (o.time ? ", " + clock(o) : "");
+    O.filter(rvMine).sort(byDt).forEach(o => add(o, say("Букет ждёт приёмки", "Гүл шоғы қабылдауды күтуде"), at(o), say("Посмотреть", "Қарау")));
+    O.filter(o => +o.st !== 5 && rqCan(o)).forEach(o => add(o, o.rqK === "cx" ? say("Просят отменить заказ", "Тапсырысты болдырмауды сұрайды") : say("Просят цену ", "Сұралған баға: ") + M(o.rqP), [name1(o), esc(o.rqN || ""), esc(o.rqWhy || "")].filter(Boolean).join(", "), say("Решить", "Шешу")));
+    O.filter(o => oLate(o)).sort(byDt).forEach(o => add(o, say("Опаздывает: ", "Кешігіп жатыр: ") + name1(o), [whoGets(o), stL(o).toLowerCase(), dayTag(o) ? esc(dayTag(o)) + " " + clock(o) : clock(o)].join(", "), say("Открыть", "Ашу")));
+    return out;
+  }
+  function askHead(n) {
+    if (!n) return say("Срочных вопросов нет", "Шұғыл сұрақ жоқ");
+    if (LANG === "kk") return n + " сұрақ сізді күтіп тұр";
+    return n + " " + pl(n, "вопрос ждёт", "вопроса ждут", "вопросов ждут") + " вас";
+  }
+  function people() {
+    const on1 = sfIds().filter(u => SF[u].active !== false && SLG.some(x => x.uid === u && !x.end && Date.now() - (+x.start || 0) < 20 * 36e5));
+    if (!on1.length) return "";
+    return head(say("Кто чем занят", "Кім не істеп жатыр"), on1.length) + `<div class="pallist">${on1.map(u => {
+      const o = O.find(x => +x.st === 1 && x.takenBy === u) || O.find(x => +x.st === 3 && x.courier === u);
+      const what = !o ? say("без заказа", "бос") : +o.st === 3 ? say("везёт заказ", "тапсырыс жеткізуде") : say("собирает", "жинап жатыр") + (o.time ? say(" к ", ", ") + clock(o) : "");
+      return `<${o ? `button type="button" data-a="det" data-id="${esc(o.id)}"` : "div"} class="palman"><span class="palav" aria-hidden="true">${esc((SF[u].name || "?").trim().charAt(0).toUpperCase())}</span><span class="palrt"><b>${esc(SF[u].name || say("сотрудник", "қызметкер"))}</b><small>${what}</small></span>${o ? `<i style="background-image:${ribbon(o)}" aria-hidden="true"></i>` : ""}</${o ? "button" : "div"}>`;
+    }).join("")}</div>`;
+  }
+  /* сводка Bento остаётся целиком, кроме таблицы ближайших заказов: её заменяет список «Скоро» выше */
+  function trimMain(h) {
+    const t = document.createElement("template"); t.innerHTML = h;
+    const h2 = [...t.content.querySelectorAll("h2")].find(x => x.textContent.trim() === "Ближайшие заказы"); if (!h2) return h;
+    let n = h2.nextElementSibling; while (n && n.matches(".dtf,.dtw,.og,.acts")) { const x = n; n = n.nextElementSibling; x.remove() }
+    h2.remove(); return t.innerHTML;
+  }
+  function dayHome() {
+    const D = dayList(), done = D.filter(o => +o.st >= 2).length, A = asks(), soon = O.filter(o => +o.st < 2 && soonOk(o) && !oLate(o)).sort(byDt);
+    const paid = S.own || adm() ? D.filter(o => o.paid).reduce((a, o) => a + (+o.p || 0) + (+o.fee || 0), 0) : 0;
+    const rest = layGet().filter(i => !SKIPDAY.includes(i.id)).map(i => i.id === "main" ? trimMain(wgHtml(i)) : wgHtml(i)).join("");
+    return `<button type="button" class="palpeek" data-a="goto" data-id="orders" aria-label="${say("Букеты дня: собрано", "Күн гүлдері: жиналғаны")} ${done} ${say("из", "/")} ${D.length}"></button>` + sheet(`
+    <div class="palday"><span>${D.length ? LANG === "kk" ? `${D.length} гүл шоғының ${done} жиналды` : `Собрано ${done} из ${D.length}` : say("На сегодня заказов нет", "Бүгінге тапсырыс жоқ")}</span>${paid ? `<span>${say("оплачено ", "төленді ")}${M(paid)}</span>` : ""}</div>
+    <div class="palcols"><div><h1>${askHead(A.length)}</h1>
+    ${A.length ? `<div class="palasks">${A.slice(0, allAsk ? A.length : 4).map(x => `<div class="palask"><i style="background-image:${ribbon(x.o)}" aria-hidden="true"></i><span class="palrt"><b>${x.t}</b><small>${x.s}</small></span><button type="button" data-a="det" data-id="${esc(x.o.id)}">${x.b}</button></div>`).join("")}</div>` : ""}
+    ${A.length > 4 ? `<button type="button" class="palmore" data-plb="asks" aria-expanded="${allAsk}">${allAsk ? say("Свернуть", "Жию") : say("Показать ещё ", "Тағы көрсету: ") + (A.length - 4)}</button>` : ""}</div>
+    <div>${people()}${soon.length ? head(say("Скоро", "Жақында"), soon.length) + `<div class="pallist">${soon.slice(0, 4).map(o => row(o)).join("")}</div>` : ""}</div></div>
+    <div class="palrest"><div class="dg">${chatWait()}${alerts()}</div><div class="wgrid">${rest}</div></div>`);
+  }
+
+  /* ===== Список заказов: отбор, поиск и порядок — из Bento, строки свои ===== */
+  function ordRow(o) {
+    const d = dayTag(o), acts = (card(o).match(/<div class="acts oc5a">([\s\S]*)<\/div><\/div>$/) || [])[1] || "", where = o.dv ? String(o.addr || "").trim() || say("доставка", "жеткізу") : say("самовывоз", "өзі алып кетеді");
+    const who = [String(o.client || "").trim(), where, ocfV("phone") ? o.phone : ""].filter(Boolean).map(esc).join(", ") + locTag(o).replace(/^ · /, ", ");
+    return `<article class="palo k-${oK(o)}"><button type="button" class="palrow" data-a="det" data-id="${esc(o.id)}"><i style="background-image:${ribbon(o)}" aria-hidden="true"></i><span class="palrt"><b>${name1(o)}</b><small>${who}</small></span><span class="palrc"><b>${clock(o)}</b><small>${d ? esc(d) : M((+o.p || 0) + (+o.fee || 0))}</small></span></button>
+    <div class="paltags"><span class="pill palst">${stL(o)}</span>${oChips(o)}</div>${ocfV("mk") ? mkLine(o) : ""}${noteLine(o)}${acts ? `<div class="acts palact">${acts}</div>` : ""}</article>`;
+  }
+  function ordersHtml() {
+    const plain = !fq && !fs && !fz2 && !fdt && OBV !== "board", mine = plain ? O.filter(rvMine).sort(byDt) : [], ids = new Set(mine.map(o => o.id)), keep = oRender;
+    let h; oRender = l => l.filter(o => !ids.has(o.id)).map(ordRow).join("");
+    try { h = BentoShell.orders() } finally { oRender = keep }
+    const t = fdt === "t" ? say("Заказы на сегодня", "Бүгінгі тапсырыстар") : fdt === "n" ? say("Заказы на завтра", "Ертеңгі тапсырыстар") : say("Заказы", "Тапсырыстар");
+    /* шаги заказа и «Все, Выданы, Отменены» — один ряд */
+    h = h.replace("<h1>Заказы</h1>", `<h1>${t}</h1>`).replace(/<div class="pt">([\s\S]*?)<\/div><div class="chips">([\s\S]*?)<\/div>/, (m, a, b) => { const e = b.match(/<button [\s\S]*?<\/button>/g); return e ? `<div class="palseg">${e[0]}${a}${e.slice(1).join("")}</div>` : m });
+    if (mine.length) h = h.replace('<div class="og ly-g">', () => `${head(mine.length > 1 ? say("Ждут вас", "Сізді күтіп тұр") : say("Ждёт вас", "Сізді күтіп тұр"), mine.length)}<div class="palwait">${mine.map(ordRow).join("")}</div>${head(say("Все заказы", "Барлық тапсырыс"))}<div class="og ly-g">`);
+    return '<div class="palpeek" aria-hidden="true"></div>' + sheet(h);
+  }
+
+  /* ===== Карточка заказа и форма заказа: те же поля и кнопки, сверху полоски букета ===== */
+  const BACK = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg>';
+  const frame = (bars, cls, html) => `<div class="palasm ${cls}"><div class="palbars" aria-hidden="true"><i class="on" style="flex:1;--p:${bars}"></i></div><div class="palbar"><button type="button" class="palib" data-a="x" aria-label="${say("Назад", "Артқа")}">${BACK}</button></div>${sheet(html)}</div>`;
+  function ordCard(h) {
+    const t = document.createElement("template"); t.innerHTML = h;
+    const dh = t.content.querySelector(".dh[data-det]"), id = dh.dataset.det, o = O.find(x => x.id === id) || (typeof OX !== "undefined" && OX.get(id)); if (!o) return h;
+    const h1 = dh.querySelector("h1"), ln = [...t.content.querySelectorAll(".dk .ln")].find(x => x.firstElementChild && x.firstElementChild.textContent === "Состав"), P = parts(o);
+    if (h1) h1.insertAdjacentHTML("beforeend", `<span class="palat">${clock(o)}</span>`);
+    if (ln && P.length) { ln.insertAdjacentHTML("beforebegin", `<div class="palcomp"><small>${say("Состав", "Құрамы")}</small>${P.map(p => `<span><i style="background:${swatch({ flower: !!p.tones, c: p.tones, t: p.name })}" aria-hidden="true"></i><b>${esc(p.name)}</b><em>${esc(p.q)}</em></span>`).join("")}</div>`); ln.remove() }
+    return frame(ribbon(o), "palord", t.innerHTML);
+  }
+  const NEUTRAL = paint(["#DCE5E0", "#C9D8CF", "#EDF1EE", "#D3E0D9", "#E4EBE7", "#C9D8CF", "#DCE5E0", "#EDF1EE", "#CFDCD5"]);
+  /* цветы, которые уже выбраны в форме: новый заказ — кнопками со склада, изменение — строкой состава */
+  function formBars() {
+    const f = document.getElementById("of"), i = document.querySelector(".palform .palbars i"); if (!f || !i) return;
+    const L = [...f.querySelectorAll("#bqs .bqsel [data-bi]")].map(x => { const it = INV0.find(y => y.id === x.dataset.bi); return it && +x.value > 0 ? invNm(it) + " ×" + x.value : "" }).filter(Boolean);
+    const comp = L.length ? L.join(", ") : (f.elements.comp && f.elements.comp.value) || "", bn = [...f.querySelectorAll(".bqn")].map(x => x.value).join(" ") || (f.elements.bn && f.elements.bn.value) || "";
+    const has = comp || KIND.some(k => k[0].test(bn)), p = has ? ribbon({ id: "form", bn, comp }) : NEUTRAL;
+    if (i.dataset.p === p) return; i.dataset.p = p; i.style.setProperty("--p", p);
+  }
+  /* не по e.target: нажатую кнопку цветка форма уже перерисовала, и она вне страницы */
+  const formSoon = () => { if (on() && document.querySelector(".palform")) setTimeout(formBars, 0) };
+  ["click", "input", "change"].forEach(t => document.addEventListener(t, formSoon));
+  const dress = h => /^\s*<div class="dh /.test(h) ? ordCard(h) : /<form id="of">/.test(h) ? frame(NEUTRAL, "palform", h) : h;
+
   let full = "";
   const native = { detail, setV5, v5Pick, dsHero, guestOn, shl, modal };
   detail = async function (id) {
     const o = on() && id !== full && O.find(x => x.id === id);
-    if (!o || +o.st !== 1) return native.detail.apply(this, arguments);
+    /* чек-лист сборки — тому, кто собирает; оператору и владельцу — карточка заказа с оплатой */
+    if (!o || +o.st !== 1 || !(MAKERS.includes(S.role) || o.takenBy === U.uid || tab === "fl")) return native.detail.apply(this, arguments);
     full = ""; modal(asmHtml(o));
   };
   /* окно закрыли — в следующий раз заказ снова откроется экраном сборки */
-  modal = function (h) { if (!h) full = ""; return native.modal.apply(this, arguments) };
+  modal = function (h, opt) {
+    if (!h) full = "";
+    const r = native.modal.call(this, h && on() ? dress(String(h)) : h, opt);
+    if (h && on()) setTimeout(formBars, 0);
+    return r;
+  };
 
   document.addEventListener("click", e => {
     const b = e.target.closest("[data-plb]"); if (!b || !on()) return;
     const k = b.dataset.plb;
     if (k === "all") { all = !all; draw(); return }
+    if (k === "asks") { allAsk = !allAsk; draw(); return }
     if (k === "allwork") { allWork = !allWork; draw(); return }
     if (k === "full") { full = b.dataset.id; native.detail(full); return }
     if (k === "short") { const o = O.find(x => x.id === b.dataset.id); if (!o) return; cmForm(o); const t = document.querySelector("#cmf textarea"); if (t) { t.value = say("Не хватает: ", "Жетпейді: "); t.focus(); t.setSelectionRange(t.value.length, t.value.length) } return }
@@ -202,7 +341,8 @@
 
   /* ===== Подключение к оболочке Bento ===== */
   const shell = { ...BentoShell, id: "palitra",
-    home() { return worksHere() && !RV.v ? workHome(restHtml()) : BentoShell.home() },
+    home() { const k = view(); return k === "work" ? workHome(restHtml()) : k === "day" ? dayHome() : BentoShell.home() },
+    orders() { return view() === "orders" ? ordersHtml() : BentoShell.orders() },
     dense(t, h) { return t === "fl" ? workHome("") : h }
   };
   shl = function () {
@@ -217,12 +357,11 @@
     if (!may()) return;
     keepY(() => { const t = thGet(); t.v5 = KEY; STO.set("th", JSON.stringify(t)); applyTheme(); draw() });
   };
-  /* выбор дизайна: владельцу — рядом с Bento и Bento 3.0; флористу и помощнику — Bento или «Палитра» */
+  /* выбор дизайна: Bento или «Палитра» */
   v5Pick = function () {
     if (!may()) return native.v5Pick();
     const a = on(), icon = '<i class="palic" aria-hidden="true"></i>', b = (k, act, t, s, ic) => `<button type="button" class="v5b lkt ${act ? "on" : ""}" aria-pressed="${act}" onclick="setV5('${k}')">${ic}<b>${t}</b><small>${s}</small></button>`;
-    const me = b(KEY, a, "Палитра", say("Полоски букета и матовое стекло", "Гүл жолақтары мен күңгірт шыны"), icon), h = native.v5Pick();
-    if (h) return h.replace(/<\/div><p class="mut lkn">[\s\S]*?<\/p>/, () => me + `</div><p class="mut lkn">${say("«Палитра»: пока готовы главная флориста и сборка («Заказы» → «Сборка»). Флорист и помощник включают её у себя сами. Bento 3.0 видите только вы.", "«Палитра»: әзірге флористтің басты беті мен жинау дайын («Тапсырыстар» → «Жинау»). Флорист пен көмекші оны өздері қосады. Bento 3.0 тек сізге көрінеді.")}</p>`);
+    const me = b(KEY, a, "Палитра", say("Полоски букета и матовое стекло", "Гүл жолақтары мен күңгірт шыны"), icon);
     return `<div class="lkb v5pk"><div class="lkh">${say("Дизайн", "Дизайн")}</div><div class="v5g lkd">${b("", !a, "Bento", say("Обычный вид", "Әдеттегі түрі"), '<i class="lks" style="--b:var(--bg);--a:var(--ac)" aria-hidden="true"><s></s></i>')}${me}</div></div>`;
   };
   sync();
