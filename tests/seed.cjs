@@ -191,5 +191,5 @@ async function seed() {
   return { staff: S, orders: 300, inventory: n, chats: 60 };
 }
 
-module.exports = { seed };
+module.exports = { seed, user, put, flush };
 if (require.main === module) seed().then(r => { console.log("Тестовая база готова:", JSON.stringify({ ...r, staff: Object.keys(r.staff).length })); }).catch(e => { console.error(e); process.exit(1); });
