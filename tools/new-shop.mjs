@@ -79,6 +79,7 @@ export function bundle(slug,out){
   const css=/assets\/app\.[0-9a-f]{8}\.css/.exec(page);if(css)wr(css[0],rd(css[0]));
   for(const f of fs.readdirSync(ROOT).filter(f=>/^d-[a-z0-9-]+\.js$/.test(f)))wr(f,rd(f).split('SH.name||"Posy"').join('SH.name||(window.SHOP_CFG||{}).name||""'));
   /* оформление Bento 3.0: файлы как есть (картинки — двоичные) */if(fs.existsSync(R("assets/bento3")))for(const f of fs.readdirSync(R("assets/bento3")))cp(R("assets/bento3/"+f),path.join(site,"assets/bento3",f));
+  /* дизайн «Палитра» */if(fs.existsSync(R("assets/palitra")))for(const f of fs.readdirSync(R("assets/palitra")))cp(R("assets/palitra/"+f),path.join(site,"assets/palitra",f));
   wr("shop.config.js",cfgTxt);
   wr("vitrina.html",swap(rd("vitrina.html")));
   wr("status.html",swap(rd("status.html")).replace('d.shop||"Mirflowers"',()=>"d.shop||"+jsq(name)).replace('id="shop">Mirflowers<',()=>'id="shop">'+name.replace(/[<&"]/g,"")+"<"));
@@ -92,7 +93,7 @@ export function bundle(slug,out){
   fs.writeFileSync(path.join(dist,"firestore.rules"),sub(rd("firestore.rules")));
   cp(R("storage.rules"),path.join(dist,"storage.rules"));
   copyDir(R("functions"),path.join(dist,"functions"),x=>x==="node_modules"||x.endsWith(".log"));
-  for(const f of ["index.js","channels.js"]){const p=path.join(dist,"functions",f);fs.writeFileSync(p,sub(fs.readFileSync(p,"utf8")))}
+  for(const f of ["index.js","channels.js","shop.js"]){const p=path.join(dist,"functions",f);fs.writeFileSync(p,sub(fs.readFileSync(p,"utf8")))}
   const fj=JSON.parse(rd("firebase.json"));delete fj.emulators;
   fj.hosting={public:"site",ignore:["firebase.json","**/.*"],headers:[{source:"**/*.@(js|css|png)",headers:[{key:"Cache-Control",value:"public, max-age=31536000, immutable"}]},{source:"{index.html,firebase-messaging-sw.js,shop.config.js,*.html}",headers:[{key:"Cache-Control",value:"no-cache"}]}]};
   fs.writeFileSync(path.join(dist,"firebase.json"),JSON.stringify(fj,null,2)+"\n");
