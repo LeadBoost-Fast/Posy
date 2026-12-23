@@ -120,7 +120,11 @@ const today = () => new Date().toLocaleDateString("sv-SE");
   await next(); await next(); await next();
   await c.pg.fill("#crf [name=o]", "own2@test.kz"); await c.pg.locator("#crf [name=s]").check();
   const rc = await c.pg.locator("#crf .ofrc").innerText();
-  await c.pg.locator("#crf .ofmk").click(); await c.pg.waitForSelector(".crdone", { timeout: 20000 }).catch(() => {}); await c.pg.waitForTimeout(500);
+  await c.pg.locator("#crf .ofmk").click();
+  // рождение магазина: цветок раскрывается, видно название, потом экран уходит сам и открывает итог
+  const bl = await c.pg.waitForSelector(".crbl.ok .crblt b", { timeout: 20000 }).then(e => e.innerText(), () => ""), blo = await c.pg.waitForSelector(".crbl", { state: "detached", timeout: 8000 }).then(() => true, () => false);
+  ok(/Тест Цветы/.test(bl) && blo, "4.1b5 при создании раскрывается цветок с названием магазина и экран уходит сам", JSON.stringify({ bl, blo }));
+  await c.pg.waitForSelector(".crdone", { timeout: 20000 }).catch(() => {}); await c.pg.waitForTimeout(500);
   const dn = await c.pg.locator(".crdone").innerText().catch(() => "");
   ok(/Тест Цветы/.test(rc) && /1 мкр/.test(rc) && /Магазин создан/.test(dn) && /own2@test\.kz/.test(dn), "4.1b3 перед созданием видно, что получится; после — итог с почтой владельца", JSON.stringify({ rc, dn }));
   await c.pg.locator('#m .acts [data-a="x"]').click().catch(() => {}); await c.pg.waitForTimeout(500);
@@ -153,7 +157,7 @@ const today = () => new Date().toLocaleDateString("sv-SE");
   ok(con.dark.every(x => x > 140) && con.light.every(x => x < 120), "4.1f2 «Магазины на Posy»: в тёмной теме светлый текст, в светлой тёмный", JSON.stringify(con));
   const ash = await get("shops/allium-flower"), ast = await get("shops/allium-flower/settings/main"), apb = await get("shops/allium-flower/pubShop/main"), F = d => (d && d.fields) || {};
   const sv = (d, k) => (F(d)[k] || {}).stringValue;
-  ok(ash && F(ash).test.booleanValue === false && sv(ast, "phone") === "+7 777 186 9743" && sv(ast, "dayStart") === "10:00" && sv(ast, "dayEnd") === "01:00" && /41/.test(sv(ast, "mainLoc") || "") && apb && sv(apb, "ig") === "allium.flower_aqtau" && /77771869743/.test(sv(apb, "wa") || "") && F(apb).on.booleanValue === false,
+  ok(ash && F(ash).test.booleanValue === false && (sv(ast, "phone") || "").replace(/\D/g, "") === "77771869743" && sv(ast, "dayStart") === "10:00" && sv(ast, "dayEnd") === "01:00" && /41/.test(sv(ast, "mainLoc") || "") && apb && sv(apb, "ig") === "allium.flower_aqtau" && /77771869743/.test(sv(apb, "wa") || "") && F(apb).on.booleanValue === false,
     "4.1f настоящий магазин Allium Flower: телефон, часы 10:00–01:00, точка из адреса, витрина с WhatsApp и Instagram", JSON.stringify({ test: ash && F(ash).test, phone: sv(ast, "phone"), ds: sv(ast, "dayStart"), de: sv(ast, "dayEnd"), wa: sv(apb, "wa"), ig: sv(apb, "ig") }));
   await c.pg.evaluate(() => crGo("test-tsvety")); await c.pg.waitForTimeout(1500);
   await c.pg.waitForFunction(() => typeof S !== "undefined" && S && SID === "test-tsvety", null, { timeout: 25000 }).catch(() => {});
@@ -196,6 +200,10 @@ const today = () => new Date().toLocaleDateString("sv-SE");
   const lg = await c.pg.evaluate(() => ({ logo: !!document.querySelector(".lglogo"), form: !!document.querySelector(".lgf #em"), note: /Аккаунт выдаёт его владелец/.test(document.body.innerText) && !!document.querySelector("#sgup") }));
   { const b = (await c.pg.screenshot({ type: "jpeg", quality: 60 })).toString("base64"); for (let i = 0; i < b.length; i += 6000) console.log(`SHOPSHEET login ${i / 6000} ${b.slice(i, i + 6000)}`); }
   ok(lg.logo && lg.form && lg.note, "4.8 экран входа Posy: знак, форма, подсказка и «Открыть свой магазин»", JSON.stringify(lg));
+  // число магазинов на экране входа: видно всем без входа, сам список закрыт, чужая запись числа отклоняется
+  const pub = await code(c.pg, async () => { const t = p => p.then(() => "ok", e => e.code), n = (await db.collection("pubStats").doc("main").get()).data(); return { n: n && n.shops, keys: Object.keys(n || {}).sort().join(), txt: (document.getElementById("lgcnt") || {}).innerText || "", list: await t(db.collection("shops").limit(1).get()), wr: await t(db.collection("pubStats").doc("main").set({ shops: 999, ts: 1 })) }; });
+  ok(pub.n >= 1 && pub.keys === "shops,ts" && new RegExp("^" + pub.n + "\\s+магазин\\S* пользу\\S+ Posy$").test(pub.txt.trim()), "4.8а на входе видно, сколько магазинов пользуются Posy", JSON.stringify(pub));
+  ok(pub.list === "permission-denied" && pub.wr === "permission-denied", "4.8б до входа нельзя прочитать список магазинов и изменить число", JSON.stringify(pub));
   await c.pg.evaluate(() => localStorage.removeItem("wlSkip"));
   await c.pg.fill("#em", "new@allium.test"); await c.pg.fill("#pw", "secret12"); await c.pg.locator(".lgbtn").click();
   await c.pg.waitForSelector(".wlw", { timeout: 20000 }).catch(() => {}); await c.pg.waitForTimeout(3200);

@@ -71,8 +71,7 @@ const css=`
 @keyframes plPulse{50%{opacity:.4}}
 @keyframes plRise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 /* регистрация: цвета Posy (как экран входа) */
-.sgw{position:fixed;inset:0;z-index:60;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;align-items:center;padding:max(18px,env(safe-area-inset-top)) 22px max(24px,env(safe-area-inset-bottom));box-sizing:border-box;background:#FBF7F4;color:#2B2326;overflow:hidden}
-.sgw .lgb{position:absolute}
+.sgw{position:fixed;inset:0;z-index:60;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;align-items:center;padding:max(18px,env(safe-area-inset-top)) 22px max(24px,env(safe-area-inset-bottom));box-sizing:border-box;color:#2B2326}
 .sgin{position:relative;width:100%;max-width:420px;display:flex;flex-direction:column;flex:1}
 .sgtop{display:flex;align-items:center;justify-content:space-between}
 .sgbk{width:44px;height:44px;border-radius:14px;border:1px solid #EDE2E4;background:rgba(255,255,255,.8);color:#2B2326;font-size:22px;line-height:1;cursor:pointer}
@@ -92,7 +91,7 @@ const css=`
 .sgpw{position:relative;display:block}.sgpw input{padding-right:96px}
 .sgpw button{position:absolute;right:4px;top:4px;height:44px;padding:0 12px;border:0;background:none;color:#6B5E62;font:inherit;font-weight:600;font-size:13px;cursor:pointer}
 .sgag{flex-direction:row!important;align-items:flex-start;gap:10px!important;font-weight:400!important;font-size:13px!important;line-height:1.45;color:#5E5155!important;min-height:44px;cursor:pointer}
-.sgag input{width:20px!important;height:20px!important;flex:none;margin:1px 0 0;accent-color:#A24E6E}
+.sgag input{width:20px!important;height:20px!important;flex:none;margin:0!important;accent-color:#A24E6E}
 .sgag a{color:#8A3F5C}
 .sgch{display:flex;flex-wrap:wrap;gap:8px}
 .sgch button{min-height:44px;padding:10px 14px;border-radius:12px;border:1px solid #E3D6D9;background:#fff;color:#2B2326;font:inherit;font-weight:600;font-size:14px;cursor:pointer;transition:background-color .2s,color .2s,border-color .2s}
@@ -225,7 +224,7 @@ function sgDraw(back){const v=$("v");if(!v)return;const until=dt(Date.now()+30*D
  const pv=`<div class="sgpn"><h1>Подтвердите почту</h1><p class="sglead">Мы отправили письмо на <b>${esc(SG.email)}</b>. Откройте его и нажмите ссылку, потом вернитесь сюда. Письма нет — загляните в «Спам».</p>
   ${SG.err?`<p class="sgerr" role="alert">${esc(SG.err)}</p>`:""}
   <div class="sggo"><button type="button" class="btn" data-sg="vok" ${SG.busy?"disabled":""}>${SG.busy?"Проверяю…":"Я подтвердил — открыть магазин"}</button><p><button type="button" data-sg="vre">Отправить письмо ещё раз</button> · <button type="button" data-sg="vout">Другая почта</button></p></div></div>`;
- v.innerHTML=`<div class="sgw${mo()?"":" pl-calm"}"><i class="lgb lgb1" aria-hidden="true"></i><i class="lgb lgb2" aria-hidden="true"></i><div class="sgin">${SG.vf?"":head}${SG.vf?pv:SG.step===1?p1:p2}</div></div>`;
+ v.innerHTML=`<div class="sgw${mo()?"":" pl-calm"}"><div class="sgin">${SG.vf?"":head}${SG.vf?pv:SG.step===1?p1:p2}</div></div>`;
  try{history.replaceState(null,"","#signup")}catch(e){}
  const f=v.querySelector("input");if(f&&!back)setTimeout(()=>{try{f.focus({preventScroll:true})}catch(e){}},mo()?380:0)}
 function sgRead(){const g=i=>{const e=$(i);return e?e.value:null};
@@ -241,7 +240,7 @@ function sgMake(){sgRead();const name=SG.shop.trim(),city=(SG.city==="Друго
  if(SG.wa.trim()&&!wa){SG.err="Номер WhatsApp не распознан. Впишите один номер, например +7 777 000 00 00";return sgDraw()}
  SG.err="";SG.busy=true;sgDraw();const em=SG.email.toLowerCase(),pw=SG.pw;
  /* вход (onAuthStateChanged) ждёт SIGNP: пока не записаны магазин и владелец, профиль не проверяем */
- W.SIGNP=(async()=>{let c,fresh=false;try{auth.languageCode="ru"}catch(e){}
+ let bl=null;W.SIGNP=(async()=>{let c,fresh=false;try{auth.languageCode="ru"}catch(e){}
   const cu=auth.currentUser;if(cu&&String(cu.email||"").toLowerCase()===em)c={user:cu};
   else{try{c=await auth.createUserWithEmailAndPassword(em,pw);fresh=true}catch(e){if(e.code!=="auth/email-already-in-use")throw e;
    /* аккаунт уже есть (прошлая попытка или сотрудник другого магазина): входим тем же паролем */c=await auth.signInWithEmailAndPassword(em,pw)}}
@@ -255,7 +254,7 @@ function sgMake(){sgRead();const name=SG.shop.trim(),city=(SG.city==="Друго
    const x=new Error("verify");x.code="posy/verify";throw x}
   try{await auth.currentUser.getIdToken(true)}catch(e){}
   c={user:auth.currentUser};
-  const uid=c.user.uid,mail=String(c.user.email||em).toLowerCase(),now=Date.now(),ph=SG.phone.trim().slice(0,20);let id="",last=null;
+  if(typeof crBloom==="function")bl=crBloom(name);const uid=c.user.uid,mail=String(c.user.email||em).toLowerCase(),now=Date.now(),ph=SG.phone.trim().slice(0,20);let id="",last=null;
   for(let k=0;k<4;k++){id=crSlug(name).slice(0,30).replace(/-+$/,"")+"-"+Math.random().toString(36).slice(2,6);if(!/^[a-z0-9]/.test(id))id="shop-"+id.replace(/^[^a-z0-9]+/,"");
    const base=db.collection("shops").doc(id),b=db.batch();
    b.set(base,{name,city,phone:ph,test:false,createdAt:now,createdBy:uid,owner:mail,plan:{id:"trial",until:now+30*DAY},self:true});
@@ -267,10 +266,11 @@ function sgMake(){sgRead();const name=SG.shop.trim(),city=(SG.city==="Друго
   b2.set(base.collection("settings").doc("main"),{name,mainLoc:addr?addr.slice(0,40):"Основная точка",addr,phone:ph,city,hours,dayStart:"09:00",dayEnd:"21:00",fx:{},icats:["Розы","Тюльпаны","Зелень","Упаковка","Материалы"],updatedAt:TS()});
   if(wa)b2.set(base.collection("pubShop").doc("main"),{on:false,name,wa,ig:"",addr,hours,city,updatedAt:TS()});
   try{await b2.commit()}catch(e){eLog(e)}
+  if(bl)await bl.ok();
   try{history.replaceState(null,"",location.pathname)}catch(e){}
   if(SG.vf){SG.vf=false;setTimeout(()=>location.replace(location.pathname),50)}})();
  /* ошибка: выходим из нового аккаунта; экран входа сам откроет регистрацию снова (адрес #signup) — с текстом ошибки */
- W.SIGNP.then(()=>{SG.busy=false;SG.pw="";SG.step=1},e=>{SG.busy=false;
+ W.SIGNP.then(()=>{SG.busy=false;SG.pw="";SG.step=1},e=>{SG.busy=false;if(bl)bl.no();
   /* почта не подтверждена: остаёмся в аккаунте и ждём ссылку из письма */
   if(e.code==="posy/verify"){SG.vf=true;SG.err=SG.vchk?"Почта ещё не подтверждена. Нажмите ссылку в письме и попробуйте снова.":"";SG.vchk=false;sgDraw();return}
   SG.vf=false;SG.err=e.code==="posy/has-shop"?e.msg:SGE[e.code]||"Не получилось: "+(typeof er==="function"?er(e):e.message);if(e.code==="posy/has-shop")SG.step=1;login.sg=0;if(auth.currentUser)auth.signOut().catch(()=>{});else sgDraw()}).finally(()=>{setTimeout(()=>{W.SIGNP=null},0)})}

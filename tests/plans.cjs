@@ -48,7 +48,7 @@ const shot = async (pg, name) => { const b = (await pg.screenshot({ type: "jpeg"
   ok(!!vc, "1.3г письмо с подтверждением отправлено на " + mail);
   if (vc) await fetch(vc.oobLink).catch(() => {});
   await Promise.all([pg.waitForNavigation({ timeout: 30000 }).catch(() => {}), pg.click('[data-sg="vok"]')]);
-  await pg.waitForFunction(() => typeof S !== "undefined" && S && typeof SHOP !== "undefined" && SHOP.plan, null, { timeout: 30000 }).catch(() => {});
+  await pg.waitForFunction(() => typeof S !== "undefined" && S && typeof SHOP !== "undefined" && SHOP.plan && (SH || {}).name, null, { timeout: 30000 }).catch(() => {});
   await pg.waitForTimeout(1500);
   const me = await pg.evaluate(() => ({ sid: SID, own: !!(S && S.own), plan: (SHOP.plan || {}).id, pid: plId(), set: (SH || {}).name, err: (document.querySelector(".sgerr") || {}).textContent || "" }));
   ok(me.sid && /^test-tsvety-[a-z0-9]{4}$/.test(me.sid) && me.own, "1.4 магазин создан, владелец вошёл в него сам", JSON.stringify(me));
