@@ -23,16 +23,7 @@ if (!process.env.FIRESTORE_EMULATOR_HOST && !process.env.GOOGLE_APPLICATION_CRED
 }
 admin.initializeApp({ projectId: project });
 const db = admin.firestore();
-const T = admin.firestore.Timestamp, G = admin.firestore.GeoPoint, R = admin.firestore.DocumentReference;
-function enc(v) {
-  if (v === null || typeof v !== "object") return v;
-  if (v instanceof T) return { __ts: v.toMillis() };
-  if (v instanceof G) return { __geo: [v.latitude, v.longitude] };
-  if (v instanceof R) return { __ref: v.path };
-  if (Buffer.isBuffer(v) || v instanceof Uint8Array) return { __bytes: Buffer.from(v).toString("base64") };
-  if (Array.isArray(v)) return v.map(enc);
-  const o = {}; for (const k of Object.keys(v)) o[k] = enc(v[k]); return o;
-}
+const { enc } = require("./fs-codec.cjs")(admin.firestore);
 (async () => {
   const fd = fs.openSync(path.resolve(out), "w", 0o600);
   const w = obj => fs.writeSync(fd, JSON.stringify(obj) + "\n");
