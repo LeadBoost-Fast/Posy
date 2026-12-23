@@ -697,7 +697,7 @@ async function crLoad(){if(!CRT||CRL)return;CRL=1;try{const q=await db.collectio
 let CRQ="";
 const crHas=(x,q)=>[x.name,x.city,x.owner].some(v=>String(v||"").toLowerCase().includes(q)),
  crSoon=x=>{const p=x.plan||{},t=+p.trial||(p.id==="trial"?+p.until:0)||0;return!x.partner&&t>Date.now()&&t-Date.now()<7*864e5},
- crTags=x=>(x.blocked?'<span class="crt bad">заблокирован</span>':"")+(x.test?'<span class="crt">тестовый</span>':"")+(x.self&&+x.createdAt>Date.now()-7*864e5?'<span class="crt new">новый</span>':"");
+ crTags=x=>(x.blocked?'<span class="crt bad">заблокирован</span>':"")+(x.test?'<span class="crt">учебный</span>':"")+(x.self&&+x.createdAt>Date.now()-7*864e5?'<span class="crt new">новый</span>':"");
 function shopsV(){const logo=`<div class="crhd"><span class="crlogo" role="img" aria-label="Posy"><span aria-hidden="true">P</span><svg aria-hidden="true" viewBox="0 0 100 100"><circle cx="50" cy="50" r="20"/><path d="M50 50A20 20 0 0 1 50 30A20 20 0 0 1 50 50M50 50A20 20 0 0 1 67.32 40A20 20 0 0 1 50 50M50 50A20 20 0 0 1 67.32 60A20 20 0 0 1 50 50M50 50A20 20 0 0 1 50 70A20 20 0 0 1 50 50M50 50A20 20 0 0 1 32.68 60A20 20 0 0 1 50 50M50 50A20 20 0 0 1 32.68 40A20 20 0 0 1 50 50"/></svg><span aria-hidden="true">SY</span></span><span class="crpill">создатель</span></div>`;
  if(!CRT)return home();if(!CRS){crLoad();return logo+`<h1 class="crh1">Магазины на Posy</h1><p class="crlead">Загружаю список…</p>`}
  const bt=String(STO.get("crTab")||"home"),lb=((draw.T||[]).find(t=>t[0]===bt)||[,,"Главная"])[2],q=CRQ.trim().toLowerCase();
@@ -743,33 +743,28 @@ function crDone(o){const r=o.own,ok=r&&r.st==="ok";
 const crSlug=t=>{const M={а:"a",б:"b",в:"v",г:"g",д:"d",е:"e",ё:"e",ж:"zh",з:"z",и:"i",й:"y",к:"k",л:"l",м:"m",н:"n",о:"o",п:"p",р:"r",с:"s",т:"t",у:"u",ф:"f",х:"h",ц:"ts",ч:"ch",ш:"sh",щ:"sch",ъ:"",ы:"y",ь:"",э:"e",ю:"yu",я:"ya",ә:"a",ғ:"g",қ:"k",ң:"n",ө:"o",ұ:"u",ү:"u",һ:"h",і:"i"};
  return String(t||"").toLowerCase().split("").map(c=>M[c]!==undefined?M[c]:c).join("").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,30)||"shop"};
 const CRINV=[["Роза красная","Розы","шт",50,20,900],["Роза белая","Розы","шт",40,20,900],["Тюльпан микс","Тюльпаны","шт",60,20,700],["Эвкалипт","Зелень","пачка",3,2,4000],["Плёнка матовая","Упаковка","шт",30,5,500],["Лента атласная","Упаковка","шт",20,5,300]];
-/* Готовые данные магазинов из карточек 2GIS (адрес, телефон, часы, Instagram, место на карте).
-   Почему: владельцу сайта не нужно перепечатывать — одна кнопка заполняет форму, остаётся проверить и нажать «Создать». */
-const CRPRE=[{k:"allium",src:"2GIS",n:"Allium Flower",c:"Актау",p:"41 мкр, 21 (Manhattan)",a:"Актау, 41-й микрорайон, 21, ЖК Manhattan",ph:"+7 777 186 9743",wa:"+7 777 186 9743",ig:"allium.flower_aqtau",h1:"10:00",h2:"01:00",lat:43.685861,lng:51.13918,gis:"https://2gis.kz/aktau/geo/70000001119042230"}];
 /* Новый магазин по шагам: Магазин → Адрес → Связь → Владелец. Обязательны только название и адрес: как только они есть,
-   «Создать магазин» доступна на любом шаге. Набранное хранится до закрытия вкладки (телефон может перезагрузить страницу, пока ищут адрес в 2GIS). */
+   «Создать магазин» доступна на любом шаге. Набранное хранится до закрытия вкладки (телефон может перезагрузить страницу, пока человек проверяет адрес в 2ГИС). Поиска 2ГИС внутри формы нет: он платный. */
+/* бесплатная ссылка: адрес открывается в 2ГИС */const CRGC={"актау":"aktau/","алматы":"almaty/","астана":"astana/","шымкент":"shymkent/"},crGis=(c,a)=>"https://2gis.kz/"+(CRGC[c.toLowerCase()]||"")+"search/"+encodeURIComponent(c&&!a.toLowerCase().includes(c.toLowerCase())?c+", "+a:a);
 const CRST=["Магазин","Адрес","Связь","Владелец"],CRDK="crDraft",
  crDraft=v=>{try{if(v===undefined)return JSON.parse(sessionStorage.getItem(CRDK)||"null");if(v)sessionStorage.setItem(CRDK,JSON.stringify(v));else sessionStorage.removeItem(CRDK)}catch(e){}return null};
-function crNew(){if(!CRT)return;const L=(CRS&&CRS.list)||[],same=n=>L.some(x=>String(x.name||"").trim().toLowerCase()===String(n).trim().toLowerCase()),pre=CRPRE.filter(x=>!same(x.n)),
+function crNew(){if(!CRT)return;const L=(CRS&&CRS.list)||[],same=n=>L.some(x=>String(x.name||"").trim().toLowerCase()===String(n).trim().toLowerCase()),
   cities=[...new Set([...L.map(x=>String(x.city||"").trim()),"Актау","Алматы","Астана","Шымкент"].filter(Boolean))].slice(0,4),D=crDraft();
- const opt=(k,t,d,on)=>`<button type="button" class="cropt${on?" on":""}" data-k="${k}" aria-pressed="${on?"true":"false"}"><b>${t}</b><small>${d}</small></button>`,
-  fld=(n,t,inp,hint)=>`<div class="crf"><label for="cr_${n}">${t}</label>${inp}${hint?`<p class="crhint">${hint}</p>`:""}</div>`,
+ const fld=(n,t,inp,hint)=>`<div class="crf"><label for="cr_${n}">${t}</label>${inp}${hint?`<p class="crhint">${hint}</p>`:""}</div>`,
   may=" <small>необязательно</small>";
  modal(hd("Новый магазин")+`<form id="crf" class="ofst" data-ofst="0" novalidate autocomplete="off">
  <div class="ofsteps" role="group" aria-label="Шаги создания магазина">${CRST.map((x,i)=>`<button type="button" data-ofs="${i}"><i aria-hidden="true">${i+1}</i><span>${x}</span></button>`).join("")}</div>
- <input type="hidden" name="k" value="work"><input type="hidden" name="lat"><input type="hidden" name="lng">
+ 
  <section data-ofn="0">
  ${D?`<p class="crdr">Продолжаем с того, что вы уже ввели. <button type="button" id="crclr">Начать заново</button></p>`:""}
  ${fld("n","Название",`<input id="cr_n" name="n" maxlength="60" placeholder="Например: Цветы Актау" enterkeyhint="next">`,`<span id="crdup" hidden>Магазин с таким названием уже есть. Можно создать ещё один.</span>`)}
- ${pre.length?`<div class="crpre">${pre.map(x=>`<button type="button" class="btn g s" data-pre="${x.k}">Заполнить из ${x.src}: ${esc(x.n)}</button>`).join("")}</div>`:""}
  ${fld("c","Город"+may,`<input id="cr_c" name="c" maxlength="40" enterkeyhint="next">`)}<div class="chips crct">${cities.map(c=>`<button type="button" class="chip" data-c="${esc(c)}">${esc(c)}</button>`).join("")}</div>
- <p class="crlb" id="crkl">Для чего магазин</p><div class="cropts" id="crk" role="group" aria-labelledby="crkl">${opt("work","Рабочий","Владелец и сотрудники работают в нём каждый день",1)}${opt("test","Тестовый","Чтобы проверить Posy, в списке будет пометка",0)}</div>
+ <label class="crck"><input name="test" type="checkbox"><span>Учебный магазин<small>Чтобы попробовать Posy без настоящих заказов</small></span></label>
  </section>
  <section data-ofn="1">
- ${fld("a","Адрес",`<input id="cr_a" name="a" maxlength="120" placeholder="Например: Актау, 15 мкр, 3" enterkeyhint="next">`,"Клиенты увидят его на витрине и при самовывозе.")}
+ ${fld("a","Адрес",`<input id="cr_a" name="a" maxlength="120" placeholder="Например: Актау, 15 мкр, 3" enterkeyhint="next">`,`Его увидят клиенты. <a id="crgis" target="_blank" rel="noopener" hidden>Проверить в 2ГИС</a>`)}
  ${fld("p","Короткое название точки"+may,`<input id="cr_p" name="p" maxlength="60" placeholder="Например: 15 мкр" enterkeyhint="next">`,"Для сотрудников. Если не заполнить, возьмём адрес. Другие точки владелец добавит сам.")}
  <p class="crlb" id="crhl">Часы работы каждый день</p><div class="crhrs" role="group" aria-labelledby="crhl"><input name="h1" type="time" value="09:00" aria-label="Открытие"><span aria-hidden="true">–</span><input name="h2" type="time" value="21:00" aria-label="Закрытие"></div>
- <p class="crhint" id="crgeo">Место на карте владелец отметит в «Настройки → Точки».</p>
  </section>
  <section data-ofn="2">
  <p class="crhint crint">Всё на этом шаге можно заполнить позже.</p>
@@ -789,34 +784,31 @@ function crNew(){if(!CRT)return;const L=(CRS&&CRS.list)||[],same=n=>L.some(x=>St
   bad=[()=>v("n")?null:["n","Впишите название магазина"],()=>v("a")?null:["a","Впишите адрес точки"],
    ()=>waSrc()&&!vtWa(waSrc())?[E.ws.checked?"ph":"wa","Номер не распознан. Впишите один номер, например +7 777 000 00 00"]:null,
    ()=>v("o")&&!crMail(v("o"))?["o","Проверьте почту: нужен адрес вида owner@mail.kz"]:null],
-  kind=k=>{E.k.value=k==="test"?"test":"work";$("crk").querySelectorAll("[data-k]").forEach(x=>{const on=x.dataset.k===E.k.value;x.classList.toggle("on",on);x.setAttribute("aria-pressed",String(on))})},
-  geo=g=>{$("crgeo").innerHTML=g?`Место на карте взято из ${g.src}. <a href="${esc(g.gis)}" target="_blank" rel="noopener">Открыть карточку</a>`:"Место на карте владелец отметит в «Настройки → Точки»."},
   marks=()=>{if(!F.isConnected)return;const n=+F.dataset.ofst,k=bad.map(f=>!f());
    F.querySelectorAll(".ofsteps button").forEach((b,i)=>{b.classList.toggle("ok",k[i]&&(i<n||i<2));if(i===n)b.setAttribute("aria-current","step");else b.removeAttribute("aria-current")});
    F.classList.toggle("ofready",k[0]&&k[1]);F.querySelector(".ofmk").classList.toggle("g",n<3);
-   $("crdup").hidden=!(v("n")&&same(v("n")));$("crwa").hidden=E.ws.checked;F.querySelectorAll("[data-c]").forEach(b=>{const on=b.dataset.c===v("c");b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on))});
-   if(n===3){const R=[[0,v("n")||"Название не указано",[v("c"),E.k.value==="test"?"тестовый":"рабочий"].filter(Boolean).join(" · ")],[1,v("a")||"Адрес не указан",(v("h1")||"09:00")+"–"+(v("h2")||"21:00")],[2,v("ph")||"Телефон не указан",[waSrc()?"WhatsApp "+(E.ws.checked?"на этом номере":v("wa")):"",vtIg(v("ig"))?"@"+vtIg(v("ig")):""].filter(Boolean).join(" · ")]];
+   $("crdup").hidden=!(v("n")&&same(v("n")));{const g=$("crgis");g.hidden=!v("a");g.href=crGis(v("c"),v("a"))}$("crwa").hidden=E.ws.checked;F.querySelectorAll("[data-c]").forEach(b=>{const on=b.dataset.c===v("c");b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on))});
+   if(n===3){const R=[[0,v("n")||"Название не указано",[v("c"),E.test.checked?"учебный":""].filter(Boolean).join(" · ")],[1,v("a")||"Адрес не указан",(v("h1")||"09:00")+"–"+(v("h2")||"21:00")],[2,v("ph")||"Телефон не указан",[waSrc()?"WhatsApp "+(E.ws.checked?"на этом номере":v("wa")):"",vtIg(v("ig"))?"@"+vtIg(v("ig")):""].filter(Boolean).join(" · ")]];
     F.querySelector(".ofrc").innerHTML=R.map(x=>`<button type="button" data-ofs="${x[0]}"><span><b>${esc(x[1])}</b><small>${esc(x[2])}</small></span><em>Изменить</em></button>`).join("")}},
   go=n=>{F.dataset.ofst=n;marks();const sh=F.closest(".sh");if(sh)sh.scrollTop=0},
   /* первый шаг с ошибкой до шага n: открыть его и показать, что исправить */
   stop=n=>{for(let i=0;i<=n;i++){const b=bad[i]();if(b){go(i);crBad(F,b[0],b[1]);return true}}return false},
-  keep=()=>{const d={};["k","n","c","p","a","ph","wa","ig","h1","h2","lat","lng","o"].forEach(k=>d[k]=E[k].value);d.ws=E.ws.checked;d.s=E.s.checked;if(d.n||d.a||d.ph||d.ig||d.o)crDraft(d);else crDraft(null)};
- if(D){Object.keys(D).forEach(k=>{if(!E[k])return;if(E[k].type==="checkbox")E[k].checked=!!D[k];else E[k].value=D[k]});kind(D.k);const g=CRPRE.find(x=>String(x.lat)===D.lat);if(g)geo(g);$("crclr").onclick=()=>{crDraft(null);crNew()}}
+  keep=()=>{const d={};["n","c","p","a","ph","wa","ig","h1","h2","o"].forEach(k=>d[k]=E[k].value);d.ws=E.ws.checked;d.s=E.s.checked;d.test=E.test.checked;if(d.n||d.a||d.ph||d.ig||d.o)crDraft(d);else crDraft(null)};
+ if(D){Object.keys(D).forEach(k=>{if(!E[k])return;if(E[k].type==="checkbox")E[k].checked=!!D[k];else E[k].value=D[k]});$("crclr").onclick=()=>{crDraft(null);crNew()}}
  marks();
- F.addEventListener("input",ev=>{/* адрес поменяли — место на карте от старого адреса больше не подходит */if(ev.target.name==="a"&&v("lat")){E.lat.value=E.lng.value="";geo(null)}marks();keep()});F.addEventListener("change",()=>{marks();keep()});
- F.addEventListener("click",ev=>{const b=ev.target.closest("[data-ofs],[data-k],[data-c],[data-pre]");if(!b)return;const n=+F.dataset.ofst,k=b.dataset.ofs;
+ F.addEventListener("input",()=>{marks();keep()});F.addEventListener("change",()=>{marks();keep()});
+ F.addEventListener("click",ev=>{const b=ev.target.closest("[data-ofs],[data-c]");if(!b)return;const n=+F.dataset.ofst,k=b.dataset.ofs;
   if(k==="n"){if(!stop(n))go(Math.min(3,n+1))}else if(k==="b")go(Math.max(0,n-1));else if(k!=null){if(+k<=n||!stop(+k-1))go(+k)}
-  else if(b.dataset.k){kind(b.dataset.k);keep()}else if(b.dataset.c){E.c.value=b.dataset.c;marks();keep()}
-  else{const x=CRPRE.find(p=>p.k===b.dataset.pre);if(!x)return;["n","c","p","a","ph","wa","ig","h1","h2","lat","lng"].forEach(f=>{E[f].value=x[f]??""});E.ws.checked=x.wa===x.ph;geo(x);marks();keep();toast("Заполнено из "+x.src+". Проверьте и нажмите «Создать магазин»")}});
+  else{E.c.value=b.dataset.c;marks();keep()}});
  /* «Далее» на клавиатуре телефона ведёт к следующему полю или шагу, а не создаёт магазин раньше времени */
  F.addEventListener("keydown",ev=>{const x=ev.target;if(ev.key!=="Enter"||ev.isComposing||x.tagName!=="INPUT"||x.type==="checkbox"||F.dataset.ofst==="3")return;ev.preventDefault();
   const a=[...F.querySelectorAll("section input:not([type=checkbox])")].filter(z=>z.offsetParent),nx=a[a.indexOf(x)+1];if(nx)nx.focus();else{x.blur();F.querySelector(".ofnx").click()}});
- F.onsubmit=ev=>{ev.preventDefault();if(stop(3))return;const name=v("n"),addr=v("a"),pt=v("p")||addr.slice(0,60),em=v("o").toLowerCase(),test=v("k")==="test",h1=v("h1")||"09:00",h2=v("h2")||"21:00",lat=parseFloat(v("lat")),lng=parseFloat(v("lng")),wa=waSrc()?vtWa(waSrc()):"",ig=vtIg(v("ig")),inv=E.s.checked;
+ F.onsubmit=ev=>{ev.preventDefault();if(stop(3))return;const name=v("n"),addr=v("a"),pt=v("p")||addr.slice(0,60),em=v("o").toLowerCase(),test=E.test.checked,h1=v("h1")||"09:00",h2=v("h2")||"21:00",wa=waSrc()?vtWa(waSrc()):"",ig=vtIg(v("ig")),inv=E.s.checked;
   run(async()=>{let id=crSlug(name),k=1;while((await db.collection("shops").doc(id).get()).exists){k++;id=crSlug(name).slice(0,27)+"-"+k}
    const base=db.collection("shops").doc(id),b=db.batch(),now=Date.now(),loc="main",hours=`Ежедневно ${h1}–${h2}`;
    b.set(base,{name,city:v("c"),test,phone:v("ph"),createdAt:now,createdBy:U.uid,owner:em||""});
    /* первая точка — основная точка магазина (mainLoc и addr в настройках), как у Mirflowers; следующие владелец добавит сам */
-   b.set(base.collection("settings").doc("main"),{name,mainLoc:pt,addr,phone:v("ph"),hours,dayStart:h1,dayEnd:h2,fx:{},icats:["Розы","Тюльпаны","Зелень","Упаковка","Материалы"],...(isFinite(lat)&&isFinite(lng)?{locGeo:{main:{lat,lng}}}:{}),updatedAt:TS()});
+   b.set(base.collection("settings").doc("main"),{name,mainLoc:pt,addr,phone:v("ph"),hours,dayStart:h1,dayEnd:h2,fx:{},icats:["Розы","Тюльпаны","Зелень","Упаковка","Материалы"],updatedAt:TS()});
    /* витрина для клиентов: данные заполнены, но выключена — включит владелец, когда добавит букеты */
    if(wa||ig)b.set(base.collection("pubShop").doc("main"),{on:false,name,wa,ig,addr,hours,city:v("c"),updatedAt:TS()});
    if(inv)CRINV.forEach((x,i)=>b.set(base.collection("inventory").doc("p"+(i+1)),{name:x[0],cat:x[1],unit:x[2],qty:x[3],qs:{[loc]:x[3]},min:x[4],sell:x[5],...(x[2]==="пачка"?{pk:6}:{}),updatedAt:TS()}));

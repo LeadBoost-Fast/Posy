@@ -31,7 +31,7 @@ html.crmode #v#v{max-width:960px;margin-left:auto;margin-right:auto;padding:18px
 .crw.crbl :is(.cric,b,.crsub){opacity:.72}
 #v .crmore{flex:none;width:52px;display:grid;place-items:center;border:0;border-radius:19px;background:none;color:var(--mut);cursor:pointer}
 .crmore svg{width:22px;height:22px;fill:currentColor}
-:is(.crrow,.crmore,.cropt):focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+:is(.crrow,.crmore):focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 .crrow:active{scale:.99}
 @media(hover:hover) and (pointer:fine){#v :is(.crrow,.crmore):hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}}
 #v .crq{width:100%;margin:0 0 12px}
@@ -66,15 +66,11 @@ html.crmode #v#v{max-width:960px;margin-left:auto;margin-right:auto;padding:18px
 #crf :is(.crf input,.crhrs input){width:100%;min-height:50px;margin:0;font-size:16px}
 .crhint{margin:6px 0 0;font-size:14px;line-height:1.45;color:var(--mut)}#crf section>.crhint{margin:0}
 .crhint:has(>[hidden]:only-child){display:none}
+.crhint a{color:var(--ink);font-weight:600;text-underline-offset:3px}
 .crerr{margin:6px 0 0;font-size:14px;line-height:1.4;color:var(--bad)}
 :is(#crf,#crof) input[aria-invalid]{border-color:var(--bad)!important}
 .crdr{margin:0;font-size:14px;color:var(--mut)}.crdr button{min-height:32px;padding:0 4px;border:0;background:none;color:var(--ink);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-#crf .crpre{margin:-4px 0 0}#crf .crpre .btn{width:100%}
 #crf .crct{margin:-6px 0 0;flex-wrap:wrap;overflow:visible}
-.cropts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.cropt{display:grid;align-content:start;gap:4px;padding:13px 14px;border-radius:18px;border:1px solid var(--btnrim3,var(--line));background:var(--btn3,var(--card));color:var(--ink);font:inherit;text-align:left;cursor:pointer}
-.cropt b{font-size:16px}.cropt small{font-size:13.5px;line-height:1.35;color:var(--mut)}
-.cropt.on{background:color-mix(in srgb,var(--ac) 18%,var(--card));box-shadow:inset 0 0 0 2px var(--ac)}
 .crhrs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;color:var(--mut)}
 #crf .crck{display:flex;align-items:center;gap:12px;min-height:48px;margin:0;font-size:15px!important;color:var(--ink)!important;cursor:pointer}
 #crf .crck input{width:24px;height:24px;min-height:24px;flex:none;margin:0}
