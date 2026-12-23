@@ -432,7 +432,7 @@ exports.pubMirror=onDocumentUpdated({...OPT,document:"orders/{id}"},pubMirrorH);
 async function orderNoH(e){const S=e.params.shop||"";
   const snap=e.data;if(!snap)return;const o=snap.data();if(o.no)return;
   const db=admin.firestore(),c=D(S,"counters/orders");
-  try{await db.runTransaction(async t=>{const s=await t.get(c),n=((s.exists&&+s.data().n)||0)+1;t.set(c,{n,at:Date.now()},{merge:true});t.update(snap.ref,{no:n})})}
+  try{await db.runTransaction(async t=>{const [s,cur]=await Promise.all([t.get(c),t.get(snap.ref)]);if(!cur.exists||cur.data().no)return;/* номер уже поставил сайт */const n=((s.exists&&+s.data().n)||0)+1;t.set(c,{n,at:Date.now()},{merge:true});t.update(snap.ref,{no:n})})}
   catch(err){console.error("orderNo",e.params.id,err)}
 }
 exports.orderNo=onDocumentCreated({...OPT,document:"orders/{id}"},orderNoH);

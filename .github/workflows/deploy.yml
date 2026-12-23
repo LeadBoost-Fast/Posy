@@ -26,10 +26,36 @@ jobs:
         run: npm install
         working-directory: functions
       - name: Ключ доступа
+        id: key
         env:
           SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
         run: printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
-      - name: Деплой
+      # Три отдельных шага: правила базы не ждут функций. Функциям и файлам нужен платный тариф Blaze, правилам базы — нет.
+      # Если какой-то шаг не прошёл, остальные всё равно выполняются, а запуск остаётся красным.
+      - name: Правила базы
+        id: rules
         env:
           GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/sa.json
-        run: firebase deploy --only firestore:rules,functions,storage --project mirflowersbase --non-interactive --force
+        run: firebase deploy --only firestore:rules --project mirflowersbase --non-interactive
+      - name: Правила файлов
+        id: files
+        if: ${{ !cancelled() && steps.key.outcome == 'success' }}
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/sa.json
+        run: firebase deploy --only storage --project mirflowersbase --non-interactive
+      - name: Функции
+        id: fns
+        if: ${{ !cancelled() && steps.key.outcome == 'success' }}
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/sa.json
+        run: firebase deploy --only functions --project mirflowersbase --non-interactive --force
+      - name: Итог
+        if: ${{ always() }}
+        env:
+          R: ${{ steps.rules.outcome }}
+          F: ${{ steps.files.outcome }}
+          N: ${{ steps.fns.outcome }}
+        run: |
+          t() { case "$1" in success) echo "выложено";; failure) echo "НЕ выложено";; *) echo "не запускалось";; esac; }
+          { echo "| Что | Итог |"; echo "|---|---|"; echo "| Правила базы | $(t "$R") |"; echo "| Правила файлов | $(t "$F") |"; echo "| Функции | $(t "$N") |"; } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$N" = failure ] || [ "$F" = failure ]; then echo "::error::Функции или правила файлов не выложены. Частая причина: у проекта выключена оплата (тариф Blaze). Подробности в шаге с ошибкой."; fi
