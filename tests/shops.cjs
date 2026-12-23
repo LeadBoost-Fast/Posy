@@ -122,7 +122,7 @@ const today = () => new Date().toLocaleDateString("sv-SE");
   const rc = await c.pg.locator("#crf .ofrc").innerText();
   await c.pg.locator("#crf .ofmk").click();
   // рождение магазина: цветок раскрывается, видно название, потом экран уходит сам и открывает итог
-  const bl = await c.pg.waitForSelector(".crbl.ok .crblt b", { timeout: 20000 }).then(e => e.innerText(), () => ""), blo = await c.pg.waitForSelector(".crbl", { state: "detached", timeout: 8000 }).then(() => true, () => false);
+  const bl = await c.pg.waitForSelector(".crborn.ok .crbornt b", { timeout: 20000 }).then(e => e.innerText(), () => ""), blo = await c.pg.waitForSelector(".crborn", { state: "detached", timeout: 8000 }).then(() => true, () => false);
   ok(/Тест Цветы/.test(bl) && blo, "4.1b5 при создании раскрывается цветок с названием магазина и экран уходит сам", JSON.stringify({ bl, blo }));
   await c.pg.waitForSelector(".crdone", { timeout: 20000 }).catch(() => {}); await c.pg.waitForTimeout(500);
   const dn = await c.pg.locator(".crdone").innerText().catch(() => "");
@@ -152,6 +152,17 @@ const today = () => new Date().toLocaleDateString("sv-SE");
   const ao = await get("shops/allium-flower"), am2 = ((await (await fetch(`${FS}/shops/allium-flower/staff`, { headers: H })).json()).documents || []).map(d => d.fields.email.stringValue + ":" + d.fields.role.stringValue).join();
   ok(/занята/.test(bz) && !bo.fields.owner.stringValue && ao.fields.owner.stringValue === "own3@test.kz" && am2 === "own3@test.kz:owner", "4.1f1 владельца можно добавить позже через «⋯», занятая почта не принимается", JSON.stringify({ bz, am2 }));
   await c.pg.locator('#m .acts [data-a="x"]').click().catch(() => {}); await c.pg.waitForTimeout(500);
+  // удаление магазина: два подтверждения, данные остаются, магазин можно вернуть
+  { const sid = "test-tsvety", mo = () => c.pg.locator(`[data-a="cr_more"][data-id="${sid}"]`), st = async () => (await get("shops/" + sid)).fields;
+    await put(`shops/${sid}/pubShop/main`, { on: true, name: "Тест Цветы" });
+    await mo().click(); await c.pg.locator('[data-a="cr_del"]').click(); await c.pg.locator('[data-a="cr_del2"]').click();
+    const d0 = await c.pg.locator("#crdf .crrm").isDisabled(); await c.pg.fill("#crdn", "Другой"); const d1 = await c.pg.locator("#crdf .crrm").isDisabled(), b0 = await st();
+    await c.pg.fill("#crdn", "тест цветы"); await c.pg.locator("#crdf .crrm").click(); await c.pg.waitForSelector(".crdl", { timeout: 15000 }).catch(() => {});
+    const b1 = await st(), v1 = (await get(`shops/${sid}/pubShop/main`)).fields, gone = await mo().count(), set = await get(`shops/${sid}/settings/main`);
+    ok(d0 && d1 && !b0.deletedAt && b1.deletedAt && b1.blocked.booleanValue === true && v1.on.booleanValue === false && gone === 0 && !!set, "4.1д удалить магазин: два подтверждения и название, витрина закрыта, данные на месте", JSON.stringify({ d0, d1, gone, b1: !!b1.deletedAt }));
+    await c.pg.locator(".crdl").click(); await c.pg.locator(`[data-a="cr_back"][data-id="${sid}"]`).click(); await mo().waitFor({ timeout: 15000 }).catch(() => {});
+    const b2 = await st(), v2 = (await get(`shops/${sid}/pubShop/main`)).fields;
+    ok(b2.blocked.booleanValue === false && v2.on.booleanValue === true && await mo().count() === 1, "4.1е удалённый магазин можно вернуть, витрина снова открыта"); await c.pg.waitForTimeout(500); }
   // цвета экрана берутся из темы: в тёмной теме текст читается
   const con = await c.pg.evaluate(async () => { const t0 = STO.get("t"), o = {}; for (const m of ["dark", "light"]) { STO.set("t", m); applyTheme(); await new Promise(r => setTimeout(r, 500)); const l = e => { const c = document.createElement("canvas").getContext("2d", { willReadFrequently: true }); c.fillStyle = getComputedStyle(e).color; c.fillRect(0, 0, 1, 1); const d = c.getImageData(0, 0, 1, 1).data; return d[0] * .3 + d[1] * .59 + d[2] * .11; }; o[m] = [".crh1", ".crlead", ".crnm b", ".crsub"].map(q => Math.round(l(document.querySelector("#v " + q)))); } STO.set("t", t0 || "auto"); applyTheme(); return o; });
   ok(con.dark.every(x => x > 140) && con.light.every(x => x < 120), "4.1f2 «Магазины на Posy»: в тёмной теме светлый текст, в светлой тёмный", JSON.stringify(con));

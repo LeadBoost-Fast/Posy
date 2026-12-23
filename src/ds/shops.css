@@ -49,7 +49,11 @@ html.crmode #v#v{max-width:960px;margin-left:auto;margin-right:auto;padding:18px
 .crinfo dl{margin:4px 0 0}.crinfo dl div{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}
 .crinfo dt{color:var(--mut)}.crinfo dd{margin:0;text-align:right;overflow-wrap:anywhere}
 .crinfo .btn{width:100%}.crdz{padding-top:2px}.crdz .crhint{margin:0 0 8px}
-#m .btn.crblk[data-b="0"]{color:var(--bad)!important}
+#m .btn.crblk[data-b="0"],#m .crinfo .btn.g.crrm{color:var(--bad)!important}
+/* удаление: красная кнопка только в самом подтверждении */
+.crdz .crrm{margin-top:8px}#m .acts .btn.crrm{background:#B42318!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border-color:transparent!important}#m .acts .btn.crrm:disabled{opacity:.4}
+.crdl{display:block;margin:14px auto 0;min-height:44px;padding:0 14px;border:0;background:none;color:var(--mut);font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.crdr{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px}.crdr span{min-width:0;display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}.crdr small{color:var(--mut);font-size:13px}#m .crinfo .crdr .btn{width:auto;flex:none;padding:0 18px;min-height:44px;text-decoration:none}
 .crdone{display:grid;justify-items:center;gap:6px;text-align:center;padding:26px 0 14px}
 .crdone h1{margin:10px 0 0;font-size:24px}.crdone p{margin:4px 0;line-height:1.5;overflow-wrap:anywhere}.crdone .crdn{font-size:18px;font-weight:600}.crdone .btn{width:100%;margin-top:10px}
 .crok{width:64px;height:64px;display:grid;place-items:center;border-radius:50%;background:color-mix(in srgb,var(--ok) 20%,transparent)}
