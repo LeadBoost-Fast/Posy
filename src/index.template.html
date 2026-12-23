@@ -16,7 +16,7 @@
 #lvf .chip,#vaf .chip{min-height:40px}#lvf [data-bd],#vaf [data-bd]{min-height:42px;min-width:46px}
 #lvf .acts,#vaf .acts{margin-top:14px}
 #lvsel .row,#vsel .row{align-items:center}
-</style><style id="fx4">.spr2{display:grid;grid-template-columns:minmax(0,1fr) 40px 72px 40px;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.spr2 input{text-align:center;min-height:42px;padding:6px}.spr2 .btn{min-width:40px;padding:0}.spr2.has{background:color-mix(in srgb,var(--ac) 10%,transparent);border-radius:12px}#spq,#vq{margin:6px 0}.vwarn{border:1.5px solid var(--warn)!important;background:color-mix(in srgb,var(--warn) 9%,var(--card))!important}.tdb{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 0 8px 46px}.tdb span{min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tdb .btn{flex:none}</style><link rel="stylesheet" href="assets/bento3/bento3.css?v=20261223f"><link rel="stylesheet" href="assets/palitra/palitra.css?v=20261223f">
+</style><style id="fx4">.spr2{display:grid;grid-template-columns:minmax(0,1fr) 40px 72px 40px;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.spr2 input{text-align:center;min-height:42px;padding:6px}.spr2 .btn{min-width:40px;padding:0}.spr2.has{background:color-mix(in srgb,var(--ac) 10%,transparent);border-radius:12px}#spq,#vq{margin:6px 0}.vwarn{border:1.5px solid var(--warn)!important;background:color-mix(in srgb,var(--warn) 9%,var(--card))!important}.tdb{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 0 8px 46px}.tdb span{min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tdb .btn{flex:none}</style><link rel="stylesheet" href="assets/bento3/bento3.css?v=20261223f"><link rel="stylesheet" href="assets/palitra/palitra.css?v=20261223h">
 </head><body>
 <script>/* Заставка в цветах палитры Bento, которую выбрали на этом устройстве (th.p), светлая или тёмная. До первого входа и в «Палитре» — лилии.
    Запись: фото, фон (цвет края фото, чтобы надпись стояла на том же тоне), буквы, цветок и полоска, кольцо, вход фото (a приближается, b сбоку, c снизу, d отдаляется с поворотом). Букеты целиком в кадре — с «*». */
@@ -30,7 +30,7 @@ window.BOOTP={"":[["cream*","#EADABF","#2C2A1C","#55663A","#A9AE86","a"]],
 "Сумерки":[["dusk-l*","#EFE6F0","#2E2734","#7D5F8A","#BDA6C6","d"],["dusk-d*","#1D1A26","#F0E9EF","#E0C2D2","#7F6A7B","b"]],
 "Туман":[["mist-l","#D9E4EB","#27303A","#4D7189","#9DB4C3","b"],["mist-d*","#171C22","#E9EEF1","#A9C6D8","#5D7280","c"]]};
 (function(){try{var t={},m="";try{t=JSON.parse(localStorage.getItem("th")||"{}")||{};m=localStorage.getItem("t")||"auto"}catch(e){}
- var n=t.v5!=="pal"&&BOOTP[t.p]&&t.p?t.p:"",dk=!!n&&(m==="dark"||(m!=="light"&&matchMedia("(prefers-color-scheme:dark)").matches)),x=BOOTP[n][dk?1:0],s=document.documentElement.style,l=document.createElement("link");
+ var n=t.v5==="b2"&&BOOTP[t.p]&&t.p?t.p:"",dk=!!n&&(m==="dark"||(m!=="light"&&matchMedia("(prefers-color-scheme:dark)").matches)),x=BOOTP[n][dk?1:0],s=document.documentElement.style,l=document.createElement("link");
  window.BOOTN={n:n,src:"assets/boot/"+x[0].replace("*","")+".webp",cls:"in-"+x[5]+(x[0].slice(-1)==="*"?" mid":"")+(dk?" dk":"")};
  s.setProperty("--bbg",x[1]);s.setProperty("--bfg",x[2]);s.setProperty("--bac",x[3]);s.setProperty("--brg",x[4]);s.setProperty("--bmu",x[2]);s.setProperty("--bgl",dk?"rgba(255,255,255,.035)":"rgba(255,255,255,.5)");
  l.rel="preload";l.as="image";l.href=BOOTN.src;document.head.appendChild(l)}catch(e){}})()</script>
@@ -55,7 +55,7 @@ window.BOOTP={"":[["cream*","#EADABF","#2C2A1C","#55663A","#A9AE86","a"]],
   if(window.firebase&&typeof window.draw==="function")step(1);
   if(!v.querySelector(".boot")){if(!drawn)drawn=now;step(ld?3:4)}else{try{if(U)step(2)}catch(e){}}
   if(now>=min&&((drawn&&(!ld||now-drawn>2600))||now>9000))out()},80)}catch(e){}})();</script>
-<script>try{window.DSGV="20261130a";if(localStorage.getItem("lang")==="kk")document.write('<script src="d-kk.js?v=20261223g"><\/script>')}catch(e){}</script>
+<script>try{window.DSGV="20261130a";if(localStorage.getItem("lang")==="kk")document.write('<script src="d-kk.js?v=20261223h"><\/script>')}catch(e){}</script>
 <script>
 /* Тихие ошибки: не теряются, а пишутся в журнал диагностики (Профиль → «Связь с базой») */
 window.ERRL=[];window.eLog=function(e){try{const st=String((e&&e.stack)||new Error().stack||"").split("\n").map(x=>x.trim()).find(x=>/at \w/.test(x)&&!/eLog/.test(x))||"",fn=(st.match(/at ([\w.$]+)/)||[])[1]||"";ERRL.push([Date.now(),((e&&e.code?e.code+": ":"")+String(e&&e.message||e)).slice(0,200)+(fn?" ["+fn+"]":"")]);if(ERRL.length>60)ERRL.shift()}catch(_){}};
@@ -101,6 +101,6 @@ setTimeout(function(){
 <script defer src="https://www.gstatic.com/firebasejs/12.19.0/firebase-storage-compat.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="shop.config.js"></script><script src="{{APP_JS}}"></script>
-<script src="assets/bento3/bento3.js?v=20261223f"></script>
-<script src="assets/palitra/palitra.js?v=20261223f"></script>
+<script src="assets/bento3/bento3.js?v=20261223g"></script>
+<script src="assets/palitra/palitra.js?v=20261223g"></script>
 </body></html>

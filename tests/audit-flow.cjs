@@ -1,5 +1,6 @@
 // Сквозные сценарии через настоящие кнопки сайта. Запуск: эмуляторы + seed, затем node tests/audit-flow.cjs [дизайн]
 // Результат: строки OK/FAIL и tests/out/audit/flow-<дизайн>.json
+require("./bento-first.cjs");
 const fs = require("fs"), path = require("path"), { chromium, login, OUT, BASE } = require("./audit-lib.cjs");
 const design = process.argv[2] || "Bento", FS = "http://127.0.0.1:8080/v1/projects/mirflowersbase/databases/(default)/documents", H = { Authorization: "Bearer owner" };
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");

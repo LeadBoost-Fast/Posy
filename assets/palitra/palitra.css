@@ -365,3 +365,24 @@
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root[data-palitra]{--palsec:rgba(250,252,251,.9);--paltint:rgba(250,252,251,.9);--palpill:rgba(250,252,251,.94)}:root[data-palitra][data-t=dark]{--palsec:rgba(13,25,20,.9);--paltint:rgba(13,25,20,.9);--palpill:rgba(16,30,24,.94)}}
 @media(prefers-reduced-motion:reduce){:root[data-palitra]:not(.mvon) :is(#palbg,.palbars::after,.palsheet,.palsheet *){animation:none;transition:none}}
 :root[data-palitra]:is(.noanim,.lite) :is(#palbg,.palbars::after,.palsheet,.palsheet *){animation:none;transition:none}
+
+/* один раз: новый вид стоит у всех, прежний можно вернуть */
+:root[data-palitra] .palnew{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;padding:0 0 16px;border-bottom:1px solid var(--line)}
+:root[data-palitra] .palnew p{flex:1 1 100%;margin:0 0 4px;font-size:14px;line-height:1.4}
+:root[data-palitra] .palnew b{display:block;font-size:17px;font-weight:600}
+:root[data-palitra] #v#v .palnew .btn{flex:1 1 140px;min-height:44px}
+/* телефон: те же размеры, что в Bento (src/ds/work.css): кнопка не ниже 44px, подписи не мельче 13px */
+@media(max-width:899px){
+ :root[data-palitra] :is(#v#v,#m#m) :is(.btn.s,.chip,.gtab button,.oc5a .btn,.palseg button){min-height:44px!important}
+ :root[data-palitra] :is(#v#v,#m#m) :is(.btn.s,.chip){font-size:14px}
+ :root[data-palitra] #v#v .palrest .btn{font-size:14px}
+ :root[data-palitra] :is(#v#v,#m#m) :is(.chip small,.pill,label:not(.chip,.pmt),.oc5t,.oc5o,.oc5c){font-size:13px}
+ :root[data-palitra] :is(#v#v,#m#m) :is(.mut,small){font-size:max(13px,1em)}
+ :root[data-palitra] :is(#v#v,#m#m) summary{min-height:44px;display:flex;align-items:center;gap:8px}
+ :root[data-palitra] #v#v .chips,:root[data-palitra] #m#m .chips{gap:8px}
+ :root[data-palitra] #v#v .scr-ic{position:relative}
+ :root[data-palitra] #v#v .scr-ic::after{content:"";position:absolute;inset:-6px}
+ :root[data-palitra] #v#v .skplus{width:44px;height:44px;min-height:44px!important}
+ :root[data-palitra] #m#m .sx{width:44px;height:44px}
+ :root[data-palitra] #m#m .pkc button{min-height:44px;min-width:44px;font-size:14px}
+}

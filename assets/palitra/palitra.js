@@ -10,7 +10,7 @@
   const root = document.documentElement, KEY = "pal", MAKERS = ["florist", "assistant"], ROLES = [...MAKERS, "operator", "admin", "courier"];
   const say = (ru, kz) => LANG === "kk" ? kz : ru;
   const may = () => typeof S !== "undefined" && !!S && (S.own === true || ROLES.includes(S.role));
-  const on = () => may() && !root.classList.contains("guest") && thGet().v5 === KEY;
+  const on = () => may() && !root.classList.contains("guest") && thGet().v5 !== "b2";
 
   /* ===== Цвет цветка по названию позиции ===== */
   const TONE = [
@@ -369,6 +369,13 @@
   const dress = h => /^\s*<div class="dh /.test(h) ? ordCard(h) : /<form id="of">/.test(h) ? frame(NEUTRAL, "palform", h) : h;
 
   let full = "";
+  window.palOn = 1; /* bento3.js: слой «Палитры» загружен, Bento включается только по выбору человека */
+  /* «Палитра» стоит у всех, пока человек не выбрал сам: один раз говорим об этом и даём вернуть прежний вид */
+  const news = h => {
+    if (thGet().v5) return h;
+    const n = `<div class="palnew"><p><b>${say("Это новый вид Posy", "Бұл Posy-дің жаңа түрі")}</b>${say("Прежний всегда можно вернуть: Настройки, Оформление.", "Бұрынғысын кез келген уақытта қайтаруға болады: Баптаулар, Безендіру.")}</p><button type="button" class="btn" onclick="setV5('pal')">${say("Оставить новый", "Жаңасын қалдыру")}</button><button type="button" class="btn g" onclick="setV5('b2')">${say("Вернуть прежний", "Бұрынғысын қайтару")}</button></div>`;
+    return /<section class="palsheet[^>]*>/.test(h) ? h.replace(/<section class="palsheet[^>]*>/, m => m + n) : n + h;
+  };
   const native = { detail, setV5, v5Pick, dsHero, guestOn, shl, modal };
   detail = async function (id) {
     const o = on() && id !== full && O.find(x => x.id === id);
@@ -414,7 +421,7 @@
 
   /* ===== Подключение к оболочке Bento ===== */
   const shell = { ...BentoShell, id: "palitra",
-    home() { const k = view(); return k === "work" ? S.role === "courier" ? roadHome() : workHome(restHtml()) : k === "day" ? dayHome() : BentoShell.home() },
+    home() { const k = view(); return news(k === "work" ? S.role === "courier" ? roadHome() : workHome(restHtml()) : k === "day" ? dayHome() : BentoShell.home()) },
     orders() { return view() === "orders" ? ordersHtml() : BentoShell.orders() },
     dense(t, h) { return t === "fl" ? workHome("") : t === "stock" ? stockDrops(h) : t === "chats" || t === "crm" ? nameDrops(h) : h }
   };
@@ -435,7 +442,7 @@
     if (!may()) return native.v5Pick();
     const a = on(), icon = '<i class="palic" aria-hidden="true"></i>', b = (k, act, t, s, ic) => `<button type="button" class="v5b lkt ${act ? "on" : ""}" aria-pressed="${act}" onclick="setV5('${k}')">${ic}<b>${t}</b><small>${s}</small></button>`;
     const me = b(KEY, a, "Палитра", say("Живые лепестки и матовое стекло", "Тірі күлтелер мен күңгірт шыны"), icon);
-    return `<div class="lkb v5pk"><div class="lkh">${say("Дизайн", "Дизайн")}</div><div class="v5g lkd">${b("", !a, "Bento", say("Обычный вид", "Әдеттегі түрі"), '<i class="lks" style="--b:var(--bg);--a:var(--ac)" aria-hidden="true"><s></s></i>')}${me}</div></div>`;
+    return `<div class="lkb v5pk"><div class="lkh">${say("Дизайн", "Дизайн")}</div><div class="v5g lkd">${b("b2", !a, "Bento", say("Обычный вид", "Әдеттегі түрі"), '<i class="lks" style="--b:var(--bg);--a:var(--ac)" aria-hidden="true"><s></s></i>')}${me}</div></div>`;
   };
   sync();
 })();

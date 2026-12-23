@@ -1,6 +1,7 @@
 // Чаты и сообщения клиентам в нескольких магазинах: подключение WhatsApp, входящие и ответы, ссылка на заказ, «готов», «курьер выехал»,
 // отзыв, страница статуса, подсказки ИИ (права). Вместо сервера WhatsApp — заглушка, наружу ничего не уходит. Запуск (все эмуляторы, чистая база):
 //   npx --prefix tests firebase emulators:exec --only firestore,auth,storage,functions --project mirflowersbase "node tests/functions-chats.cjs"
+require("./bento-first.cjs");
 const http = require("http"), PRJ = "mirflowersbase", AUTH = "http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:", FN = `http://127.0.0.1:5001/${PRJ}/asia-southeast1/`;
 process.env.FIRESTORE_EMULATOR_HOST ||= "127.0.0.1:8080"; process.env.FIREBASE_AUTH_EMULATOR_HOST ||= "127.0.0.1:9099"; process.env.FIREBASE_STORAGE_EMULATOR_HOST ||= "127.0.0.1:9199";
 process.env.GCLOUD_PROJECT ||= PRJ; process.env.FIREBASE_CONFIG ||= JSON.stringify({ projectId: PRJ, storageBucket: PRJ + ".firebasestorage.app" });
