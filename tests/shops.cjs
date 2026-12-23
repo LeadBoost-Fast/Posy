@@ -188,7 +188,8 @@ const today = () => new Date().toLocaleDateString("sv-SE");
     ok(inA === 1 && inRoot === 0, "5.1 заказ из формы Allium записан в папку Allium, в Mirflowers его нет", "в Allium " + inA + ", в корне " + inRoot);
   } else ok(false, "5.1 форма заказа у владельца Allium не открылась");
   // серверные функции: номер заказа и смена пароля во втором магазине (кнопки сайта сами передают, в каком магазине человек)
-  let ano = 0; for (let k = 0; k < 40 && !ano; k++) { const d = await get("shops/allium/orders/ao1"); ano = +((((d || {}).fields || {}).no || {}).integerValue || 0); if (!ano) await o.pg.waitForTimeout(250); }
+  // эмулятор выполняет функции по очереди, а заливка базы создаёт сотни заказов: на медленной машине номер приходит не сразу
+  let ano = 0; for (let k = 0; k < 360 && !ano; k++) { const d = await get("shops/allium/orders/ao1"); ano = +((((d || {}).fields || {}).no || {}).integerValue || 0); if (!ano) await o.pg.waitForTimeout(250); }
   ok(ano > 0, "5.2 заказ Allium получил номер", String(ano));
   const spw = async (pg, uid) => code(pg, u => FNC("setStaffPassword")({ uid: u, password: "secret12" }).then(r => r.data.ok, e => e.code), uid);
   const sp = [await spw(o.pg, fl), await spw(m.pg, fl), await spw(f.pg, own)];
