@@ -67,6 +67,11 @@ jobs:
         run: |
           npx --prefix tests firebase emulators:exec --only firestore,auth,storage,functions --project mirflowersbase \
             "node tests/seed.cjs && node tests/palitra.cjs"
+      - name: Заставка запуска и переходы между разделами
+        if: always()
+        run: |
+          npx --prefix tests firebase emulators:exec --only firestore,auth,storage,functions --project mirflowersbase \
+            "node tests/seed.cjs && node tests/boot.cjs"
       - name: Ноутбук (анимации, наведение, чаты в окне)
         if: always()
         run: |

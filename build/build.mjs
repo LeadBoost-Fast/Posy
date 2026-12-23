@@ -37,6 +37,11 @@ files.set(jsName,appJs);files.set(cssName,appCss);
 let page=fs.readFileSync(SRC("index.template.html"),"utf8");
 if(!page.includes("{{APP_JS}}")||!page.includes("{{APP_CSS}}"))throw new Error("в шаблоне нет меток {{APP_JS}} и {{APP_CSS}}");
 page=page.replace("{{APP_JS}}",jsName).replace("{{APP_CSS}}",cssName);
+// заставка запуска рисует в кольце цветок выбранной палитры; рисунки берём из PZA в app.js, чтобы не держать вторую копию
+{const src=fs.readFileSync(SRC("app.js"),"utf8"),m=src.match(/const PZA=(\{[\s\S]*?\n?\});?\n/);
+  if(!m||!page.includes("{{BOOT_ART}}"))throw new Error("заставка: не найдены рисунки PZA в app.js или метка {{BOOT_ART}} в шаблоне");
+  const A=new Function("return "+m[1])(),art={};for(const k in A)if(k!=="Ч/Б")art[k]=[A[k][1],A[k][3]];
+  page=page.replace("{{BOOT_ART}}",()=>JSON.stringify(art).replace(/<\//g,"<\\/"))}
 files.set("index.html",page);
 for(const f of LAZY)files.set(f,await js(fs.readFileSync(SRC(f),"utf8")));
 // дизайны V5 (Herbarium, Atelier, Signal, Tide, Nocturne) убраны 20.12 по решению владельца: остались Bento и Bento 3.0
