@@ -8,6 +8,9 @@ const doc = async p => { const r = await fetch(FS + "/" + p, { headers: H }); re
 const fv = (d, k) => { const f = d && d.fields && d.fields[k]; if (!f) return undefined; return f.integerValue !== undefined ? +f.integerValue : f.doubleValue !== undefined ? f.doubleValue : f.booleanValue !== undefined ? f.booleanValue : f.stringValue !== undefined ? f.stringValue : f.mapValue ? f.mapValue : f; };
 const list = async (c, n = 300) => { const r = await (await fetch(`${FS}/${c}?pageSize=${n}`, { headers: H })).json(); return r.documents || []; };
 const st = async id => fv(await doc("orders/" + id), "st");
+// запись в базу приходит не мгновенно: ждём нужное значение до 15 с, а не читаем один раз сразу после нажатия
+const docWhen = async (p, good, ms = 15000) => { const t = Date.now(); for (;;) { const d = await doc(p); if (good(d) || Date.now() - t > ms) return d; await new Promise(r => setTimeout(r, 300)); } };
+const stIs = async (id, n) => fv(await docWhen("orders/" + id, d => fv(d, "st") === n), "st");
 const findBy = async (col, field, value) => { const r = await (await fetch(FS + ":runQuery", { method: "POST", headers: { ...H, "content-type": "application/json" }, body: JSON.stringify({ structuredQuery: { from: [{ collectionId: col }], where: { fieldFilter: { field: { fieldPath: field }, op: "EQUAL", value: { stringValue: value } } } } }) })).json(); return r.filter(x => x.document).map(x => x.document); };
 
 // открыть заказ и нажать кнопку по тексту; на всплывших окнах прикрепить фото и нажать главную кнопку
@@ -65,18 +68,18 @@ async function newOrder(pg) {
 
   // 2. флорист: начать сборку → готов с фото
   const fl = await run("florist");
-  let r = await act(fl.pg, oid, /Начать сборку|Взять/); ok(!r && (await st(oid)) === 1, "1.2 флорист «Начать сборку» → статус 1", r || "статус " + (await st(oid)));
-  r = await act(fl.pg, oid, /Готов/); const s2 = await doc("orders/" + oid);
+  let r = await act(fl.pg, oid, /Начать сборку|Взять/); ok(!r && (await stIs(oid, 1)) === 1, "1.2 флорист «Начать сборку» → статус 1", r || "статус " + (await st(oid)));
+  r = await act(fl.pg, oid, /Готов/); const s2 = await docWhen("orders/" + oid, d => fv(d, "st") === 2);
   ok(!r && fv(s2, "st") === 2, "1.3 флорист «Готов» с фото → статус 2", r || "статус " + fv(s2, "st"));
   ok(fv(s2, "rv") === "wait" || fv(s2, "rv") === undefined, "1.4 после «Готов» ждёт приёмки (rv=wait)", "rv=" + fv(s2, "rv"));
 
   // 3. приёмка другим (оператор)
-  r = await act(op.pg, oid, /Принять заказ|Принять букет|Проверено|Всё хорошо/); ok(!r && fv(await doc("orders/" + oid), "rv") === "ok", "1.5 приёмка оператором (rv=ok)", r || "rv=" + fv(await doc("orders/" + oid), "rv"));
+  r = await act(op.pg, oid, /Принять заказ|Принять букет|Проверено|Всё хорошо/); ok(!r && fv(await docWhen("orders/" + oid, d => fv(d, "rv") === "ok"), "rv") === "ok", "1.5 приёмка оператором (rv=ok)", r || "rv=" + fv(await doc("orders/" + oid), "rv"));
   // флорист не может принять свой букет
   // 4. выдача (самовывоз) с двойным нажатием оплаты
-  r = await act(op.pg, oid, /Принять оплату|Оплачено/i, { next: /без чека/i }); const paid = fv(await doc("orders/" + oid), "paid");
+  r = await act(op.pg, oid, /Принять оплату|Оплачено/i, { next: /без чека/i }); const paid = fv(await docWhen("orders/" + oid, d => fv(d, "paid") === true), "paid");
   ok(paid === true, "1.6 «Оплачено»", r || "paid=" + paid);
-  r = await act(op.pg, oid, /Выдать|Выдан/); ok(!r && (await st(oid)) === 4, "1.7 «Выдать» → статус 4", r || "статус " + (await st(oid)));
+  r = await act(op.pg, oid, /Выдать|Выдан/); ok(!r && (await stIs(oid, 4)) === 4, "1.7 «Выдать» → статус 4", r || "статус " + (await st(oid)));
   const jr = (await findBy("activityLogs", "oid", oid)).map(d => fv(d, "act"));
   ok(jr.length >= 2, "1.8 журнал записал действия по заказу: " + jr.slice(0, 5).join(", "), "записей " + jr.length);
   const mv = (await list("stockMovements", 600)).filter(d => /Аудит|Тест 25 роз/.test(fv(d, "note") || ""));
@@ -102,8 +105,8 @@ async function newOrder(pg) {
     if (await tk.count()) { await tk.click(); await co.pg.waitForTimeout(1200); }
     else r = await act(co.pg, oid2, /Принять|Беру|Взять/);
     ok(fv(await doc("orders/" + oid2), "courier"), "2.3 курьер взял доставку", "courier=" + fv(await doc("orders/" + oid2), "courier") + " " + (r || ""));
-    r = await act(co.pg, oid2, /Забрал|еду/i); ok((await st(oid2)) === 3, "2.4 курьер «Забрал, еду» → статус 3", r || "статус " + (await st(oid2)));
-    r = await act(co.pg, oid2, /Доставлено/); ok((await st(oid2)) === 4, "2.5 курьер «Доставлено» с фото → статус 4", r || "статус " + (await st(oid2)));
+    r = await act(co.pg, oid2, /Забрал|еду/i); ok((await stIs(oid2, 3)) === 3, "2.4 курьер «Забрал, еду» → статус 3", r || "статус " + (await st(oid2)));
+    r = await act(co.pg, oid2, /Доставлено/); ok((await stIs(oid2, 4)) === 4, "2.5 курьер «Доставлено» с фото → статус 4", r || "статус " + (await st(oid2)));
     await co.ctx.close();
   }
 
@@ -118,13 +121,13 @@ async function newOrder(pg) {
   await op.pg.evaluate(id => { modal(""); detail(id); }, oid3); await op.pg.waitForTimeout(600);
   await op.pg.locator('#m [data-a="cx"]').first().evaluate(e => e.click()); await op.pg.waitForTimeout(1600);
   const cxf = await op.pg.locator("#cxf").count(); if (cxf) { await op.pg.fill('#cxf [name=why]', "Клиент передумал"); await op.pg.locator("#cxf .btn.r").click(); await op.pg.waitForTimeout(2500); }
-  const q3 = await doc("orders/" + oid3);
+  const q3 = await docWhen("orders/" + oid3, d => fv(d, "st") === 5);
   ok(fv(q3, "st") === 5 && fv(q3, "cxWhy") === "Клиент передумал", "3.1 неоплаченный: оператор отменил сам с причиной (права действий: «с отметкой»)", "форма отмены " + cxf + ", st=" + fv(q3, "st"));
   const oid4 = await mkOrder("Отмена опл " + Date.now() % 100000, "+7 701 555 44 36", true);
-  r = await act(op.pg, oid4, /Отменить|Отмена заказа/); const q4 = await doc("orders/" + oid4);
+  r = await act(op.pg, oid4, /Отменить|Отмена заказа/); const q4 = await docWhen("orders/" + oid4, d => fv(d, "rqK") === "cx");
   ok(fv(q4, "rqK") === "cx" && fv(q4, "st") === 0, "3.2 оплаченный: оператор отправил запрос (rqK=cx), заказ не отменён", r || "rqK=" + fv(q4, "rqK") + " st=" + fv(q4, "st"));
   const ad = await run("admin");
-  r = await act(ad.pg, oid4, /Разрешить|Одобрить|Отменить заказ/); ok(fv(await doc("orders/" + oid4), "st") === 5, "3.3 админ разрешил отмену оплаченного → статус 5", r || "st=" + fv(await doc("orders/" + oid4), "st"));
+  r = await act(ad.pg, oid4, /Разрешить|Одобрить|Отменить заказ/); ok((await stIs(oid4, 5)) === 5, "3.3 админ разрешил отмену оплаченного → статус 5", r || "st=" + fv(await doc("orders/" + oid4), "st"));
 
   // 7. права: курьер не видит финансы, флорист не видит «Финансы», помощник не видит «Команду»
   const as = await run("assistant");
