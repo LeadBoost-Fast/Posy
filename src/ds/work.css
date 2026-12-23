@@ -66,3 +66,5 @@ body:has(#of.ofst) #toast{bottom:calc(128px + env(safe-area-inset-bottom))}
 #of.ofst .ofa .ofbk{flex:0 0 54px!important;width:54px;min-width:0!important;padding:0!important;display:grid;place-items:center}#of.ofst .ofbk svg{margin:0}
 #of.ofst[data-ofst="0"] .ofbk,#of.ofst[data-ofst="3"] .ofnx,#of.ofst:not([data-ofst="3"]):not(.ofready) .ofmk{display:none}
 #of.ofst .ofa .ofnx{order:3}
+/* выбранная метка в форме: тёмный текст на оттенке палитры, иначе надпись сливалась с фоном */
+html:root[data-b3][data-t][data-ds]:not(.guest):not([data-palitra]) #m #of .chip:has(input:checked){background:color-mix(in srgb,var(--ac) 22%,var(--card))!important;color:var(--ink)!important;border:1px solid color-mix(in srgb,var(--ac) 70%,transparent)!important}
