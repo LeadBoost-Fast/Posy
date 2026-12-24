@@ -386,3 +386,7 @@
  :root[data-palitra] #m#m .sx{width:44px;height:44px}
  :root[data-palitra] #m#m .pkc button{min-height:44px;min-width:44px;font-size:14px}
 }
+/* обычные окна разделов: светлый лист почти плотный, иначе затемнение под ним делает его серым */
+:root[data-palitra][data-ds][data-t=light] #m#m .sh:not(:has(.palasm,.palord,.palform)){background:rgba(248,250,248,.95)!important}
+/* «Магазины» без нижнего меню: лист до самого края экрана */
+@media(max-width:899px){:root[data-palview=sec][data-tab=shops][data-ds=b2] #v::before{bottom:-48px}}
