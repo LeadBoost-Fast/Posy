@@ -4,9 +4,9 @@
 (function(){
 "use strict";
 const W=window,D=document;
-const PL=[["start","Старт",14900,"Один магазин и команда до 6 человек",["Без лимита заказов","Смены, график, отчёты смены","Зарплаты и премии","Аналитика за 30 дней"]],
- ["biz","Бизнес",29900,"Доставка, чаты, 1–2 точки, до 15 человек",["Чаты WhatsApp и Instagram в Posy","Воронки и заявки","2 точки, 15 сотрудников","Вся аналитика"]],
- ["net","Сеть",49900,"Сеть из 3 и более точек",["Точки без ограничений","Сотрудники без ограничений","Сравнение точек","Срочная помощь"]]];
+const PL=[["start","Старт",14900,"Один магазин и команда до 6 человек",["Без лимита заказов","Смены, график, отчёты смены","Зарплаты и премии","Вся аналитика"]],
+ ["biz","Бизнес",24900,"До 3 точек и 20 человек, воронки продаж",["3 точки, 20 сотрудников","Сравнение точек","Воронки продаж, в том числе для компаний","Чаты WhatsApp и Instagram (скоро)"]],
+ ["net","Сеть",49900,"Сеть от 4 точек",["Точки без ограничений","Сотрудники без ограничений","Всё из «Бизнеса»","Срочная помощь"]]];
 const PN={free:"Бесплатный",start:"Старт",biz:"Бизнес",net:"Сеть",trial:"Пробный месяц",full:"Все возможности"};
 const DAY=864e5,fmt=n=>Math.round(+n||0).toLocaleString("ru-RU").replace(/ /g," ")+" ₸",
  dt=ms=>new Date(+ms).toLocaleDateString("ru-RU",{day:"numeric",month:"long"}),
@@ -130,7 +130,7 @@ function card(){subMine();const s=SHOP||{},p=s.plan||{},id=plId(),now=Date.now()
  if(id==="full")head=`<small>Сейчас</small><b>Все возможности</b><p>${s.partner?"Партнёр Posy: всё бесплатно.":"Магазин подключён до тарифов: всё бесплатно."}</p>`;
  else if(+p.trial>now||p.id==="trial"&&+p.until>now){const end=+(p.trial||p.until),left=Math.max(0,Math.ceil((end-now)/DAY)),done=Math.min(100,Math.max(4,100-left/30*100));
   head=`<small>Сейчас</small><b>Пробный месяц</b><p>Осталось ${left} ${pl(left,"день","дня","дней")}, до ${dt(end)}. Открыто всё, что есть в «Бизнесе».${p.id!=="trial"?" Потом — «"+PN[p.id]+"» до "+dt(p.until)+".":""}</p><div class="pl-tr" aria-hidden="true"><i style="width:${done}%"></i></div>`}
- else if(id==="free")head=`<small>Сейчас</small><b>Бесплатный</b><p>${p.id&&p.id!=="free"?"Срок оплаты закончился. ":""}60 заказов в месяц, 1 точка, 2 сотрудника. Смены, чаты и воронки — на платных тарифах.</p>`;
+ else if(id==="free")head=`<small>Сейчас</small><b>Бесплатный</b><p>${p.id&&p.id!=="free"?"Срок оплаты закончился. ":""}60 заказов в месяц, 1 точка, 2 сотрудника. Витрина и дизайны открыты. Смены, аналитика и воронки — на платных тарифах.</p>`;
  else head=`<small>Сейчас</small><b>${PN[id]}</b><p>Оплачен до ${dt(p.until)}.${+p.until<now?" Срок прошёл — продлите за 3 дня, потом магазин перейдёт на «Бесплатный».":""}</p>`;
  const lim=(n,l)=>l?`${n} из ${l}`:String(n),bar=(n,l,i)=>l?`<div class="pl-bar" aria-hidden="true"><i class="${n>=l?"full":""}" style="width:${Math.max(4,Math.min(100,n/l*100))}%;--i:${i}"></i></div>`:"",
   sn=sfIds().filter(i=>SF[i]&&SF[i].active!==false).length,ln=locs().length,on=plOrdN();
@@ -170,7 +170,7 @@ function payRefresh(){const b=$("plpay");if(!b)return;const op=open(),lt=last();
  if(lt&&lt.st==="ok"){b.innerHTML=`<div class="pl-sum" role="status"><b>Оплата подтверждена</b><p class="mut" style="margin:4px 0 0">Тариф «${esc(PN[lt.plan])}» включён.</p></div><div class="acts"><button type="button" class="btn" data-a="x">Готово</button></div>`}}
 
 /* ---------- окно «Доступно на тарифе…» ---------- */
-const WHAT={sched:"Смены и график",rep:"Отчёты смены",pv:"Зарплаты и премии",an:"Аналитика",chats:"Чаты WhatsApp и Instagram",deals:"Воронки и заявки",leads:"Воронки и заявки",staff:"Ещё сотрудники",loc:"Ещё точка",ord:"Больше 60 заказов в месяц"};
+const WHAT={sched:"Смены и график",rep:"Отчёты смены",pv:"Зарплаты и премии",an:"Аналитика",chats:"Чаты WhatsApp и Instagram (скоро)",deals:"Воронки продаж",staff:"Ещё сотрудники",loc:"Ещё точка",ord:"Больше 60 заказов в месяц"};
 function limit(need,what){const x=PL.find(q=>q[0]===need)||PL[1],t=TRF[plId()],isOwn=own();
  const why=what==="staff"?`На тарифе «${PN[plId()]}» — до ${t.staff} сотрудников вместе с владельцем.`:what==="loc"?`На тарифе «${PN[plId()]}» — ${t.loc} ${pl(t.loc,"точка","точки","точек")}.`:what==="ord"?`На «Бесплатном» — 60 заказов в месяц. Уже принятые заказы никуда не денутся.`:`На тарифе «${PN[plId()]}» этот раздел закрыт. Данные сохранены и вернутся, как только тариф включится.`;
  modal(`<div class="${mo()?"":"pl-calm"}"><span class="pl-tag">Тариф «${x[1]}» · ${fmt(x[2])} в месяц</span><h1 style="font-size:26px;margin:10px 0 0">${esc(WHAT[what]||"Эта возможность")} — на «${x[1]}»</h1><p class="mut" style="margin:8px 0 0;line-height:1.5">${why}</p>

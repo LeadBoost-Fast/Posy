@@ -485,7 +485,7 @@ service cloud.firestore {
     // Сумма должна совпадать с ценой тарифа (за год — цена 10 месяцев).
     function priceOk(p, per, sum) {
       return (p == 'start' && ((per == 'm' && sum == 14900) || (per == 'y' && sum == 149000)))
-        || (p == 'biz' && ((per == 'm' && sum == 29900) || (per == 'y' && sum == 299000)))
+        || (p == 'biz' && ((per == 'm' && sum == 24900) || (per == 'y' && sum == 249000)))
         || (p == 'net' && ((per == 'm' && sum == 49900) || (per == 'y' && sum == 499000)));
     }
     match /payReqs/{id} {

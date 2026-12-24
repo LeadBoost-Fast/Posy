@@ -72,14 +72,15 @@ const shot = async (pg, name) => { const b = (await pg.screenshot({ type: "jpeg"
       partner: await t(shop.update({ partner: true })),
       second: await t(second.commit()),
       bad: await t(db.collection("payReqs").add({ shop: SID, shopName: "x", plan: "biz", per: "m", sum: 100, kphone: "+77012223344", uid: U.uid, email: "", ts: Date.now(), st: "new" })),
-      okSt: await t(db.collection("payReqs").add({ shop: SID, shopName: "x", plan: "biz", per: "m", sum: 29900, kphone: "+77012223344", uid: U.uid, email: "", ts: Date.now(), st: "ok" })),
-      foreign: await t(db.collection("payReqs").add({ shop: "allium", shopName: "x", plan: "biz", per: "m", sum: 29900, kphone: "+77012223344", uid: U.uid, email: "", ts: Date.now(), st: "new" }))
+      old: await t(db.collection("payReqs").add({ shop: SID, shopName: "x", plan: "biz", per: "m", sum: 29900, kphone: "+77012223344", uid: U.uid, email: "", ts: Date.now(), st: "new" })),
+      okSt: await t(db.collection("payReqs").add({ shop: SID, shopName: "x", plan: "biz", per: "m", sum: 24900, kphone: "+77012223344", uid: U.uid, email: "", ts: Date.now(), st: "ok" })),
+      foreign: await t(db.collection("payReqs").add({ shop: "allium", shopName: "x", plan: "biz", per: "m", sum: 24900, kphone: "+77012223344", uid: U.uid, email: "", ts: Date.now(), st: "new" }))
     };
     return R;
   });
   ok(rr.plan === "permission-denied" && rr.partner === "permission-denied", "2.1 владелец не может сам поменять тариф или стать партнёром", JSON.stringify(rr));
   ok(rr.second === "permission-denied", "2.2 второй магазин на тот же аккаунт создать нельзя", JSON.stringify(rr));
-  ok(rr.bad === "permission-denied" && rr.okSt === "permission-denied" && rr.foreign === "permission-denied", "2.3 оплата: нельзя неверную сумму, сразу «оплачено» и чужой магазин", JSON.stringify(rr));
+  ok(rr.bad === "permission-denied" && rr.old === "permission-denied" && rr.okSt === "permission-denied" && rr.foreign === "permission-denied", "2.3 оплата: нельзя неверную сумму, старую цену «Бизнеса», сразу «оплачено» и чужой магазин", JSON.stringify(rr));
 
   // 3. «Настройки → Тариф» и оплата
   await pg.evaluate(() => { tab = "set"; SETS = "trf"; draw(); }); await pg.waitForSelector(".pl-now", { timeout: 15000 }).catch(() => {});
@@ -111,6 +112,28 @@ const shot = async (pg, name) => { const b = (await pg.screenshot({ type: "jpeg"
   const lim = await pg.evaluate(() => { const was = SF; SF = { a: { active: true }, b: { active: true } }; const n = plNeed("staff"); SF = was; return n; });
   ok(lim === "start", "4.3 третьего сотрудника на «Бесплатном» добавить нельзя — нужен «Старт»", lim);
   await pg.evaluate(() => modal(""));
+
+  // 4а. витрина, её красота и заявки открыты и на «Бесплатном»: стиль, напоминание о дате от покупателя, дата в карточке клиента
+  const lk = await pg.evaluate(() => { const o = { leads: plLock("leads"), deals: plLock("deals") }; tab = "deals"; draw(); return { ...o, tab }; });
+  ok(!lk.leads && lk.deals && lk.tab === "leads", "4.4 «Бесплатный»: «Заявки» открыты, «Воронка» закрыта и ведёт в «Заявки»", JSON.stringify(lk));
+  await pg.evaluate(() => { modal(""); tab = "set"; SETS = "cl"; draw(); }); await pg.waitForSelector("#vtf", { timeout: 10000 });
+  await pg.locator('#vtf [name=style][value=iris]').check(); await pg.locator("#vtf [name=on]").check(); await pg.locator("#vtf [name=wa]").fill("+7 701 222 33 44"); await pg.locator("#vtf [name=petGift]").fill("Лента в подарок");
+  if (OUT) await pg.locator("#vtf").screenshot({ path: path.join(OUT, "vtf.png") });
+  await pg.evaluate(() => document.getElementById("vtf").requestSubmit()); await pg.waitForTimeout(2000);
+  const ps = await get(`shops/${SIDN}/pubShop/main`) || {};
+  ok(ps.style === "iris" && ps.accent === "#d9a5f2" && ps.pick === true && ps.card === true && ps.petal === true && ps.rem === true && ps.petGift === "Лента в подарок", "4.5 стиль «Ирис» сохранён вместе со своим цветом, новое для покупателей включено", JSON.stringify(ps));
+  { const vc = await br.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" }), v = await vc.newPage(); v.on("pageerror", e => errs.push("vitrina: " + e.message));
+    await v.goto(BASE + "vitrina.html?s=" + SIDN); await v.waitForSelector('[data-fun="rem"]', { timeout: 15000 }).catch(() => {});
+    ok(await v.evaluate(() => document.documentElement.dataset.st) === "iris", "4.6 покупатель видит витрину в стиле «Ирис»");
+    await v.click('[data-fun="rem"]'); await v.click('[data-rw="r3"]'); await v.fill("#r_n", "Сауле"); await v.fill("#r_p", "8 701 555 66 77"); await v.click("#r_go"); await v.waitForSelector("#sh [data-cl]", { timeout: 15000 }).catch(() => {});
+    ok(/Дата у магазина/.test(await v.locator("#sh").innerText()), "4.7 «Напомнить о дате»: правила базы приняли заявку без входа"); await vc.close(); }
+  await pg.evaluate(() => { tab = "leads"; draw(); }); await pg.waitForSelector('[data-a="l_r"]', { timeout: 15000 }).catch(() => {});
+  ok(/Напомнить о дате: 8 Марта, 08\.03\.20\d\d/.test(await pg.locator("body").innerText()), "4.8 магазин видит заявку «Напомнить о дате: 8 Марта»");
+  await pg.locator('[data-a="l_r"]').first().click(); await pg.waitForTimeout(2000);
+  const cu = await pg.evaluate(async () => { const d = await sdb().collection("customers").doc("77015556677").get(); return d.exists ? d.data() : null; });
+  ok(cu && cu.name === "Сауле" && cu.dates.length === 1 && cu.dates[0].n === "8 Марта" && /-03-08$/.test(cu.dates[0].d), "4.9 «Сохранить дату в карточку»: дата у клиента, дальше напомнит сайт", JSON.stringify(cu));
+  const rl = await pg.evaluate(() => { const k = "77015556677", was = CU[k]; CU = { ...CU, [k]: { ...was, bday: today(), dates: [{ ...was.dates[0], d: addD(today(), 3) }, { n: "x", d: today() }] } }; const l = remList().map(x => x.kind + ":" + x.why); const fx = FX("remind"); CU = { ...CU, [k]: was }; return { l, fx }; });
+  ok(!rl.fx && rl.l.join() === "d:8 Марта", "4.10 о дате с витрины сайт напомнит за неделю, даже если остальные напоминания выключены", JSON.stringify(rl));
 
   // 5. создатель видит оплату и включает тариф
   const c = await login(br, "mainadmin"); c.pg.on("pageerror", e => errs.push("creator: " + e.message));
