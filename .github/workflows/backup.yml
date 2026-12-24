@@ -1,0 +1,97 @@
+name: Копия базы
+
+# Каждый день около 13:20 по Алматы сохраняет копию базы в закрытый репозиторий posy-backups. Платный тариф Firebase не нужен.
+# Сделать копию сейчас: Actions → Копия базы → Run workflow. Настройка и восстановление: docs/REZERVNYE_KOPII.md
+# Этот репозиторий открытый: саму копию нельзя выкладывать в его артефакты, кэш или релизы, а в журнал писать данные клиентов.
+on:
+  schedule:
+    # Сразу после того, как Firebase обновил дневной лимит чтений (полночь в Калифорнии: 08:00 UTC, летом 07:00).
+    # Ночью нельзя: к этому времени лимит бывает исчерпан, и копия не сделается или заберёт у сайта последнее
+    - cron: "20 8 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: database-copy
+
+env:
+  STORE: ${{ github.repository_owner }}/posy-backups
+
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Настроено ли хранилище
+        id: set
+        env:
+          KEY: ${{ secrets.BACKUP_TOKEN }}
+        run: |
+          if [ -n "$KEY" ]; then echo "on=1" >> "$GITHUB_OUTPUT"; else echo "::warning::Копия не сделана: нет ключа BACKUP_TOKEN. Как добавить: docs/REZERVNYE_KOPII.md"; fi
+      - uses: actions/checkout@v4
+        if: steps.set.outputs.on
+      - uses: actions/setup-node@v4
+        if: steps.set.outputs.on
+        with:
+          node-version: 22
+      - name: Подготовка
+        if: steps.set.outputs.on
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          npm ci --prefix functions --ignore-scripts --no-audit --no-fund
+          (umask 077; printf '%s' "$SA" > "$RUNNER_TEMP/sa.json")
+      - name: Хранилище закрыто от посторонних
+        if: steps.set.outputs.on
+        env:
+          GH_TOKEN: ${{ secrets.BACKUP_TOKEN }}
+        run: |
+          P=$(gh api "repos/$STORE" --jq .private) || { echo "::error::Хранилище posy-backups не открывается этим ключом. Проверьте ключ BACKUP_TOKEN."; exit 1; }
+          [ "$P" = true ] || { echo "::error::Хранилище posy-backups открыто всем. Копия туда не отправлена: сделайте его закрытым (Private)."; exit 1; }
+      - name: Копия
+        id: copy
+        if: steps.set.outputs.on
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/sa.json
+        run: |
+          code=0; node tools/backup.cjs save --out "$RUNNER_TEMP/posy.jsonl.gz" || code=$?
+          # 3: копия неполная. Её всё равно сохраняем, а запуск в конце делаем красным
+          [ $code -eq 0 ] || [ $code -eq 3 ]
+      - name: Отправка в хранилище
+        if: steps.set.outputs.on
+        env:
+          GH_TOKEN: ${{ secrets.BACKUP_TOKEN }}
+          DOCS: ${{ steps.copy.outputs.docs }}
+          PARTIAL: ${{ steps.copy.outputs.partial }}
+        run: |
+          T="copy-$(TZ=Asia/Almaty date +%Y-%m-%d-%H%M)"
+          [ "$PARTIAL" = 1 ] && N="неполная копия" || N="полная копия"
+          gh release create "$T" "$RUNNER_TEMP/posy.jsonl.gz" -R "$STORE" --title "$T" --notes "Записей: $DOCS, $N"
+      - name: Отметка в приложении
+        if: steps.set.outputs.on && steps.copy.outputs.partial == '0'
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/sa.json
+          DOCS: ${{ steps.copy.outputs.docs }}
+        run: node tools/backup.cjs mark --ok 1 --docs "$DOCS"
+      - name: Удаление старых копий
+        # после неполной копии старые не удаляем
+        if: steps.set.outputs.on && steps.copy.outputs.partial == '0'
+        env:
+          GH_TOKEN: ${{ secrets.BACKUP_TOKEN }}
+        run: |
+          set -o pipefail
+          gh release list -R "$STORE" --limit 200 --json tagName --jq '.[].tagName' | node tools/backup.cjs prune > "$RUNNER_TEMP/old.txt"
+          while read -r t; do [ -z "$t" ] || gh release delete "$t" -R "$STORE" --yes --cleanup-tag < /dev/null; done < "$RUNNER_TEMP/old.txt"
+      - name: Неполная копия
+        if: steps.copy.outputs.partial == '1'
+        run: exit 1
+      - name: Отметка об ошибке в приложении
+        if: failure() && steps.set.outputs.on
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/sa.json
+          PARTIAL: ${{ steps.copy.outputs.partial }}
+        run: |
+          [ "$PARTIAL" = 1 ] && E="копия неполная" || E="подробности в GitHub"
+          node tools/backup.cjs mark --ok 0 --err "$E"
