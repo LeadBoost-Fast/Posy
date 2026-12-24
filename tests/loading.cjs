@@ -104,6 +104,17 @@ const T = {
     ok(g.on && g.hid && g.h && !g.left, "данные пришли: заготовка растворяется и убирается", JSON.stringify(g));
     const still = await pg.evaluate(() => { const t = thGet(); t.anim = 0; STO.set("th", JSON.stringify(t)); HPN = 1; HPT = Date.now(); draw(); HPN = 0; draw(); return !document.querySelector(".ldx"); }); ok(still, "анимации выключены: замена сразу"); ok(!errs.length, "«Финансы»: без ошибок JS", errs.join("; ")); await ctx.close();
   },
+  // бесплатный лимит базы: при входе не читаем полный журнал, отметки и посетителей, они грузятся в своих разделах
+  async reads(br) {
+    const old = Date.now() - 3 * 864e5;
+    await Promise.all(Array.from({ length: 30 }, (_, i) => fetch(`http://127.0.0.1:8080/v1/projects/mirflowersbase/databases/(default)/documents/activityLogs/rd${i}`, { method: "PATCH", headers: { "content-type": "application/json", Authorization: "Bearer owner" }, body: JSON.stringify({ fields: { ts: { timestampValue: new Date(old + i).toISOString() }, act: { stringValue: "Старая запись" }, by: { stringValue: "x" } } }) })));
+    const { ctx, pg, errs } = await open(br, "owner"); await pg.waitForFunction(() => LDS.logs === "ok" && LDS.orders === "ok", null, { timeout: 30000 }); await pg.waitForTimeout(800);
+    const cnt = () => pg.evaluate(() => ({ old: LG.filter(x => x.act === "Старая запись").length, seen: LDS.jrSeen || "", vis: LDS.visits || "" })), a = await cnt();
+    ok(a.old === 0 && !a.seen && !a.vis, "вход владельца: старый журнал, отметки и посетители не читаются", JSON.stringify(a));
+    await pg.evaluate(() => { tab = "jr"; draw(); }); await pg.waitForFunction(() => LDS.jrSeen === "ok" && LG.some(x => x.act === "Старая запись"), null, { timeout: 15000 }).catch(() => {});
+    await pg.evaluate(() => { tab = "show"; draw(); }); await pg.waitForFunction(() => LDS.visits === "ok", null, { timeout: 15000 }).catch(() => {}); const b = await cnt();
+    ok(b.old > 0 && b.seen === "ok" && b.vis === "ok" && !errs.length, "«Журнал» и «Витрина» догружают своё, когда их открыли", JSON.stringify(b) + errs.join("|")); await ctx.close();
+  },
   // не пришла только одна подписка: раздел, которому она нужна, не выдаёт её отсутствие за пустоту
   async one(br) {
     const VARS = { staff: "SF={}", orders: "O=[],OX=new Map()", inventory: "INV=[],INV0=[]", gallery: "GLR=[]", bouquets: "BQ=[]", customers: "CU={}", showcase: "SC=[]", invcost: "CST={},INV=invM()", presence: "PRS=[]", deals: "DL=[]", leads: "LD=[]", logs: "LG=[]", expenses: "EX=[]", locations: "LC=[]", shiftLog: "SLG=[]", shifts: "SHL=[]", stockReqs: "SQ=[]", settings: "SH={}", team: "TCM=[]", reports: "RP=[]", chats: "CHS=[]" };
