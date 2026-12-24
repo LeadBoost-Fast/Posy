@@ -390,3 +390,4 @@
 :root[data-palitra][data-ds][data-t=light] #m#m .sh:not(:has(.palasm,.palord,.palform)){background:rgba(248,250,248,.95)!important}
 /* «Магазины» без нижнего меню: лист до самого края экрана */
 @media(max-width:899px){:root[data-palview=sec][data-tab=shops][data-ds=b2] #v::before{bottom:-48px}}
+:root[data-palitra] .paln{align-self:center;color:var(--mut);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
