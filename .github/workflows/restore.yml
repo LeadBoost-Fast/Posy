@@ -1,0 +1,94 @@
+name: Восстановление базы из копии
+
+# Только вручную. Сначала запустить с «Только посмотреть»: покажет, сколько записей вернётся, и ничего не изменит.
+# Инструкция: docs/REZERVNYE_KOPII.md. Журнал запуска видят все, поэтому данные клиентов сюда не печатаем.
+on:
+  workflow_dispatch:
+    inputs:
+      day:
+        description: "День копии, например 2026-12-23 (пусто: последняя)"
+        required: false
+      shop:
+        description: "Магазин: mirflowers или имя папки другого магазина"
+        required: true
+        default: mirflowers
+      what:
+        description: "Что вернуть"
+        type: choice
+        options:
+          - "orders (заказы)"
+          - "customers (клиенты и заявки)"
+          - "stock (склад, букеты и витрина)"
+          - "chats (чаты)"
+          - "money (расходы, график и смены)"
+          - "settings (настройки и точки)"
+          - "staff (сотрудники и доступ)"
+          - "all (всё, кроме сотрудников)"
+      mode:
+        description: "Как вернуть"
+        type: choice
+        options:
+          - "missing (только то, что пропало)"
+          - "replace (ещё и изменённые записи сделать как в копии)"
+      act:
+        description: "Действие"
+        type: choice
+        options:
+          - "Только посмотреть"
+          - "Вернуть данные"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: database-copy
+
+env:
+  STORE: ${{ github.repository_owner }}/posy-backups
+
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Поиск копии
+        env:
+          GH_TOKEN: ${{ secrets.BACKUP_TOKEN }}
+          DAY: ${{ inputs.day }}
+        run: |
+          [ -z "$DAY" ] || echo "$DAY" | grep -Eqx '[0-9]{4}-[0-9]{2}-[0-9]{2}' || { echo "::error::День нужен в виде 2026-12-23"; exit 1; }
+          gh release list -R "$STORE" --limit 200 --json tagName --jq '.[].tagName' > "$RUNNER_TEMP/tags.txt"
+          T=$(grep -E "^copy-$DAY" "$RUNNER_TEMP/tags.txt" | sort | tail -1 || true)
+          [ -n "$T" ] || { echo "::error::Копии за этот день нет. Есть дни: $(grep -E '^copy-' "$RUNNER_TEMP/tags.txt" | cut -c6-15 | sort -u | tr '\n' ' ')"; exit 1; }
+          echo "Копия: $T"
+          gh release download "$T" -R "$STORE" -p posy.jsonl.gz -D "$RUNNER_TEMP"
+      - name: Подготовка
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          npm ci --prefix functions --ignore-scripts --no-audit --no-fund
+          (umask 077; printf '%s' "$SA" > "$RUNNER_TEMP/sa.json")
+      - name: Восстановление
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/sa.json
+          SHOP: ${{ inputs.shop }}
+          WHAT: ${{ inputs.what }}
+          MODE: ${{ inputs.mode }}
+          ACT: ${{ inputs.act }}
+        run: |
+          [ "$ACT" = "Вернуть данные" ] && A=1 || A=0
+          set -o pipefail
+          node tools/backup.cjs restore --in "$RUNNER_TEMP/posy.jsonl.gz" --shop "$SHOP" --what "${WHAT%% *}" --mode "${MODE%% *}" --apply $A --undo "$RUNNER_TEMP/undo.jsonl.gz" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Прежний вид изменённых записей
+        # сохраняем и после ошибки: часть записей уже могла измениться
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.BACKUP_TOKEN }}
+        run: |
+          [ -f "$RUNNER_TEMP/undo.jsonl.gz" ] || exit 0
+          T="undo-$(TZ=Asia/Almaty date +%Y-%m-%d-%H%M)"
+          gh release create "$T" "$RUNNER_TEMP/undo.jsonl.gz" -R "$STORE" --title "$T" --notes "Как выглядели записи до восстановления"
