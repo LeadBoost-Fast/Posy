@@ -9,7 +9,7 @@ window.SHOP_CFG={
  mainLoc:"19А мкр, 107/1",
  /* защита от ботов: открытый «ключ сайта» reCAPTCHA v3 из консоли Firebase → App Check (это не пароль, он виден в коде страницы). Пусто — выключено */
  appCheck:"",
- /* Реквизиты для страниц privacy.html, terms.html, data-deletion.html (их требует Meta). Пустое подсвечивается жёлтым, с пустыми реквизитами страницы публиковать нельзя */
+ /* Реквизиты для страниц privacy.html, terms.html, data-deletion.html (их требует Meta). Пустое на страницах не показывается; для проверки Meta заполнить нужно */
  legal:{owner:"",bin:"",email:"",phone:"",address:"",storage:""},
  links:[["Instagram","https://www.instagram.com/mir_flowers_aktau"],["2ГИС · 19А мкр, 107/1","https://2gis.kz/aktau/firm/70000001100232006"],["2ГИС · 10 мкр, 10/2","https://2gis.kz/aktau/firm/70000001117708431"],["WhatsApp · 19А мкр","https://wa.me/77771027292"],["WhatsApp · 10 мкр","https://wa.me/77067073622"]],
  /* только самый первый запуск, когда настроек магазина в базе ещё нет; у новых магазинов seed не задаётся, их создаёт мастер настройки */

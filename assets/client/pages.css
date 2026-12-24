@@ -1,0 +1,65 @@
+/* Страницы о Posy (prices, terms, privacy, data-deletion): лепестки и лист матового стекла, как на входе, витрине и статусе заказа */
+:root{color-scheme:light dark;--bg:#f3e9eb;--ink:#2b1a21;--mut:#654d56;--ln:rgba(70,28,45,.17);--glass:rgba(255,251,251,.7);--in:rgba(255,255,255,.66);--rim:rgba(255,255,255,.7);--solid:#fffafa;--btn:#8f3c5b;--on:#fff;--acc:#8f3c5b;--p1:#dfb3c0;--p2:#f0d2c0;--dim:brightness(1.1) saturate(1.25);--top:calc(150px + env(safe-area-inset-top))}
+@media(prefers-color-scheme:dark){:root{--bg:#1b1216;--ink:#f7ecef;--mut:#d3bfc6;--ln:rgba(255,255,255,.17);--glass:rgba(29,17,23,.66);--in:rgba(255,255,255,.1);--rim:rgba(255,255,255,.15);--solid:#2b1c23;--btn:#a34a6b;--acc:#f0a9c1;--dim:brightness(.44) saturate(1.25)}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-behavior:smooth}
+body{position:relative;display:flow-root;margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--ink);font:400 17px/1.55 Geologica,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-wrap:break-word}
+h1,h2,h3{margin:0;font-weight:500;letter-spacing:-.015em;line-height:1.15;text-wrap:balance}
+h1{font-size:clamp(30px,7.4vw,48px)}h2{font-size:clamp(21px,5vw,27px)}
+a{color:var(--acc);text-underline-offset:3px}a,button{touch-action:manipulation}button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #5b83d6;outline-offset:3px;border-radius:8px}
+/* размытый слой виден за всей страницей, чёткие лепестки только в шапке */
+.pt{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:0;pointer-events:none;filter:var(--dim)}
+.pt i{position:absolute;inset:0;background:linear-gradient(160deg,var(--p1),var(--p2)),url(petals.webp) 50% 30%/cover;background-blend-mode:multiply}
+.pt.blur{overflow:hidden}.pt.blur i{inset:-60px;filter:blur(34px)}
+.pt.sharp{position:absolute;height:calc(var(--top) + 110px);-webkit-mask-image:linear-gradient(#000 var(--top),transparent);mask-image:linear-gradient(#000 var(--top),transparent)}
+.top{position:absolute;z-index:2;left:0;right:0;top:0;max-width:1120px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left))}
+.brand{display:inline-flex;align-items:center;gap:9px;min-height:44px;margin-right:auto;color:var(--ink);text-decoration:none;font-weight:600;font-size:23px;letter-spacing:-.02em}
+.brand svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:2.6}
+.tl{display:inline-flex;align-items:center;min-height:48px;padding:0 16px;border-radius:14px;background:var(--in);color:var(--ink);font-weight:500;font-size:15px;text-decoration:none}
+.lang{display:flex;background:var(--in);border-radius:14px;padding:2px}
+.lang button{border:0;background:none;border-radius:12px;min-width:44px;height:44px;font-size:14px}.lang button[aria-pressed=true]{background:var(--solid);font-weight:600}
+.sheet{position:relative;z-index:1;display:block;max-width:1120px;min-height:calc(100vh - var(--top));margin:var(--top) auto 0;padding:30px 20px calc(36px + env(safe-area-inset-bottom));background:var(--glass);border-radius:28px 28px 0 0;box-shadow:inset 0 1px 0 var(--rim),0 -6px 34px rgba(70,28,45,.12)}
+.mut{color:var(--mut)}.lead{margin:14px 0 0;font-size:18px;color:var(--mut);max-width:38em}
+.go{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:12px 22px;border:0;border-radius:16px;background:var(--in);color:var(--ink);font-weight:500;font-size:16px;text-decoration:none;text-align:center}
+.go.m{background:var(--btn);color:var(--on)}.go:active{transform:scale(.98)}
+.ft{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:44px;padding-top:14px;border-top:1px solid var(--ln);font-size:15px}
+.ft a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink)}.ft a[aria-current]{color:var(--mut);text-decoration:none}
+/* документы: одна колонка для чтения */
+.doc .sheet{max-width:820px}.doc .txt{max-width:660px;margin:0 auto}
+.doc .dt{margin:10px 0 0;font-size:15px;color:var(--mut)}
+.doc h2{margin:38px 0 0;padding-top:0}.doc p,.doc li{margin:10px 0}.doc ul,.doc ol{margin:0;padding-left:22px}.doc li::marker{color:var(--acc)}
+.doc .key{margin:26px 0 0;padding:20px;border-radius:20px;background:var(--in)}.doc .key h2{margin:0 0 8px;font-size:20px}.doc .key p:last-child{margin-bottom:0}
+.rq{margin:14px 0 0}.rq div{display:flex;gap:4px 16px;padding:9px 0;border-top:1px solid var(--ln)}.rq dt{flex:0 0 96px;color:var(--mut)}.rq dd{margin:0;min-width:0;overflow-wrap:anywhere}
+/* цены: тарифы разделены линиями, без карточек */
+.per{display:flex;width:fit-content;max-width:100%;margin-top:26px;padding:4px;border-radius:18px;background:var(--in)}
+.per button{min-height:48px;padding:6px 16px;border:0;border-radius:14px;background:none;font-weight:500;font-size:15px;line-height:1.25}.per button[aria-pressed=true]{background:var(--solid);box-shadow:0 1px 5px rgba(70,28,45,.14)}
+.per small{display:block;font-weight:400;font-size:13px;color:var(--mut)}
+.plans{display:grid;margin-top:30px}
+.plan{display:grid;align-content:start;padding:26px 0;border-top:1px solid var(--ln)}
+.plan h2{font-size:23px}.plan .who{margin:5px 0 0;font-size:15px;color:var(--mut)}
+.pr{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 8px;margin-top:14px}.pr b{font-size:36px;font-weight:500;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap;transition:opacity .16s}.pr b.sw{opacity:0}.pr span{color:var(--mut);font-size:15px}
+.note{min-height:22px;margin:0 0 14px;font-size:14px;color:var(--mut)}
+.plan ul{display:grid;gap:8px;margin:18px 0 0;padding:0;list-style:none;font-size:15px;line-height:1.4}.plan li{display:flex;gap:9px}
+.plan li svg{width:18px;height:18px;flex:none;margin-top:1px;fill:none;stroke:var(--acc);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.plan.fav{margin:0 -20px;padding:26px 20px;background:var(--in);border:0}.plan.fav+.plan{border-top:0}
+.fv{margin:0 0 4px;font-size:14px;font-weight:500;color:var(--acc)}
+.sec{margin-top:60px}.rows{margin-top:16px}.rows>div{padding:17px 0;border-top:1px solid var(--ln)}
+.rows h3{font-size:18px;line-height:1.3}.rows p{margin:5px 0 0;color:var(--mut);font-size:16px;max-width:42em}.rows .c{font-weight:500;color:var(--ink);white-space:nowrap}
+.pick{display:none}
+.tw{margin-top:16px}table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.35}th,td{padding:12px 10px 12px 0;text-align:left;vertical-align:top;border-top:1px solid var(--ln);font-weight:400}thead th{font-weight:500;border-top:0}td.f,th.f{background:var(--in);padding-left:12px}
+td svg{width:19px;height:19px;display:block;fill:none;stroke:var(--acc);stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}.n{color:var(--mut)}
+.cta{margin-top:60px;padding:28px 22px;border-radius:24px;background:var(--btn);color:var(--on)}.cta p{margin:8px 0 20px}.cta .go{background:#fff;color:#6d2741}
+.foot{margin:22px 0 0;font-size:14px;color:var(--mut)}
+@media(max-width:859px){
+/* телефон: сравнение показывает один выбранный тариф, вбок листать не нужно */
+.pick{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;margin-top:16px;padding:4px;border-radius:18px;background:var(--in)}.pick button{min-height:46px;border:0;border-radius:14px;background:none;font-size:15px}.pick button[aria-pressed=true]{background:var(--solid);font-weight:500;box-shadow:0 1px 5px rgba(70,28,45,.14)}
+thead{display:none}tbody th{width:62%}td{text-align:right;padding-right:0}td.f{background:none}td svg{margin-left:auto}
+table[data-c="0"] td:not(:nth-child(2)),table[data-c="1"] td:not(:nth-child(3)),table[data-c="2"] td:not(:nth-child(4)),table[data-c="3"] td:not(:nth-child(5)){display:none}}
+@media(min-width:600px){.sheet{padding-left:40px;padding-right:40px}.plan.fav{margin:0 -40px;padding:26px 40px}.pick{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:860px){:root{--top:210px}.sheet{padding-top:46px}
+.plans{grid-template-columns:repeat(4,1fr)}.plan{grid-template-rows:20px auto 52px auto auto auto auto;padding:22px 20px 26px;border-top:0;border-left:1px solid var(--ln)}.plan:first-child{border-left:0;padding-left:0}.plan:last-child{padding-right:0}.plan>h2{grid-row:2}.fv{grid-row:1;margin:0}.plan .who{grid-row:3}.pr{grid-row:4}.note{grid-row:5}.plan>.go{grid-row:6}.plan>ul{grid-row:7}.plan.fav{margin:0;padding:22px 20px 26px;border-radius:22px}.plan.fav+.plan{border-left:0}
+.pr b{font-size:31px}.two{display:grid;grid-template-columns:1fr 1fr;gap:0 40px}
+.cta{display:flex;align-items:center;gap:30px;padding:34px 36px}.cta div{flex:1}.cta p{margin-bottom:0}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media print{.pt,.top,.ft{display:none}.sheet{margin:0;background:none;box-shadow:none}}

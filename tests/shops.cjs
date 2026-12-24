@@ -157,6 +157,19 @@ const today = () => new Date().toLocaleDateString("sv-SE");
     const f2 = await run("fl@allium.test"); await f2.pg.waitForTimeout(1500);
     const g = await f2.pg.evaluate(async () => { const t = p => p.then(() => "ok", e => e.code); return { on: mapOn(), k: gisK(), city: cityN(), wr: await t(db.collection("posyCfg").doc("main").set({ gisKey: "x", ts: 1 })), root: await t(db.collection("orders").limit(1).get()), own: SH.gisKey || "" }; });
     ok(g.on && g.k === "test-key-2gis" && !g.own && g.city === "Актау" && g.wr === "permission-denied" && g.root === "permission-denied", "4.1ж общий ключ 2ГИС работает в другом магазине; изменить его и увидеть чужие заказы нельзя", JSON.stringify(g)); await f2.ctx.close();
+    // подсказки адреса в новом магазине: ответ 2ГИС подменён; выбранный адрес даёт место на карте, правка адреса его сбрасывает, ошибка 2ГИС полю не мешает
+    let ask = "", code = 200; await c.pg.route("https://catalog.api.2gis.com/**", r => { ask = decodeURIComponent(r.request().url()); r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(code === 200 ? { meta: { code }, result: { items: [{ name: "15-й микрорайон, 3", address_name: "Актау, 15-й микрорайон, 3", full_name: "Актау, 15-й микрорайон, 3", point: { lat: 43.66, lon: 51.15 } }] } } : { meta: { code } }) }); });
+    await c.pg.evaluate(() => crDraft(null)); await c.pg.locator('[data-a="cr_new"]').click(); await c.pg.fill("#crf [name=n]", "Адресный"); await c.pg.locator('#crf [data-c="Актау"]').click(); await next();
+    await c.pg.fill("#crf [name=a]", "15 мкр 3"); await c.pg.waitForSelector("#cradr .adri", { timeout: 5000 }).catch(() => {}); await c.pg.locator("#cradr .adri").first().click().catch(() => {});
+    const gs = () => c.pg.evaluate(() => ({ a: document.querySelector("#crf [name=a]").value, note: !crgeo.hidden, list: !cradr.hidden, d: (crDraft() || {}).geo || null })), g1 = await gs();
+    await c.pg.locator("#crf .ofmk").click(); await c.pg.waitForSelector(".crdone", { timeout: 20000 }).catch(() => {}); await c.pg.waitForTimeout(500);
+    const ids = ((await (await fetch(`${FS}/shops`, { headers: H })).json()).documents || []).filter(d => d.fields.name.stringValue === "Адресный").map(d => d.name.split("/").pop()), lg = JSON.stringify(((await get(`shops/${ids[0]}/settings/main`)) || {}).fields?.locGeo || {});
+    ok(g1.a === "15-й микрорайон, 3" && g1.note && !g1.list && /q=Актау, 15 мкр 3&/.test(ask) && lg.includes("43.66") && lg.includes("51.15"), "4.1и адрес из подсказки 2ГИС: город не повторяется, место на карте сохранено", JSON.stringify({ g1, ask, lg }));
+    await c.pg.locator('#m .acts [data-a="x"]').click().catch(() => {}); await c.pg.waitForTimeout(800); await c.pg.locator('[data-a="cr_new"]').click(); await c.pg.fill("#crf [name=n]", "Без места"); await next();
+    await c.pg.fill("#crf [name=a]", "15 мкр 3"); await c.pg.waitForSelector("#cradr .adri", { timeout: 5000 }).catch(() => {}); await c.pg.locator("#cradr .adri").first().click().catch(() => {});
+    code = 403; await c.pg.fill("#crf [name=a]", "16 мкр 7"); await c.pg.waitForTimeout(900); const g2 = await gs();
+    ok(g2.a === "16 мкр 7" && !g2.note && !g2.list && !g2.d, "4.1к адрес изменили или 2ГИС не ответил: место не сохраняется, поле работает", JSON.stringify(g2));
+    await c.pg.evaluate(async id => { crDraft(null); modal(""); if (id) await db.collection("shops").doc(id).delete(); CRS = null; draw(); }, ids[0]); await c.pg.waitForTimeout(1200);
     await c.pg.locator('[data-a="cr_gis"]').click(); await c.pg.locator("#crgko").click(); await c.pg.waitForTimeout(1200);
     ok(((await get("posyCfg/main")).fields.gisKey || {}).stringValue === "" && await c.pg.evaluate(() => !mapOn()), "4.1з создатель может отключить 2ГИС"); }
   // удаление магазина: два подтверждения, данные остаются, магазин можно вернуть

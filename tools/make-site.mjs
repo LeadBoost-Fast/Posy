@@ -19,7 +19,7 @@ const warn = m => console.log("Внимание: " + m);
 
 if (!fs.existsSync(path.join(ROOT, "index.html"))) die("нет index.html: сначала node build/build.mjs");
 const page = rd("index.html");
-const files = new Set(["index.html", "shop.config.js", "vitrina.html", "status.html", "manifest.json", "firebase-messaging-sw.js", "privacy.html", "terms.html", "data-deletion.html"]);
+const files = new Set(["index.html", "shop.config.js", "vitrina.html", "status.html", "manifest.json", "firebase-messaging-sw.js", "prices.html", "privacy.html", "terms.html", "data-deletion.html"]);
 for (const f of fs.readdirSync(ROOT)) if (/^d-[a-z0-9-]+\.js$/.test(f) || /^icon-\d+\.png$/.test(f)) files.add(f);
 // оформление Bento 3.0 (стили, скрипт, фото цветов): страница подключает их из assets/bento3 — без них на сервере 404
 for (const m of page.matchAll(/(?:src|href)="(assets\/bento3\/[^"?]+)/g)) if (fs.existsSync(path.join(ROOT, "assets/bento3"))) for (const f of fs.readdirSync(path.join(ROOT, "assets/bento3"))) files.add("assets/bento3/" + f);
@@ -42,7 +42,7 @@ const app = rd(refs.find(r => r.endsWith(".js")));
 for (const d of ["d-cosmos.js", "d-command.js", "d-atlas.js", "d-help.js", "d-kk.js"]) if (!files.has(d) && app.includes(d)) die("сайт подгружает " + d + ", а файла нет");
 // реквизиты для страниц Meta
 const cfg = rd("shop.config.js");
-if (/legal:\{[^}]*owner:""/.test(cfg)) warn("в shop.config.js пустые реквизиты (legal): страницы privacy, terms и data-deletion публиковать нельзя");
+if (/legal:\{[^}]*owner:""/.test(cfg)) warn("в shop.config.js пустые реквизиты (legal): на страницах privacy и terms их не видно, для проверки Meta их нужно заполнить");
 
 const h = crypto.createHash("sha256");
 [...files].sort().forEach(f => { h.update(f); h.update(fs.readFileSync(path.join(ROOT, f))); });
