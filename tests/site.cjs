@@ -277,8 +277,10 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
  if(part(2)){
  /* Окончательная версия: задачи на смену, премия за план, пачки, разделы склада, проверка оплат, квитанция, доступ, чаты, 24/7 */
  {const td=new Date().toLocaleDateString("sv-SE");
-  await put("orders","fz1",{client:"Айгерим",phone:"+7 701 222 33 44",bn:"Розы 25",st:2,loc:"main",by:"x",date:td,time:"18:00",ts:Date.now()-5e6,p:300000,pre:50000});
-  await put("orders","fz2",{client:"Бота",phone:"+7 701 222 33 45",bn:"Пионы",st:1,loc:"main",by:"x",date:td,time:"19:00",ts:Date.now()-4e6,p:250000});
+  /* время создания не раньше начала текущей смены (она меняется в 01:00): иначе с 01:00 до 02:23 заказ «час назад» законно относится ко вчерашнему дню, и план дня его не считает */
+  const h0=new Date(),t0=h0.setHours(h0.getHours()<1?0:1,0,0,0),ago=ms=>Math.max(Date.now()-ms,t0);
+  await put("orders","fz1",{client:"Айгерим",phone:"+7 701 222 33 44",bn:"Розы 25",st:2,loc:"main",by:"x",date:td,time:"18:00",ts:ago(5e6),p:300000,pre:50000});
+  await put("orders","fz2",{client:"Бота",phone:"+7 701 222 33 45",bn:"Пионы",st:1,loc:"main",by:"x",date:td,time:"19:00",ts:ago(4e6),p:250000});
   await put("inventory","ev1",{name:"Эвкалипт",cat:"Зелень",unit:"пачка",qty:3,pk:6,sell:6000,buy:3000});
   const ow=await lg("tilegen615@gmail.com");
   ok(await ow.evaluate(()=>FX("ckl")===false&&FX("prem")===false),"задачи на смену и премия по умолчанию выключены");
