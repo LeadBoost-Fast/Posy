@@ -52,7 +52,7 @@ const shot = async (pg, name) => { const b = (await pg.screenshot({ type: "jpeg"
   ok(!!vc, "1.3г письмо с подтверждением отправлено на " + mail);
   if (vc) await fetch(vc.oobLink).catch(() => {});
   await Promise.all([pg.waitForNavigation({ timeout: 30000 }).catch(() => {}), pg.click('[data-sg="vok"]')]);
-  await pg.waitForFunction(() => typeof S !== "undefined" && S && typeof SHOP !== "undefined" && SHOP.plan, null, { timeout: 30000 }).catch(() => {});
+  await pg.waitForFunction(() => typeof S !== "undefined" && S && typeof SHOP !== "undefined" && SHOP.plan && (SH || {}).name, null, { timeout: 30000 }).catch(() => {});
   await pg.waitForTimeout(1500);
   const me = await pg.evaluate(() => ({ sid: SID, own: !!(S && S.own), plan: (SHOP.plan || {}).id, pid: plId(), set: (SH || {}).name, err: (document.querySelector(".sgerr") || {}).textContent || "" }));
   ok(me.sid && /^test-tsvety-[a-z0-9]{4}$/.test(me.sid) && me.own, "1.4 магазин создан, владелец вошёл в него сам", JSON.stringify(me));
@@ -150,8 +150,10 @@ const shot = async (pg, name) => { const b = (await pg.screenshot({ type: "jpeg"
    else ok(false, "7.2 форма «Новый сотрудник» не найдена");}
 
   // 8. блокировка магазина создателем
-  await c.pg.evaluate(() => { tab = "shops"; CRS = null; draw(); }); await c.pg.waitForSelector(`[data-a="cr_blk"][data-id="${SIDN}"]`, { timeout: 15000 }).catch(() => {});
-  ok(await c.pg.locator(`[data-a="cr_blk"][data-id="${SIDN}"]`).count() === 1, "8.1 в «Магазинах на Posy» у магазина есть «Заблокировать»");
+  await c.pg.evaluate(() => { tab = "shops"; CRS = null; draw(); }); await c.pg.waitForSelector(`[data-a="cr_more"][data-id="${SIDN}"]`, { timeout: 15000 }).catch(() => {});
+  const more = async () => { await c.pg.locator(`[data-a="cr_more"][data-id="${SIDN}"]`).click().catch(() => {}); await c.pg.waitForTimeout(700); };
+  await more();
+  ok(await c.pg.locator(`[data-a="cr_blk"][data-id="${SIDN}"]`).count() === 1, "8.1 в «Магазинах на Posy» в окне «⋯» у магазина есть «Заблокировать»");
   await c.pg.locator(`[data-a="cr_blk"][data-id="${SIDN}"]`).click(); await c.pg.waitForTimeout(2500);
   ok((await get(`shops/${SIDN}`) || {}).blocked === true, "8.2 магазин заблокирован в базе");
   await pg.waitForFunction(() => !S, null, { timeout: 15000 }).catch(() => {}); await pg.waitForTimeout(1200);
@@ -165,7 +167,7 @@ const shot = async (pg, name) => { const b = (await pg.screenshot({ type: "jpeg"
    const rr3 = await p3.evaluate(async ([m, sid]) => { await auth.signInWithEmailAndPassword(m, "secret123"); return db.collection("shops").doc(sid).collection("settings").doc("main").get({ source: "server" }).then(() => "ok", e => e.code || String(e)); }, [mail, SIDN]);
    ok(rr3 === "permission-denied", "8.4а правила базы: данные заблокированного магазина не читаются", rr3);
    await c3.close();}
-  await c.pg.locator(`[data-a="cr_blk"][data-id="${SIDN}"]`).click().catch(() => {}); await c.pg.waitForTimeout(2500);
+  await more(); await c.pg.locator(`[data-a="cr_blk"][data-id="${SIDN}"]`).click().catch(() => {}); await c.pg.waitForTimeout(2500);
   ok((await get(`shops/${SIDN}`) || {}).blocked === false, "8.5 «Разблокировать» снимает блокировку");
 
   ok(!errs.length, "ошибок JS: " + errs.length, errs.slice(0, 3).join(" | "));

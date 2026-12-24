@@ -105,23 +105,80 @@ const today = () => new Date().toLocaleDateString("sv-SE");
   ok(/Магазины/.test(lt) && /Allium Flowers/.test(lt) && /Mirflowers/.test(lt), "4.1b экран «Магазины»: Mirflowers и Allium Flowers", lt.slice(0, 200));
   if (!(await c.pg.locator('[data-a="cr_new"]').count())) await c.pg.evaluate(() => { tab = "shops"; draw(); }), await c.pg.waitForTimeout(2500);
   await c.pg.locator('[data-a="cr_new"]').click({ timeout: 10000 }).catch(() => {}); await c.pg.waitForTimeout(600);
-  await c.pg.fill("#crf [name=n]", "Тест Цветы"); await c.pg.fill("#crf [name=c]", "Актау"); await c.pg.fill("#crf [name=p]", "Точка 1"); await c.pg.fill("#crf [name=a]", "Актау, 1 мкр"); await c.pg.fill("#crf [name=o]", "own2@test.kz"); await c.pg.locator('#crk [data-k="test"]').click(); await c.pg.locator("#crf [name=s]").check();
-  await c.pg.locator("#crf .acts .btn:not(.g)").click(); await c.pg.waitForTimeout(5000);
+  const step = () => c.pg.evaluate(() => document.getElementById("crf").dataset.ofst), next = () => c.pg.locator("#crf .ofnx").click(), er = () => c.pg.locator("#crf .crerr").allInnerTexts();
+  // новый магазин по шагам: Магазин → Адрес → Связь → Владелец; ошибка показана под полем, шаг не меняется
+  await next(); const e0 = [await step(), (await er()).join()];
+  await c.pg.fill("#crf [name=n]", "Тест Цветы"); await c.pg.locator('#crf [data-c="Актау"]').click(); await c.pg.locator("#crf [name=test]").check();
+  const mk0 = await c.pg.locator("#crf .ofmk").isVisible(); await next();
+  await next(); const e1 = [await step(), (await er()).join()];
+  await c.pg.fill("#crf [name=a]", "Актау, 1 мкр"); await c.pg.fill("#crf [name=p]", "Точка 1"); const mk1 = await c.pg.locator("#crf .ofmk").isVisible(); await next();
+  ok(e0[0] === "0" && /название/.test(e0[1]) && e1[0] === "1" && /адрес/.test(e1[1]) && !mk0 && mk1, "4.1b1 без названия и адреса дальше не пускает, подсказка под полем; «Создать магазин» появляется, когда они есть", JSON.stringify({ e0, e1, mk0, mk1 }));
+  await c.pg.fill("#crf [name=ph]", "123"); await next(); const e2 = [await step(), (await er()).join()]; await c.pg.fill("#crf [name=ph]", "+7 701 222 33 44");
+  // окно закрыли и открыли: введённое на месте
+  await c.pg.evaluate(() => { modal(""); }); await c.pg.waitForTimeout(500); await c.pg.locator('[data-a="cr_new"]').click(); await c.pg.waitForTimeout(500);
+  const dr = await c.pg.evaluate(() => { const e = document.getElementById("crf").elements; return [e.n.value, e.a.value, e.ph.value, e.test.checked]; });
+  ok(e2[0] === "2" && /Номер не распознан/.test(e2[1]) && dr.join("|") === "Тест Цветы|Актау, 1 мкр|+7 701 222 33 44|true", "4.1b2 неверный номер виден сразу; после закрытия окна введённое не пропало", JSON.stringify({ e2, dr }));
+  await next(); await next(); await next();
+  await c.pg.fill("#crf [name=o]", "own2@test.kz"); await c.pg.locator("#crf [name=s]").check();
+  const rc = await c.pg.locator("#crf .ofrc").innerText();
+  await c.pg.locator("#crf .ofmk").click();
+  // рождение магазина: цветок раскрывается, видно название, потом экран уходит сам и открывает итог
+  const bl = await c.pg.waitForSelector(".crborn.ok .crbornt b", { timeout: 20000 }).then(e => e.innerText(), () => ""), blo = await c.pg.waitForSelector(".crborn", { state: "detached", timeout: 8000 }).then(() => true, () => false);
+  ok(/Тест Цветы/.test(bl) && blo, "4.1b5 при создании раскрывается цветок с названием магазина и экран уходит сам", JSON.stringify({ bl, blo }));
+  await c.pg.waitForSelector(".crdone", { timeout: 20000 }).catch(() => {}); await c.pg.waitForTimeout(500);
+  const dn = await c.pg.locator(".crdone").innerText().catch(() => "");
+  ok(/Тест Цветы/.test(rc) && /1 мкр/.test(rc) && /Магазин создан/.test(dn) && /own2@test\.kz/.test(dn), "4.1b3 перед созданием видно, что получится; после — итог с почтой владельца", JSON.stringify({ rc, dn }));
+  await c.pg.locator('#m .acts [data-a="x"]').click().catch(() => {}); await c.pg.waitForTimeout(500);
   const sh = await get("shops/test-tsvety"), st = await get("shops/test-tsvety/settings/main"), lc = st && st.fields.mainLoc && st.fields.mainLoc.stringValue === "Точка 1", iv = await get("shops/test-tsvety/inventory/p1");
-  ok(sh && sh.fields.test && sh.fields.test.booleanValue === true, "4.1c0 тестовый магазин помечен «тестовый»", JSON.stringify(sh && sh.fields.test));
+  ok(sh && sh.fields.test && sh.fields.test.booleanValue === true, "4.1c0 тестовый магазин помечен «учебный»", JSON.stringify(sh && sh.fields.test));
   ok(sh && st && lc && iv, "4.1c «Создать тестовый магазин»: карточка, настройки, точка и товары записаны в папку test-tsvety", [!!sh, !!st, !!lc, !!iv].join(","));
   const mem = ((await (await fetch(`${FS}/members?pageSize=300`, { headers: H })).json()).documents || []).find(d => d.fields.shop && d.fields.shop.stringValue === "test-tsvety"), ownU = mem && mem.name.split("/").pop();
   const os = ownU && await get(`shops/test-tsvety/staff/${ownU}`), om = ownU && await get(`members/${ownU}`);
   ok(os && os.fields.role.stringValue === "owner" && om && om.fields.shop.stringValue === "test-tsvety", "4.1d владелец по почте добавлен в магазин и справочник", JSON.stringify([!!os, !!om]));
-  // рабочий магазин по данным 2GIS: Allium Flower — телефон, часы, место на карте, витрина (выключена)
+  // настоящий магазин Allium Flower: телефон, WhatsApp, часы, витрина (выключена)
   await c.pg.evaluate(() => { CRS = null; tab = "shops"; draw(); }); await c.pg.waitForTimeout(2500);
   await c.pg.locator('[data-a="cr_new"]').click({ timeout: 10000 }).catch(() => {}); await c.pg.waitForTimeout(600);
-  await c.pg.locator('#crf [data-pre="allium"]').click(); await c.pg.waitForTimeout(300);
-  await c.pg.locator("#crf .acts .btn:not(.g)").click(); await c.pg.waitForTimeout(5000);
+  await c.pg.fill("#crf [name=n]", "Allium Flower"); await c.pg.locator('#crf [data-c="Актау"]').click(); await next();
+  await c.pg.fill("#crf [name=a]", "41-й микрорайон, 21"); await c.pg.fill("#crf [name=h1]", "10:00"); await c.pg.fill("#crf [name=h2]", "01:00");
+  const gl = await c.pg.evaluate(() => { const a = document.getElementById("crgis"); return [a.hidden, decodeURIComponent(a.href)]; });
+  ok(!gl[0] && gl[1] === "https://2gis.kz/aktau/search/Актау, 41-й микрорайон, 21", "4.1b4 адрес можно проверить в 2ГИС: ссылка с городом", JSON.stringify(gl));
+  await next(); await c.pg.fill("#crf [name=ph]", "+7 777 186 9743"); await c.pg.fill("#crf [name=ig]", "https://instagram.com/allium.flower_aqtau");
+  await c.pg.locator("#crf .ofmk").click(); await c.pg.waitForSelector(".crdone", { timeout: 20000 }).catch(() => {}); await c.pg.waitForTimeout(500);
+  await c.pg.locator('#m .acts [data-a="x"]').click().catch(() => {}); await c.pg.waitForTimeout(1500);
+  // владельца добавили позже через «⋯»; занятая почта — понятная ошибка, магазин не меняется
+  await c.pg.locator('[data-a="cr_more"][data-id="allium-flower"]').click().catch(() => {}); await c.pg.waitForTimeout(600);
+  await c.pg.fill("#crof [name=o]", "own2@test.kz"); await c.pg.locator("#crof .btn").click(); await c.pg.waitForTimeout(2500);
+  const bz = await c.pg.locator("#crof .crerr").innerText().catch(() => ""), bo = await get("shops/allium-flower");
+  await c.pg.fill("#crof [name=o]", "own3@test.kz"); await c.pg.locator("#crof .btn").click(); await c.pg.waitForSelector(".crdone", { timeout: 20000 }).catch(() => {});
+  const ao = await get("shops/allium-flower"), am2 = ((await (await fetch(`${FS}/shops/allium-flower/staff`, { headers: H })).json()).documents || []).map(d => d.fields.email.stringValue + ":" + d.fields.role.stringValue).join();
+  ok(/занята/.test(bz) && !bo.fields.owner.stringValue && ao.fields.owner.stringValue === "own3@test.kz" && am2 === "own3@test.kz:owner", "4.1f1 владельца можно добавить позже через «⋯», занятая почта не принимается", JSON.stringify({ bz, am2 }));
+  await c.pg.locator('#m .acts [data-a="x"]').click().catch(() => {}); await c.pg.waitForTimeout(500);
+  // один ключ 2ГИС на все магазины: ставит создатель, магазины читают и не могут изменить
+  { await c.pg.locator('[data-a="cr_gis"]').click(); await c.pg.fill("#crgkv", "test-key-2gis"); await c.pg.locator("#crgk .btn:not(.g)").click(); await c.pg.waitForTimeout(1500);
+    const f2 = await run("fl@allium.test"); await f2.pg.waitForTimeout(1500);
+    const g = await f2.pg.evaluate(async () => { const t = p => p.then(() => "ok", e => e.code); return { on: mapOn(), k: gisK(), city: cityN(), wr: await t(db.collection("posyCfg").doc("main").set({ gisKey: "x", ts: 1 })), root: await t(db.collection("orders").limit(1).get()), own: SH.gisKey || "" }; });
+    ok(g.on && g.k === "test-key-2gis" && !g.own && g.city === "Актау" && g.wr === "permission-denied" && g.root === "permission-denied", "4.1ж общий ключ 2ГИС работает в другом магазине; изменить его и увидеть чужие заказы нельзя", JSON.stringify(g)); await f2.ctx.close();
+    await c.pg.locator('[data-a="cr_gis"]').click(); await c.pg.locator("#crgko").click(); await c.pg.waitForTimeout(1200);
+    ok(((await get("posyCfg/main")).fields.gisKey || {}).stringValue === "" && await c.pg.evaluate(() => !mapOn()), "4.1з создатель может отключить 2ГИС"); }
+  // удаление магазина: два подтверждения, данные остаются, магазин можно вернуть
+  { const sid = "test-tsvety", mo = () => c.pg.locator(`[data-a="cr_more"][data-id="${sid}"]`), st = async () => (await get("shops/" + sid)).fields;
+    await put(`shops/${sid}/pubShop/main`, { on: true, name: "Тест Цветы" });
+    await mo().click(); await c.pg.locator('[data-a="cr_del"]').click(); await c.pg.locator('[data-a="cr_del2"]').click();
+    const d0 = await c.pg.locator("#crdf .crrm").isDisabled(); await c.pg.fill("#crdn", "Другой"); const d1 = await c.pg.locator("#crdf .crrm").isDisabled(), b0 = await st();
+    await c.pg.fill("#crdn", "тест цветы"); await c.pg.locator("#crdf .crrm").click(); await c.pg.waitForSelector('[data-a="cr_dels"]', { timeout: 15000 }).catch(() => {});
+    const b1 = await st(), v1 = (await get(`shops/${sid}/pubShop/main`)).fields, gone = await mo().count(), set = await get(`shops/${sid}/settings/main`);
+    ok(d0 && d1 && !b0.deletedAt && b1.deletedAt && b1.blocked.booleanValue === true && v1.on.booleanValue === false && gone === 0 && !!set, "4.1д удалить магазин: два подтверждения и название, витрина закрыта, данные на месте", JSON.stringify({ d0, d1, gone, b1: !!b1.deletedAt }));
+    await c.pg.locator('[data-a="cr_dels"]').click(); await c.pg.locator(`[data-a="cr_back"][data-id="${sid}"]`).click(); await mo().waitFor({ timeout: 15000 }).catch(() => {});
+    const b2 = await st(), v2 = (await get(`shops/${sid}/pubShop/main`)).fields;
+    ok(b2.blocked.booleanValue === false && v2.on.booleanValue === true && await mo().count() === 1, "4.1е удалённый магазин можно вернуть, витрина снова открыта"); await c.pg.waitForTimeout(500); }
+  // цвета экрана берутся из темы: в тёмной теме текст читается
+  const con = await c.pg.evaluate(async () => { const t0 = STO.get("t"), o = {}; for (const m of ["dark", "light"]) { STO.set("t", m); applyTheme(); await new Promise(r => setTimeout(r, 500)); const l = e => { const c = document.createElement("canvas").getContext("2d", { willReadFrequently: true }); c.fillStyle = getComputedStyle(e).color; c.fillRect(0, 0, 1, 1); const d = c.getImageData(0, 0, 1, 1).data; return d[0] * .3 + d[1] * .59 + d[2] * .11; }; o[m] = [".crh1", ".crlead", ".crnm b", ".crsub"].map(q => Math.round(l(document.querySelector("#v " + q)))); } STO.set("t", t0 || "auto"); applyTheme(); return o; });
+  ok(con.dark.every(x => x > 140) && con.light.every(x => x < 120), "4.1f2 «Магазины на Posy»: в тёмной теме светлый текст, в светлой тёмный", JSON.stringify(con));
   const ash = await get("shops/allium-flower"), ast = await get("shops/allium-flower/settings/main"), apb = await get("shops/allium-flower/pubShop/main"), F = d => (d && d.fields) || {};
-  const sv = (d, k) => (F(d)[k] || {}).stringValue, geo = (((F(ast).locGeo || {}).mapValue || {}).fields || {}).main;
-  ok(ash && F(ash).test.booleanValue === false && sv(ast, "phone") === "+7 777 186 9743" && sv(ast, "dayStart") === "10:00" && sv(ast, "dayEnd") === "01:00" && /41/.test(sv(ast, "mainLoc") || "") && !!geo && apb && sv(apb, "ig") === "allium.flower_aqtau" && /77771869743/.test(sv(apb, "wa") || "") && F(apb).on.booleanValue === false,
-    "4.1f рабочий магазин Allium Flower по 2GIS: телефон, часы 10:00–01:00, точка, место на карте, витрина с WhatsApp и Instagram", JSON.stringify({ test: ash && F(ash).test, phone: sv(ast, "phone"), ds: sv(ast, "dayStart"), de: sv(ast, "dayEnd"), geo: !!geo, wa: sv(apb, "wa"), ig: sv(apb, "ig") }));
+  const sv = (d, k) => (F(d)[k] || {}).stringValue;
+  { const pf = F(ash).plan && F(ash).plan.mapValue.fields, left = pf ? (Number(pf.until.integerValue || pf.until.doubleValue) - Date.now()) / 864e5 : 0; ok(pf && pf.id.stringValue === "trial" && left > 29 && left <= 30 && !(await get("shops/test-tsvety")).fields.plan, "4.1и обычный магазин получает пробный месяц, учебный без тарифа и бесплатный", String(left)); }
+  ok(ash && F(ash).test.booleanValue === false && (sv(ast, "phone") || "").replace(/\D/g, "") === "77771869743" && sv(ast, "dayStart") === "10:00" && sv(ast, "dayEnd") === "01:00" && /41/.test(sv(ast, "mainLoc") || "") && apb && sv(apb, "ig") === "allium.flower_aqtau" && /77771869743/.test(sv(apb, "wa") || "") && F(apb).on.booleanValue === false,
+    "4.1f настоящий магазин Allium Flower: телефон, часы 10:00–01:00, точка из адреса, витрина с WhatsApp и Instagram", JSON.stringify({ test: ash && F(ash).test, phone: sv(ast, "phone"), ds: sv(ast, "dayStart"), de: sv(ast, "dayEnd"), wa: sv(apb, "wa"), ig: sv(apb, "ig") }));
   await c.pg.evaluate(() => crGo("test-tsvety")); await c.pg.waitForTimeout(1500);
   await c.pg.waitForFunction(() => typeof S !== "undefined" && S && SID === "test-tsvety", null, { timeout: 25000 }).catch(() => {});
   await c.pg.waitForTimeout(2000);
@@ -163,6 +220,10 @@ const today = () => new Date().toLocaleDateString("sv-SE");
   const lg = await c.pg.evaluate(() => ({ logo: !!document.querySelector(".lglogo"), form: !!document.querySelector(".lgf #em"), note: /Аккаунт выдаёт его владелец/.test(document.body.innerText) && !!document.querySelector("#sgup") }));
   { const b = (await c.pg.screenshot({ type: "jpeg", quality: 60 })).toString("base64"); for (let i = 0; i < b.length; i += 6000) console.log(`SHOPSHEET login ${i / 6000} ${b.slice(i, i + 6000)}`); }
   ok(lg.logo && lg.form && lg.note, "4.8 экран входа Posy: знак, форма, подсказка и «Открыть свой магазин»", JSON.stringify(lg));
+  // число магазинов на экране входа: видно всем без входа, сам список закрыт, чужая запись числа отклоняется
+  const pub = await code(c.pg, async () => { const t = p => p.then(() => "ok", e => e.code), n = (await db.collection("pubStats").doc("main").get()).data(); return { n: n && n.shops, keys: Object.keys(n || {}).sort().join(), txt: (document.getElementById("lgcnt") || {}).innerText || "", list: await t(db.collection("shops").limit(1).get()), wr: await t(db.collection("pubStats").doc("main").set({ shops: 999, ts: 1 })) }; });
+  ok(pub.n >= 1 && pub.keys === "shops,ts" && new RegExp("^" + pub.n + "\\s+магазин\\S* пользу\\S+ Posy$").test(pub.txt.trim()), "4.8а на входе видно, сколько магазинов пользуются Posy", JSON.stringify(pub));
+  ok(pub.list === "permission-denied" && pub.wr === "permission-denied", "4.8б до входа нельзя прочитать список магазинов и изменить число", JSON.stringify(pub));
   await c.pg.evaluate(() => localStorage.removeItem("wlSkip"));
   await c.pg.fill("#em", "new@allium.test"); await c.pg.fill("#pw", "secret12"); await c.pg.locator(".lgbtn").click();
   await c.pg.waitForSelector(".wlw", { timeout: 20000 }).catch(() => {}); await c.pg.waitForTimeout(3200);
