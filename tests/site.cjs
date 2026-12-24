@@ -1,4 +1,5 @@
 // Проверка сайта как живой пользователь (Chromium, эмулятор Firestore и Auth). Запуск: см. tests/README.md
+require("./bento-first.cjs");
 const fs=require("fs"),path=require("path"),http=require("http"),{chromium,devices}=require("playwright");
 const ROOT=process.env.SITE||path.resolve(__dirname,".."),NM=process.env.FB_DIR||path.join(__dirname,"node_modules/firebase"),OUT=path.join(__dirname,"out");fs.mkdirSync(OUT,{recursive:true});
 /* раздел онлайн-витрины теперь выбирается из списка, который задаёт владелец; на чистой базе списка нет, поэтому добавляем нужный раздел в выпадающий список и выбираем его */
@@ -609,11 +610,11 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   ok(await pg.evaluate(()=>typeof BLOOM==="string"&&BLOOM.includes('class="mk"')&&(BLOOM.match(/class="pt"/g)||[]).length===7&&BLOOM.includes("currentColor")),"экран входа: кольцо и шесть лепестков в цвете оформления");
   {const ih=await (await fetch("http://127.0.0.1:5078/")).text();ok(ih.includes('aria-label="Posy"')&&ih.includes('class="wm3"')&&ih.includes('class="ring"')&&(ih.match(/class="pl"/g)||[]).length===6&&!ih.includes("gl_FragColor")&&ih.includes('aria-label="Posy"')&&ih.includes("Подключение"),"заставка подключения: чёрно-белая, слово POSY, в кольце вместо «O» раскрывается цветок из шести лепестков, надпись «Подключение…» осталась")}
   /* один раз всем включается чёрно-белое, дальше каждый меняет сам */
-  await pg.evaluate(()=>{STO.set("th",JSON.stringify({ui:"g",g1:1,fl1:1,p:"Мята",acl:"#ff0000"}));applyTheme()});
+  await pg.evaluate(()=>{STO.set("th",JSON.stringify({v5:"b2",ui:"g",g1:1,fl1:1,p:"Мята",acl:"#ff0000"}));applyTheme()});
   ok(await pg.evaluate(()=>{const t=thGet();return t.p==="Ч/Б"&&t.pz1===1&&!t.acl&&document.documentElement.dataset.pal==="Ч/Б"}),"оформление: один раз всем включается чёрно-белое (и сбрасывается свой цвет)");
   await pg.evaluate(()=>{setPal("Мята");applyTheme()});await pg.waitForTimeout(700);
   {const d=await pg.evaluate(()=>({p:thGet().p,pal:document.documentElement.dataset.pal,th:STO.get("th")}));ok(d.p==="Мята"&&d.pal==="Мята","оформление: после этого цвет можно сменить, он больше не сбрасывается "+JSON.stringify(d))}
-  await pg.evaluate(()=>{STO.set("th",JSON.stringify({ui:"g",g1:1,fl1:1,pz1:1}));applyTheme()});await pg.context().close()}
+  await pg.evaluate(()=>{STO.set("th",JSON.stringify({v5:"b2",ui:"g",g1:1,fl1:1,pz1:1}));applyTheme()});await pg.context().close()}
  {const pg=await lg("tilegen615@gmail.com");ok(await pg.evaluate(()=>!CFG.wizard),"у Mirflowers мастер настройки сам не открывается (wizard не задан)");
   ok(await pg.evaluate(()=>wzCard().includes('data-a="wz_open"')),"владелец: в «Магазине» есть кнопка «Мастер настройки магазина»");
   await pg.evaluate(()=>{wizard()});await pg.waitForTimeout(600);ok(await pg.locator("#wzf").count()===1,"мастер открылся: название, телефон, адрес, шаблон, доставка");
@@ -1152,7 +1153,7 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   const v=await pg.evaluate(()=>({b3:"b3" in document.documentElement.dataset,y:scrollY,on:(document.querySelector(".lkt.on b")||{}).textContent}));
   ok(!v.b3&&v.on==="Палитра"&&await here(),"Вид: Палитра включается, плитка отмечена "+JSON.stringify(v));
   ok(Math.abs(v.y-y0)<160,"Вид: после выбора дизайна страница не прыгает наверх (было "+y0+", стало "+v.y+")");
-  await pg.locator(`.lkt[onclick="setV5('')"]`).click();await pg.waitForTimeout(900);
+  await pg.locator(`.lkt[onclick="setV5('b2')"]`).click();await pg.waitForTimeout(900);
   ok(await pg.evaluate(()=>!document.documentElement.dataset.v5&&!!document.documentElement.dataset.b3&&document.querySelectorAll(".lkseg .chip[onclick^=setTh]").length===3&&document.querySelectorAll("#v .b3swatch").length===8)&&await here(),"Вид: в Bento снова кнопки темы и палитры");
   await ctx.close()}
  /* 18. Настройки карточками: ручка у каждой карточки, порядок запоминается; «Как вы работаете» одной строкой */

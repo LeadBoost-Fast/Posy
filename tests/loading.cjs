@@ -2,6 +2,7 @@
 // Запуск (эмуляторы подняты, база залита node tests/seed.cjs):  node tests/loading.cjs [silent|slow|offline|cache|empty|one|kk ...]
 //   silent — база молчит; slow — отвечает через 5 с; offline — связи нет; cache — показано сохранённое, сервер ещё не ответил;
 //   empty — новый магазин, данных правда нет; one — не пришла только одна подписка. Без параметров — все. Код выхода 1, если что-то не прошло.
+require("./bento-first.cjs");
 const L = require("./audit-lib.cjs"), fs = require("fs"), path = require("path");
 const { user, put, flush } = require("./seed.cjs");
 const SH = path.join(L.OUT, "loading"); fs.mkdirSync(SH, { recursive: true });

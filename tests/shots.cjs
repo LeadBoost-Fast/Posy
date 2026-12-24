@@ -1,4 +1,5 @@
 // Снимки экранов для страницы продажи (sell.html): чистые данные, без тестовых названий. Запуск: node tests/shots.cjs (эмуляторы как для site.cjs), результат в tests/out/shots/
+require("./bento-first.cjs");
 const fs=require("fs"),path=require("path"),http=require("http"),{chromium,devices}=require("playwright");
 const ROOT=process.env.SITE||path.resolve(__dirname,".."),NM=process.env.FB_DIR||path.join(__dirname,"node_modules/firebase"),OUT=path.join(__dirname,"out");fs.mkdirSync(OUT,{recursive:true});
 const fbfix=h=>h.replace(/https:\/\/www\.gstatic\.com\/firebasejs\/[0-9.]+\//g,"/fb/");

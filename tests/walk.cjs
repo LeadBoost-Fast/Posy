@@ -1,4 +1,5 @@
 // Обход всего сайта: каждая роль, телефон и ноутбук, каждый раздел и подраздел настроек. Ищет пустые экраны, «undefined/NaN», горизонтальную прокрутку и ошибки в консоли. Запуск: node tests/walk.cjs (эмуляторы как для site.cjs)
+require("./bento-first.cjs");
 const fs=require("fs"),path=require("path"),http=require("http"),{chromium,devices}=require("playwright");
 const ROOT=process.env.SITE||path.resolve(__dirname,".."),NM=process.env.FB_DIR||path.join(__dirname,"node_modules/firebase"),OUT=path.join(__dirname,"out");fs.mkdirSync(OUT,{recursive:true});
 const fbfix=h=>h.replace(/https:\/\/www\.gstatic\.com\/firebasejs\/[0-9.]+\//g,"/fb/");

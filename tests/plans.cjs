@@ -1,6 +1,7 @@
 // Свой магазин и тарифы: регистрация нового владельца с сайта, правила базы (тариф меняет только создатель),
 // «Настройки → Тариф», закрытые разделы на «Бесплатном», оплата через Kaspi и подтверждение создателем.
 // Запуск: эмуляторы + node tests/seed.cjs, затем node tests/plans.cjs
+require("./bento-first.cjs");
 const fs = require("fs"), path = require("path"), { chromium, serve, login, BASE, OUT } = require("./audit-lib.cjs");
 const PRJ = "mirflowersbase", FS = `http://127.0.0.1:8080/v1/projects/${PRJ}/databases/(default)/documents`;
 const H = { "content-type": "application/json", Authorization: "Bearer owner" };
@@ -21,9 +22,12 @@ const shot = async (pg, name) => { const b = (await pg.screenshot({ type: "jpeg"
   await pg.goto(BASE); await pg.waitForSelector("#sgup", { timeout: 20000 });
   ok(await pg.locator("#sgup").isVisible(), "1.1 на экране входа есть «Открыть свой магазин»");
   await pg.click("#sgup"); await pg.waitForSelector("#sgn", { timeout: 15000 }); await pg.waitForTimeout(700);
+  ok(await pg.evaluate(() => document.activeElement.id === "sgn"), "1.1а курсор стоит в поле имени, а не в скрытой ловушке для ботов");
   await shot(pg, "signup1");
   await pg.click('[data-sg="next"]'); await pg.waitForTimeout(300);
   ok(/имя/i.test(await pg.locator(".sgerr").innerText().catch(() => "")), "1.2 пустая форма: просит вписать имя");
+  await pg.click('[data-sg="next"]'); await pg.focus("#sgw"); await pg.waitForTimeout(600);
+  ok(await pg.evaluate(() => document.activeElement.id === "sgw"), "1.2а автофокус не забирает поле, в которое человек уже печатает");
   const mail = "self" + (Date.now() % 1e6) + "@shop.test";
   await pg.fill("#sgn", "Айгерим"); await pg.fill("#sgp", "+7 701 222 33 44"); await pg.fill("#sge", mail); await pg.fill("#sgw", "secret123");
   await pg.click('[data-sg="next"]'); await pg.waitForSelector("#sgs", { timeout: 15000 });

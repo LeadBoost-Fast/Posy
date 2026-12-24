@@ -57,7 +57,7 @@ async function palettes(br) {
   const lum = h => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4 }, n = parseInt(h.slice(1), 16); return .2126 * f(n >> 16) + .7152 * f(n >> 8 & 255) + .0722 * f(n & 255) }, cr = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05) };
   const c0 = await br.newContext(), p0 = await c0.newPage(); await p0.goto(L.BASE); const [names, own] = await p0.evaluate(() => [PZN, Object.keys(BOOTP)]); await c0.close();
   ok(names.every(n => own.includes(n)), "заставка есть для каждой палитры", names.filter(n => !own.includes(n)));
-  const seen = new Set(), one = async (n, t, v5) => {
+  const seen = new Set(), one = async (n, t, v5 = "b2") => {
     const c = await br.newContext({ viewport: { width: 390, height: 844 } }), p = await c.newPage(), er = []; p.on("pageerror", e => er.push(e.message));
     await p.addInitScript(([p, t, v5]) => { localStorage.setItem("th", JSON.stringify({ p, v5, g1: 1, pz1: 1, ui: "g" })); localStorage.setItem("t", t) }, [n, t, v5]);
     await p.goto(L.BASE, { waitUntil: "commit" }); await p.waitForSelector("#bootov .bkf.in", { state: "attached", timeout: 15000 });
@@ -67,7 +67,7 @@ async function palettes(br) {
   for (const n of names) for (const [t, x] of await Promise.all(["light", "dark"].map(async t => [t, await one(n, t)]))) {
     ok(x.w > 0 && x.art > 0 && !x.er.length && !seen.has(x.src) && cr(x.bg, x.fg) >= 7 && cr(x.bg, x.ac) >= 3 && (lum(x.bg) > .3) === (t === "light"), "заставка «" + n + "», " + (t === "light" ? "светлая" : "тёмная"), x); seen.add(x.src);
   }
-  ok((await one("Мята", "light", "pal")).src.includes("cream"), "дизайн «Палитра»: на заставке кремовый пион");
+  ok((await one("Мята", "light", "")).src.includes("cream"), "дизайн «Палитра»: на заставке кремовый пион");
 }
 (async () => {
   const br = await L.chromium.launch(); L.serve();

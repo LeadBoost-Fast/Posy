@@ -2,6 +2,7 @@
 // Для каждого экрана: ошибки консоли, горизонтальная прокрутка, вылезающие блоки, мелкие кнопки, пустой экран, плохой контраст.
 // Запуск: node tests/audit-walk.cjs [дизайн] [роли через запятую] [размеры через запятую] [тема] [язык]
 // Результат: tests/out/audit/walk-<дизайн>-<тема>-<язык>.json и скриншоты проблемных экранов.
+require("./bento-first.cjs");
 const fs = require("fs"), path = require("path"), { chromium, login, ROLES, DESIGNS, OUT } = require("./audit-lib.cjs");
 const design = process.argv[2] || "Bento", roles = (process.argv[3] || Object.keys(ROLES).join(",")).split(","), sizes = (process.argv[4] || "phone,laptop").split(","), theme = process.argv[5] || "light", lang = process.argv[6] || "ru";
 const tag = `${design.replace(/\s/g, "")}-${theme}-${lang}` + (sizes.join(",") !== "phone,laptop" ? "-" + sizes.join("_") : ""), SHOT = path.join(OUT, "walk-" + tag); fs.mkdirSync(SHOT, { recursive: true });

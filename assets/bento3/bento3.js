@@ -2,7 +2,8 @@
  * No data listeners or order writes. Registered after app.js, before palitra.js.
  * The initial theme pass can precede Firebase restore. The colour itself is th.p (setPal);
  * wallpaper, emblem and glass are kept here per account and per colour.
- * "Палитра" (th.v5="pal") switches this layer off and uses the plain BentoShell.
+ * "Палитра" is the default for everyone: this layer is on only after the person picks Bento (th.v5="b2")
+ * or when palitra.js did not load (no window.palOn).
  */
 (function () {
   "use strict";
@@ -12,7 +13,7 @@
     ["#6040c6","#bda4ff"], ["#007357","#62e0b1"], ["#344bc0","#91aaff"], ["#415d77","#acd1ef"]
   ];
   const kkNames = ["Ақ-қара","Інжу","Нәзік раушан","Шабдалы","Лаванда","Жалбыз","Ымырт","Тұман"];
-  const active = t => typeof S!=="undefined" && !!S && !root.classList.contains("guest") && t.v5 !== "pal";
+  const active = t => typeof S!=="undefined" && !!S && !root.classList.contains("guest") && (t.v5 === "b2" || !window.palOn);
   const index = t => Math.max(0, PZN.indexOf(t.p));
 const motifs=[['Хром','Хром'],['Жемчужная ветвь','Інжулі бұтақ'],['Роза','Раушан'],['Цветок персика','Шабдалы гүлі'],['Лаванда','Лаванда'],['Мята','Жалбыз'],['Колокольчики','Қоңыраугүлдер'],['Одуванчик','Бақбақ']];
 const repeatPetals=(n,path)=>Array.from({length:n},(_,j)=>'<path transform="rotate('+j*360/n+' 32 32)" d="'+path+'"/>').join('');
