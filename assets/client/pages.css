@@ -1,6 +1,6 @@
 /* Страницы о Posy (prices, terms, privacy, data-deletion): лепестки и лист матового стекла, как на входе, витрине и статусе заказа */
-:root{color-scheme:light dark;--bg:#f3e9eb;--ink:#2b1a21;--mut:#654d56;--ln:rgba(70,28,45,.17);--glass:rgba(255,251,251,.7);--in:rgba(255,255,255,.66);--rim:rgba(255,255,255,.7);--solid:#fffafa;--btn:#8f3c5b;--on:#fff;--acc:#8f3c5b;--p1:#dfb3c0;--p2:#f0d2c0;--dim:brightness(1.1) saturate(1.25);--top:calc(150px + env(safe-area-inset-top))}
-@media(prefers-color-scheme:dark){:root{--bg:#1b1216;--ink:#f7ecef;--mut:#d3bfc6;--ln:rgba(255,255,255,.17);--glass:rgba(29,17,23,.66);--in:rgba(255,255,255,.1);--rim:rgba(255,255,255,.15);--solid:#2b1c23;--btn:#a34a6b;--acc:#f0a9c1;--dim:brightness(.44) saturate(1.25)}}
+:root{color-scheme:light dark;--bg:#f3e9eb;--ink:#2b1a21;--mut:#654d56;--ln:rgba(70,28,45,.17);--glass:rgba(255,251,251,.7);--in:rgba(255,255,255,.66);--rim:rgba(255,255,255,.7);--solid:#fffafa;--btn:#8f3c5b;--on:#fff;--acc:#8f3c5b;--mark:#7a2548;--p1:#dfb3c0;--p2:#f0d2c0;--dim:brightness(1.1) saturate(1.25);--top:calc(150px + env(safe-area-inset-top))}
+@media(prefers-color-scheme:dark){:root{--bg:#1b1216;--ink:#f7ecef;--mut:#d3bfc6;--ln:rgba(255,255,255,.17);--glass:rgba(29,17,23,.66);--in:rgba(255,255,255,.1);--rim:rgba(255,255,255,.15);--solid:#2b1c23;--btn:#a34a6b;--acc:#f0a9c1;--mark:#ffc9da;--dim:brightness(.44) saturate(1.25)}}
 *{box-sizing:border-box}[hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-behavior:smooth}
 body{position:relative;display:flow-root;margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--ink);font:400 17px/1.55 Geologica,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-wrap:break-word}
@@ -13,9 +13,16 @@ a{color:var(--acc);text-underline-offset:3px}a,button{touch-action:manipulation}
 .pt i{position:absolute;inset:0;background:linear-gradient(160deg,var(--p1),var(--p2)),url(petals.webp) 50% 30%/cover;background-blend-mode:multiply}
 .pt.blur{overflow:hidden}.pt.blur i{inset:-60px;filter:blur(34px)}
 .pt.sharp{position:absolute;height:calc(var(--top) + 110px);-webkit-mask-image:linear-gradient(#000 var(--top),transparent);mask-image:linear-gradient(#000 var(--top),transparent)}
-.top{position:absolute;z-index:2;left:0;right:0;top:0;max-width:1120px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left))}
-.brand{display:inline-flex;align-items:center;gap:9px;min-height:44px;margin-right:auto;color:var(--ink);text-decoration:none;font-weight:600;font-size:23px;letter-spacing:-.02em}
-.brand svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:2.6}
+.top{position:absolute;z-index:2;left:0;right:0;top:0;height:var(--top);max-width:1120px;margin:0 auto;display:flex;align-items:flex-start;justify-content:flex-end;gap:10px;padding:calc(12px + env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left))}
+/* крупная надпись на лепестках: буквы стоят рядом, цветок вкатывается между ними и дальше медленно поворачивается */
+.brand{position:absolute;left:max(18px,env(safe-area-inset-left));bottom:14px;display:inline-flex;align-items:center;min-height:52px;color:var(--ink);text-decoration:none;font:300 46px/1 -apple-system,"SF Pro Display","Segoe UI",Geologica,Roboto,sans-serif;letter-spacing:.12em}
+.brand svg{width:.92em;height:.92em;margin-right:.13em;fill:none;stroke:var(--mark);stroke-width:1.9;animation:brRoll 1.5s .3s cubic-bezier(.4,.05,.15,1) both}
+.brand svg g{transform-origin:50px 50px;animation:brTurn 48s 1.8s linear infinite}
+.brand span{animation:brL 1.5s .3s cubic-bezier(.4,.05,.15,1) both}.brand svg+span{animation-name:brR}
+@keyframes brRoll{from{opacity:0;transform:translateX(-.6em) rotate(-300deg) scale(.3)}45%{opacity:1}to{opacity:1;transform:none}}
+@keyframes brL{from{transform:translateX(.52em)}to{transform:none}}
+@keyframes brR{from{transform:translateX(-.52em)}to{transform:none}}
+@keyframes brTurn{to{transform:rotate(360deg)}}
 .tl{display:inline-flex;align-items:center;min-height:48px;padding:0 16px;border-radius:14px;background:var(--in);color:var(--ink);font-weight:500;font-size:15px;text-decoration:none}
 .lang{display:flex;background:var(--in);border-radius:14px;padding:2px}
 .lang button{border:0;background:none;border-radius:12px;min-width:44px;height:44px;font-size:14px}.lang button[aria-pressed=true]{background:var(--solid);font-weight:600}
