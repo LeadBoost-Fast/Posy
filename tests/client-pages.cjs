@@ -16,6 +16,7 @@ const stub = (docs, mode) => `window.__mode=${JSON.stringify(mode)};window.__doc
   await new Promise(r => srv.listen(0, "127.0.0.1", r)); const BASE = "http://127.0.0.1:" + srv.address().port + "/", br = await chromium.launch(), errs = [];
   const open = async (url, { docs = {}, mode = "ok", ctx = devices["iPhone 13"], init, noFb } = {}) => {
     const c = await br.newContext({ ...ctx, reducedMotion: "reduce" }); if (init) await c.addInitScript(init);
+    await c.route("https://nophoto.test/**", r => r.fulfill({ status: 402, contentType: "application/json", body: "{}" }));
     await c.route("https://www.gstatic.com/**", r => noFb ? r.abort() : r.fulfill({ contentType: "text/javascript", body: r.request().url().includes("app-compat") ? stub(docs, mode) : "" }));
     await c.route("https://img.test/**", r => r.fulfill({ path: path.join(ROOT, "assets", new URL(r.request().url()).pathname), contentType: "image/webp" }));
     const p = await c.newPage(); p.on("pageerror", e => errs.push(url + ": " + e.message)); await p.goto(BASE + url, { waitUntil: "domcontentloaded" }); return p; };
@@ -36,6 +37,13 @@ const stub = (docs, mode) => `window.__mode=${JSON.stringify(mode)};window.__doc
     await p.locator("#o_go").scrollIntoViewIfNeeded(); await shot(p, "v-" + n + "-form"); if (n === "desk") await p.keyboard.press("Escape"); else await p.locator("#cl").click(); ok(!await p.locator("#sh").isVisible(), `букет ${n}: закрывается`); await p.context().close(); }
   { const p = await open("vitrina.html", { docs: { "pubShop/main": { ...SHOP, accent: "#ffd84d", holOn: true, hol: [{ n: "Новый год", f: "01-01", o: 365 }], banners: [{ img: "https://img.test/boot/peach-d.webp", t: "Новогодняя коллекция", s: "Принимаем предзаказы" }, { img: "https://img.test/boot/rose-d.webp" }] } }, init: () => { localStorage.vl = "kk"; } }); await p.waitForSelector("#main .it");
     ok(await p.locator(".chip").first().innerText() === "Барлығы" && await p.locator(".hol").count() === 1 && await p.locator(".dots i").count() === 2, "витрина: казахский, праздник, баннеры"); ok(await p.locator(".pill.wa").first().evaluate(e => getComputedStyle(e).color) === "rgb(19, 36, 29)", "витрина: на светлом цвете магазина подпись тёмная"); await shot(p, "v-kk"); await p.context().close(); }
+  // хранилище фото закрыто: букеты остаются, вместо фото цветок; фото из самой записи (data:) показывается
+  for (const [n, ctx] of [["phone", PH], ["desk", DK]]) { const px = "data:image/jpeg;base64," + fs.readFileSync(path.join(ROOT, "assets/client/petals.webp")).toString("base64"), bad = "https://nophoto.test/x.webp";
+    const p = await open("vitrina.html", { ctx, docs: { "pubShop/main": { ...SHOP, items: SHOP.items.slice(0, 4).map((i, k) => ({ ...i, img: k === 3 ? px : k === 2 ? "javascript:alert(1)" : bad })), banners: [{ img: bad, t: "Скидка 15%" }, { img: bad }] } } });
+    await p.waitForSelector("#main .nop"); await p.waitForTimeout(400); await p.locator("#main").scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
+    ok(await p.locator("#main .it").count() === 4 && await p.locator("#main .nop").count() === 3 && await p.locator("#main .it img").evaluateAll(l => l.length === 1 && l[0].naturalWidth > 0), `витрина ${n}: фото не открылись, букеты на месте`);
+    ok(await p.locator("#bnr .b").count() === 1 && await p.locator("#bnr img").count() === 0 && await p.locator("#bdots").count() === 0 && /Скидка 15%/.test(await p.locator("#bnr").innerText()), `витрина ${n}: баннер без фото остаётся надписью`); await shot(p, "v-nophoto-" + n, true);
+    await p.locator("#main .it").first().click(); await p.waitForSelector("#sh .nop").catch(() => {}); ok(await p.locator("#sh .nop").count() === 1 && await p.locator("#o_go").isVisible() && await wide(p) <= 0, `букет ${n}: без фото можно заказать`); await shot(p, "v-nophoto-sheet-" + n); await p.context().close(); }
   // страницы о Posy: цены, условия, политика, удаление данных
   for (const [n, ctx] of [["phone", PH], ["small", SM], ["desk", DK]]) for (const u of ["prices", "terms", "privacy", "data-deletion"]) {
     const p = await open(u + ".html", { ctx }); await p.waitForTimeout(150); const t = await p.locator("body").innerText();
