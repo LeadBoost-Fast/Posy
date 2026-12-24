@@ -1,34 +1,30 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f6f1ea"><meta name="robots" content="index,follow"><title>Удаление данных</title>
-<style>
-:root{--bg:#f6f1ea;--card:#fffdf9;--ink:#1f1a15;--mut:#7a7166;--ac:#a35a6b;--line:#e6dccf}
-@media(prefers-color-scheme:dark){:root{--bg:#120f0d;--card:#1d1916;--ink:#f3ede5;--mut:#a89f94;--line:#342d27}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,"SF Pro Text","Segoe UI",Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%}
-main{max-width:720px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 16px 48px}
-h1{font-size:clamp(26px,6vw,34px);line-height:1.2;margin:8px 0 4px}h2{font-size:19px;margin:28px 0 6px}
-p,li{margin:8px 0}ul{padding-left:22px}a{color:var(--ac)}.mut{color:var(--mut);font-size:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:16px 0}
-.todo{background:#fff3b0;color:#5a4a00;border-radius:4px;padding:0 4px}
-nav{display:flex;gap:14px;flex-wrap:wrap;margin-top:28px;font-size:14px}
-.btn{display:inline-block;background:var(--ac);color:#fff;text-decoration:none;border-radius:99px;padding:12px 20px;min-height:44px;font-weight:600}
-</style></head><body><main>
-<p class="mut"><a href="./">&larr; <span data-f="name"></span></a></p>
-<h1>Удаление данных</h1><p class="mut">Редакция от 15.11.2026</p>
-<p>Вы можете в любой момент потребовать удалить данные, которые магазин <b data-f="name"></b> хранит о вас.</p>
-<div class="card"><b>Как это сделать</b><ol><li>Напишите нам на <a data-m="Удаление данных" href="#"><span data-f="email"></span></a> или в WhatsApp на номер <span data-f="phone"></span> слова «Удалите мои данные».</li><li>Укажите номер телефона, с которого делали заказ или писали, чтобы мы нашли вашу запись.</li><li>Мы подтвердим, что это вы (например, ответом с этого же номера), и удалим данные в течение 30 дней.</li></ol>
-<p><a class="btn" data-m="Удаление данных" href="#">Написать на почту</a></p></div>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#e6c6cc" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#1b1216" media="(prefers-color-scheme:dark)"><meta name="robots" content="index,follow"><title>Удаление данных · Posy</title><link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@300;400;500;600&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="assets/client/pages.css?v=20261224">
+</head><body class="doc">
+<div class="pt blur" aria-hidden="true"><i></i></div><div class="pt sharp" aria-hidden="true"><i></i></div>
+<header class="top"><a class="brand" href="./"><svg aria-hidden="true" viewBox="27 27 46 46"><circle cx="50" cy="50" r="20"/><path d="M50 50A20 20 0 0 1 50 30A20 20 0 0 1 50 50M50 50A20 20 0 0 1 67.32 40A20 20 0 0 1 50 50M50 50A20 20 0 0 1 67.32 60A20 20 0 0 1 50 50M50 50A20 20 0 0 1 50 70A20 20 0 0 1 50 50M50 50A20 20 0 0 1 32.68 60A20 20 0 0 1 50 50M50 50A20 20 0 0 1 32.68 40A20 20 0 0 1 50 50"/></svg>Posy</a></header>
+<main class="sheet"><div class="txt">
+<h1>Удаление данных</h1><p class="dt">Редакция от 24.12.2026</p>
+<p>Вы можете в любой момент потребовать удалить данные, которые цветочный магазин хранит о вас в Posy.</p>
+<div class="key"><h2>Как это сделать</h2><ol><li>Напишите магазину, в котором делали заказ, в WhatsApp или Instagram: «Удалите мои данные».<span data-has="email" hidden> Можно написать и нам на <a data-m="Удаление данных" href="#"><span data-f="email"></span></a>.</span></li><li>Укажите номер телефона, с которого делали заказ или писали, чтобы нашли вашу запись.</li><li>Магазин убедится, что это вы (например, по ответу с этого же номера), и удалит данные в течение 30 дней.</li></ol>
+<p data-has="email" hidden><a class="go m" data-m="Удаление данных" href="#">Написать на почту</a></p></div>
 <h2>Что будет удалено</h2>
 <ul><li>Имя, телефон и адреса в карточке клиента.</li><li>История переписки в WhatsApp и Instagram и отправленные фото.</li><li>Отзывы и согласия на рассылку.</li></ul>
 <h2>Что останется</h2>
 <p>Обезличенные записи о заказах и оплатах (без имени, телефона и адреса), которые магазин обязан хранить для учёта и налогов по закону Республики Казахстан.</p>
 <h2>Если вы Instagram- или WhatsApp-клиент</h2>
 <p>Удаление в нашей системе не удаляет вашу переписку в самом WhatsApp или Instagram на вашем устройстве и в Meta. Её можно удалить в приложении или по правилам Meta.</p>
-<nav><a href="privacy.html">Политика конфиденциальности</a><a href="terms.html">Условия использования</a><a href="data-deletion.html">Удаление данных</a></nav>
-</main>
+<nav class="ft" aria-label="Документы"><a href="terms.html">Условия</a><a href="privacy.html">Конфиденциальность</a><a href="data-deletion.html" aria-current="page">Удаление данных</a></nav>
+</div></main>
 <script src="shop.config.js"></script>
 <script>
-/* Реквизиты берутся из shop.config.js (SHOP_CFG.legal). Незаполненное подсвечивается жёлтым: такую страницу публиковать нельзя */
-(function(){var C=window.SHOP_CFG||{},L=C.legal||{},V={name:C.name,owner:L.owner,bin:L.bin,email:L.email,phone:L.phone,address:L.address,storage:L.storage};
-document.querySelectorAll("[data-f]").forEach(function(e){var k=e.getAttribute("data-f"),v=V[k];if(v)e.textContent=v;else{e.textContent="[указать: "+k+"]";e.className="todo"}});
-document.querySelectorAll("a[data-m]").forEach(function(a){var m=L.email;if(m)a.href="mailto:"+m+"?subject="+encodeURIComponent(a.getAttribute("data-m"))})})();
+/* Реквизиты берутся из shop.config.js (SHOP_CFG.legal). Чего нет, того на странице не видно: пустых мест клиент не видит.
+   data-has="email": блок виден, только если поле заполнено; data-no="email": только если пусто */
+(function(){var L=(window.SHOP_CFG||{}).legal||{};
+document.querySelectorAll("[data-f]").forEach(function(e){e.textContent=L[e.getAttribute("data-f")]||""});
+document.querySelectorAll("[data-has]").forEach(function(e){e.hidden=!L[e.getAttribute("data-has")]});
+document.querySelectorAll("[data-no]").forEach(function(e){e.hidden=!!L[e.getAttribute("data-no")]});
+document.querySelectorAll("a[data-m]").forEach(function(a){if(L.email)a.href="mailto:"+L.email+"?subject="+encodeURIComponent(a.getAttribute("data-m"))})})();
 </script></body></html>
