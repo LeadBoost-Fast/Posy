@@ -779,7 +779,7 @@ const crSlug=t=>{const M={а:"a",б:"b",в:"v",г:"g",д:"d",е:"e",ё:"e",ж:"z
  return String(t||"").toLowerCase().split("").map(c=>M[c]!==undefined?M[c]:c).join("").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,30)||"shop"};
 const CRINV=[["Роза красная","Розы","шт",50,20,900],["Роза белая","Розы","шт",40,20,900],["Тюльпан микс","Тюльпаны","шт",60,20,700],["Эвкалипт","Зелень","пачка",3,2,4000],["Плёнка матовая","Упаковка","шт",30,5,500],["Лента атласная","Упаковка","шт",20,5,300]];
 /* Новый магазин по шагам: Магазин → Адрес → Связь → Владелец. Обязательны только название и адрес: как только они есть,
-   «Создать магазин» доступна на любом шаге. Набранное хранится до закрытия вкладки (телефон может перезагрузить страницу, пока человек проверяет адрес в 2ГИС). Поиска 2ГИС внутри формы нет: он платный. */
+   «Создать магазин» доступна на любом шаге. Набранное хранится до закрытия вкладки (телефон может перезагрузить страницу, пока человек проверяет адрес в 2ГИС). Подсказки адреса 2ГИС появляются, когда создатель подключил общий ключ (gisSug). */
 /* бесплатная ссылка: адрес открывается в 2ГИС */const CRGC={"актау":"aktau/","алматы":"almaty/","астана":"astana/","шымкент":"shymkent/"},crGis=(c,a)=>"https://2gis.kz/"+(CRGC[c.toLowerCase()]||"")+"search/"+encodeURIComponent(c&&!a.toLowerCase().includes(c.toLowerCase())?c+", "+a:a);
 const CRST=["Магазин","Адрес","Связь","Владелец"],CRDK="crDraft",
  crDraft=v=>{try{if(v===undefined)return JSON.parse(sessionStorage.getItem(CRDK)||"null");if(v)sessionStorage.setItem(CRDK,JSON.stringify(v));else sessionStorage.removeItem(CRDK)}catch(e){}return null};
@@ -797,7 +797,7 @@ function crNew(){if(!CRT)return;const L=(CRS&&CRS.list)||[],same=n=>L.some(x=>St
  <label class="crck"><input name="test" type="checkbox"><span>Учебный магазин<small>Чтобы попробовать Posy без настоящих заказов. Всегда бесплатный</small></span></label>
  </section>
  <section data-ofn="1">
- ${fld("a","Адрес",`<input id="cr_a" name="a" maxlength="120" placeholder="Например: Актау, 15 мкр, 3" enterkeyhint="next">`,`Его увидят клиенты. <a id="crgis" target="_blank" rel="noopener" hidden>Проверить в 2ГИС</a>`)}
+ ${fld("a","Адрес",`<input id="cr_a" name="a" maxlength="120" placeholder="Например: Актау, 15 мкр, 3" enterkeyhint="next">`,`Его увидят клиенты. <a id="crgis" target="_blank" rel="noopener" hidden>Проверить в 2ГИС</a>`)}<div id="cradr" class="adrs" hidden></div><p class="crhint" id="crgeo" role="status" hidden>Адрес из 2ГИС: место магазина на карте сохранится.</p>
  ${fld("p","Короткое название точки"+may,`<input id="cr_p" name="p" maxlength="60" placeholder="Например: 15 мкр" enterkeyhint="next">`,"Для сотрудников. Если не заполнить, возьмём адрес. Другие точки владелец добавит сам.")}
  <p class="crlb" id="crhl">Часы работы каждый день</p><div class="crhrs" role="group" aria-labelledby="crhl"><input name="h1" type="time" value="09:00" aria-label="Открытие"><span aria-hidden="true">–</span><input name="h2" type="time" value="21:00" aria-label="Закрытие"></div>
  </section>
@@ -814,7 +814,7 @@ function crNew(){if(!CRT)return;const L=(CRS&&CRS.list)||[],same=n=>L.some(x=>St
  <p class="crlb">Проверьте</p><div class="ofrc"></div><p class="crhint" id="crtrf"></p>
  </section>
  <div class="acts ofa"><button type="button" class="btn g ofbk" data-ofs="b" aria-label="Назад"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></button><button type="button" class="btn ofnx" data-ofs="n">Дальше</button><button class="btn g ofmk">Создать магазин</button></div></form>`);
- const F=$("crf"),E=F.elements,v=k=>String(E[k].value||"").trim(),waSrc=()=>E.ws.checked?v("ph"):v("wa"),
+ let GEO=D&&D.geo||null;const F=$("crf"),E=F.elements,v=k=>String(E[k].value||"").trim(),waSrc=()=>E.ws.checked?v("ph"):v("wa"),
   /* что не так на шаге: [поле, подсказка] или ничего */
   bad=[()=>v("n")?null:["n","Впишите название магазина"],()=>v("a")?null:["a","Впишите адрес точки"],
    ()=>waSrc()&&!vtWa(waSrc())?[E.ws.checked?"ph":"wa","Номер не распознан. Впишите один номер, например +7 777 000 00 00"]:null,
@@ -828,22 +828,27 @@ function crNew(){if(!CRT)return;const L=(CRS&&CRS.list)||[],same=n=>L.some(x=>St
   go=n=>{F.dataset.ofst=n;marks();const sh=F.closest(".sh");if(sh)sh.scrollTop=0},
   /* первый шаг с ошибкой до шага n: открыть его и показать, что исправить */
   stop=n=>{for(let i=0;i<=n;i++){const b=bad[i]();if(b){go(i);crBad(F,b[0],b[1]);return true}}return false},
-  keep=()=>{const d={};["n","c","p","a","ph","wa","ig","h1","h2","o"].forEach(k=>d[k]=E[k].value);d.ws=E.ws.checked;d.s=E.s.checked;d.test=E.test.checked;if(d.n||d.a||d.ph||d.ig||d.o)crDraft(d);else crDraft(null)};
+  /* адрес, выбранный из 2ГИС: точка годится, только пока адрес и город не меняли */
+  geoOk=()=>GEO&&GEO.a===v("a")&&GEO.c===v("c")?GEO:null,geoSh=()=>{$("crgeo").hidden=!geoOk()},
+  keep=()=>{const d={};["n","c","p","a","ph","wa","ig","h1","h2","o"].forEach(k=>d[k]=E[k].value);d.ws=E.ws.checked;d.s=E.s.checked;d.test=E.test.checked;if(geoOk())d.geo=GEO;if(d.n||d.a||d.ph||d.ig||d.o)crDraft(d);else crDraft(null)};
  if(D){Object.keys(D).forEach(k=>{if(!E[k])return;if(E[k].type==="checkbox")E[k].checked=!!D[k];else E[k].value=D[k]});$("crclr").onclick=()=>{crDraft(null);crNew()}}
  marks();
- F.addEventListener("input",()=>{marks();keep()});F.addEventListener("change",()=>{marks();keep()});
+ geoSh();
+ F.addEventListener("input",()=>{marks();geoSh();keep()});F.addEventListener("change",()=>{marks();geoSh();keep()});
+ /* подсказки адреса 2ГИС: только когда создатель подключил общий ключ */
+ gisSug(E.a,$("cradr"),()=>v("c"),x=>{E.a.value=x.a;GEO={a:x.a,c:v("c"),lat:x.lat,lng:x.lng};marks();geoSh();keep()});
  F.addEventListener("click",ev=>{const b=ev.target.closest("[data-ofs],[data-c]");if(!b)return;const n=+F.dataset.ofst,k=b.dataset.ofs;
   if(k==="n"){if(!stop(n))go(Math.min(3,n+1))}else if(k==="b")go(Math.max(0,n-1));else if(k!=null){if(+k<=n||!stop(+k-1))go(+k)}
-  else{E.c.value=b.dataset.c;marks();keep()}});
+  else{E.c.value=b.dataset.c;marks();geoSh();keep()}});
  /* «Далее» на клавиатуре телефона ведёт к следующему полю или шагу, а не создаёт магазин раньше времени */
  F.addEventListener("keydown",ev=>{const x=ev.target;if(ev.key!=="Enter"||ev.isComposing||x.tagName!=="INPUT"||x.type==="checkbox"||F.dataset.ofst==="3")return;ev.preventDefault();
   const a=[...F.querySelectorAll("section input:not([type=checkbox])")].filter(z=>z.offsetParent),nx=a[a.indexOf(x)+1];if(nx)nx.focus();else{x.blur();F.querySelector(".ofnx").click()}});
- F.onsubmit=ev=>{ev.preventDefault();if(stop(3))return;const name=v("n"),addr=v("a"),pt=v("p")||addr.slice(0,60),em=v("o").toLowerCase(),test=E.test.checked,h1=v("h1")||"09:00",h2=v("h2")||"21:00",wa=waSrc()?vtWa(waSrc()):"",ig=vtIg(v("ig")),inv=E.s.checked;
+ F.onsubmit=ev=>{ev.preventDefault();if(stop(3))return;const name=v("n"),addr=v("a"),pt=v("p")||addr.slice(0,60),em=v("o").toLowerCase(),test=E.test.checked,h1=v("h1")||"09:00",h2=v("h2")||"21:00",wa=waSrc()?vtWa(waSrc()):"",ig=vtIg(v("ig")),inv=E.s.checked,geo=geoOk();
   run(async()=>{const bl=crBloom(name);try{let id=crSlug(name),k=1;while((await db.collection("shops").doc(id).get()).exists){k++;id=crSlug(name).slice(0,27)+"-"+k}
    const base=db.collection("shops").doc(id),b=db.batch(),now=Date.now(),loc="main",hours=`Ежедневно ${h1}–${h2}`;
    b.set(base,{name,city:v("c"),test,phone:v("ph"),createdAt:now,createdBy:U.uid,owner:em||"",/* обычный магазин: пробный месяц, как при регистрации на сайте; учебный без тарифа, всё открыто */...(test?{}:{plan:{id:"trial",until:now+30*864e5}})});
    /* первая точка — основная точка магазина (mainLoc и addr в настройках), как у Mirflowers; следующие владелец добавит сам */
-   b.set(base.collection("settings").doc("main"),{name,mainLoc:pt,addr,phone:v("ph"),hours,dayStart:h1,dayEnd:h2,fx:{},icats:["Розы","Тюльпаны","Зелень","Упаковка","Материалы"],updatedAt:TS()});
+   b.set(base.collection("settings").doc("main"),{name,mainLoc:pt,addr,phone:v("ph"),hours,dayStart:h1,dayEnd:h2,...(geo?{locGeo:{[loc]:{lat:geo.lat,lng:geo.lng,acc:30,src:"addr",addr,at:now}}}:{}),fx:{},icats:["Розы","Тюльпаны","Зелень","Упаковка","Материалы"],updatedAt:TS()});
    /* витрина для клиентов: данные заполнены, но выключена — включит владелец, когда добавит букеты */
    if(wa||ig)b.set(base.collection("pubShop").doc("main"),{on:false,name,wa,ig,addr,hours,city:v("c"),updatedAt:TS()});
    if(inv)CRINV.forEach((x,i)=>b.set(base.collection("inventory").doc("p"+(i+1)),{name:x[0],cat:x[1],unit:x[2],qty:x[3],qs:{[loc]:x[3]},min:x[4],sell:x[5],...(x[2]==="пачка"?{pk:6}:{}),updatedAt:TS()}));
@@ -5377,6 +5382,15 @@ document.addEventListener("click",e=>{const b=e.target.closest('[data-a="geo_add
 /* ===== Всё по карте 2ГИС (разд. 66) ===== */
 const shop0=()=>{const P=geoPts(),k=(LOC&&P[LOC]&&P[LOC].lat)?LOC:Object.keys(P).find(x=>P[x]&&P[x].lat);return k?P[k]:null},
  geoKm=g=>{const s=shop0();if(!s||!g||!g.lat)return"";const d=geoDist(s,g);return "≈ "+(d>=1000?(d/1000).toFixed(1)+" км":d+" м")+" от магазина"};
+/* подсказки адреса 2ГИС для поля el: список в box, город из city(), выбранное отдаём в pick({a,lat,lng}). Нет ключа или ответа — поле работает как обычное */
+function gisSug(el,box,city,pick){let t=null,n=0;const hide=()=>{box.hidden=true;box.innerHTML=""};
+ el.addEventListener("input",()=>{clearTimeout(t);const q=el.value.trim(),k=++n;if(q.length<3||!mapOn())return hide();
+  t=setTimeout(async()=>{try{const c=String(city()||"").trim(),at=CITYC[c.toLowerCase()]||CITYC["алматы"],
+   r=await fetch("https://catalog.api.2gis.com/3.0/suggests?q="+encodeURIComponent((c?c+", ":"")+q)+"&suggest_type=address&type=building&page_size=5&location="+at.join(",")+"&fields=items.point,items.full_address_name&key="+encodeURIComponent(gisK())),j=await r.json();
+   if(k!==n||!el.isConnected)return;const cut=s=>c&&s.toLowerCase().startsWith(c.toLowerCase()+",")?s.slice(c.length+1).trim():s,
+    it=((j.result&&j.result.items)||[]).filter(x=>x.point&&(x.address_name||x.name)).slice(0,5);if(!it.length)return hide();
+   box.innerHTML=it.map((x,i)=>`<button type="button" class="adri" data-i="${i}"><b>${esc(x.address_name||x.name)}</b><span>${esc(x.full_name||x.full_address_name||"")}</span></button>`).join("");box.hidden=false;
+   box.onclick=ev=>{const b=ev.target.closest(".adri");if(!b)return;const x=it[+b.dataset.i];n++;hide();pick({a:cut(x.address_name||x.name).slice(0,120),lat:+x.point.lat,lng:+x.point.lon})}}catch(x){if(k===n)hide()}},350)})}
 /* подсказки адреса 2ГИС в форме заказа */
 let adrT=null;
 document.addEventListener("input",e=>{const el=e.target;if(!el||el.name!=="addr"||!el.closest("#of"))return;const box=$("addrs"),f=el.closest("form");if(f&&f.geo)f.geo.value="";const dd=$("addrd");if(dd)dd.textContent="";
