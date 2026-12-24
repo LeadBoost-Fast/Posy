@@ -8,7 +8,7 @@
 - Репозиторий Posy открыт всем, поэтому сами копии нельзя класть в него, в его артефакты и в релизы. Если `posy-backups` сделать открытым, копирование остановится.
 
 ## Настройка (один раз)
-1. Создать закрытый репозиторий `posy-backups` с файлом README.
+1. Закрытый репозиторий [`posy-backups`](https://github.com/LeadBoost-Fast/posy-backups) уже создан. Открытым его не делать.
 2. Открыть [создание ключа](https://github.com/settings/personal-access-tokens/new?name=posy-backups&description=Posy%20backups&contents=write&expires_in=none). В «Repository access» выбрать «Only select repositories» и отметить только `posy-backups`. Нажать «Generate token» и скопировать ключ.
 3. Открыть [секреты Posy](https://github.com/LeadBoost-Fast/Posy/settings/secrets/actions/new). Name: `BACKUP_TOKEN`, Secret: скопированный ключ. Нажать «Add secret». Ключ никому не отправлять, в чат тоже.
 4. Проверить: Actions, [«Копия базы»](https://github.com/LeadBoost-Fast/Posy/actions/workflows/backup.yml), Run workflow. Через пару минут запуск станет зелёным, а в `posy-backups` в разделе Releases появится копия.
