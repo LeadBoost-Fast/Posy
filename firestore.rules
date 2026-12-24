@@ -504,6 +504,20 @@ service cloud.firestore {
       allow delete: if isCreator();
     }
 
+    // Сколько магазинов пользуются Posy — одно число для экрана входа. Видно всем, пишет только создатель; названий здесь нет.
+    match /pubStats/{id} {
+      allow get: if id == 'main';
+      allow create, update: if isCreator() && id == 'main' && request.resource.data.keys().hasOnly(['shops','ts'])
+        && request.resource.data.shops is int && request.resource.data.ts is int;
+    }
+
+    // Общее для всех магазинов Posy: один ключ карты 2ГИС. Читают вошедшие (карта работает в браузере), меняет только создатель.
+    match /posyCfg/{id} {
+      allow get: if request.auth != null && id == 'main';
+      allow create, update: if isCreator() && id == 'main' && request.resource.data.keys().hasOnly(['gisKey','ts'])
+        && request.resource.data.gisKey is string && request.resource.data.gisKey.size() <= 100 && request.resource.data.ts is int;
+    }
+
     // Справочник «аккаунт → магазин». Сотрудник Mirflowers записи не имеет (его профиль в корне — он важнее записи здесь).
     // Запись создаёт создатель или админ магазина при добавлении сотрудника; чужую запись не перезаписать.
     match /members/{uid} {

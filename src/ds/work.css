@@ -42,14 +42,14 @@
 #v .og>.foldb{grid-column:1/-1;margin:0}
 
 /* новый заказ по шагам */
-#m .sh:has(#of.ofst){min-height:min(720px,86dvh);display:flex;flex-direction:column}
-#m .sh:has(#of.ofst)>.sx{align-self:flex-end;flex:none;margin-bottom:-40px}
-#of.ofst{flex:1;display:flex;flex-direction:column}
-#of.ofst>*{flex:none}
-#of.ofst>:is(.tuchip,.btn:not(#bqadd)){align-self:flex-start}
-#of.ofst>.ofa{margin-top:auto}
-body:has(#of.ofst) #toast{bottom:calc(128px + env(safe-area-inset-bottom))}
-#of.ofst[data-ofst="0"]>[data-ofn]:not([data-ofn="0"]),#of.ofst[data-ofst="1"]>[data-ofn]:not([data-ofn="1"]),#of.ofst[data-ofst="2"]>[data-ofn]:not([data-ofn="2"]),#of.ofst[data-ofst="3"]>[data-ofn]:not([data-ofn="3"]),#of.ofst>.ofhd{display:none!important}
+#m .sh:has(:is(#of,#crf).ofst){min-height:min(720px,86dvh);display:flex;flex-direction:column}
+#m .sh:has(:is(#of,#crf).ofst)>.sx{align-self:flex-end;flex:none;margin-bottom:-40px}
+:is(#of,#crf).ofst{flex:1;display:flex;flex-direction:column}
+:is(#of,#crf).ofst>*{flex:none}
+:is(#of,#crf).ofst>:is(.tuchip,.btn:not(#bqadd)){align-self:flex-start}
+:is(#of,#crf).ofst>.ofa{margin-top:auto}
+body:has(:is(#of,#crf).ofst) #toast{bottom:calc(128px + env(safe-area-inset-bottom))}
+:is(#of,#crf).ofst[data-ofst="0"]>[data-ofn]:not([data-ofn="0"]),:is(#of,#crf).ofst[data-ofst="1"]>[data-ofn]:not([data-ofn="1"]),:is(#of,#crf).ofst[data-ofst="2"]>[data-ofn]:not([data-ofn="2"]),:is(#of,#crf).ofst[data-ofst="3"]>[data-ofn]:not([data-ofn="3"]),:is(#of,#crf).ofst>.ofhd{display:none!important}
 .ofsteps{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:6px 0 14px}
 .ofsteps button{display:grid;justify-items:center;gap:5px;min-height:62px;padding:4px 0;border:0;background:none;color:var(--mut);font:inherit;font-size:14px;cursor:pointer;position:relative}
 .ofsteps button+button::before{content:"";position:absolute;top:20px;right:calc(50% + 21px);width:calc(100% - 38px);height:2px;border-radius:2px;background:color-mix(in srgb,var(--ink) 16%,transparent)}
@@ -63,8 +63,8 @@ body:has(#of.ofst) #toast{bottom:calc(128px + env(safe-area-inset-bottom))}
 .ofrc span{min-width:0}.ofrc b,.ofrc small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ofrc b{font-size:15px}.ofrc small{font-size:13.5px;color:var(--mut)}
 .ofrc em{flex:none;font-style:normal;font-size:13.5px;color:var(--mut)}
-#of.ofst .ofa .ofbk{flex:0 0 54px!important;width:54px;min-width:0!important;padding:0!important;display:grid;place-items:center}#of.ofst .ofbk svg{margin:0}
-#of.ofst[data-ofst="0"] .ofbk,#of.ofst[data-ofst="3"] .ofnx,#of.ofst:not([data-ofst="3"]):not(.ofready) .ofmk{display:none}
-#of.ofst .ofa .ofnx{order:3}
+:is(#of,#crf).ofst .ofa .ofbk{flex:0 0 54px!important;width:54px;min-width:0!important;padding:0!important;display:grid;place-items:center}:is(#of,#crf).ofst .ofbk svg{margin:0}
+:is(#of,#crf).ofst[data-ofst="0"] .ofbk,:is(#of,#crf).ofst[data-ofst="3"] .ofnx,:is(#of,#crf).ofst:not([data-ofst="3"]):not(.ofready) .ofmk{display:none}
+:is(#of,#crf).ofst .ofa .ofnx{order:3}
 /* выбранная метка в форме: тёмный текст на оттенке палитры, иначе надпись сливалась с фоном */
 html:root[data-b3][data-t][data-ds]:not(.guest):not([data-palitra]) #m #of .chip:has(input:checked){background:color-mix(in srgb,var(--ac) 22%,var(--card))!important;color:var(--ink)!important;border:1px solid color-mix(in srgb,var(--ac) 70%,transparent)!important}

@@ -570,9 +570,9 @@ html.lite[data-pz="1"] #v h1::after,html.lite[data-pz="1"] #v h1::before,html.li
 .clh{margin:8px 2px 0;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--ac) 9%,var(--card));font-size:14px;line-height:1.35}
 .clh .btn{display:block;width:100%;margin-top:8px;text-align:left;white-space:normal;text-transform:none;letter-spacing:0}
 #of .ofx{margin-top:12px}
-.sh:has(#of){padding-bottom:0}
-#of .ofa{position:sticky;bottom:0;z-index:3;background:var(--bg);margin:14px -16px 0;padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);align-items:center}
-:root[data-ly=g] #of .ofa{background:color-mix(in srgb,var(--bg) 94%,transparent);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+:is(.sh:has(#of),.sh:has(#crf)){padding-bottom:0}
+:is(#of,#crf) .ofa{position:sticky;bottom:0;z-index:3;background:var(--bg);margin:14px -16px 0;padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);align-items:center}
+:root[data-ly=g] :is(#of,#crf) .ofa{background:color-mix(in srgb,var(--bg) 94%,transparent);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 #of .ofa #otot2{flex:1 0 100%;margin:0 2px 2px;font-size:14px;color:var(--ink)}#of .ofa #otot2:empty{display:none}
 
 /* «Воронка»: новые заявки над доской */
@@ -1273,25 +1273,28 @@ body.lb-open{overflow:hidden}
 }
 /* ===== Вход в Posy и «Добро пожаловать» (макеты «Posy — вход и несколько магазинов»).
    Свои цвета Posy: до входа оформление магазина ещё не известно. «Меньше движения» и лёгкий режим — без анимаций. */
+/* фото лепестков (то же, что в «Палитре»), подкрашенное: черно-белый снимок умножается на оттенки букета */
+:root{--lgtint:linear-gradient(155deg,#FFBFD2 0%,#EBC0EC 48%,#FFCDB8 100%)}
+.sgw{background:linear-gradient(rgba(255,250,251,.78),rgba(255,250,251,.78)),var(--lgtint),url(palitra/petals.webp) center/cover #F9E6EB;background-blend-mode:normal,multiply}
 .lgw,.wlw{position:fixed;inset:0;z-index:60;overflow:auto;background:#FBF7F4;color:#2B2326;display:flex;flex-direction:column;align-items:center;box-sizing:border-box;-webkit-font-smoothing:antialiased}
-.lgw{padding:max(72px,10vh) 24px max(28px,env(safe-area-inset-bottom))}
-.lgb,.wlb{position:absolute;border-radius:50%;pointer-events:none}
-.lgb1{width:340px;height:340px;background:#F2DDE3;filter:blur(60px);opacity:.8;top:-120px;right:-140px;animation:lgDrift 9s ease-in-out infinite}
-.lgb2{width:300px;height:300px;background:#E6EADF;filter:blur(64px);opacity:.75;bottom:-110px;left:-130px;animation:lgDrift 9s ease-in-out -4s infinite}
-.lglogo{position:relative;display:flex;align-items:center;gap:10px;font-family:-apple-system,"SF Pro Display","Segoe UI",system-ui,Roboto,sans-serif;font-weight:200;font-size:46px;letter-spacing:.22em;line-height:1;color:#2B2326}
-.lglogo svg{width:44px;height:44px;fill:none;stroke:#A24E6E;stroke-width:2.2;stroke-linecap:round}
+.wlb{position:absolute;border-radius:50%;pointer-events:none}
+.lgw{background:linear-gradient(rgba(255,247,249,.5),rgba(255,247,249,.34)),var(--lgtint),url(palitra/petals.webp) 50% 30%/cover #F9E6EB;background-blend-mode:normal,multiply}
+.lghero{flex:1 0 auto;min-height:196px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:max(28px,env(safe-area-inset-top)) 20px 24px;box-sizing:border-box;text-align:center}
+.lglogo{position:relative;display:flex;align-items:center;gap:0;font-family:-apple-system,"SF Pro Display","Segoe UI",system-ui,Roboto,sans-serif;font-weight:200;font-size:52px;letter-spacing:.16em;margin-right:-.16em;line-height:1;color:#2B2326}
+.lglogo svg{width:.92em;height:.92em;margin-right:.13em;fill:none;stroke:#8A2F55;stroke-width:1.5;stroke-linecap:round}
 .lgring{stroke-dasharray:126;animation:lgRing 1.1s cubic-bezier(.3,.7,.2,1) both}
-.lgpet{stroke-width:1.6}.lgpet path{transform-origin:50px 50px;animation:lgPetal .7s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc(.5s + var(--i)*90ms)}
-.lgsub{position:relative;margin:14px 0 0;font-size:15px;color:#6B5E62;text-align:center}
-/* Bento 2.0: вход — матовое стекло в цветах Posy */
-.lgb3{width:260px;height:260px;background:#EADCF0;filter:blur(62px);opacity:.7;top:38%;left:58%;animation:lgDrift 11s ease-in-out -2s infinite}
-.lgg{background:rgba(255,255,255,.58);-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);border:1px solid rgba(255,255,255,.85);box-shadow:0 18px 44px -26px rgba(110,47,72,.35),inset 0 1px 0 rgba(255,255,255,.9)}
-.lgf{position:relative;width:100%;max-width:400px;margin-top:36px;box-sizing:border-box;padding:22px 22px 24px;border-radius:26px;display:flex;flex-direction:column;gap:6px}
+.lgpet{stroke-width:1.1}.lgpet path{transform-origin:50px 50px;animation:lgPetal .7s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc(.5s + var(--i)*90ms)}
+.lgsub{margin:14px 0 0;font-size:15px;color:#43353B;text-align:center}
+.lgcnt{margin:18px 0 0;font-size:15px;color:#2B2326;animation:lgFade .5s ease both}.lgcnt b{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;margin-right:2px}
+/* одна матовая панель поверх лепестков: форма, свой магазин, подсказка */
+.lgpan{position:relative;width:calc(100% - 20px);max-width:440px;margin:0 10px max(10px,env(safe-area-inset-bottom));padding:24px 22px 18px;box-sizing:border-box;border-radius:30px;background:rgba(255,252,253,.74);-webkit-backdrop-filter:blur(26px) saturate(1.3);backdrop-filter:blur(26px) saturate(1.3);border:1px solid rgba(255,255,255,.8);box-shadow:0 24px 60px -30px rgba(74,28,52,.5);animation:lgRise .7s .25s cubic-bezier(.2,.8,.2,1) both}
+.lgf{width:100%;display:flex;flex-direction:column;gap:6px}
 .lgh{margin:0 0 8px!important;font-family:-apple-system,"SF Pro Display","Segoe UI",system-ui,Roboto,sans-serif!important;font-weight:600!important;font-size:22px!important;letter-spacing:0!important;color:#2B2326!important}
 .lgh::before,.lgh::after{display:none!important}
 /* до входа оформление магазина не действует: свои поля и заголовок сильнее любых правил темы */
 #lf .lgh{font-family:-apple-system,"SF Pro Display","Segoe UI",system-ui,Roboto,sans-serif!important;text-shadow:none!important;color:#2B2326!important;background:none!important;-webkit-text-fill-color:#2B2326!important}
 #lf input,#lf input:focus{background:rgba(255,255,255,.92)!important;color:#2B2326!important;-webkit-text-fill-color:#2B2326!important;border:1px solid #E3D6D9!important;box-shadow:none!important;filter:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;caret-color:#A24E6E}
+html.guest #lf input,html.guest #lf input:focus{background:rgba(255,255,255,.9)!important}
 #lf input:focus{border-color:#A24E6E!important;outline:2px solid #A24E6E;outline-offset:1px}
 #lf label{color:#5E5155!important}
 #lf .lgbtn{background:#2B2326!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
@@ -1302,24 +1305,24 @@ body.lb-open{overflow:hidden}
 .lgpww{position:relative}.lgpww input{padding-right:52px}
 .lgeye{position:absolute;right:3px;top:3px;width:44px;height:44px;border:0;border-radius:12px;background:none;color:#8C7E82;display:grid;place-items:center;cursor:pointer;padding:0}
 .lgeye[aria-pressed="true"]{color:#A24E6E}
-.lgw .lgbtn{margin-top:14px;height:52px;border-radius:16px;background:#2B2326!important;color:#fff!important;border:0!important;font-weight:600;font-size:16px;width:100%;box-shadow:0 12px 26px -16px rgba(43,35,38,.8)}
+.lgw .lgbtn{margin-top:12px;height:52px;border-radius:16px;background:#2B2326!important;color:#fff!important;border:0!important;font-weight:600;font-size:16px;width:100%;box-shadow:0 12px 26px -16px rgba(43,35,38,.8)}
 .lgw .lgbtn:active{scale:.98}
 .lgfg{margin:0;padding:0 2px;min-height:44px;border:0;background:none;color:#8A3F5C;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
-.lgown{position:relative;width:100%;max-width:400px;margin-top:14px;display:flex;flex-direction:column;align-items:center;gap:2px}
-.lgnew{width:100%;min-height:68px;padding:12px 14px;border-radius:22px;color:#2B2326;font:inherit;cursor:pointer;display:flex;align-items:center;gap:12px;text-align:left}
+.lgown{width:100%;margin-top:14px;display:flex;flex-direction:column;align-items:center}
+.lgnew{width:100%;min-height:60px;padding:8px 12px 8px 8px;border-radius:18px;border:1px solid rgba(138,47,85,.2);background:rgba(255,255,255,.5);color:#2B2326;font:inherit;cursor:pointer;display:flex;align-items:center;gap:12px;text-align:left}
 .lgni{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:#A24E6E;color:#fff;flex:none}
-.lgnt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.lgnt b{font-size:15.5px;font-weight:600}.lgnt small{font-size:13px;color:#6B5E62}
+.lgnt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.lgnt b{font-size:15.5px;font-weight:600}.lgnt small{font-size:13px!important;color:#6B5E62}
 .lgna{color:#8C7E82;flex:none}
 @media(hover:hover) and (pointer:fine){.lgnew:hover{background:rgba(255,255,255,.78)}}
 .lgnew:active{transform:scale(.985)}
 .lgpr{padding:12px;min-height:44px;box-sizing:border-box;font-size:14px;color:#8A3F5C}
 .lgerr{position:relative;color:#B42318;margin:10px 0 0;padding:10px 12px;border-radius:12px;background:rgba(180,35,24,.08);font-size:14px;line-height:1.4}
-.lgnote{position:relative;margin:auto 0 0;padding-top:24px;font-size:13px;color:#6B5E62;text-align:center;line-height:1.5}
-.lgr,.wlr{animation:lgRise .7s cubic-bezier(.2,.8,.2,1) both}
+.lgnote{margin:0;font-size:13px;color:#5E5155;text-align:center;line-height:1.5}
+.wlr{animation:lgRise .7s cubic-bezier(.2,.8,.2,1) both}
 @keyframes lgRing{from{stroke-dashoffset:126}to{stroke-dashoffset:0}}
 @keyframes lgPetal{from{opacity:0;transform:scale(.2) rotate(-30deg)}to{opacity:1;transform:none}}
 @keyframes lgRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-@keyframes lgDrift{50%{transform:translate(12px,-10px) scale(1.06)}}
+@keyframes lgFade{from{opacity:0}to{opacity:1}}
 .wlw{z-index:200;padding:max(84px,12vh) 28px max(32px,env(safe-area-inset-bottom));text-align:center;transition:opacity .3s ease}
 .wlw.wlout{opacity:0}
 .wlb{width:420px;height:420px;background:#F2DDE3;filter:blur(70px);opacity:.7;top:20px;left:50%;margin-left:-210px}
@@ -1345,43 +1348,19 @@ body.lb-open{overflow:hidden}
 @keyframes wlSpin{to{transform:rotate(360deg)}}
 .wlw.wlcalm *,:root.lite .lgw *,:root.noanim .lgw *{animation:none!important}.wlw.wlcalm .wlhalo{opacity:0}
 @media(prefers-reduced-motion:reduce){:root:not(.mvon) .lgw *,:root:not(.mvon) .wlw *{animation:none!important}:root:not(.mvon) .wlhalo{opacity:0}}
-@media(min-width:900px){.lgw{justify-content:center}.lgnote{margin-top:28px}}
-/* ===== Экран «Магазины на Posy» (макет «Создатель: магазины»): цвета Posy, а не оформление магазина ===== */
-html.crmode,html.crmode body{background:#FBF7F4!important}
-html.crmode #b2h,html.crmode #petals{display:none!important}
-html.crmode body::before{content:"";position:fixed;width:320px;height:320px;border-radius:50%;background:#F2DDE3;filter:blur(64px);opacity:.7;top:-140px;right:-120px;pointer-events:none;z-index:0}
-html.crmode #v{position:relative;z-index:1;max-width:560px;margin:0 auto;color:#2B2326;font-family:-apple-system,"SF Pro Text","Segoe UI",system-ui,Roboto,sans-serif}
-html.crmode #v .crhd{display:flex;align-items:center;gap:8px;margin:18px 0 0}
-html.crmode #v .crlogo{display:flex;align-items:center;gap:8px;font-weight:300;font-size:20px;letter-spacing:.22em;color:#2B2326}
-html.crmode #v .crlogo svg{width:20px;height:20px;fill:none;stroke:#A24E6E;stroke-width:4;stroke-linecap:round}
-html.crmode #v .crlogo svg path{stroke-width:3}
-html.crmode #v .crpill{margin-left:auto;font-size:12px;font-weight:600;color:#F6EEF0;background:#2B2326;border-radius:99px;padding:5px 10px}
-html.crmode #v .crh1{margin:22px 0 0;font-family:inherit!important;font-weight:300!important;font-size:32px;letter-spacing:0;color:#2B2326}
-html.crmode #v .crh1::before,html.crmode #v .crh1::after{display:none!important}
-html.crmode #v .crlead{margin:6px 0 16px;font-size:14px;line-height:1.5;color:#6B5E62}
-html.crmode #v .crrow{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:14px;padding:16px;margin:0 0 12px;border-radius:22px;background:#fff;border:1px solid #EDE2E4;color:#2B2326;cursor:pointer;transition:transform .2s,box-shadow .2s,border-color .2s;animation:lgRise .5s cubic-bezier(.2,.8,.2,1) both}
-html.crmode #v .crrow:nth-of-type(2){animation-delay:.05s}html.crmode #v .crrow:nth-of-type(3){animation-delay:.1s}html.crmode #v .crrow:nth-of-type(n+4){animation-delay:.15s}
-html.crmode #v .crrow:focus-visible{outline:2px solid #A24E6E;outline-offset:2px}
-html.crmode #v .crrow:active{scale:.985}
-html.crmode #v .crrow.on{border-color:#C98AA2}
-@media(hover:hover) and (pointer:fine){html.crmode #v .crrow:hover{transform:translateY(-2px);box-shadow:0 14px 36px rgba(110,47,72,.10)}}
-html.crmode #v .cric{width:48px;height:48px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:300;flex:none;background:#F2DDE3;color:#8A3F5C}
-html.crmode #v .crr1 .cric{background:#E6EADF;color:#4F5D3E}html.crmode #v .crr2 .cric{background:#F4EBCF;color:#6E5A20}
-html.crmode #v .crtx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
-html.crmode #v .crnm{display:flex;align-items:center;gap:8px;flex-wrap:wrap}html.crmode #v .crnm b{font-size:17px;font-weight:600}
-html.crmode #v .crt{font-size:11px;font-weight:600;color:#6E5A20;background:#F4EBCF;border-radius:99px;padding:3px 8px}
-html.crmode #v .crsub{font-size:13px;color:#6B5E62}
-html.crmode #v .crgo{font-size:14px;font-weight:600;color:#8A3F5C}
-html.crmode #v .crnew{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;border-radius:22px;border:1.5px dashed #C98AA2;color:#8A3F5C;font-weight:600;font-size:15px;cursor:pointer;animation:lgRise .5s cubic-bezier(.2,.8,.2,1) .2s both}
-html.crmode #v .crnew svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-html.crmode #v .crfoot{display:flex;flex-direction:column;align-items:center;gap:6px;margin:28px 0 24px;font-size:12px;color:#6B5E62}
-html.crmode #v .crfoot button{all:unset;cursor:pointer;color:#8A3F5C;font-size:14px;font-weight:600;padding:10px 14px;min-height:24px}
-@media(prefers-reduced-motion:reduce){:root:not(.mvon).crmode #v .crrow,:root:not(.mvon).crmode #v .crnew{animation:none}}
-:root.lite.crmode #v .crrow,:root.lite.crmode #v .crnew{animation:none}
-/* окно «Новый магазин» в цветах Posy */
-#crf .crpre .btn{border-color:#C98AA2}
-#crf input:focus{outline:2px solid #A24E6E;outline-offset:1px}
-html.crmode #v .scr-ic,html.crmode #v .scr-top,html.crmode #v .scr-bar{display:none!important}
+@media(min-width:900px){.lgw{flex-direction:row;justify-content:center;background-position:0 0,0 0,50% 42%}.lghero{flex:1 1 0;padding:40px}.lglogo{font-size:84px}.lgsub{font-size:19px;margin-top:22px}.lgcnt{font-size:17px;margin-top:26px}.lgcnt b{font-size:28px}.lgpan{width:440px;flex:none;margin:auto max(6vw,40px) auto 0;padding:32px 30px 24px}}
+/* рождение магазина (crBloom): цветок раскрывается из знака Posy */
+.crborn{position:fixed;inset:0;z-index:260;overflow:hidden;background:#F6E3E5;color:#2B2326;cursor:pointer;transition:opacity .36s ease}.crborn.out{opacity:0}
+.crborn [hidden]{display:none!important}
+.crborn img{position:absolute;left:50%;top:36%;width:max(108vw,66vh);max-width:none;height:auto;transform:translate(-48%,-52%) rotate(-24deg) scale(1.3);-webkit-mask-image:linear-gradient(#000 72%,transparent 97%);mask-image:linear-gradient(#000 72%,transparent 97%);clip-path:circle(0 at 48% 52%);transition:transform 2s cubic-bezier(.16,.8,.24,1),clip-path 1.5s cubic-bezier(.5,0,.15,1)}
+.crborn.ok img{transform:translate(-48%,-52%);clip-path:circle(80% at 48% 52%)}
+.crborn::after{content:"";position:absolute;inset:auto 0 0;height:58%;background:linear-gradient(rgba(246,227,229,0),rgba(248,231,233,.94) 52%,#F8E7E9);opacity:0;transition:opacity .9s .5s}.crborn.ok::after{opacity:1}
+.crborn .mk{position:absolute;left:50%;top:36%;width:132px;height:132px;margin:-66px 0 0 -66px;color:#A24E6E;transition:opacity .5s,transform .9s cubic-bezier(.5,0,.15,1)}.crborn.ok .mk{opacity:0;transform:scale(2.4) rotate(24deg)}
+.crborn .mk .pt{stroke-width:1.4;stroke-dasharray:100;animation:crbornL 1.1s calc(var(--j)*90ms) cubic-bezier(.4,0,.2,1) both}
+.crbornw{position:absolute;left:0;right:0;top:calc(36% + 92px);margin:0;text-align:center;font-size:16px;color:#5E5155}
+.crbornt{position:absolute;z-index:1;left:24px;right:24px;bottom:max(13vh,env(safe-area-inset-bottom));text-align:center;display:flex;flex-direction:column;gap:10px;animation:lgRise .9s .75s cubic-bezier(.2,.8,.2,1) both}
+.crbornt b{font-weight:400;font-size:clamp(32px,9vw,60px);line-height:1.08;letter-spacing:-.01em;overflow-wrap:anywhere;text-wrap:balance}.crbornt span{font-size:17px;color:#6E2F48}
+@keyframes crbornL{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
 /* ===== Главная по времени дня (dayNow) и карточка «смена по графику закончилась» ===== */
 .dn-hero{display:flex;flex-direction:column;gap:2px;background:var(--ink)!important;color:var(--bg)!important;border:0!important}
 .dn-hero .mut{color:color-mix(in srgb,var(--bg) 75%,var(--ink))!important;font-size:13px}
@@ -1710,15 +1689,6 @@ button.pmt{font:inherit;text-align:left}
 .hplus,.hdel{width:40px;height:40px}
 /* регистрация: поле-ловушка для ботов спрятано от людей и экранного диктора */
 .sghp{position:absolute!important;left:-9999px!important;width:1px!important;height:1px!important;overflow:hidden!important}
-/* «Магазины на Posy»: строка магазина + блокировка */
-.crw{display:block;margin:0 0 10px}
-.crw>.crrow{margin-bottom:4px}
-.crw.crbl>.crrow{opacity:.55}
-.crmeta{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:0 6px}
-.crmeta span{font-size:12px;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--mut)}
-.crmeta .crbt{background:color-mix(in srgb,#e5484d 14%,transparent);color:#c0392b;font-weight:600}
-.crmeta .crnw{background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--ink);font-weight:600}
-.crblk{margin-left:auto;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
 /* Настройки → Вид → Оформление: один порядок для любого дизайна (Дизайн → Тема → Цвет → Анимации → Ещё) */
 .lkc{display:grid;gap:14px}.lkc>details{margin-top:0!important}
 .lkb{display:grid;gap:8px}.lkh{font-size:13px;font-weight:600;color:var(--mut);letter-spacing:.01em}
@@ -1737,7 +1707,7 @@ button.pmt{font:inherit;text-align:left}
 [data-v5] .lkseg .chip.on{background:var(--v5-ink,var(--ink))!important;color:var(--v5-bgc,var(--bg))}
 @media (max-width:600px){.lkd{grid-template-columns:repeat(3,minmax(0,1fr))}.lkt{padding:8px 8px 10px}.lkt small{display:none}.lks{height:26px}.lks s{width:12px;height:12px;right:6px;bottom:6px}}
 /* до входа: подсказки в полях светлее, чтобы их не путали с введённым текстом */
-html.guest input::placeholder{color:#B3A6AA!important;font-weight:400!important;opacity:1}
+html.guest input::placeholder{color:#8F8287!important;-webkit-text-fill-color:#8F8287!important;font-weight:400!important;opacity:1}
 /* ===== Bento 2.0 · каркас: шапка в одну строку, без большого знака палитры, заголовок без украшений, «Ещё» — меню ===== */
 #b2h{display:none!important}
 #v h1::before,#v h1::after{display:none!important}
