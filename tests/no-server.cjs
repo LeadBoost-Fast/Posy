@@ -87,6 +87,13 @@ const PAIR = `const b=db.batch();b.set(sdb().collection("counters").doc("orders"
   ok(!(await get("shops/nosrv/staff/" + op)) && await until(async () => !(await get("members/" + op)), 8000), "4.3 сотрудник убран из магазина и справочника");
   ok(await until(() => O2.evaluate(async () => { try { await db.collection("shops").doc("nosrv").collection("orders").limit(1).get({ source: "server" }); return false; } catch (e) { return e.code === "permission-denied"; } }), 10000), "4.4 у убранного сотрудника нет доступа к заказам");
 
+  // 5. копии: ежедневную делает GitHub, кнопка «сейчас» без сервера подсказывает скачать файл
+  const card = lb => W.evaluate(lb => { SH.lastBackup = lb; const d = document.createElement("div"); d.innerHTML = expCard(); return d.textContent; }, lb), now = Date.now();
+  ok(/Ежедневных копий пока нет/.test(await card(null)) && /последняя.+Хранится 14 дней/.test(await card({ at: now, ok: true, docs: 5 })), "5.1 экран копий честно говорит, есть ли ежедневная копия");
+  ok(/давно не делалась/.test(await card({ at: now - 3 * 864e5, ok: true })) && /не удалась: копия неполная/.test(await card({ at: now, ok: false, err: "копия неполная" })), "5.2 видно, что копии остановились или не удались");
+  await click(W, "bk_now", "");
+  ok(await said("файл скачается на это устройство"), "5.3 «Копия на сервер сейчас» без сервера предлагает скачать файл", await W.evaluate(() => window.__T));
+
   await br.close();
   console.log(bad ? `ИТОГ: не прошло ${bad} из ${n}` : `ИТОГ: все ${n} проверок прошли`); process.exit(bad ? 1 : 0);
 })().catch(e => { console.log("CRASH", e.message.slice(0, 400)); process.exit(1); });
