@@ -13,8 +13,12 @@ const st = (p, id) => p.evaluate(id => { const o = O.find(x => x.id === id); ret
 async function florist(br) {
   const op = await L.login(br, "operator"), id = await add(op.pg, { card: "Мама, с днём рождения!" });
   const s = await L.login(br, "florist"), p = s.pg;
-  ok(!(await p.evaluate(() => "palitra" in document.documentElement.dataset)), "по умолчанию у флориста Bento");
-  await pick(p);
+  ok(await p.evaluate(() => "palitra" in document.documentElement.dataset && !document.documentElement.dataset.b3), "по умолчанию у флориста «Палитра»");
+  await p.locator(".palnew").waitFor({ timeout: 15000 }).catch(() => {}); ok(await p.locator(".palnew").count() === 1, "один раз говорим о новом виде");
+  await p.locator(".palnew .btn.g").click(); await p.waitForTimeout(700); ok(await p.evaluate(() => !("palitra" in document.documentElement.dataset) && thGet().v5 === "b2" && !!document.documentElement.dataset.b3), "«Вернуть прежний» включает Bento");
+  await p.reload(); await p.waitForFunction(() => typeof S !== "undefined" && S && O.length, null, { timeout: 20000 }); ok(await p.evaluate(() => !("palitra" in document.documentElement.dataset)), "выбор Bento пережил перезагрузку");
+  await p.evaluate(() => thSet("reset")); await p.waitForTimeout(400); ok(await p.evaluate(() => thGet().v5 === "b2"), "сброс оформления не меняет дизайн");
+  await pick(p); ok(await p.locator(".palnew").count() === 0, "после выбора подсказки больше нет");
   /* сразу после входа главная ещё грузит данные: ждём кнопку, а не время */
   await p.locator(".palsheet .palgo").first().waitFor({ timeout: 15000 }).catch(() => {});
   ok(await p.locator(".palsheet .palgo").count() === 1, "главная: одно главное действие");

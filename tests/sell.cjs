@@ -1,4 +1,5 @@
 // Проверка страницы продажи sell.html: телефон и ноутбук, без ошибок, без горизонтальной прокрутки, картинки, язык, бирка. Запуск: node tests/sell.cjs
+require("./bento-first.cjs");
 const fs=require("fs"),path=require("path"),http=require("http"),{chromium,devices}=require("playwright");
 const ROOT=path.resolve(__dirname,".."),OUT=path.join(__dirname,"out");fs.mkdirSync(OUT,{recursive:true});
 const MT={".html":"text/html; charset=utf-8",".jpg":"image/jpeg",".js":"text/javascript",".css":"text/css"};

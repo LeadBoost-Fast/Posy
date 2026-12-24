@@ -226,7 +226,7 @@ function sgDraw(back){const v=$("v");if(!v)return;const until=dt(Date.now()+30*D
   <div class="sggo"><button type="button" class="btn" data-sg="vok" ${SG.busy?"disabled":""}>${SG.busy?"Проверяю…":"Я подтвердил — открыть магазин"}</button><p><button type="button" data-sg="vre">Отправить письмо ещё раз</button> · <button type="button" data-sg="vout">Другая почта</button></p></div></div>`;
  v.innerHTML=`<div class="sgw${mo()?"":" pl-calm"}"><div class="sgin">${SG.vf?"":head}${SG.vf?pv:SG.step===1?p1:p2}</div></div>`;
  try{history.replaceState(null,"","#signup")}catch(e){}
- const f=v.querySelector("input");if(f&&!back)setTimeout(()=>{try{f.focus({preventScroll:true})}catch(e){}},mo()?380:0)}
+ const f=v.querySelector("input:not(#sghp)")/* первое поле в форме — скрытая ловушка для ботов, курсор туда ставить нельзя */;if(f&&!back)setTimeout(()=>{/* человек уже печатает в другом поле: не перехватываем */if(/^(INPUT|SELECT|TEXTAREA)$/.test((D.activeElement||{}).tagName))return;try{f.focus({preventScroll:true})}catch(e){}},mo()?380:0)}
 function sgRead(){const g=i=>{const e=$(i);return e?e.value:null};
  if(SG.step===1){const hp=$("sghp");if(hp&&hp.value)SG.hp=1;SG.name=g("sgn")??SG.name;SG.phone=g("sgp")??SG.phone;SG.email=(g("sge")??SG.email).trim();SG.pw=g("sgw")??SG.pw;const a=$("sga");if(a)SG.agree=a.checked}
  else{SG.shop=g("sgs")??SG.shop;SG.addr=g("sgad")??SG.addr;SG.wa=g("sgwa")??SG.wa;const o=g("sgco");if(o!==null)SG.cityO=o}}

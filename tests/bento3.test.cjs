@@ -28,7 +28,7 @@ function test(){
     ${extension}
     const press=dataset=>click({target:{closest:()=>({dataset,classList:{contains:()=>false},closest:()=>null})}});
     return {S,U,look:()=>JSON.parse(saved.get("posy.b3."+U.uid)||"{}"),root,sheet,thGet,guestOn,draw,meLine,setPal,panel:window.bentoLook,reset:window.bentoReset,
-      design:k=>{preferences={...preferences,v5:k};if(!k)delete preferences.v5;draw()},
+      design:k=>{preferences={...preferences,v5:k||"b2"};window.palOn=k==="pal"?1:0;draw()},
       wall:i=>press({look3:"wall",choice:i}),lang:k=>LANG=k,pick:i=>press({b3Pick:i})}
   `)(PZN,PALS,theme,look);
   const a=start({p:"Мята"});

@@ -1,5 +1,6 @@
 // Несколько магазинов в одной базе: магазин в папке (shops/allium) и Mirflowers (корень) не видят данные друг друга,
 // сотрудник попадает в свой магазин, создатель Posy заходит в любой. Запуск: эмуляторы + node tests/seed.cjs, затем node tests/shops.cjs
+require("./bento-first.cjs");
 const fs = require("fs"), path = require("path"), { chromium, login, OUT, BASE } = require("./audit-lib.cjs");
 const PRJ = "mirflowersbase", FS = `http://127.0.0.1:8080/v1/projects/${PRJ}/databases/(default)/documents`, AUTH = "http://127.0.0.1:9099";
 const H = { "content-type": "application/json", Authorization: "Bearer owner" };

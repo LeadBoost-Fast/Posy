@@ -4,6 +4,7 @@
 // Данные стенда при проверке меняются: после неё перезалейте базу (node tests/seed.cjs).
 // Запуск: node tests/audit-click.cjs [роли через запятую] [размер] [дизайн]
 // Результат: tests/out/audit/click-<роли>.json и строка-итог в консоли.
+require("./bento-first.cjs");
 const fs = require("fs"), path = require("path"), { chromium, login, ROLES, OUT } = require("./audit-lib.cjs");
 const roles = (process.argv[2] || "owner,operator,florist,courier").split(","), size = process.argv[3] || "phone", design = process.argv[4] || "Bento";
 const MAX_PER_SCREEN = +process.env.CLICK_MAX || 30, MODAL_DEPTH = process.env.CLICK_DEPTH === "0" ? 0 : 1;
