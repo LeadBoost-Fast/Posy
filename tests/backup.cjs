@@ -1,4 +1,4 @@
-// Ночная копия и восстановление (tools/backup.cjs) на пустой тестовой базе. Нужен только эмулятор базы:
+// Ежедневная копия и восстановление (tools/backup.cjs) на пустой тестовой базе. Нужен только эмулятор базы:
 //   npx --prefix tests firebase emulators:exec --only firestore --project mirflowersbase "node tests/backup.cjs"
 process.env.FIRESTORE_EMULATOR_HOST ||= "127.0.0.1:8080"; process.env.GCLOUD_PROJECT ||= "mirflowersbase";
 const fs = require("fs"), os = require("os"), path = require("path"), zlib = require("zlib"), { spawnSync } = require("child_process");

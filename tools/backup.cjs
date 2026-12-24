@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-/* Ночная копия базы и восстановление из неё. Работает на бесплатном тарифе Firebase, запускают
+/* Ежедневная копия базы и восстановление из неё. Работает на бесплатном тарифе Firebase, запускают
    .github/workflows/backup.yml и restore.yml, инструкция: docs/REZERVNYE_KOPII.md.
 
-     node tools/backup.cjs save --out copy.jsonl.gz [--reads 25000] [--mb 250]
+     node tools/backup.cjs save --out copy.jsonl.gz [--reads 10000] [--mb 250]
      node tools/backup.cjs mark --ok 1 --docs 1234        отметка «последняя копия» в настройках магазинов
      node tools/backup.cjs restore --in copy.jsonl.gz --shop mirflowers --what orders --mode missing [--apply 1 --undo undo.jsonl.gz]
      node tools/backup.cjs prune < список_тегов           печатает теги старых копий, которые пора удалить
@@ -96,7 +96,7 @@ async function save(out, { reads, mb }) {
   }
   await w.put({ end: { docs, partial: skipped.length > 0 } }); await w.end();
   const total = jobs.reduce((a, j) => a + j.n, 0), names = [...new Set(skipped.map(j => j.id))];
-  console.log(`Записей в копии: ${docs} из ${total}, объём ${(bytes / 1048576).toFixed(1)} МБ, магазинов: ${shops.length + 1}`);
+  console.log(`Записей в копии: ${docs} из ${total}, объём ${(bytes / 1048576).toFixed(1)} МБ, магазинов: ${shops.length + 1}. Это около ${Math.round((docs + cols.length * 4) / 500)}% бесплатных чтений за день`);
   if (names.length) console.log("::error::Копия неполная, не поместились в бесплатный лимит разделы: " + names.join(", "));
   if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `docs=${docs}\npartial=${names.length ? 1 : 0}\n`);
   return { docs, total, skipped: names };
@@ -176,7 +176,7 @@ module.exports = { save, mark, restore, prune, wanted, place };
 
 if (require.main === module) (async () => {
   const cmd = process.argv[2];
-  if (cmd === "save") return (await save(arg("out", "copy.jsonl.gz"), { reads: +arg("reads", "25000"), mb: +arg("mb", "250") })).skipped.length ? 3 : 0;
+  if (cmd === "save") return (await save(arg("out", "copy.jsonl.gz"), { reads: +arg("reads", "10000"), mb: +arg("mb", "250") })).skipped.length ? 3 : 0;
   if (cmd === "mark") { await mark({ ok: arg("ok") === "1", docs: +arg("docs", "0") || 0, err: arg("err") }); return 0; }
   if (cmd === "restore") { await restore(arg("in"), { shop: arg("shop", "mirflowers"), what: arg("what"), mode: arg("mode", "missing"), apply: arg("apply") === "1", undo: arg("undo") }); return 0; }
   if (cmd === "prune") { console.log(prune(fs.readFileSync(0, "utf8").split(/\s+/).filter(Boolean)).join("\n")); return 0; }
