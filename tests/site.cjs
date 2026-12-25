@@ -66,6 +66,18 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   /* повторное открытие: кнопка «Убрать» */
   await pg.evaluate(gi=>{const t=document.createElement("button");t.dataset.a="g_o";t.dataset.id=String(gi);t.dataset.s="0";document.body.appendChild(t);t.click();t.remove()},gi);await pg.waitForTimeout(600);ok(await pg.locator('[data-a=vt_off]').count()===1,"у опубликованного фото кнопка «Убрать с онлайн-витрины»");
   await pg.context().close()}
+ /* 2б. хранилище закрыто: фото из записи публикуется сжатым, витрина узнаёт его, у букета можно заменить фото */
+ {const pg=await lg("adm@x.kz");const was=(await doc()).fields.items;
+  const r=await pg.evaluate(async()=>{const c=document.createElement("canvas");c.width=c.height=1400;const g=c.getContext("2d");for(let k=0;k<9000;k++){g.fillStyle="hsl("+(k*47%360)+",70%,60%)";g.fillRect(k*131%1400,k*197%1400,30,30)}
+   STOFF=Date.now()+6e5;const big=c.toDataURL("image/jpeg",.8);await vtLoad(1);GSEL={img:big,name:"Без хранилища"};window.__big=big;
+   const f=document.createElement("form");f.id="vtif";f.innerHTML='<input name="gi" value="0"><input name="name" value="Без хранилища"><input name="price" value="7000">';document.body.appendChild(f);f.requestSubmit();
+   for(let k=0;k<40&&!vtHas(big);k++)await new Promise(z=>setTimeout(z,200));f.remove();GSEL=null;const it=(VT.items||[]).find(i=>i.name==="Без хранилища")||{};return{big:big.length,len:(it.img||"").length,dt:/^data:image\/jpeg/.test(it.img||""),has:vtHas(big),id:it.id}});
+  ok(r.dt&&r.len<=48000&&r.big>48000&&r.has,"без хранилища фото встаёт на витрину сжатым: "+JSON.stringify(r));
+  const ph=Buffer.from((await pg.evaluate(()=>{const c=document.createElement("canvas");c.width=c.height=300;c.getContext("2d").fillRect(0,0,150,300);return c.toDataURL("image/jpeg",.8)})).split(",")[1],"base64");
+  await pg.evaluate(id=>{const t=document.createElement("button");t.dataset.a="vt_ed";t.dataset.id=id;document.body.appendChild(t);t.click();t.remove()},r.id);await pg.waitForTimeout(400);await pg.locator("#vtei").setInputFiles({name:"a.jpg",mimeType:"image/jpeg",buffer:ph});await pg.locator("#vtef button").last().click();
+  const n=await pg.waitForFunction(([id,l])=>{const i=(VT.items||[]).find(x=>x.id===id);return i&&i.img.length!==l&&/^data:/.test(i.img)&&i.price===7000&&i.name},[r.id,r.len],{timeout:8000}).then(h=>h.jsonValue()).catch(()=>"");ok(n==="Без хранилища","у букета заменили фото, цена и название остались");
+  const full=await pg.evaluate(()=>{try{vtFits({},{items:Array(30).fill({img:"x".repeat(48000)})});return ""}catch(e){return e.message}});ok(/нет места/.test(full),"когда место кончилось, витрина говорит об этом: "+full);
+  await pg.evaluate(async id=>{const d=await vtDoc().get();await vtDoc().update({items:d.data().items.filter(i=>i.id!==id),updatedAt:TS()});STOFF=0},r.id);ok(JSON.stringify((await doc()).fields.items)===JSON.stringify(was),"остальные букеты не изменились");await pg.context().close()}
  /* 3. флорист не видит кнопку */
  {const pg=await lg("fl@x.kz");await pg.evaluate(()=>{tab="gal";draw()});await pg.waitForTimeout(800);const gi=await pg.evaluate(()=>{GALL=galItems();return 0});
   await pg.evaluate(gi=>{const t=document.createElement("button");t.dataset.a="g_o";t.dataset.id=String(gi);t.dataset.s="0";document.body.appendChild(t);t.click();t.remove()},gi);await pg.waitForTimeout(600);ok(await pg.locator('[data-a=vt_add]').count()===0,"флорист не видит «На онлайн-витрину»");

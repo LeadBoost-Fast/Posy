@@ -16,6 +16,7 @@ const stub = (docs, mode) => `window.__mode=${JSON.stringify(mode)};window.__doc
   await new Promise(r => srv.listen(0, "127.0.0.1", r)); const BASE = "http://127.0.0.1:" + srv.address().port + "/", br = await chromium.launch(), errs = [];
   const open = async (url, { docs = {}, mode = "ok", ctx = devices["iPhone 13"], init, noFb } = {}) => {
     const c = await br.newContext({ ...ctx, reducedMotion: "reduce" }); if (init) await c.addInitScript(init);
+    await c.route("https://nophoto.test/**", r => r.fulfill({ status: 402, contentType: "application/json", body: "{}" }));
     await c.route("https://www.gstatic.com/**", r => noFb ? r.abort() : r.fulfill({ contentType: "text/javascript", body: r.request().url().includes("app-compat") ? stub(docs, mode) : "" }));
     await c.route("https://img.test/**", r => r.fulfill({ path: path.join(ROOT, "assets", new URL(r.request().url()).pathname), contentType: "image/webp" }));
     const p = await c.newPage(); p.on("pageerror", e => errs.push(url + ": " + e.message)); await p.goto(BASE + url, { waitUntil: "domcontentloaded" }); return p; };
@@ -59,6 +60,14 @@ const stub = (docs, mode) => `window.__mode=${JSON.stringify(mode)};window.__doc
   { const p = await open("vitrina.html", { docs: { "pubShop/main": SHOP }, init: () => { localStorage.vl = "ru"; } }); await p.waitForSelector("#fun .pill"); await p.evaluate(() => { VDB.collection = () => ({ add: () => Promise.reject(new Error("x")) }); }); await p.click('[data-fun="rem"]'); await p.click('[data-rw="r3"]'); await p.fill("#r_p", "87015556677"); await p.click("#r_go"); await p.waitForTimeout(200);
     ok(/Не получилось/.test(await p.locator("#r_e").innerText()) && await p.locator("#r_go").isEnabled(), "дата: сбой отправки виден, можно повторить");
     const L = await p.evaluate(() => { closeSheet(); CARD.on = true; WHO = "l"; sheet("i0"); $("o_c").value = "я".repeat(110); return leadWish("ж".repeat(600)); }); ok(L.length <= 400 && L.includes("я".repeat(110)), "заявка: длинные пожелания не вытесняют открытку и влезают в 400 знаков", L.length); await p.context().close(); }
+  // хранилище фото закрыто: букеты остаются, вместо фото цветок; фото из самой записи (data:) показывается
+  for (const [n, ctx] of [["phone", PH], ["desk", DK]]) { const px = "data:image/jpeg;base64," + fs.readFileSync(path.join(ROOT, "assets/client/petals.webp")).toString("base64"), bad = "https://nophoto.test/x.webp";
+    const p = await open("vitrina.html", { ctx, docs: { "pubShop/main": { ...SHOP, items: SHOP.items.slice(0, 4).map((i, k) => ({ ...i, img: k === 3 ? px : k === 2 ? "javascript:alert(1)" : bad })), banners: [{ img: bad, t: "Скидка 15%" }, { img: bad }] } } });
+    await p.waitForSelector("#main .nop"); await p.waitForTimeout(400); await p.locator("#main").scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
+    ok(await p.locator("#main .it").count() === 4 && await p.locator("#main .nop").count() === 3 && await p.locator("#main .it img").evaluateAll(l => l.length === 1 && l[0].naturalWidth > 0), `витрина ${n}: фото не открылись, букеты на месте`);
+    ok(await p.locator("#bnr .b").count() === 1 && await p.locator("#bnr img").count() === 0 && await p.locator("#bdots").count() === 0 && /Скидка 15%/.test(await p.locator("#bnr").innerText()), `витрина ${n}: баннер без фото остаётся надписью`); await shot(p, "v-nophoto-" + n, true);
+    await p.click('[data-fun="pick"]'); await p.waitForTimeout(300); ok(await p.locator("#sh .it .nop").count() > 0 && await p.locator("#sh .it .nop").evaluateAll(l => l.every(e => { const r = e.getBoundingClientRect(); return Math.abs(r.height / r.width - 1.25) < .03; })), `подбор ${n}: букеты без фото того же размера`); await shot(p, "v-nophoto-pick-" + n); await p.locator("#cl").click();
+    await p.locator("#main .it").first().click(); await p.waitForSelector("#sh .nop").catch(() => {}); ok(await p.locator("#sh .nop").count() === 1 && await p.locator("#o_go").isVisible() && await wide(p) <= 0, `букет ${n}: без фото можно заказать`); await shot(p, "v-nophoto-sheet-" + n); await p.context().close(); }
   // страницы о Posy: цены, условия, политика, удаление данных
   for (const [n, ctx] of [["phone", PH], ["small", SM], ["desk", DK]]) for (const u of ["prices", "terms", "privacy", "data-deletion"]) {
     const p = await open(u + ".html", { ctx }); await p.waitForTimeout(150); const t = await p.locator("body").innerText();
