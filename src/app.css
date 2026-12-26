@@ -1832,3 +1832,5 @@ html.guest input::placeholder{color:#8F8287!important;-webkit-text-fill-color:#8
 .vtst label:first-child img{filter:sepia(.55) hue-rotate(300deg) saturate(1.7)}
 .vtst input:checked+img{outline:3px solid var(--ink);outline-offset:2px}.vtst input:checked~span{font-weight:600}
 .vtst input:focus-visible+img{outline:3px solid #5b83d6;outline-offset:2px}
+/* результаты общего поиска: текст слева, метка справа по центру строки */
+.gsc .ln{align-items:center}.gsc .ln>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}.gsc .ln>span:first-child>b{color:var(--ink)}.gsc .ln>span+span{flex:none;white-space:nowrap}

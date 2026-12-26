@@ -304,7 +304,7 @@
     const d = dayTag(o), acts = (card(o).match(/<div class="acts oc5a">([\s\S]*)<\/div><\/div>$/) || [])[1] || "", where = o.dv ? String(o.addr || "").trim() || say("доставка", "жеткізу") : say("самовывоз", "өзі алып кетеді");
     const who = [String(o.client || "").trim(), where, ocfV("phone") ? o.phone : ""].filter(Boolean).map(esc).join(", ") + locTag(o).replace(/^ · /, ", ");
     return `<article class="palo k-${oK(o)}"><button type="button" class="palrow" data-a="det" data-id="${esc(o.id)}">${dropI(o)}<span class="palrt"><b>${name1(o)}</b><small>${who}</small></span><span class="palrc"><b>${clock(o)}</b><small>${d ? esc(d) : M((+o.p || 0) + (+o.fee || 0))}</small></span></button>
-    <div class="paltags"><span class="pill palst">${stL(o)}</span>${oChips(o)}</div>${ocfV("mk") ? mkLine(o) : ""}${noteLine(o)}${acts ? `<div class="acts palact">${acts}</div>` : ""}</article>`;
+    <div class="paltags"><span class="pill palst">${stL(o)}</span>${oChips(o)}<span class="paln">№${esc(oNo(o))}</span></div>${ocfV("mk") ? mkLine(o) : ""}${noteLine(o)}${acts ? `<div class="acts palact">${acts}</div>` : ""}</article>`;
   }
   function ordersHtml() {
     const plain = !fq && !fs && !fz2 && !fdt && OBV !== "board", mine = plain ? O.filter(S.role === "courier" ? o => o.courier === U.uid && +o.st < 4 : rvMine).sort(byDt) : [], ids = new Set(mine.map(o => o.id)), keep = oRender;
