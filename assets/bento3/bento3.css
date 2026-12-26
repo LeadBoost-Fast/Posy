@@ -448,3 +448,7 @@ html:root[data-b3][data-ds] #v:has(.work3)>.megr :is(h1,.mut){color:var(--ink);t
 :root[data-b3] #tb .tbn{background:#c4161c}
 html:root[data-b3][data-view3] #v .oc5 .oc5k :is(b,em,i){color:var(--ink)}
 html:root[data-b3][data-t=dark][data-ds]:not(.guest) :is(#v,#m) .btn.g{color:var(--ink)}
+
+/* новый заказ: полоса с кнопками «Назад» и «Дальше» во всю ширину листа, из того же стекла */
+:root[data-b3] #m #of.ofst .ofa{margin-left:-17px;margin-right:-17px;padding-left:17px;padding-right:17px;background:color-mix(in srgb,var(--card) 60%,transparent);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-top-color:var(--edge3)}
+@media(min-width:900px){:root[data-b3] #m #of.ofst .ofa{margin-left:-25px;margin-right:-25px;padding-left:25px;padding-right:25px}}
