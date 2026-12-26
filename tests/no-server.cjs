@@ -40,7 +40,7 @@ const PAIR = `const b=db.batch();b.set(sdb().collection("counters").doc("orders"
   await until(async () => (await Promise.all(ids.map(i => num(P + i)))).every(Boolean));
   const got = (await Promise.all(ids.map(i => num(P + i)))).sort();
   ok(got.join() === "1,2,3,4", "1.1 два сотрудника сразу создают заказы: №1–№4 без повторов и пропусков", got);
-  ok(await F.evaluate(id => { const o = O.find(x => x.id === id); return !!o && oNo(o) === String(o.no); }, ids[0]), "1.2 номер виден в заказе у сотрудника");
+  ok(await F.evaluate(id => { const o = O.find(x => x.id === id); return !!o && oNo(o) === o.no + "P"; }, ids[0]), "1.2 у заказа номер вида 1P");
   await put(P + "old1", { bn: "Старый", st: 4, by: fl, ts: Date.now() - 5 * 864e5, date: "2026-01-01", loc: "main" });
   const M = await enter(br, "operator"), mid = await mk(M);
   await until(() => num("orders/" + mid));
@@ -49,6 +49,19 @@ const PAIR = `const b=db.batch();b.set(sdb().collection("counters").doc("orders"
   const R = await row();
   ok(await num("orders/" + mid) >= 42 && R.every((x, i) => x === 42 + i), "1.3 Mirflowers продолжает счёт сервера: после №41 идёт №42 и дальше подряд", R);
   ok(await num(P + "old1") === 0, "1.4 старым заказам номера не ставятся");
+
+  // поиск по номеру: загруженный заказ, русская «р», и старый заказ, которого нет среди загруженных (без ts он не попадает в подписку)
+  const code = await O2.evaluate(id => oNo(O.find(x => x.id === id)), ids[2]);
+  const gs = async q => { await O2.locator("#gsq").fill(q); await O2.waitForTimeout(300); return O2.evaluate(() => ({ first: (document.querySelector("#gsr [data-a=gs_o]") || { dataset: {} }).dataset.id || "", t: document.querySelector("#gsr").textContent, emp: !!document.querySelector("#gsr .emp") })); };
+  await O2.evaluate(() => gsOpen()); await O2.locator("#gsq").waitFor();
+  const g1 = await gs(code), g2 = await gs(String(parseInt(code, 10)));
+  ok(g1.first === ids[2] && g1.t.includes("№" + code) && !g1.emp, "1.5 общий поиск находит заказ по номеру и показывает номер", g1);
+  ok(g2.first === ids[2], "1.6 хватает одной цифры, без нулей и буквы", g2);
+  await put(P + "far1", { bn: "Давний заказ", st: 4, by: fl, date: "2025-01-01", loc: "main", no: 5000 });
+  await O2.evaluate(id => { histNeed = () => {}; ON = 300; O.find(x => x.id === id).no = 9000; }, ids[2]); // номер 5000 меньше последнего, значит такой заказ был
+  await gs("5000");
+  ok(await until(() => O2.evaluate(() => /Давний заказ/.test(document.querySelector("#gsr").textContent)), 8000), "1.7 давний заказ, которого нет в загруженных, находится по номеру");
+  await O2.evaluate(() => modal(""));
 
   // 2. правила: номер нельзя выбрать, повторить или сменить
   const cnt = async () => +(await get("shops/nosrv/counters/orders")).n.integerValue, c0 = await cnt();

@@ -2,13 +2,14 @@
 const fs=require("fs");const h=fs.readFileSync(require("path").join(__dirname,"..","src","app.js"),"utf8");
 const a=h.indexOf("const sNrm=");/* конец куска — начало доски заказов, сразу после функций поиска */
 const b=h.indexOf("/* ===== Доска заказов по статусам");if(b<a)throw new Error("Не найдены функции поиска в src/app.js");
-const code=h.slice(a,b);
+const n0=h.indexOf("const oNo="),n1=h.indexOf("function invNm(");if(n0<0||n1<n0)throw new Error("Не найдены номера заказов в src/app.js");
+const code=h.slice(n0,n1)+h.slice(a,b);
 const ST=["Новый","Собирается","Готов","В пути","Выдан","Отменён"];
 const SF={c1:{name:"Бек курьер"}};
-const api=new Function("SF","stL","esc",code+";return {sQuery,sHit,sHay,oHay,sEmpty}")(SF,o=>+o.st===4&&o.dv?"Доставлен":(ST[+o.st]||"?"),s=>String(s));
-const {sQuery,sHit,oHay}=api;
+const api=new Function("SF","stL","esc",code+";return {sQuery,sHit,sHay,oHay,sEmpty,oNo,oNum,oRank}")(SF,o=>+o.st===4&&o.dv?"Доставлен":(ST[+o.st]||"?"),s=>String(s));
+const {sQuery,sHit,oHay,oNo,oNum,oRank}=api;
 const O=[
- {id:"abc12345",client:"Айгерим Ёлкина",phone:"+7 777 123 45 67",bn:"Белый ×51",comp:"Роза белая ×51, эвкалипт",addr:"15 мкр, дом 3, кв 12",note:"Открытка: с днём рождения",date:"2026-11-20",time:"15:00",st:1,dv:true,courier:"c1"},
+ {id:"abc12345",no:57,client:"Айгерим Ёлкина",phone:"+7 777 123 45 67",bn:"Белый ×51",comp:"Роза белая ×51, эвкалипт",addr:"15 мкр, дом 3, кв 12",note:"Открытка: с днём рождения",date:"2026-11-20",time:"15:00",st:1,dv:true,courier:"c1"},
  {id:"zzz99999",client:"Марат",phone:"8 706 707 36 22",bn:"Мандала ×31",comp:"Хризантема",addr:"",note:"",date:"2026-11-21",st:4,dv:false},
  {id:"qqq00001",client:"Живой клиент",phone:"",bn:"Лаванда",comp:"Лаванда ×7",st:4,dv:false,date:"2026-11-19"}];
 let bad=0;
@@ -21,4 +22,13 @@ t("706 707",["Марат"]);t("87067073622",["Марат"]);t("+7 706 707 36 22"
 t("20.11",["Айгерим"]);t("2026-11-21",["Марат"]);t("доставка",["Айгерим"]);t("самовывоз",["Марат","Живой"]);t("выдан",["Марат","Живой"]);t("собирается",["Айгерим"]);t("бек",["Айгерим"]);
 t("мкр 15",["Айгерим"]);t("с днем рождения",["Айгерим"]);t("×51",["Айгерим"]);t("12345",["Айгерим"]);
 t("лаванда 7",["Живой"]);t("xyz",[]);t("мандала хризантема",["Марат"]);
+// номера заказов: шесть цифр и буква P на конце
+const ok=(c,m)=>{if(!c)bad++;console.log((c?"OK   ":"FAIL ")+m)};
+ok(oNo(O[0])==="57P"&&oNo({no:1})==="1P"&&oNo({no:1000000})==="1000000P","номера по порядку: 1P, 57P, 1000000P, без нулей впереди");
+ok(oNo(O[1])==="99999","старый заказ без номера показывает код");
+for(const q of ["000057P","000057p","№000057P","№ 000057P","57P","57р","57Р","57 р","P57","р-57","000057","0057","№57","№ 57","57р айгерим"])t(q,["Айгерим"]);
+t("№99999",["Марат"]);t("58р",[]);
+ok(oNum("57")===57&&oNum("87771234567")===0&&oNum("роза")===0&&oNum("20.11")===0,"телефон, слова и дата не принимаются за номер");
+{const L=[{no:125},{no:251},{no:25},{phone:"25"}].sort((a,b)=>oRank(b,"25")-oRank(a,"25")).map(o=>o.no);ok(L.join()==="25,251,125,","«25»: сначала 25P, потом похожие номера, потом остальное")}
 console.log("пустой запрос из пробелов:",sQuery("   ").length===0,"| ошибок:",bad);
+if(bad)process.exitCode=1;
