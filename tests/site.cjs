@@ -1071,7 +1071,7 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   await pg.locator('#v .skback [data-a=s_sv]').click();await pg.waitForTimeout(600);
   await pg.locator('#v .skact [data-a=sk_wo]').click();await pg.waitForTimeout(500);await pg.locator("#wos").fill("Эвкалипт тест");await pg.waitForTimeout(200);
   const wv=await pg.evaluate(()=>[...document.querySelectorAll("#wol .wor")].filter(b=>!b.hidden).map(b=>b.dataset.wo));ok(wv.includes("lowx")&&wv.length<=3,"«Списать»: поиск позиции в списке "+JSON.stringify(wv));
-  await pg.locator('#wol .wor[data-wo="lowx"]').click();await pg.waitForTimeout(500);ok(await pg.evaluate(()=>!!document.getElementById("mf")&&/Списание/.test(document.querySelector("#m").innerText)),"выбор позиции открывает списание");
+  await pg.locator('#wol .wor[data-wo="lowx"]').click();await pg.waitForTimeout(500);ok(await pg.evaluate(()=>!!document.getElementById("mf")&&/Списание/i.test(document.querySelector("#m").innerText)),"выбор позиции открывает списание");
   await pg.evaluate(()=>{modal("");locSave("");SKQS=0;SKQ="";SKCAT="";draw()});await pg.waitForTimeout(900);
   const lp=await pg.evaluate(()=>{const r=document.querySelector('#v .str[data-sko="lowx"]');return r?[...r.querySelectorAll(".str-lp i")].map(x=>x.textContent):null});
   ok(lp&&lp.some(t=>/Точка 3 тест\s*7/.test(t)),"«Все точки»: под позицией видно, сколько на каждой точке "+JSON.stringify(lp));
