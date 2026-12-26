@@ -41,7 +41,7 @@ const PAIR = `const b=db.batch();b.set(sdb().collection("counters").doc("orders"
   await until(async () => (await Promise.all(ids.map(i => num(P + i)))).every(Boolean));
   const got = (await Promise.all(ids.map(i => num(P + i)))).sort();
   ok(got.join() === "1,2,3,4", "1.1 два сотрудника сразу создают заказы: №1–№4 без повторов и пропусков", got);
-  ok(await F.evaluate(id => { const o = O.find(x => x.id === id); return !!o && oNo(o) === "00000" + o.no + "P"; }, ids[0]), "1.2 у заказа номер вида 000001P");
+  ok(await F.evaluate(id => { const o = O.find(x => x.id === id); return !!o && oNo(o) === o.no + "P"; }, ids[0]), "1.2 у заказа номер вида 1P");
   await put(P + "old1", { bn: "Старый", st: 4, by: fl, ts: Date.now() - 5 * 864e5, date: "2026-01-01", loc: "main" });
   const M = await enter(br, "operator"), mid = await mk(M);
   await until(() => num("orders/" + mid));

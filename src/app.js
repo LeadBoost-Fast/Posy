@@ -7,10 +7,10 @@ function qtyF(q){const n=+q;if(!isFinite(n)||String(q).trim()==="")return String
 /* у каждого букета своё оформление: o.bqs=[{n,q,p,w}] (w — за один букет); o.wrap — сумма w×q. Разбивку показываем, только если она сходится с o.wrap */
 const bqsOf=o=>{const a=Array.isArray(o&&o.bqs)?o.bqs.filter(x=>x&&+x.q>0):[];if(!a.length)return null;const w=a.reduce((t,x)=>t+(+x.w||0)*(+x.q||1),0);return w===(+o.wrap||0)?a:null},
  wrapTxt=o=>{const a=bqsOf(o);if(!a||!a.some(x=>+x.w))return o&&+o.wrap?M(o.wrap):"";return a.filter(x=>+x.w).map(x=>(a.length>1?esc(x.n)+": ":"")+M(x.w)+(+x.q>1?" × "+x.q+" = "+M(x.w*x.q):"")).join("<br>")};
-/* Номер заказа для людей: «000025P», шесть цифр по порядку и буква P (от Posy, чтобы не путать с номерами других сервисов).
-   В базе поле no — счётчик 1, 2, 3…, его ставят сервер или noFix; после 999999P идёт 1000000P. У старых заказов без номера — 5 знаков кода */
-const oNo=o=>o&&+o.no>0?String(o.no).padStart(6,"0")+"P":String((o&&o.id)||"").slice(-5).toUpperCase(),
- /* номер из строки поиска: «25», «000025P», «№ 25», «25р» русской буквой → 25; телефон и слова → 0 */
+/* Номер заказа для людей: «25P», счёт по порядку без нулей впереди и буква P (от Posy, чтобы не путать с номерами других сервисов).
+   В базе поле no — счётчик 1, 2, 3…, его ставят сервер или noFix. У старых заказов без номера — 5 знаков кода */
+const oNo=o=>o&&+o.no>0?o.no+"P":String((o&&o.id)||"").slice(-5).toUpperCase(),
+ /* номер из строки поиска: «25», «25P», «№ 25», «000025P», «25р» русской буквой → 25; телефон и слова → 0 */
  oNum=q=>{const m=/^\s*№?\s*[pрп]?[\s-]*(\d{1,8})[\s-]*[pрп]?\s*$/i.exec(String(q||""));return m?+m[1]:0},
  /* насколько номер заказа подходит к запросу: 3 — точно он, 2 — начинается так же, 1 — цифры есть внутри, 0 — нашлось не по номеру */
  oRank=(o,q)=>{const n=oNum(q);if(!n||!(+o.no>0))return 0;const a=String(o.no),b=String(n);return a===b?3:a.startsWith(b)?2:a.includes(b)?1:0};
@@ -1877,7 +1877,7 @@ function sQuery(q){if(oNum(q)&&/[№pрп]/i.test(q)){const t=sNrm(q).replace(/\
 function sHay(f,ph){return{txt:sNrm(f.filter(x=>x!=null&&x!=="").join(" ")),ph:(ph||[]).map(sDig).filter(Boolean)}}
 function sHit(T,h){return T.every(k=>{if(h.txt.includes(k.t)||(k.o&&h.txt.includes(k.o)))return true;if(!k.ph)return false;const a=k.d,b=/^[78]/.test(a)?a.slice(1):a;return h.ph.some(p=>p.includes(a)||(b.length>=3&&p.includes(b)))})}
 const OHAY=new WeakMap(),sDate=d=>/^\d{4}-\d\d-\d\d$/.test(d||"")?d+" "+d.slice(8)+"."+d.slice(5,7)+"."+d.slice(0,4)+" "+d.slice(8)+"."+d.slice(5,7):(d||"");
-function oHay(o){let h=OHAY.get(o);if(!h){const sn=id=>(SF[id]&&SF[id].name)||"";h=sHay([o.client,o.phone,o.rph,o.bn,o.comp,o.addr,o.card,o.note,sDate(o.date),o.time,stL(o),o.dv?"доставка":"самовывоз",sn(o.courier),sn(o.asm),"№"+oNo(o),"№"+String(o.id||"").slice(-5),"№"+String(o.id||"").slice(-6),o.no?"№"+o.no+"p":""],[o.phone,o.rph]);OHAY.set(o,h)}return h}
+function oHay(o){let h=OHAY.get(o);if(!h){const sn=id=>(SF[id]&&SF[id].name)||"";h=sHay([o.client,o.phone,o.rph,o.bn,o.comp,o.addr,o.card,o.note,sDate(o.date),o.time,stL(o),o.dv?"доставка":"самовывоз",sn(o.courier),sn(o.asm),"№"+oNo(o),"№"+String(o.id||"").slice(-5),"№"+String(o.id||"").slice(-6),o.no?"№"+String(o.no).padStart(6,"0")+"p":""],[o.phone,o.rph]);OHAY.set(o,h)}return h}
 const sEmpty=q=>`<div class="card emp"><b>Ничего не найдено по «${esc(q)}»</b><p class="mut" style="margin:6px 0 0">Попробуйте часть имени, последние цифры телефона или название букета. Слова можно писать в любом порядке.</p></div>`;
 /* ===== Доска заказов по статусам (переключатель «Список» и «Доска» в «Заказах») ===== */
 let OBV=STO.get("obv")==="board"?"board":"list";
