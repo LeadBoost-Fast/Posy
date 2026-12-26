@@ -23,8 +23,8 @@ const files = new Set(["index.html", "shop.config.js", "vitrina.html", "status.h
 for (const f of fs.readdirSync(ROOT)) if (/^d-[a-z0-9-]+\.js$/.test(f) || /^icon-\d+\.png$/.test(f)) files.add(f);
 // фоны сайта (заставка, вход, внутри)
 for (const f of fs.readdirSync(path.join(ROOT, "assets/fon"))) files.add("assets/fon/" + f);
-// дизайн «Палитра»: стили и скрипт
-for (const m of page.matchAll(/(?:src|href)="(assets\/palitra\/[^"?]+)/g)) files.add(m[1]);
+// дизайны Bento и «Палитра»: стили и скрипты
+for (const m of page.matchAll(/(?:src|href)="(assets\/(?:bento3|palitra)\/[^"?]+)/g)) files.add(m[1]);
 // лепестки на страницах для клиентов (vitrina.html, status.html)
 for (const f of fs.readdirSync(path.join(ROOT, "assets/client"))) files.add("assets/client/" + f);
 // скрипт и стили сайта, на которые ссылается страница (с хэшем в имени)

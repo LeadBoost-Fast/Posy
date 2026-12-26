@@ -1703,6 +1703,16 @@ button.pmt{font:inherit;text-align:left}
 .lkseg .chip.on{background:var(--ink)!important;color:var(--bg)}
 .lkr{color:var(--ink);margin:0 2px;justify-content:space-between;font-size:15px}
 @media (prefers-reduced-motion:reduce){.lkseg .chip{transition:none}}
+/* выбор дизайна: рисунок экрана на выбранном фоне */
+.dspl{display:grid;grid-template-columns:repeat(2,minmax(0,220px));gap:12px}
+.dspb{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:3px;min-width:0;color:var(--ink);text-align:center;font-size:14px;-webkit-tap-highlight-color:transparent}
+.dspb b{font-weight:500;margin-top:4px}.dspb.on b{font-weight:600}.dspb small{font-size:13px;color:var(--mut);line-height:1.3}
+.dspi{box-sizing:border-box;display:grid;gap:5px;padding:10px;aspect-ratio:2/1;border-radius:16px;background:var(--fon) 50% 50%/cover;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 14%,transparent);transition:scale .25s cubic-bezier(.2,.8,.2,1)}
+.dspi s{display:block;border-radius:6px;background:color-mix(in srgb,var(--card) 82%,transparent)}
+.dspi-b{grid-template:1fr 1fr/1fr 1fr 1.6fr}.dspi-b s:first-child{grid-column:1/3;background:var(--fbt)}.dspi-b s:last-child{grid-area:1/3/3/4}
+.dspi-p{align-content:center;gap:7px}.dspi-p s{height:3px;margin-left:16px;position:relative}.dspi-p s::before{content:"";position:absolute;left:-15px;top:-3px;width:9px;height:9px;border-radius:50%;background:var(--fbt)}
+.dspb.on .dspi{box-shadow:0 0 0 2px var(--card),0 0 0 5px var(--ink)}
+.dspb:active .dspi{scale:.97}.dspb:focus-visible .dspi{outline:3px solid #5b83d6;outline-offset:6px}
 /* выбор фона: картинка и подпись */
 .fonl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .fonb{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:7px;min-width:0;color:var(--ink);text-align:center;font-size:14px;-webkit-tap-highlight-color:transparent}
