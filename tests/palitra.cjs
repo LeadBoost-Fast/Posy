@@ -1,5 +1,6 @@
 // Главная флориста, окно сборки, курьер, списки, карточка и форма заказа, листы разделов.
 // Запуск: эмуляторы подняты, node tests/seed.cjs, затем node tests/palitra.cjs. Код выхода 1, если что-то не прошло.
+require("./pal-first.cjs");
 const fs = require("fs"), path = require("path"), L = require("./audit-lib.cjs");
 const SH = path.join(__dirname, "out", "palitra"); fs.mkdirSync(SH, { recursive: true });
 let bad = 0;
@@ -12,7 +13,7 @@ const st = (p, id) => p.evaluate(id => { const o = O.find(x => x.id === id); ret
 async function florist(br) {
   const op = await L.login(br, "operator"), id = await add(op.pg, { card: "Мама, с днём рождения!" });
   const s = await L.login(br, "florist"), p = s.pg;
-  ok(await p.evaluate(() => document.documentElement.dataset.palitra === "1"), "дизайн включён сам");
+  ok(await p.evaluate(() => document.documentElement.dataset.palitra === "1"), "дизайн «Палитра» включён");
   /* сразу после входа главная ещё грузит данные: ждём кнопку, а не время */
   await p.locator(".palsheet .palgo").first().waitFor({ timeout: 15000 }).catch(() => {});
   ok(await p.locator(".palsheet .palgo").count() === 1, "главная: одно главное действие");

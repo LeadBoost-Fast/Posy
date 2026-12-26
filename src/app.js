@@ -209,19 +209,19 @@ function uizSet(k){if(!UIZ[k])return;keepY(()=>{STO.set("uiz",k);uizApply();if(S
 const uizCard=()=>{const k=uizGet();return `<h2>Размер интерфейса</h2><div class="card"><div class="mut">Мельче — больше влезает на экран. Только на этом устройстве.</div><div class="lkseg" role="group" aria-label="Размер интерфейса">${["n","m","s"].map(c=>`<button type="button" class="chip ${k===c?"on":""}" aria-pressed="${k===c}" onclick="uizSet('${c}')">${UIZ[c][0]}</button>`).join("")}</div></div>`};
 function setLite(m){STO.set("lite",m);applyLite();try{applyTheme()}catch(e){eLog(e)}if(S)draw()}
 const liteCard=()=>{const m=STO.get("lite")||"auto";return `<h2>Скорость работы</h2><div class="card"><div class="mut"><b>Лёгкий режим</b> для слабых телефонов: без размытия, теней и анимаций, заказы по 30. «Авто» включает его сам. Сейчас: <b>${LITE?"лёгкий режим включён":"обычный режим"}</b>.</div><div class="chips">${[["auto","Авто"],["on","Лёгкий"],["off","Обычный"]].map(c=>`<button type="button" class="chip ${m===c[0]?"on":""}" onclick="setLite('${c[0]}')">${c[1]}</button>`).join("")}</div></div>`};
-/* базовые цвета: [фон, карточка, вторая карточка, текст, акцент, текст на акценте]. Поверх них «Палитра» ставит свои (assets/palitra/palitra.css) */
+/* базовые цвета: [фон, карточка, вторая карточка, текст, акцент, текст на акценте]. Поверх них дизайн ставит свои (bento3.js, palitra.css) */
 const PALS={l:["#ffffff","#f4f4f5","#e7e7ea","#000000","#000000","#ffffff"],d:["#000000","#121214","#232326","#ffffff","#ffffff","#000000"]};
 /* знак Posy (кольцо и шесть лепестков): крупный 100×100 и мелкий 16×16 */
 const SIGN=['<circle cx="50" cy="50" r="46"/><path d="M50 50A46 46 0 0 1 50 4A46 46 0 0 1 50 50M50 50A46 46 0 0 1 89.8 27A46 46 0 0 1 50 50M50 50A46 46 0 0 1 89.8 73A46 46 0 0 1 50 50M50 50A46 46 0 0 1 50 96A46 46 0 0 1 50 50M50 50A46 46 0 0 1 10.2 73A46 46 0 0 1 50 50M50 50A46 46 0 0 1 10.2 27A46 46 0 0 1 50 50"/>','<circle cx="8" cy="8" r="7"/><path d="M8 8A7 7 0 0 1 8 1A7 7 0 0 1 8 8M8 8A7 7 0 0 1 14.1 4.5A7 7 0 0 1 8 8M8 8A7 7 0 0 1 14.1 11.5A7 7 0 0 1 8 8M8 8A7 7 0 0 1 8 15A7 7 0 0 1 8 8M8 8A7 7 0 0 1 1.9 11.5A7 7 0 0 1 8 8M8 8A7 7 0 0 1 1.9 4.5A7 7 0 0 1 8 8"/>'],signUri=(inner,vb,col,sw)=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${vb}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`)}")`;
 const thGet=()=>{try{return JSON.parse(STO.get("th")||"{}")||{}}catch(e){return{}}},lum=h=>{const n=parseInt(h.slice(1),16),f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(n>>16&255)+.7152*f(n>>8&255)+.0722*f(n&255)};
 /* ===== Вид сайта =====
-   Один дизайн: «Палитра» (assets/palitra) поверх общей разметки. Другие дизайны, цветовые палитры и эмблемы убраны 26.12.2026 (решение владельца).
-   Человек выбирает тему, фон, яркость фона, размер текста и анимации. */
+   Два дизайна поверх общей разметки: основной Bento (assets/bento3) и «Палитра» (assets/palitra). Цветовые палитры, эмблемы и отдельные обои убраны 26.12.2026 (решение владельца).
+   Человек выбирает дизайн, тему, фон, яркость фона, размер текста и анимации. Фон, его яркость и цвет кнопок у обоих дизайнов общие. */
 const dsMotion=()=>{try{return thGet().anim!==0&&!(typeof LITE!=="undefined"&&LITE)&&!RM()}catch(e){return false}};
 /* после смены оформления страница остаётся на месте: тот же раздел, та же прокрутка */
 function keepY(fn){const y=scrollY,t0=tab,s0=typeof SETS!=="undefined"?SETS:"";fn();if(tab!==t0&&t0==="set"){tab=t0;SETS=s0;if(S)draw()}requestAnimationFrame(()=>{if(Math.abs(scrollY-y)>2)scrollTo(0,y)})}
-/* зацепка для assets/palitra/palitra.js: вызывается после смены оформления и после каждой отрисовки */
-/* не пустая нарочно: вызовы пустой функции сборщик выбрасывает, и подмена из palitra.js не сработала бы */
+/* зацепка для assets/bento3/bento3.js и assets/palitra/palitra.js: вызывается после смены оформления и после каждой отрисовки */
+/* не пустая нарочно: вызовы пустой функции сборщик выбрасывает, и подмена из этих файлов не сработала бы */
 function dsHero(){return document.documentElement}
 /* после каждой отрисовки: раздел для стилей, отклик дизайна на новые заказы и смену статусов */
 let DSIG=null,DSTB="",DSSB="",DSLD=false,DSLDK=false;function dsAfterDraw(){const r=document.documentElement;if(typeof tab!=="undefined"){r.dataset.tab=tab;const ld=!!document.querySelector("#v .ldv[aria-busy]"),sb=tab==="set"?SETS:"",same=tab===DSTB;if(same&&((DSLD&&!ld)||sb!==DSSB))requestAnimationFrame(()=>moShow(DSLDK));DSLDK=DSLD&&!ld&&sb===DSSB;DSLD=ld;DSSB=sb;/* анимация появления — только при переходе в раздел, не при каждом обновлении данных */if(tab!==DSTB){const pt=DSTB;DSTB=tab;try{requestAnimationFrame(()=>{if(pt)moNav(pt,tab);else moShow()})}catch(e){eLog(e)}r.classList.add("dsin");clearTimeout(dsAfterDraw.t);dsAfterDraw.t=setTimeout(()=>r.classList.remove("dsin"),900);try{requestAnimationFrame(moEnter)}catch(e){eLog(e)}}}
@@ -268,24 +268,30 @@ function moCount(v){const els=[...v.querySelectorAll(".tile b,.kpi b,.wgt b,.bt 
   const step=now=>{if(el.textContent!==last){delete el.dataset.mc;return}/* данные обновились — не мешаем */const k=Math.min(1,(now-t0)/D),e=1-Math.pow(1-k,3),s=k<1?m[1]+fmt(n*e)+m[3]:t;el.textContent=s;last=s;if(k<1)requestAnimationFrame(step);else delete el.dataset.mc};
   el.textContent=m[1]+"0"+m[3];last=el.textContent;requestAnimationFrame(step)})}
 function dsFx(k){const r=document.documentElement;if(!dsMotion())return;r.classList.remove("dsfx-new","dsfx-st");void r.offsetWidth;r.classList.add("dsfx-"+k);clearTimeout(dsFx.t);dsFx.t=setTimeout(()=>r.classList.remove("dsfx-new","dsfx-st"),1200)}
-/* th — выбор человека на этом устройстве: bg фон, br яркость фона, fz размер текста, anim анимации. Всё остальное осталось от убранных настроек, стираем */
-const thKeys=["bg","br","fz","anim"];
+/* th — выбор человека на этом устройстве: v5 дизайн («pal» — «Палитра», пусто — Bento), bg фон, br яркость фона, fz размер текста, anim анимации. Всё остальное осталось от убранных настроек, стираем */
+const thKeys=["bg","br","fz","anim","v5"];
 function applyTheme(){const R=document.documentElement;try{const t0=thGet();if(Object.keys(t0).some(k=>!thKeys.includes(k))){for(const k of Object.keys(t0))if(!thKeys.includes(k))delete t0[k];STO.set("th",JSON.stringify(t0))}}catch(e){eLog(e)}
 if(window.fonApply)fonApply();if(R.classList.contains("guest")){R.dataset.t="light";return}
 const m=STO.get("t")||"auto",th=thGet(),e=m==="auto"?(sysDark.matches?"dark":"light"):m,P=PALS[e==="dark"?"d":"l"],tc=document.querySelector('meta[name=theme-color]');
-Object.assign(R.dataset,{t:e,pz:"1",pzm:"spin",ui:"a",ly:"g",ds:"b2"});R.classList.toggle("noanim",th.anim===0);
+/* data-sk пустой, но нужен: по нему app.css скругляет кнопки и убирает заглавные буквы на кнопках и вкладках */
+Object.assign(R.dataset,{t:e,pz:"1",pzm:"spin",sk:"",ui:"a",ly:"g",ds:"b2"});R.classList.toggle("noanim",th.anim===0);
 let st=$("thc");if(!st){st=document.createElement("style");st.id="thc";document.head.appendChild(st)}
 st.textContent=`:root[data-t=${e}]{--bg:${P[0]};--card:${P[1]};--c2:${P[2]};--ink:${P[3]};--ac:${P[4]};--on:${P[5]};--mut:color-mix(in srgb,${P[3]} 60%,${P[0]});--line:color-mix(in srgb,${P[3]} 21%,${P[0]});--glass:color-mix(in srgb,${P[1]} 86%,transparent)}body{font-size:${+th.fz||16}px}.card{border-radius:20px}.tile{border-radius:18px}:root{--pza:${signUri(SIGN[0],"100 100",P[4],1.3)};--pzd:${signUri(SIGN[1]+'<path d="M24 8H120"/>',"120 16",P[4],1)};--pzi:${signUri(SIGN[1],"16 16",P[4],1.3)}}`;
 if(tc)tc.content=P[0];try{dsHero()}catch(e){eLog(e)}}
-const DSG_V=window.DSGV||"20261226c";
-function thSet(k,v,r){keepY(()=>{const th=k==="reset"?{}:{...thGet(),[k]:v};STO.set("th",JSON.stringify(th));applyTheme();if(r||k==="reset")draw()})}
+const DSG_V=window.DSGV||"20261226d";
+/* v5 — дизайн: «Сбросить» его не меняет */
+function setV5(k){thSet("v5",k==="pal"?"pal":"",1)}
+function thSet(k,v,r){keepY(()=>{const th=k==="reset"?(thGet().v5?{v5:thGet().v5}:{}):{...thGet(),[k]:v};STO.set("th",JSON.stringify(th));applyTheme();if(r||k==="reset")draw()})}
 function setTh(m){if(!S){STO.set("t",m);applyTheme();if(typeof login==="function"&&!U)login();return}keepY(()=>{STO.set("t",m);applyTheme();draw()})}
 const themeChips=()=>`<div class="lkseg" role="group" aria-label="Тема">${[["auto","Авто"],["light","Светлая"],["dark","Тёмная"]].map(c=>{const on=(STO.get("t")||"auto")===c[0];return `<button type="button" class="chip ${on?"on":""}" aria-pressed="${on}" onclick="setTh('${c[0]}')">${c[1]}</button>`}).join("")}</div>`,
 /* выбор фона: те же картинки, что на заставке, на входе и внутри (список FON — в начале index.html). fn — что вызвать с ключом фона */
 fonPick=()=>{const cur=fonGet().k,dk=document.documentElement.dataset.t==="dark"?"d":"l",kk=LANG==="kk";
  return `<div class="fonl" role="group" aria-label="Фон">${Object.keys(FON).filter(k=>k!=="own"||fonOwn()).map(k=>{const f=FON[k],on=cur===k,u=k==="own"?fonOwn():`assets/fon/${k}-${dk}-s.webp`;return `<button type="button" class="fonb ${on?"on":""}" aria-pressed="${on}" data-fon="${k}"><i style="background-image:url('${u}')" aria-hidden="true"></i><b>${kk?f[1]:f[0]}</b></button>`}).join("")}</div>`},
+/* выбор дизайна: маленький рисунок экрана и подпись */
+dsPick=()=>{const pal=thGet().v5==="pal",b=(k,on,t,s,pic)=>`<button type="button" class="dspb ${on?"on":""}" aria-pressed="${on}" data-design="${k}" onclick="setV5('${k}')"><i class="dspi ${pic}" aria-hidden="true"><s></s><s></s><s></s><s></s></i><b>${t}</b><small>${s}</small></button>`;
+ return `<div class="dspl" role="group" aria-label="Дизайн">${b("b2",!pal,"Bento","Плитки, сумма дня и очередь","dspi-b")}${b("pal",pal,"Палитра","Строки и капли цвета букетов","dspi-p")}</div>`},
 themeCard=()=>{const t=thGet(),row=(h,body)=>`<div class="lkb"><div class="lkh">${h}</div>${body}</div>`,br=t.br==null?FONBR:+t.br;
- return `<h2>Оформление</h2><div class="card lkc">${row("Тема",themeChips())}${row("Фон",fonPick()+`<div class="fonown"><label class="btn g s">${fonOwn()?"Заменить своё фото":"Поставить своё фото"}<input type="file" accept="image/*" class="fhid" data-fonph></label>${fonOwn()?`<button type="button" class="btn g s" data-fon="-">Удалить своё фото</button>`:""}</div>`)}
+ return `<h2>Оформление</h2><div class="card lkc">${row("Дизайн",dsPick())}${row("Тема",themeChips())}${row("Фон",fonPick()+`<div class="fonown"><label class="btn g s">${fonOwn()?"Заменить своё фото":"Поставить своё фото"}<input type="file" accept="image/*" class="fhid" data-fonph></label>${fonOwn()?`<button type="button" class="btn g s" data-fon="-">Удалить своё фото</button>`:""}</div>`)}
  ${row(`<label for="fonbr">Яркость фона</label>`,`<input type="range" id="fonbr" min="20" max="100" value="${br}" oninput="thSet('br',+this.value)">`)}
  ${row(`<label for="thfz">Размер текста</label>`,`<input type="range" id="thfz" min="13" max="21" value="${+t.fz||16}" oninput="thSet('fz',+this.value)">`)}
  <label class="row lkr">Анимации: появление разделов, раскрытие цветка после заказа<input type="checkbox" style="width:auto;min-height:0" ${t.anim===0?"":"checked"} onchange="thSet('anim',this.checked?1:0,1)"></label>${moWhy()}
@@ -297,7 +303,7 @@ function fonTone(im){const c=document.createElement("canvas");c.width=c.height=4
  const t=B.reduce((a,z)=>z[0]>a[0]?z:a);localStorage.setItem("fonpc",t[3]<20?"0,0":Math.round(t[2]/t[0])+","+Math.round(100*t[1]/t[0]))}
 /* фото поставили до того, как кнопки стали брать его цвет: считаем один раз */
 if(fonOwn()&&!STO.get("fonpc")){const im=new Image();im.onload=()=>{try{fonTone(im);fonApply()}catch(e){eLog(e)}};im.src=fonOwn()}
-document.addEventListener("click",e=>{const b=e.target.closest("[data-fon]");if(!b)return;const k=b.dataset.fon,ob=b.closest("#m");if(k==="-"){STO.set("fonph","");STO.set("fonpc","");thSet("bg","",1);return}moMorph(()=>{thSet("bg",k,!ob);if(ob)obOpen(2)})});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-fon]");if(!b)return;const k=b.dataset.fon,ob=b.closest("#m"),bp=b.closest(".b3panel");if(k==="-"){STO.set("fonph","");STO.set("fonpc","");thSet("bg","",1);return}moMorph(()=>{thSet("bg",k,!ob);if(bp)window.bentoPanel();else if(ob)obOpen(2)})});
 document.addEventListener("change",async e=>{const el=e.target;if(!el.matches||!el.matches("[data-fonph]")||!el.files[0])return;const url=URL.createObjectURL(el.files[0]);
  try{const im=new Image();im.src=url;await im.decode();const c=document.createElement("canvas"),k=Math.min(1,1920/Math.max(im.width,im.height));c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext("2d").drawImage(im,0,0,c.width,c.height);
   localStorage.setItem("fonph",c.toDataURL("image/jpeg",.82));fonTone(c);thSet("bg","own",1)}catch(x){eLog(x);toast("Фото не сохранено. Выберите другое изображение.")}finally{URL.revokeObjectURL(url);el.value=""}});
@@ -2182,7 +2188,35 @@ function form(o,lnk){if(!(o&&o.id)&&plGate("ord"))return;payRefresh();const e=o&
    if(FX("linkSend")&&dg(d.phone)){try{const o2={...d,id:r.id,st:0},u=pubUrl(await pubTok(o2));await sendStatusLink(o2,u);slOpen={o:o2,u}}catch(x){toast("Заказ создан, но ссылка не отправлена: "+er(x))}}
    if(!lnk){const ci=cList(),bq=ci.length?{items:ci}:ordBq(d.bn,OFB);if(bq){try{const rr=await ordTake(r.id,bq,d.loc||myLoc(),"Заказ: "+(d.bn||"")+" · "+(d.client||""));if(rr&&rr.short.length)toast("Заказ создан. На складе не хватило: "+rr.short.join(", "));else if(rr)toast("Заказ создан, состав списан со склада")}catch(x){toast("Заказ создан, но склад не списан: "+er(x))}}}
    if(lnk){const sid=lnk;try{await db.runTransaction(async t=>{const sr=sdb().collection("showcase").doc(sid),sn=await t.get(sr);if(!sn.exists||sn.data().st!=="in")throw{message:"букет уже убран с витрины"};const sw=await scTakeT(t,sn.data());t.update(sr,{st:"order",oid:r.id,at:Date.now(),opBy:U.uid,opName:S.name,...(sw?sw():{})});t.update(sdb().collection("orders").doc(r.id),{sc:sid,st:2,updatedAt:TS(),statusBy:U.uid})});log("Букет с витрины в заказ",{id:r.id,bn:d.bn})}catch(x){toast("Заказ создан, но без привязки к витрине: "+er(x))}}
-   if(slOpen){const x=slOpen;slOpen=null;statusModal(x.o,x.u)}})();return}modal("");toast("Заказ сохранён")})}}
+   if(slOpen){const x=slOpen;slOpen=null;statusModal(x.o,x.u)}})();return}modal("");toast("Заказ сохранён")})};if(!e)ofSteps(ofm)}
+
+/* ===== Новый заказ по шагам (Bento): Клиент → Букет → Когда → Оплата =====
+   Поля, проверки, черновик и сохранение прежние, на экране только один шаг. По шагам можно ходить в любую сторону;
+   «Создать заказ» появляется, как только заполнено обязательное. У «Палитры» шаги свои (assets/palitra/palitra.js). */
+const OFST=["Клиент","Букет","Когда","Оплата"],ofV=(f,n)=>String(new FormData(f).get(n)||"").trim(),
+ ofOk=f=>[dg(ofV(f,"phone")).length>9,+ofV(f,"p")>0,!!ofV(f,"date")&&(ofV(f,"dv")!=="1"||!!ofV(f,"addr")),ofV(f,"pmode")!=="pre"||+ofV(f,"pre")>0],
+ OFMSG=["Укажите телефон клиента","Выберите цветы или впишите цену букета","Укажите дату, а для доставки ещё и адрес","Впишите, сколько внёс клиент"];
+function ofMarks(f){if(!f.isConnected||f.dataset.ofst==null)return;const k=ofOk(f),n=+f.dataset.ofst;f.querySelectorAll(".ofsteps button").forEach((b,i)=>{b.classList.toggle("ok",k[i]&&(i<n||i<2));if(i===n)b.setAttribute("aria-current","step");else b.removeAttribute("aria-current")});f.classList.toggle("ofready",k.every(Boolean));/* главная кнопка одна: «Дальше», на последнем шаге «Создать заказ» */f.querySelector(".ofmk").classList.toggle("g",n<3);
+ const c=f.querySelector(".ofrc");if(c&&n===3){const fl=[...f.querySelectorAll("#bqs .bqsel .row b")].map(x=>x.textContent).slice(0,3).join(", "),dv=ofV(f,"dv")==="1",d=ofV(f,"date"),
+  R=[[ofV(f,"client")||"Клиент без имени",ofV(f,"phone")],[fl||"Букет",+ofV(f,"p")>0?M(+ofV(f,"p")):""],[(d?hdt(d).replace(/^./,c=>c.toUpperCase()):"Дата не указана")+(ofV(f,"tu")?", время уточняется":ofV(f,"time")?", "+ofV(f,"time"):""),dv?"Доставка: "+(ofV(f,"addr")||"адрес не указан"):"Самовывоз"]],
+  h=R.map((x,i)=>`<button type="button" data-ofs="${i}"><span><b>${esc(x[0])}</b><small>${esc(x[1])}</small></span><em>Изменить</em></button>`).join("");if(c.dataset.h!==h){c.dataset.h=h;c.innerHTML=h}}}
+function ofGo(f,n){f.dataset.ofst=n;ofMarks(f);const s=f.closest(".sh");if(s)s.scrollTop=0}
+function ofSteps(f){if("palitra" in document.documentElement.dataset||f.dataset.ofst!=null)return;const end=f.querySelector(":scope>.ofa");if(!end||f.querySelectorAll(":scope>h3.ofs").length<4)return;let h=-1;
+ [...f.children].forEach(e=>{if(e===end||e.matches(".fbg,input[type=hidden]"))return;if(e.matches("h3.ofs"))h++;e.dataset.ofn=Math.max(0,Math.min(h,3));if(e.matches("h3.ofs")&&h<4)e.classList.add("ofhd")});
+ const pay=[...f.children].find(e=>e.dataset.ofn==="3");pay.insertAdjacentHTML("beforebegin",'<div class="ofrc" data-ofn="3"></div>');
+ f.insertAdjacentHTML("afterbegin",`<div class="ofsteps" role="group" aria-label="Шаги заказа">${OFST.map((x,i)=>`<button type="button" data-ofs="${i}"><i aria-hidden="true">${i+1}</i><span>${x}</span></button>`).join("")}</div>`);
+ const dr=f.querySelector("#drn");if(dr)f.querySelector(".ofsteps").after(dr);
+ const mk=end.querySelector(".btn:not([data-a])");mk.classList.add("ofmk");end.querySelector('[data-a="x"]').remove();
+ mk.insertAdjacentHTML("beforebegin",'<button type="button" class="btn g ofbk" data-ofs="b" aria-label="Назад"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></button><button type="button" class="btn ofnx" data-ofs="n">Дальше</button>');
+ f.classList.add("ofst");ofGo(f,0);const up=()=>setTimeout(()=>ofMarks(f),0);["input","change","click"].forEach(t=>f.addEventListener(t,up));
+ f.addEventListener("click",ev=>{const b=ev.target.closest("[data-ofs]");if(!b)return;const k=b.dataset.ofs,n=+f.dataset.ofst;if(k==="n"){if(n<2&&!ofOk(f)[n])return ofBad(f,n);ofGo(f,Math.min(3,n+1))}else ofGo(f,k==="b"?Math.max(0,n-1):+k)});
+ /* «Далее» на клавиатуре телефона ведёт к следующему полю или шагу, а не отправляет заказ раньше времени */
+ f.addEventListener("keydown",ev=>{const x=ev.target;if(ev.key!=="Enter"||ev.isComposing||ev.defaultPrevented||x.tagName!=="INPUT"||/checkbox|radio|file/.test(x.type)||f.dataset.ofst==="3")return;ev.preventDefault();
+  const a=[...f.querySelectorAll("input:not([type=hidden]),textarea")].filter(z=>!z.disabled&&z.offsetParent&&!/checkbox|radio|file/.test(z.type)),nx=a[a.indexOf(x)+1];if(nx)nx.focus();else{x.blur();f.querySelector(".ofnx").click()}});
+ /* обязательное поле осталось на другом шаге: открываем первый незаполненный шаг */
+ f.addEventListener("invalid",ev=>{if(f.querySelector(":invalid")!==ev.target){ev.preventDefault();return}const b=ev.target.closest("[data-ofn]"),n=ofOk(f).indexOf(false);if(n>=0&&b&&n<=+b.dataset.ofn){ev.preventDefault();ofBad(f,n)}else if(b&&b.dataset.ofn!==f.dataset.ofst)ofGo(f,+b.dataset.ofn)},true);
+ f.addEventListener("submit",()=>setTimeout(()=>{const n=f.isConnected?ofOk(f).indexOf(false):-1;if(n>=0&&String(n)!==f.dataset.ofst)ofGo(f,n)},0))}
+function ofBad(f,n){ofGo(f,n);toast(OFMSG[n]);const x=f.elements[["phone","","addr","pre"][n]]||f.querySelector(".bqp");if(x&&x.offsetParent)x.focus()}
 
 /* открытое окно заказа обновляется само, когда заказ изменился (своё действие или чужое) */
 function detRefresh(prev){const d=document.querySelector("#m [data-det],#reader [data-det]");if(!d)return;const id=d.dataset.det,a=prev.find(x=>x.id===id),b=O.find(x=>x.id===id);if(!b)return;

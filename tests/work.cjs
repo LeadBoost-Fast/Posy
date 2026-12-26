@@ -16,14 +16,14 @@ const SMALL = root => {
 // экран появляется с лёгким увеличением: пока оно идёт, все размеры чуть меньше настоящих
 const still = pg => pg.waitForFunction(() => document.getAnimations().every(a => a.playState !== "running" || a.effect.getComputedTiming().endTime === Infinity), null, { timeout: 8000, polling: 50 }).catch(() => {});
 const sizes = async (pg, root, nm) => { await still(pg); const r = await pg.evaluate(SMALL, root); ok(!r.btn.length, nm + ": все кнопки не ниже 44px " + r.btn.slice(0, 4).join(", ")); ok(!r.txt.length, nm + ": нет текста мельче 12px " + r.txt.slice(0, 4).join(", ")); };
-const step = pg => pg.evaluate(() => document.getElementById("of").dataset.step), MK = "#of .ofa .btn:not([data-a]):not([data-plb])";
+const step = pg => pg.evaluate(() => document.getElementById("of").dataset.ofst);
 
 async function home(br, role) {
   const { ctx, pg, errors } = await login(br, role); await go(pg, () => { tab = "home"; draw(); });
   ok(await pg.evaluate(() => !/Здравствуйте/.test(document.body.innerText)), role + ": баннер приветствия не закрывает шапку");
   if (role !== "courier") {
     const h = await pg.evaluate(() => document.getElementById("v").scrollHeight / innerHeight); ok(h < 8, role + ": главная короче 8 экранов: " + h.toFixed(1));
-    ok(await pg.evaluate(() => { const y = [".palsheet h1", ".palrest [data-wg=todo]", ".palrest [data-wg=main]", ".palrest [data-wg=more]"].map(q => document.querySelector("#v " + q)).filter(Boolean).map(e => e.getBoundingClientRect().top); return y.length > 2 && y.every((v, i) => !i || v > y[i - 1]); }), role + ": порядок — главное, дела, очередь, остальное");
+    ok(await pg.evaluate(() => { const y = s => { const e = document.querySelector(s); return e ? e.getBoundingClientRect().top : 1e9; }; return y('#v [data-wg="next"]') < y('#v [data-wg="todo"]') && y('#v [data-wg="todo"]') < y('#v [data-wg="main"]') && y('#v [data-wg="main"]') < y('#v [data-wg="more"]'); }), role + ": порядок — следующий заказ, дела, очередь, остальное");
     await pg.locator('#v [data-id="more"]').click(); await pg.waitForTimeout(700);
     ok(await pg.locator('#v [data-wg="plan"]').count() === 1 && await pg.locator('#v [data-id="more"][aria-expanded=true]').count() === 1, role + ": «Ещё на сегодня» открывает план дня и продажи");
     const n = await pg.locator("#v .cki").count(); await pg.locator('#v [data-a=fold][data-id="ck"]').click(); await pg.waitForTimeout(600); ok(await pg.locator("#v .cki").count() > n, role + ": «Показать ещё» раскрывает задачи смены");
@@ -34,7 +34,7 @@ async function home(br, role) {
 }
 
 async function orders(br) {
-  const { ctx, pg, errors } = await login(br, "operator"), st = () => pg.evaluate(() => [...document.querySelectorAll("#v .og .palo")].map(e => { const o = O.find(x => x.id === e.querySelector(".palrow").dataset.id); return { st: +o.st, d: o.date || "", t: o.time || "" }; }));
+  const { ctx, pg, errors } = await login(br, "operator"), st = () => pg.evaluate(() => [...document.querySelectorAll("#v .og .oc")].map(e => { const o = O.find(x => x.id === e.dataset.id); return { st: +o.st, d: o.date || "", t: o.time || "" }; }));
   await go(pg, () => { tab = "orders"; fs = ""; fq = ""; fdt = ""; fz2 = ""; draw(); });
   let L = await st(); const td = await pg.evaluate(() => today());
   ok(L.length > 3 && L.every(o => o.st < 4), "заказы: в «Активных» нет выданных и отменённых");
@@ -58,17 +58,18 @@ async function orders(br) {
 async function form1(br, size, lang) {
   const nm = `новый заказ, ${size}, ${lang}: `, { ctx, pg, errors } = await login(br, "operator", { size, lang }); await go(pg, () => form());
   ok(await step(pg) === "0" && await pg.locator("#of [name=phone]").isVisible() && !await pg.locator("#of .bqp").isVisible(), nm + "открыт только шаг «Клиент»");
-  await pg.locator(MK).click(); await pg.waitForTimeout(300); ok(await step(pg) === "0", nm + "без телефона заказ не создаётся");
-  await pg.locator("#of [name=phone]").fill("+7 701 555 90 " + (size === "phone" ? "11" : "22")); await pg.waitForTimeout(600); await pg.locator("#of [name=client]").fill("Шаги " + size); await pg.locator(".palnext").click(); await pg.waitForTimeout(300);
-  ok(await step(pg) === "1", nm + "«Дальше» ведёт на следующий шаг"); await pg.locator("#of .bqp").fill("9000"); await pg.waitForTimeout(200);
+  await pg.locator(".ofnx").click(); ok(await step(pg) === "0", nm + "без телефона дальше не пускает");
+  await pg.locator("#of [name=phone]").fill("+7 701 555 90 " + (size === "phone" ? "11" : "22")); await pg.waitForTimeout(600); await pg.locator("#of [name=client]").fill("Шаги " + size); await pg.keyboard.press("Enter"); await pg.waitForTimeout(300);
+  ok(await step(pg) === "1", nm + "Enter ведёт на следующий шаг, а не отправляет заказ");
+  ok(!await pg.locator(".ofmk").isVisible(), nm + "«Создать» не видна, пока нет цены"); await pg.locator("#of .bqp").fill("9000"); await pg.waitForTimeout(200); ok(await pg.locator(".ofmk").isVisible(), nm + "обязательное заполнено — «Создать» видна");
   if (size === "phone") await sizes(pg, "#m", nm + "букет");
-  await pg.locator(".palnext").click(); await pg.waitForTimeout(200); if (size === "phone") await sizes(pg, "#m", nm + "когда");
-  await pg.locator('#of .segc [data-sv="1"]').first().click(); await pg.locator('.palstep [data-n="3"]').click(); await pg.waitForTimeout(200);
-  await pg.screenshot({ path: path.join(OUT, `form-${size}-${lang}.png`) });
-  await pg.locator(MK).click(); await pg.waitForTimeout(400); ok(await step(pg) === "2", nm + "нет адреса — открылся шаг с адресом");
-  await pg.locator("#of [name=addr]").fill("мкр 7, дом 1"); await pg.locator(".palnext").click(); await pg.waitForTimeout(200); await pg.locator(MK).click(); await pg.waitForTimeout(2500);
+  await pg.locator(".ofnx").click(); await pg.waitForTimeout(200); if (size === "phone") await sizes(pg, "#m", nm + "когда");
+  await pg.locator('#of .segc [data-sv="1"]').first().click(); await pg.locator('.ofsteps [data-ofs="3"]').click(); await pg.waitForTimeout(200);
+  ok(await pg.locator(".ofrc button").count() === 3, nm + "на последнем шаге видна сводка заказа"); await pg.screenshot({ path: path.join(OUT, `form-${size}-${lang}.png`) });
+  await pg.locator(".ofmk").click(); await pg.waitForTimeout(400); ok(await step(pg) === "2", nm + "нет адреса — открылся шаг с адресом");
+  await pg.locator("#of [name=addr]").fill("мкр 7, дом 1"); await pg.locator(".ofnx").click(); await pg.waitForTimeout(200); await pg.locator(".ofmk").click(); await pg.waitForTimeout(2500);
   const o = await pg.evaluate(c => { const x = O.find(o => o.client === c); return x && { p: x.p, dv: x.dv, addr: x.addr }; }, "Шаги " + size); ok(o && o.p === 9000 && o.dv === true && o.addr === "мкр 7, дом 1", nm + "заказ записан " + JSON.stringify(o));
-  await go(pg, () => { const o = O.find(x => +x.st === 0); form(o); }); ok(await pg.locator(".palstep").count() === 0 && await pg.locator("#of .bqp,#of [name=p]").first().isVisible(), nm + "изменение заказа — прежняя форма целиком");
+  await go(pg, () => { const o = O.find(x => +x.st === 0); form(o); }); ok(await pg.locator(".ofsteps").count() === 0 && await pg.locator("#of .bqp,#of [name=p]").first().isVisible(), nm + "изменение заказа — прежняя форма целиком");
   ok(!errors.length, nm + "без ошибок " + errors.slice(0, 2).join(" | ")); await ctx.close();
 }
 

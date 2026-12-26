@@ -1,6 +1,6 @@
 /* «Палитра» — дизайн поверх общей разметки: один букет = одна капля его цветов, строки на тонком стебле, лист матового стекла, без карточек.
  * Замысел и правила: docs/superpowers/specs/2026-12-23-palitra-kapli.md
- * Единственный дизайн сайта (с 26.12.2026). Подключается после app.js. Меняет только вид: подписок на базу и записей в заказы здесь нет,
+ * Второй дизайн сайта: включает человек (th.v5="pal"), основной — Bento. Подключается после app.js и bento3.js. Меняет только вид: подписок на базу и записей в заказы здесь нет,
  * все действия идут через те же data-a, что и в Bento («adv», «xf_start», «cm_add», «det»).
  * Свои экраны: главная (все роли), «Сборка» и окно сборки, список заказов, карточка заказа, новый заказ, доставки курьера.
  * Остальные разделы: разметка Bento, расположение и вид «Палитры» (dense и стили).
@@ -9,7 +9,8 @@
   "use strict";
   const root = document.documentElement, MAKERS = ["florist", "assistant"];
   const say = (ru, kz) => LANG === "kk" ? kz : ru;
-  const on = () => typeof S !== "undefined" && !!S && !root.classList.contains("guest");
+  const on = () => typeof S !== "undefined" && !!S && !root.classList.contains("guest") && thGet().v5 === "pal";
+  window.palOn = 1; /* bento3.js: слой «Палитры» загружен. Без него всегда работает Bento */
 
   /* ===== Цвет цветка по названию позиции ===== */
   const TONE = [
@@ -409,7 +410,7 @@
   const stHtml0 = stHtml; stHtml = t => { studio = true; try { return stHtml0(t) } finally { studio = false } };
   dsHero = function () { native.dsHero(); sync() };
   guestOn = function () { native.guestOn(); sync() };
-  /* мягкий свет под курсором на ноутбуке. Отдельным слоем, чтобы перерисовка экрана его не задевала */
+  /* мягкий свет под курсором на ноутбуке, в обоих дизайнах. Отдельным слоем, чтобы перерисовка экрана его не задевала */
   if(typeof matchMedia==="function" && typeof requestAnimationFrame==="function"){
     const fine=matchMedia("(any-hover:hover) and (any-pointer:fine) and (prefers-reduced-motion:no-preference)");
     let light,frame=0,target,x,y;
@@ -432,8 +433,8 @@
         borderRadius:getComputedStyle(target).borderRadius,background:"radial-gradient(125px circle at "+(x-r.left)+"px "+(y-r.top)+"px,rgba(255,255,255,.16),transparent)"});
     }
     document.addEventListener("pointermove",e=>{
-      if(!fine.matches||e.pointerType==="touch"||!on()||root.matches(".lite,.noanim")||!dsMotion())return clear();
-      target=e.target.closest(":is(#nav,#tb,#v) :is(button:not(:disabled),.tile,.oc,.b2t,.kpi,.palrow)");
+      if(!fine.matches||e.pointerType==="touch"||!S||root.classList.contains("guest")||root.matches(".lite,.noanim")||!dsMotion())return clear();
+      target=e.target.closest(":is(#nav,#tb,#v) :is(button:not(:disabled),.tile,.oc,.b2t,.kpi,.palrow,.ticket3)");
       if(!target)return clear();
       x=e.clientX;y=e.clientY;
       if(!frame)frame=requestAnimationFrame(paint);
