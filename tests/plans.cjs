@@ -72,14 +72,15 @@ const shot = async (pg, name) => { const b = (await pg.screenshot({ type: "jpeg"
       partner: await t(shop.update({ partner: true })),
       second: await t(second.commit()),
       bad: await t(db.collection("payReqs").add({ shop: SID, shopName: "x", plan: "biz", per: "m", sum: 100, kphone: "+77012223344", uid: U.uid, email: "", ts: Date.now(), st: "new" })),
-      okSt: await t(db.collection("payReqs").add({ shop: SID, shopName: "x", plan: "biz", per: "m", sum: 29900, kphone: "+77012223344", uid: U.uid, email: "", ts: Date.now(), st: "ok" })),
-      foreign: await t(db.collection("payReqs").add({ shop: "allium", shopName: "x", plan: "biz", per: "m", sum: 29900, kphone: "+77012223344", uid: U.uid, email: "", ts: Date.now(), st: "new" }))
+      old: await t(db.collection("payReqs").add({ shop: SID, shopName: "x", plan: "biz", per: "m", sum: 29900, kphone: "+77012223344", uid: U.uid, email: "", ts: Date.now(), st: "new" })),
+      okSt: await t(db.collection("payReqs").add({ shop: SID, shopName: "x", plan: "biz", per: "m", sum: 24900, kphone: "+77012223344", uid: U.uid, email: "", ts: Date.now(), st: "ok" })),
+      foreign: await t(db.collection("payReqs").add({ shop: "allium", shopName: "x", plan: "biz", per: "m", sum: 24900, kphone: "+77012223344", uid: U.uid, email: "", ts: Date.now(), st: "new" }))
     };
     return R;
   });
   ok(rr.plan === "permission-denied" && rr.partner === "permission-denied", "2.1 владелец не может сам поменять тариф или стать партнёром", JSON.stringify(rr));
   ok(rr.second === "permission-denied", "2.2 второй магазин на тот же аккаунт создать нельзя", JSON.stringify(rr));
-  ok(rr.bad === "permission-denied" && rr.okSt === "permission-denied" && rr.foreign === "permission-denied", "2.3 оплата: нельзя неверную сумму, сразу «оплачено» и чужой магазин", JSON.stringify(rr));
+  ok(rr.bad === "permission-denied" && rr.old === "permission-denied" && rr.okSt === "permission-denied" && rr.foreign === "permission-denied", "2.3 оплата: нельзя неверную сумму, старую цену «Бизнеса», сразу «оплачено» и чужой магазин", JSON.stringify(rr));
 
   // 3. «Настройки → Тариф» и оплата
   await pg.evaluate(() => { tab = "set"; SETS = "trf"; draw(); }); await pg.waitForSelector(".pl-now", { timeout: 15000 }).catch(() => {});
@@ -111,6 +112,10 @@ const shot = async (pg, name) => { const b = (await pg.screenshot({ type: "jpeg"
   const lim = await pg.evaluate(() => { const was = SF; SF = { a: { active: true }, b: { active: true } }; const n = plNeed("staff"); SF = was; return n; });
   ok(lim === "start", "4.3 третьего сотрудника на «Бесплатном» добавить нельзя — нужен «Старт»", lim);
   await pg.evaluate(() => modal(""));
+
+  // 4а. заявки с витрины открыты и на «Бесплатном»
+  const lk = await pg.evaluate(() => { const o = { leads: plLock("leads"), deals: plLock("deals") }; tab = "deals"; draw(); return { ...o, tab }; });
+  ok(!lk.leads && lk.deals && lk.tab === "leads", "4.4 «Бесплатный»: «Заявки» открыты, «Воронка» закрыта и ведёт в «Заявки»", JSON.stringify(lk));
 
   // 5. создатель видит оплату и включает тариф
   const c = await login(br, "mainadmin"); c.pg.on("pageerror", e => errs.push("creator: " + e.message));
