@@ -514,9 +514,9 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   ok(await pg.evaluate(()=>document.activeElement&&document.activeElement.id==="q"&&document.activeElement.value==="Гуль"),"поле поиска осталось активным и с текстом, когда сверху появился блок");
   /* карточка заказа: открывается нажатием, отдельной «Подробнее» нет */
   await pg.evaluate(()=>{fq="";tab="orders";draw()});await pg.waitForTimeout(500);
-  ok(await pg.evaluate(()=>!![...document.querySelectorAll("#v .oc")].length&&![...document.querySelectorAll("#v .oc button")].some(b=>/Подробнее/.test(b.textContent))),"в карточках заказов нет кнопки «Подробнее»");
+  ok(await pg.evaluate(()=>!![...document.querySelectorAll("#v .palo")].length&&![...document.querySelectorAll("#v .palo button")].some(b=>/Подробнее/.test(b.textContent))),"в карточках заказов нет кнопки «Подробнее»");
   ok(await pg.locator("#v [data-a=back]").count()===0,"у раздела из нижнего меню нет кнопки «Назад»");
-  ok(await pg.locator("#v h1 .scr-ic[data-a=scr_edit]").count()===1,"«Настроить экран» — значок рядом с заголовком");
+  ok(await pg.locator("#v .scr-ic[data-a=scr_edit]").count()===1,"«Настроить экран» — значок рядом с заголовком");
   await pg.context().close()}
  {const pg=await lg("fl@x.kz");await pg.evaluate(()=>{tab="home";draw()});await pg.waitForTimeout(600);
   ok(await pg.evaluate(()=>{const w=document.createElement("div");w.innerHTML=shiftCard();const c=w.querySelector(".shc");if(!c||!c.querySelector("[data-a=sh_go]"))return false;const many=locs().length>1;return many?!c.classList.contains("shc1"):c.classList.contains("shc1")}),"флорист: «Вы не на смене» — одна строка с кнопкой (при нескольких точках — кнопки по точкам)");await pg.context().close()}
@@ -536,7 +536,7 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   ok(await pg.evaluate(async()=>{const d=(await db.collection("orders").doc("brd1").get()).data();return +d.st===1&&!!d.takenBy}),"доска заказов: после подтверждения заказ взят в работу по обычным правилам");
   ok(await pg.locator('.obcol').nth(1).locator('.obc').filter({hasText:"Доска Букет"}).count()===1,"доска заказов: карточка переехала в колонку «Собирается»");
   await pg.locator('.chip[data-a=obv][data-id=list]').click();await pg.waitForTimeout(500);
-  ok(await pg.locator('.obd').count()===0&&await pg.locator('.pt').count()===1,"доска заказов: «Список» возвращает обычный вид");
+  ok(await pg.locator('.obd').count()===0&&await pg.locator('.palseg').count()===1,"доска заказов: «Список» возвращает обычный вид");
   await pg.evaluate(async()=>{await db.collection("settings").doc("main").set({fx:{ordBoard:false}},{merge:true})});await pg.waitForTimeout(1200);
   ok(await pg.evaluate(()=>{tab="orders";draw();return !ovwOn()})&&await pg.locator('.chip[data-a=obv]').count()===0,"доска заказов: выключается в настройках, переключателя нет");
   await pg.evaluate(async()=>{await db.collection("settings").doc("main").set({fx:{ordBoard:true}},{merge:true});STO.set("obv","list")});await pg.waitForTimeout(800);await pg.context().close()}
@@ -888,10 +888,10 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   await ow.evaluate(async()=>{modal("");await db.collection("settings").doc("main").set({layLock:{all:false}},{merge:true});await db.collection("layouts").doc("all").delete()});await ow.context().close()}
  /* 4t. «Заказы»: без дублей фильтров */
  {const pg=await lg("op@x.kz");await pg.evaluate(()=>{tab="orders";draw()});await pg.waitForTimeout(900);
-  ok(await pg.locator(".pt button").count()===4,"в «Заказах» 4 плитки этапов с числами");
-  const ch=(await pg.locator('.chips [data-a=f]').allTextContents()).join("|");ok(ch==="Активные|Выданы|Отменены","кнопки фильтра без дублей плиток: "+ch);
-  await pg.locator('.pt [data-a=f]').nth(1).click();await pg.waitForTimeout(500);ok(await pg.evaluate(()=>fs==="1"),"нажатие на плитку «В сборке» включает фильтр");
-  await pg.locator('.chips [data-a=f][data-id=""]').click();await pg.waitForTimeout(500);ok(await pg.evaluate(()=>fs===""),"«Все» сбрасывает фильтр");
+  ok(await pg.locator(".palseg button:has(.pald)").count()===4,"в «Заказах» 4 плитки этапов с числами");
+  const ch=(await pg.locator('.palseg [data-a=f]:not(:has(.pald))').allTextContents()).join("|");ok(ch==="Активные|Выданы|Отменены","кнопки фильтра без дублей плиток: "+ch);
+  await pg.locator('.palseg [data-a=f]:has(.pald)').nth(1).click();await pg.waitForTimeout(500);ok(await pg.evaluate(()=>fs==="1"),"нажатие на плитку «В сборке» включает фильтр");
+  await pg.locator('.palseg [data-a=f][data-id=""]').click();await pg.waitForTimeout(500);ok(await pg.evaluate(()=>fs===""),"«Все» сбрасывает фильтр");
   await pg.context().close()}
  /* 4u. воронки */
  {const ow=await lg("tilegen615@gmail.com");
