@@ -61,24 +61,28 @@ async function backgrounds(br) {
     const c = await br.newContext({ viewport }), p = await c.newPage(), er = []; p.on("pageerror", e => er.push(e.message));
     await p.addInitScript(([bg, t]) => { localStorage.setItem("th", JSON.stringify({ bg })); localStorage.setItem("t", t) }, [n, t]);
     await p.goto(L.BASE, { waitUntil: "commit" }); await p.waitForSelector("#bootov .bkf.in", { state: "attached", timeout: 15000 });
-    const r = await p.evaluate(() => { const g = k => document.documentElement.style.getPropertyValue(k).trim(), i = document.querySelector("#bootov .bkf"); return { src: i.getAttribute("src"), w: i.naturalWidth, bg: g("--bbg"), fg: g("--bfg"), ac: g("--bac"), art: document.querySelectorAll("#bootov .fl6 .pl").length } });
+    const r = await p.evaluate(() => { const g = k => document.documentElement.style.getPropertyValue(k).trim(), i = document.querySelector("#bootov .bkf"); return { src: i.getAttribute("src"), w: i.naturalWidth, bg: g("--bbg"), fg: g("--bfg"), ac: g("--bac"), bt: g("--fbt"), art: document.querySelectorAll("#bootov .fl6 .pl").length } });
     await p.locator("#em").waitFor(); r.login = await p.evaluate(() => getComputedStyle(document.querySelector(".lgw")).backgroundImage);
     await c.close(); return { ...r, er };
   };
   for (const n of names) for (const [t, size, x] of await Promise.all([["light", { width: 390, height: 844 }], ["dark", { width: 390, height: 844 }], ["light", { width: 1440, height: 900 }], ["dark", { width: 1440, height: 900 }]].map(async ([t, z]) => [t, z.width, await one(n, t, z)]))) {
-    ok(x.w >= (size > 900 ? 2400 : 1000) && x.art > 0 && !x.er.length && !seen.has(x.src) && x.login.includes(x.src) && cr(x.bg, x.fg) >= 7 && cr(x.bg, x.ac) >= 3 && (lum(x.bg) > .3) === (t === "light"), "фон «" + n + "», " + (t === "light" ? "светлый" : "тёмный") + ", " + size, x); seen.add(x.src);
+    ok(x.w >= (size > 900 ? 2400 : 1000) && x.art > 0 && !x.er.length && !seen.has(x.src) && x.login.includes(x.src) && cr(x.bg, x.fg) >= 7 && cr(x.bg, x.ac) >= 3 && cr(x.bt, "#ffffff") >= 5 && (lum(x.bg) > .3) === (t === "light"), "фон «" + n + "», " + (t === "light" ? "светлый" : "тёмный") + ", " + size, x); seen.add(x.src);
   }
 }
+const cr1 = h => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4 }, n = parseInt(h.slice(1), 16); return 1.05 / (.2126 * f(n >> 16) + .7152 * f(n >> 8 & 255) + .0722 * f(n & 255) + .05) };
 /* внутри сайта то же фото; выбор, яркость и своё фото живут после перезагрузки */
 async function choose(br) {
   const s = await L.login(br, "owner"), p = s.pg, inside = () => p.evaluate(() => getComputedStyle(document.getElementById("palbg")).backgroundImage), veil = () => p.evaluate(() => +getComputedStyle(document.getElementById("palbg"), "::after").opacity);
   await p.evaluate(() => { tab = "set"; SETS = "look"; draw() }); await p.locator('[data-fon="gort"]').click(); await p.waitForTimeout(900);
   ok((await inside()).includes("gort-l") && await p.evaluate(() => document.querySelector('[data-fon="gort"]').getAttribute("aria-pressed") === "true"), "настройки: фон меняется сразу и отмечен", await inside());
+  const btn = () => p.evaluate(() => { const e = document.createElement("button"); e.className = "btn"; document.getElementById("v").append(e); const c = getComputedStyle(e).backgroundColor, h = "#" + (c.match(/\d+/g) || []).slice(0, 3).map(x => (+x).toString(16).padStart(2, "0")).join(""); e.remove(); return [h, fonGet().c[4].toLowerCase()] });
+  const b0 = await btn(); ok(b0[0] === b0[1], "кнопки в цвет фона", b0);
   const v0 = await veil(); await p.evaluate(() => { const r = document.getElementById("fonbr"); r.value = 30; r.dispatchEvent(new Event("input")) }); ok(await veil() > v0, "яркость: меньше яркость, плотнее вуаль");
   await p.evaluate(() => setTh("dark")); await p.waitForTimeout(600); ok((await inside()).includes("gort-d"), "тёмная тема: тёмный вид того же фона");
   await reload(p); ok(/fon\/gort-/.test(await inside())/* тему при каждом открытии задаёт сама проверка входа */ && await p.evaluate(() => thGet().br === 30), "после перезагрузки выбор на месте", [await inside(), await p.evaluate(() => STO.get("th"))]);
   await p.evaluate(() => { tab = "set"; SETS = "look"; draw() }); await p.locator("[data-fonph]").setInputFiles(require("path").join(__dirname, "..", "assets", "fon", "roza-l-s.webp")); await p.waitForFunction(() => thGet().bg === "own", null, { timeout: 8000 });
   ok((await inside()).includes("data:image/jpeg"), "своё фото стало фоном"); await p.waitForTimeout(500);
+  const b1 = await btn(); ok(b1[0] === b1[1] && b1[0] !== b0[0] && cr1(b1[0]) >= 5, "кнопки в цвет своего фото, белая надпись читается", b1);
   await p.reload({ waitUntil: "commit" }); await p.waitForSelector("#bootov .bkf.in", { state: "attached" }); ok(await p.evaluate(() => document.querySelector("#bootov .bkf").src.startsWith("data:image/jpeg")), "своё фото и на заставке"); await gone(p);
   await p.waitForFunction(() => typeof S !== "undefined" && S && O.length); await p.evaluate(() => { tab = "set"; SETS = "look"; draw() }); await p.locator('[data-fon="-"]').click(); await p.waitForTimeout(500);
   ok(/fon\/pion-/.test(await inside()) && !await p.locator('[data-fon="own"]').count(), "своё фото удалено, снова первый фон", [(await inside()).slice(0, 90), await p.evaluate(() => STO.get("th")), await p.locator('[data-fon="own"]').count()]); ok(!s.errors.length, "выбор фона: нет ошибок страницы", s.errors); await s.ctx.close();

@@ -16,27 +16,34 @@
 #lvf .chip,#vaf .chip{min-height:40px}#lvf [data-bd],#vaf [data-bd]{min-height:42px;min-width:46px}
 #lvf .acts,#vaf .acts{margin-top:14px}
 #lvsel .row,#vsel .row{align-items:center}
-</style><style id="fx4">.spr2{display:grid;grid-template-columns:minmax(0,1fr) 40px 72px 40px;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.spr2 input{text-align:center;min-height:42px;padding:6px}.spr2 .btn{min-width:40px;padding:0}.spr2.has{background:color-mix(in srgb,var(--ac) 10%,transparent);border-radius:12px}#spq,#vq{margin:6px 0}.vwarn{border:1.5px solid var(--warn)!important;background:color-mix(in srgb,var(--warn) 9%,var(--card))!important}.tdb{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 0 8px 46px}.tdb span{min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tdb .btn{flex:none}</style><link rel="stylesheet" href="assets/palitra/palitra.css?v=20261226b">
+</style><style id="fx4">.spr2{display:grid;grid-template-columns:minmax(0,1fr) 40px 72px 40px;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.spr2 input{text-align:center;min-height:42px;padding:6px}.spr2 .btn{min-width:40px;padding:0}.spr2.has{background:color-mix(in srgb,var(--ac) 10%,transparent);border-radius:12px}#spq,#vq{margin:6px 0}.vwarn{border:1.5px solid var(--warn)!important;background:color-mix(in srgb,var(--warn) 9%,var(--card))!important}.tdb{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 0 8px 46px}.tdb span{min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tdb .btn{flex:none}</style><link rel="stylesheet" href="assets/palitra/palitra.css?v=20261226c">
 </head><body>
 <script>/* Фоны сайта: одна и та же картинка на заставке, на входе и внутри. Человек выбирает фон в «Настройки → Вид» (th.bg), хранится на устройстве.
-   Запись: название, по-казахски, светлая и тёмная тема: [цвет подложки под надписью, буквы, цветок и полоска, кольцо].
+   Запись: название, по-казахски, светлая и тёмная тема: [цвет подложки под надписью, буквы, цветок и полоска, кольцо, кнопки (белый текст)].
    Файлы assets/fon/<фон>-l|d.webp (широкий экран), -m (телефон), -s (кнопка выбора). Откуда фото: docs/fony.md */
-window.FON={pion:["Пионы","Пиондар",["#F6E6EA","#43222E","#A0405F","#D9A6B5"],["#170D10","#F9E9EC","#F2A5B0","#7E4F5A"]],
-roza:["Розы","Раушандар",["#F5E8E3","#43302A","#8F4B3E","#CFAFA5"],["#0B1616","#F8E9EA","#F29AA2","#6F4A50"]],
-ranun:["Ранункулюсы","Ранункулюстар",["#F5E9E1","#432E24","#9C5034","#D6B09C"],["#16100A","#F7EDDF","#E9BD8B","#7C6044"]],
-gort:["Гортензии","Гортензиялар",["#E6EDFA","#1E2A4A","#3A57A8","#A3B6E2"],["#0B1218","#EAF1F8","#A9C4EC","#52688A"]],
-evka:["Эвкалипт","Эвкалипт",["#E9EEE8","#1F2E26","#3F6B54","#A9BDAF"],["#0F1613","#E9F1ED","#A5CDB8","#55705F"]],
-tulp:["Тюльпаны","Қызғалдақтар",["#F7F0E0","#3B2F1C","#8A5A16","#D3BD93"],["#0E0A14","#F5E9F2","#E6A3C8","#73506A"]],
-own:["Своё фото","Өз фотом",["#F2F2EF","#1D2420","#35574A","#A9B5AE"],["#101513","#EEF3F0","#A5CDB8","#55705F"]]};
+window.FON={pion:["Пионы","Пиондар",["#F6E6EA","#43222E","#A0405F","#D9A6B5","#8E2F50"],["#170D10","#F9E9EC","#F2A5B0","#7E4F5A","#B23A50"]],
+roza:["Розы","Раушандар",["#F5E8E3","#43302A","#8F4B3E","#CFAFA5","#8A4636"],["#0B1616","#F8E9EA","#F29AA2","#6F4A50","#A8303F"]],
+ranun:["Ранункулюсы","Ранункулюстар",["#F5E9E1","#432E24","#9C5034","#D6B09C","#7F3B22"],["#16100A","#F7EDDF","#E9BD8B","#7C6044","#8F5A28"]],
+gort:["Гортензии","Гортензиялар",["#E6EDFA","#1E2A4A","#3A57A8","#A3B6E2","#2F4C9E"],["#0B1218","#EAF1F8","#A9C4EC","#52688A","#4265AE"]],
+evka:["Эвкалипт","Эвкалипт",["#E9EEE8","#1F2E26","#3F6B54","#A9BDAF","#2F5E46"],["#0F1613","#E9F1ED","#A5CDB8","#55705F","#2C7657"]],
+tulp:["Тюльпаны","Қызғалдақтар",["#F7F0E0","#3B2F1C","#8A5A16","#D3BD93","#A63A4E"],["#0E0A14","#F5E9F2","#E6A3C8","#73506A","#8E4173"]],
+own:["Своё фото","Өз фотом",["#F2F2EF","#1D2420","#35574A","#A9B5AE","#2F5E46"],["#101513","#EEF3F0","#A5CDB8","#55705F","#2C7657"]]};
 window.FONBR=85;
+/* цвета своего фото: оттенок и насыщенность считает fonTone (app.js) при загрузке, здесь — готовые цвета, белый текст на кнопке читается */
+window.fonTint=function(dk){var p=(localStorage.getItem("fonpc")||"").split(","),h=+p[0],a=+p[1]/100;if(p.length!==2||!(h>=0)||!(a>=0))return null;
+ function rgb(l,q){var k=q*Math.min(l,1-l);return[0,8,4].map(function(n){var z=(n+h/30)%12;return l-k*Math.max(-1,Math.min(z-3,9-z,1))})}
+ function hex(c){return"#"+c.map(function(v){return("0"+Math.round(v*255).toString(16)).slice(-2)}).join("")}
+ function lum(c){c=c.map(function(v){return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return.2126*c[0]+.7152*c[1]+.0722*c[2]}
+ var l=.6,b;do{l-=.01;b=rgb(l,Math.min(a,.55))}while(1.05/(lum(b)+.05)<(dk?5.2:6.8)&&l>.1);return[hex(b),dk?hex(rgb(.8,Math.min(a,.5))):hex(b)]};
 /* своё фото, сохранённое на этом устройстве, или "" */
 window.fonOwn=function(){try{var p=localStorage.getItem("fonph")||"";return /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(p)?p:""}catch(e){return""}};
 /* какой фон сейчас: k — ключ, dk — тёмная ли тема, src — картинка под этот экран, c — цвета. theme: "light" — светлый вариант при любой теме */
 window.fonGet=function(theme){var t={},m="";try{t=JSON.parse(localStorage.getItem("th")||"{}")||{};m=localStorage.getItem("t")||"auto"}catch(e){}
  var own=t.bg==="own"?fonOwn():"",k=own?"own":FON[t.bg]&&t.bg!=="own"?t.bg:"pion",dk=theme?theme==="dark":m==="dark"||(m!=="light"&&matchMedia("(prefers-color-scheme:dark)").matches);
- return{k:k,dk:dk,c:FON[k][dk?3:2],br:Math.min(100,Math.max(20,t.br==null?FONBR:+t.br||FONBR)),src:own||new URL("assets/fon/"+k+"-"+(dk?"d":"l")+(matchMedia("(orientation:portrait)").matches?"-m":"")+".webp",location.href).href}};
+ var c=FON[k][dk?3:2],z;if(own&&(z=fonTint(dk))){c=c.slice();c[4]=z[0];c[2]=z[1]}
+ return{k:k,dk:dk,c:c,br:Math.min(100,Math.max(20,t.br==null?FONBR:+t.br||FONBR)),src:own||new URL("assets/fon/"+k+"-"+(dk?"d":"l")+(matchMedia("(orientation:portrait)").matches?"-m":"")+".webp",location.href).href}};
 /* картинка и цвета — переменными на странице: --fon по теме, --fonl всегда светлая (регистрация и приветствие светлые) */
-window.fonApply=function(){var f=fonGet(),c=f.c,R=document.documentElement,s=R.style,l=f.dk?fonGet("light").src:f.src,v={"--bbg":c[0],"--bfg":c[1],"--bac":c[2],"--brg":c[3],"--fon":'url("'+f.src+'")',"--fonl":'url("'+l+'")',"--fonv":((100-f.br)/100).toFixed(2)};
+window.fonApply=function(){var f=fonGet(),c=f.c,R=document.documentElement,s=R.style,l=f.dk?fonGet("light").src:f.src,v={"--bbg":c[0],"--bfg":c[1],"--bac":c[2],"--brg":c[3],"--fbt":c[4],"--fon":'url("'+f.src+'")',"--fonl":'url("'+l+'")',"--fonv":((100-f.br)/100).toFixed(2)};
  R.dataset.fd=f.dk?"dark":"light";for(var k in v)if(s.getPropertyValue(k)!==v[k])s.setProperty(k,v[k]);return f};
 (function(){try{
  /* один раз: фото, которое человек ставил в прежнем дизайне Bento, становится «Своим фото»; остальное хозяйство Bento стираем, чтобы не занимало место */
@@ -62,7 +69,7 @@ window.fonApply=function(){var f=fonGet(),c=f.c,R=document.documentElement,s=R.s
   if(window.firebase&&typeof window.draw==="function")step(1);
   if(!v.querySelector(".boot")){if(!drawn)drawn=now;step(ld?3:4)}else{try{if(U)step(2)}catch(e){}}
   if(now>=min&&((drawn&&(!ld||now-drawn>2600))||now>9000))out()},80)}catch(e){}})();</script>
-<script>try{window.DSGV="20261226b";if(localStorage.getItem("lang")==="kk")document.write('<script src="d-kk.js?v=20261226b"><\/script>')}catch(e){}</script>
+<script>try{window.DSGV="20261226c";if(localStorage.getItem("lang")==="kk")document.write('<script src="d-kk.js?v=20261226c"><\/script>')}catch(e){}</script>
 <script>
 /* Тихие ошибки: не теряются, а пишутся в журнал диагностики (Профиль → «Связь с базой») */
 window.ERRL=[];window.eLog=function(e){try{const st=String((e&&e.stack)||new Error().stack||"").split("\n").map(x=>x.trim()).find(x=>/at \w/.test(x)&&!/eLog/.test(x))||"",fn=(st.match(/at ([\w.$]+)/)||[])[1]||"";ERRL.push([Date.now(),((e&&e.code?e.code+": ":"")+String(e&&e.message||e)).slice(0,200)+(fn?" ["+fn+"]":"")]);if(ERRL.length>60)ERRL.shift()}catch(_){}};
@@ -108,5 +115,5 @@ setTimeout(function(){
 <script defer src="https://www.gstatic.com/firebasejs/12.19.0/firebase-storage-compat.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="shop.config.js"></script><script src="{{APP_JS}}"></script>
-<script src="assets/palitra/palitra.js?v=20261226b"></script>
+<script src="assets/palitra/palitra.js?v=20261226c"></script>
 </body></html>

@@ -277,7 +277,7 @@ Object.assign(R.dataset,{t:e,pz:"1",pzm:"spin",ui:"a",ly:"g",ds:"b2"});R.classLi
 let st=$("thc");if(!st){st=document.createElement("style");st.id="thc";document.head.appendChild(st)}
 st.textContent=`:root[data-t=${e}]{--bg:${P[0]};--card:${P[1]};--c2:${P[2]};--ink:${P[3]};--ac:${P[4]};--on:${P[5]};--mut:color-mix(in srgb,${P[3]} 60%,${P[0]});--line:color-mix(in srgb,${P[3]} 21%,${P[0]});--glass:color-mix(in srgb,${P[1]} 86%,transparent)}body{font-size:${+th.fz||16}px}.card{border-radius:20px}.tile{border-radius:18px}:root{--pza:${signUri(SIGN[0],"100 100",P[4],1.3)};--pzd:${signUri(SIGN[1]+'<path d="M24 8H120"/>',"120 16",P[4],1)};--pzi:${signUri(SIGN[1],"16 16",P[4],1.3)}}`;
 if(tc)tc.content=P[0];try{dsHero()}catch(e){eLog(e)}}
-const DSG_V=window.DSGV||"20261226b";
+const DSG_V=window.DSGV||"20261226c";
 function thSet(k,v,r){keepY(()=>{const th=k==="reset"?{}:{...thGet(),[k]:v};STO.set("th",JSON.stringify(th));applyTheme();if(r||k==="reset")draw()})}
 function setTh(m){if(!S){STO.set("t",m);applyTheme();if(typeof login==="function"&&!U)login();return}keepY(()=>{STO.set("t",m);applyTheme();draw()})}
 const themeChips=()=>`<div class="lkseg" role="group" aria-label="Тема">${[["auto","Авто"],["light","Светлая"],["dark","Тёмная"]].map(c=>{const on=(STO.get("t")||"auto")===c[0];return `<button type="button" class="chip ${on?"on":""}" aria-pressed="${on}" onclick="setTh('${c[0]}')">${c[1]}</button>`}).join("")}</div>`,
@@ -291,10 +291,16 @@ themeCard=()=>{const t=thGet(),row=(h,body)=>`<div class="lkb"><div class="lkh">
  <label class="row lkr">Анимации: появление разделов, раскрытие цветка после заказа<input type="checkbox" style="width:auto;min-height:0" ${t.anim===0?"":"checked"} onchange="thSet('anim',this.checked?1:0,1)"></label>${moWhy()}
  <div class="mut" style="font-size:13px">Видно только вам и только на этом устройстве.</div><div class="acts"><button class="btn g s" type="button" onclick="thSet('reset');toast('Оформление сброшено')">Сбросить</button></div></div>`};
 /* нажали на фон; своё фото уменьшаем и храним на этом устройстве */
-document.addEventListener("click",e=>{const b=e.target.closest("[data-fon]");if(!b)return;const k=b.dataset.fon,ob=b.closest("#m");if(k==="-"){STO.set("fonph","");thSet("bg","",1);return}moMorph(()=>{thSet("bg",k,!ob);if(ob)obOpen(2)})});
+/* цвет кнопок под своё фото: самый заметный оттенок снимка (насыщенные точки весят больше). Серое фото даёт почти серые кнопки */
+function fonTone(im){const c=document.createElement("canvas");c.width=c.height=48;const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(im,0,0,48,48);const d=x.getImageData(0,0,48,48).data,B=Array.from({length:24},()=>[0,0,0,0]);
+ for(let i=0;i<d.length;i+=4){const r=d[i]/255,g=d[i+1]/255,b=d[i+2]/255,M=Math.max(r,g,b),m=Math.min(r,g,b),k=M-m,l=(M+m)/2;if(k<.04)continue;const h=60*(M===r?((g-b)/k+6)%6:M===g?(b-r)/k+2:(r-g)/k+4),s=k/(1-Math.abs(2*l-1)||1),z=B[Math.floor(h/15)%24],w=k*k;z[0]+=w;z[1]+=w*s;z[2]+=w*h;z[3]++}
+ const t=B.reduce((a,z)=>z[0]>a[0]?z:a);localStorage.setItem("fonpc",t[3]<20?"0,0":Math.round(t[2]/t[0])+","+Math.round(100*t[1]/t[0]))}
+/* фото поставили до того, как кнопки стали брать его цвет: считаем один раз */
+if(fonOwn()&&!STO.get("fonpc")){const im=new Image();im.onload=()=>{try{fonTone(im);fonApply()}catch(e){eLog(e)}};im.src=fonOwn()}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-fon]");if(!b)return;const k=b.dataset.fon,ob=b.closest("#m");if(k==="-"){STO.set("fonph","");STO.set("fonpc","");thSet("bg","",1);return}moMorph(()=>{thSet("bg",k,!ob);if(ob)obOpen(2)})});
 document.addEventListener("change",async e=>{const el=e.target;if(!el.matches||!el.matches("[data-fonph]")||!el.files[0])return;const url=URL.createObjectURL(el.files[0]);
  try{const im=new Image();im.src=url;await im.decode();const c=document.createElement("canvas"),k=Math.min(1,1920/Math.max(im.width,im.height));c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext("2d").drawImage(im,0,0,c.width,c.height);
-  localStorage.setItem("fonph",c.toDataURL("image/jpeg",.82));thSet("bg","own",1)}catch(x){eLog(x);toast("Фото не сохранено. Выберите другое изображение.")}finally{URL.revokeObjectURL(url);el.value=""}});
+  localStorage.setItem("fonph",c.toDataURL("image/jpeg",.82));fonTone(c);thSet("bg","own",1)}catch(x){eLog(x);toast("Фото не сохранено. Выберите другое изображение.")}finally{URL.revokeObjectURL(url);el.value=""}});
 /* повернули телефон: у вертикального и широкого экрана свой кадр */
 matchMedia("(orientation:portrait)").addEventListener("change",()=>{if(window.fonApply)fonApply()});
 applyTheme();if(sysDark.addEventListener)sysDark.addEventListener("change",()=>{if((STO.get("t")||"auto")==="auto")applyTheme()});
