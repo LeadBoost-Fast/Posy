@@ -19,7 +19,7 @@ jobs:
       - name: Проверка, что собранное соответствует исходникам
         run: node build/build.mjs --check
       - name: Bento (цвета, обои, перенос из Bento 3.0, главная с очередью)
-        run: node tests/bento3.test.cjs && node tests/bento-dashboard.cjs
+        run: node tests/bento3.test.cjs && node tests/bento-dashboard.cjs && node tests/search.test.js
       - name: Проверка генератора нового магазина
         run: node tools/shop.test.mjs
       - name: Проверка папки сайта для сервера PS.kz
