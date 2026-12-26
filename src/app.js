@@ -1014,7 +1014,8 @@ function roleHome(){const nm=LAYTGT?(LAYTGT==="all"?"Все сотрудники
 let HMORE=false;
 const HMTOP=["me","shift","next","todo","rq","main"],HMEND=["shend"],
  hmStaff=()=>!LAYEDIT&&!LAYTGT&&STF()&&!layItems()&&!(!RV.v&&(hbP().o||[]).length);
-function hmHtml(){const L=layGet(),g=k=>L.filter(i=>i.id===k).map(wgHtml).join(""),box=(id,h)=>h?`<div class="wg wg-l" data-wg="${id}"><div class="wg-b">${h}</div></div>`:"";HMORE=true;
+/* skip — блоки, которые экран уже показал сам; put — чем рисовать блок */
+function hmHtml(skip=[],put=wgHtml){const L=layGet().filter(i=>!skip.includes(i.id)),g=k=>L.filter(i=>i.id===k).map(put).join(""),box=(id,h)=>h?`<div class="wg wg-l" data-wg="${id}"><div class="wg-b">${h}</div></div>`:"";HMORE=true;
  try{const top=["me","shift","next","todo"].map(g).join("")+box("ck",ckCard())+["rq","main"].map(g).join(""),op=FOLD.has("more"),
   rest=L.filter(i=>!HMTOP.includes(i.id)&&!HMEND.includes(i.id)),more=op?box("prem",premCard())+rest.map(wgHtml).join("")+box("staff",SHL.some(x=>x.date===today()&&x.t==="work")?todayStaff():""):"";
   return top+`<div class="wg wg-l" data-wg="more"><button type="button" class="hmore" data-a="fold" data-id="more" aria-expanded="${op}"><span><b>Ещё на сегодня</b><small>Продажи, план дня, команда, заработок</small></span><i class="hmch" aria-hidden="true"></i></button></div>`+more+HMEND.map(g).join("")}finally{HMORE=false}}
@@ -2166,35 +2167,7 @@ function form(o,lnk){if(!(o&&o.id)&&plGate("ord"))return;payRefresh();const e=o&
    if(FX("linkSend")&&dg(d.phone)){try{const o2={...d,id:r.id,st:0},u=pubUrl(await pubTok(o2));await sendStatusLink(o2,u);slOpen={o:o2,u}}catch(x){toast("Заказ создан, но ссылка не отправлена: "+er(x))}}
    if(!lnk){const ci=cList(),bq=ci.length?{items:ci}:ordBq(d.bn,OFB);if(bq){try{const rr=await ordTake(r.id,bq,d.loc||myLoc(),"Заказ: "+(d.bn||"")+" · "+(d.client||""));if(rr&&rr.short.length)toast("Заказ создан. На складе не хватило: "+rr.short.join(", "));else if(rr)toast("Заказ создан, состав списан со склада")}catch(x){toast("Заказ создан, но склад не списан: "+er(x))}}}
    if(lnk){const sid=lnk;try{await db.runTransaction(async t=>{const sr=sdb().collection("showcase").doc(sid),sn=await t.get(sr);if(!sn.exists||sn.data().st!=="in")throw{message:"букет уже убран с витрины"};const sw=await scTakeT(t,sn.data());t.update(sr,{st:"order",oid:r.id,at:Date.now(),opBy:U.uid,opName:S.name,...(sw?sw():{})});t.update(sdb().collection("orders").doc(r.id),{sc:sid,st:2,updatedAt:TS(),statusBy:U.uid})});log("Букет с витрины в заказ",{id:r.id,bn:d.bn})}catch(x){toast("Заказ создан, но без привязки к витрине: "+er(x))}}
-   if(slOpen){const x=slOpen;slOpen=null;statusModal(x.o,x.u)}})();return}modal("");toast("Заказ сохранён")})};if(!e)ofSteps(ofm)}
-
-/* ===== Новый заказ по шагам (Bento): Клиент → Букет → Когда → Оплата =====
-   Поля, проверки, черновик и сохранение прежние, на экране только один шаг. По шагам можно ходить в любую сторону;
-   «Создать заказ» появляется, как только заполнено обязательное. У «Палитры» шаги свои (assets/palitra/palitra.js). */
-const OFST=["Клиент","Букет","Когда","Оплата"],ofV=(f,n)=>String(new FormData(f).get(n)||"").trim(),
- ofOk=f=>[dg(ofV(f,"phone")).length>9,+ofV(f,"p")>0,!!ofV(f,"date")&&(ofV(f,"dv")!=="1"||!!ofV(f,"addr")),ofV(f,"pmode")!=="pre"||+ofV(f,"pre")>0],
- OFMSG=["Укажите телефон клиента","Выберите цветы или впишите цену букета","Укажите дату, а для доставки ещё и адрес","Впишите, сколько внёс клиент"];
-function ofMarks(f){if(!f.isConnected||f.dataset.ofst==null)return;const k=ofOk(f),n=+f.dataset.ofst;f.querySelectorAll(".ofsteps button").forEach((b,i)=>{b.classList.toggle("ok",k[i]&&(i<n||i<2));if(i===n)b.setAttribute("aria-current","step");else b.removeAttribute("aria-current")});f.classList.toggle("ofready",k.every(Boolean));/* главная кнопка одна: «Дальше», на последнем шаге «Создать заказ» */f.querySelector(".ofmk").classList.toggle("g",n<3);
- const c=f.querySelector(".ofrc");if(c&&n===3){const fl=[...f.querySelectorAll("#bqs .bqsel .row b")].map(x=>x.textContent).slice(0,3).join(", "),dv=ofV(f,"dv")==="1",d=ofV(f,"date"),
-  R=[[ofV(f,"client")||"Клиент без имени",ofV(f,"phone")],[fl||"Букет",+ofV(f,"p")>0?M(+ofV(f,"p")):""],[(d?hdt(d).replace(/^./,c=>c.toUpperCase()):"Дата не указана")+(ofV(f,"tu")?", время уточняется":ofV(f,"time")?", "+ofV(f,"time"):""),dv?"Доставка: "+(ofV(f,"addr")||"адрес не указан"):"Самовывоз"]],
-  h=R.map((x,i)=>`<button type="button" data-ofs="${i}"><span><b>${esc(x[0])}</b><small>${esc(x[1])}</small></span><em>Изменить</em></button>`).join("");if(c.dataset.h!==h){c.dataset.h=h;c.innerHTML=h}}}
-function ofGo(f,n){f.dataset.ofst=n;ofMarks(f);const s=f.closest(".sh");if(s)s.scrollTop=0}
-function ofSteps(f){if("palitra" in document.documentElement.dataset||f.dataset.ofst!=null)return;const end=f.querySelector(":scope>.ofa");if(!end||f.querySelectorAll(":scope>h3.ofs").length<4)return;let h=-1;
- [...f.children].forEach(e=>{if(e===end||e.matches(".fbg,input[type=hidden]"))return;if(e.matches("h3.ofs"))h++;e.dataset.ofn=Math.max(0,Math.min(h,3));if(e.matches("h3.ofs")&&h<4)e.classList.add("ofhd")});
- const pay=[...f.children].find(e=>e.dataset.ofn==="3");pay.insertAdjacentHTML("beforebegin",'<div class="ofrc" data-ofn="3"></div>');
- f.insertAdjacentHTML("afterbegin",`<div class="ofsteps" role="group" aria-label="Шаги заказа">${OFST.map((x,i)=>`<button type="button" data-ofs="${i}"><i aria-hidden="true">${i+1}</i><span>${x}</span></button>`).join("")}</div>`);
- const dr=f.querySelector("#drn");if(dr)f.querySelector(".ofsteps").after(dr);
- const mk=end.querySelector(".btn:not([data-a])");mk.classList.add("ofmk");end.querySelector('[data-a="x"]').remove();
- mk.insertAdjacentHTML("beforebegin",'<button type="button" class="btn g ofbk" data-ofs="b" aria-label="Назад"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></button><button type="button" class="btn ofnx" data-ofs="n">Дальше</button>');
- f.classList.add("ofst");ofGo(f,0);const up=()=>setTimeout(()=>ofMarks(f),0);["input","change","click"].forEach(t=>f.addEventListener(t,up));
- f.addEventListener("click",ev=>{const b=ev.target.closest("[data-ofs]");if(!b)return;const k=b.dataset.ofs,n=+f.dataset.ofst;if(k==="n"){if(n<2&&!ofOk(f)[n])return ofBad(f,n);ofGo(f,Math.min(3,n+1))}else ofGo(f,k==="b"?Math.max(0,n-1):+k)});
- /* «Далее» на клавиатуре телефона ведёт к следующему полю или шагу, а не отправляет заказ раньше времени */
- f.addEventListener("keydown",ev=>{const x=ev.target;if(ev.key!=="Enter"||ev.isComposing||ev.defaultPrevented||x.tagName!=="INPUT"||/checkbox|radio|file/.test(x.type)||f.dataset.ofst==="3")return;ev.preventDefault();
-  const a=[...f.querySelectorAll("input:not([type=hidden]),textarea")].filter(z=>!z.disabled&&z.offsetParent&&!/checkbox|radio|file/.test(z.type)),nx=a[a.indexOf(x)+1];if(nx)nx.focus();else{x.blur();f.querySelector(".ofnx").click()}});
- /* обязательное поле осталось на другом шаге: открываем первый незаполненный шаг */
- f.addEventListener("invalid",ev=>{if(f.querySelector(":invalid")!==ev.target){ev.preventDefault();return}const b=ev.target.closest("[data-ofn]"),n=ofOk(f).indexOf(false);if(n>=0&&b&&n<=+b.dataset.ofn){ev.preventDefault();ofBad(f,n)}else if(b&&b.dataset.ofn!==f.dataset.ofst)ofGo(f,+b.dataset.ofn)},true);
- f.addEventListener("submit",()=>setTimeout(()=>{const n=f.isConnected?ofOk(f).indexOf(false):-1;if(n>=0&&String(n)!==f.dataset.ofst)ofGo(f,n)},0))}
-function ofBad(f,n){ofGo(f,n);toast(OFMSG[n]);const x=f.elements[["phone","","addr","pre"][n]]||f.querySelector(".bqp");if(x&&x.offsetParent)x.focus()}
+   if(slOpen){const x=slOpen;slOpen=null;statusModal(x.o,x.u)}})();return}modal("");toast("Заказ сохранён")})}}
 
 /* открытое окно заказа обновляется само, когда заказ изменился (своё действие или чужое) */
 function detRefresh(prev){const d=document.querySelector("#m [data-det],#reader [data-det]");if(!d)return;const id=d.dataset.det,a=prev.find(x=>x.id===id),b=O.find(x=>x.id===id);if(!b)return;

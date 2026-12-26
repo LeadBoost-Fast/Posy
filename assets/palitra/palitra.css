@@ -91,8 +91,8 @@
 :root[data-palitra][data-t=dark]{--palsec:rgba(13,25,20,.5)}
 @media(max-width:899px){:root[data-palview=sec][data-ds=b2] #v{margin:34px 8px 0;padding-left:12px;padding-right:12px;padding-top:12px}}
 @media(min-width:900px){:root[data-palview=sec][data-ds=b2] #v{margin-top:26px;margin-bottom:26px;padding-top:20px}}
-:root[data-palview=sec][data-ds=b2] :is(#v,#m) :is(.btn.g,.btn.s:not(.r),.chip:not(.on),.skib,.sksort,.wor,input:not([type=checkbox],[type=radio],[type=range],[type=color]),textarea,select){background-color:var(--palctl)!important;background-image:none!important;border-color:transparent!important;box-shadow:none!important}
-:root[data-palview=sec][data-ds=b2] #v :is(input:not([type=checkbox],[type=radio],[type=range],[type=color]),textarea,select){box-shadow:inset 0 0 0 1px var(--palln)!important}
+:root[data-palview=sec][data-ds=b2] :is(#v,#m) :is(.btn.g,.btn.s:not(.r),.chip:not(.on),.skib,.sksort,.wor,input:not([type=checkbox],[type=radio],[type=range],[type=color],.hn),textarea,select){background-color:var(--palctl)!important;background-image:none!important;border-color:transparent!important;box-shadow:none!important}
+:root[data-palview=sec][data-ds=b2] #v :is(input:not([type=checkbox],[type=radio],[type=range],[type=color],.hn),textarea,select){box-shadow:inset 0 0 0 1px var(--palln)!important}
 :root[data-palview=sec][data-ds=b2] :is(#v,#m) :is(.btn:not(.g,.r,.s)){background:var(--palac)!important;color:#fff!important;border-color:transparent!important;box-shadow:none!important}
 :root[data-palview=sec][data-ds=b2] :is(#v,#m) :is(.chip.on){background:var(--palac)!important;color:#fff!important;border-color:transparent!important;box-shadow:none!important}
 
@@ -251,6 +251,9 @@
 :root[data-palkind=orders] #v{position:relative}
 :root[data-palkind=orders][data-ds] #v>.gtab{position:absolute;z-index:2;top:120px;left:16px;right:16px;margin:0!important}
 :root[data-palkind=orders] #v>.gtab~.pallong{padding-top:72px}
+/* «Настроить экран»: на том же месте, что в других разделах; вкладки заканчиваются перед кнопкой */
+:root[data-palkind=orders][data-ds] #v#v .palcfg{position:absolute!important;z-index:3;top:19px;right:12px;margin:0;background:var(--bg)!important}
+:root[data-palkind=orders]:has(.palcfg)[data-ds] #v>.gtab{right:56px}
 :root[data-palkind=orders] #v>.gtab~.pallong h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
 /* карточка и форма: лист от края до края, вместо рамок линии */
@@ -350,7 +353,7 @@
  /* меню слева: то же стекло, что у листа, фон виден и под ним */
  :root[data-palview][data-ds=b2] #nav{background:var(--palsec)!important;box-shadow:inset -1px 0 0 var(--palrim)!important}
  :root[data-palview][data-ds=b2]:not(.lite) #tb{border-radius:0!important;box-shadow:none!important}
- :root[data-palkind=orders][data-ds] #v>.gtab{left:36px;right:36px}
+ :root[data-palkind=orders][data-ds] #v>.gtab{left:36px;right:60px}
  :root[data-palview=work][data-ds=b2] #v{max-width:720px}
  :root[data-palkind=day][data-ds=b2] #v,:root[data-palkind=orders][data-ds=b2] #v{max-width:1080px}
  :root[data-palitra] .palcols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:36px}

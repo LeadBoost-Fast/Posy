@@ -252,7 +252,7 @@ const today = () => new Date().toLocaleDateString("sv-SE");
     const nm = "Allium " + Date.now() % 100000;
     await o.pg.fill("#of [name=phone]", "+7 701 555 77 66"); await o.pg.click("#of [name=client]"); await o.pg.keyboard.type(nm, { delay: 15 });
     await o.pg.evaluate(() => { const e = document.querySelector("#of [name=bn]"); if (e) e.value = "Тест Allium 9 роз"; const p = document.querySelector("#of .bqp"); if (p) { p.value = "12000"; p.dispatchEvent(new Event("input", { bubbles: true })); } });
-    await o.pg.locator("#of .ofmk").last().click(); await o.pg.waitForTimeout(2500);
+    await o.pg.locator("#of .ofa .btn:not([data-a]):not([data-plb])").last().click(); await o.pg.waitForTimeout(2500);
     const q = async col => (await (await fetch(`${FS}${col}:runQuery`, { method: "POST", headers: H, body: JSON.stringify({ structuredQuery: { from: [{ collectionId: "orders" }], where: { fieldFilter: { field: { fieldPath: "client" }, op: "EQUAL", value: { stringValue: nm } } } } }) })).json()).filter(x => x.document).length;
     const inA = await q("/shops/allium"), inRoot = await q("");
     ok(inA === 1 && inRoot === 0, "5.1 заказ из формы Allium записан в папку Allium, в Mirflowers его нет", "в Allium " + inA + ", в корне " + inRoot);

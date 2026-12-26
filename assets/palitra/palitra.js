@@ -78,10 +78,11 @@
     if (t !== dotsT) dots.textContent = dotsT = t;
   }
   /* какой экран «Палитры» открыт: work — работа флориста, day — главная владельца и оператора, orders — список заказов; "" — остальные разделы: состав из Bento на листе матового стекла */
+  let studio = false;/* конструктор в «Настройках» рисует экран из блоков, которые можно переставить */
   function view() {
     if (typeof tab === "undefined" || RV.v) return tab === "fl" ? "work" : "";
     if (tab === "fl") return "work";
-    if (tab === "orders") return SCREDIT || scrCfg("orders") ? "" : "orders";
+    if (tab === "orders") return studio || SCREDIT || scrCfg("orders") ? "" : "orders";
     if (tab === "home" && !LAYEDIT && !scrCfg("home")) return (MAKERS.includes(S.role) || S.role === "courier") && !S.own ? "work" : "day";
     return "";
   }
@@ -166,7 +167,7 @@
   /* смена, задачи, план и заработок остаются на главной — ниже очереди, в том порядке, который человек расставил сам.
      Приветствие, «следующий заказ» и старую очередь заменяет верх экрана */
   const SKIP = ["me", "next", "main", "wd"];
-  const restHtml = () => { const w = layGet().filter(i => !SKIP.includes(i.id)).map(wgHtml).join(""); return `<div class="palrest"><div class="dg">${chatWait()}${alerts()}</div>${rvBar()}<div class="wgrid">${w}</div></div>` };
+  const restHtml = () => { const w = hmStaff() ? hmHtml(SKIP) : layGet().filter(i => !SKIP.includes(i.id)).map(wgHtml).join(""); return `<div class="palrest"><div class="dg">${chatWait()}${alerts()}</div>${rvBar()}<div class="wgrid">${w}</div></div>` };
 
   /* ===== Окно сборки: отмечаете, что взяли, и фон проясняется ===== */
   const tickKey = id => "palasm:" + id;
@@ -249,7 +250,7 @@
   function dayHome() {
     heroNow = null; const D = dayList(), done = D.filter(o => +o.st >= 2).length, A = asks(), soon = O.filter(o => +o.st < 2 && soonOk(o) && !oLate(o)).sort(byDt);
     const paid = S.own || adm() ? D.filter(o => o.paid).reduce((a, o) => a + (+o.p || 0) + (+o.fee || 0), 0) : 0;
-    const rest = layGet().filter(i => !SKIPDAY.includes(i.id)).map(i => i.id === "main" ? trimMain(wgHtml(i)) : wgHtml(i)).join("");
+    const put = i => i.id === "main" ? trimMain(wgHtml(i)) : wgHtml(i), rest = hmStaff() ? hmHtml(SKIPDAY, put) : layGet().filter(i => !SKIPDAY.includes(i.id)).map(put).join("");
     return `<div class="palpeek" aria-hidden="true"></div>` + sheet(`
     <div class="palday"><span>${D.length ? LANG === "kk" ? `${D.length} гүл шоғының ${done} жиналды` : `Собрано ${done} из ${D.length}` : say("На сегодня заказов нет", "Бүгінге тапсырыс жоқ")}</span>${paid ? `<span>${say("оплачено ", "төленді ")}${M(paid)}</span>` : ""}</div>${dayLine(D)}
     <div class="palcols"><div><h1>${askHead(A.length)}</h1>
@@ -297,7 +298,8 @@
     /* шаги заказа и «Все, Выданы, Отменены» — один ряд */
     h = h.replace("<h1>Заказы</h1>", `<h1>${t}</h1>`).replace(/<div class="pt">([\s\S]*?)<\/div><div class="chips">([\s\S]*?)<\/div>/, (m, a, b) => { const e = b.match(/<button [\s\S]*?<\/button>/g); let n = 0; const steps = a.replace(/<button [^>]*>/g, x => `${x}<i class="pald s${n++}" aria-hidden="true"></i>`); return e ? `<div class="palseg">${e[0]}${steps}${e.slice(1).join("")}</div>` : m });
     if (mine.length) h = h.replace('<div class="og ly-g">', () => `${head(mine.length > 1 ? say("Ждут вас", "Сізді күтіп тұр") : say("Ждёт вас", "Сізді күтіп тұр"), mine.length)}<div class="palwait">${mine.map(ordRow).join("")}</div>${head(say("Все заказы", "Барлық тапсырыс"))}<div class="og ly-g">`);
-    return '<div class="palpeek" aria-hidden="true"></div>' + sheet(h);
+    const cfg = layLocked() ? "" : `<button type="button" class="scr-ic palcfg" data-a="scr_edit" title="Настроить экран" aria-label="Настроить экран"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>`;
+    return '<div class="palpeek" aria-hidden="true"></div>' + sheet(cfg + h);
   }
 
   /* ===== Карточка заказа и форма заказа: те же поля и кнопки, сверху выбранный фон ===== */
@@ -404,6 +406,7 @@
     if (shl.c && shl.c !== shell && shl.c.destroy) shl.c.destroy();
     return shl.c = shell;
   };
+  const stHtml0 = stHtml; stHtml = t => { studio = true; try { return stHtml0(t) } finally { studio = false } };
   dsHero = function () { native.dsHero(); sync() };
   guestOn = function () { native.guestOn(); sync() };
   /* мягкий свет под курсором на ноутбуке. Отдельным слоем, чтобы перерисовка экрана его не задевала */

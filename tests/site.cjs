@@ -168,7 +168,7 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   await ord("s3",{client:"Живой клиент",phone:"",bn:"Лаванда",comp:"Лаванда ×7",st:4});
   const pg=await lg("tilegen615@gmail.com");await pg.evaluate(()=>{tab="orders";draw()});await pg.waitForTimeout(1800);
   /* «Найдено: N» видно только при поиске или фильтре; без них считаем карточки заказов */
-  const cnt=async()=>{await pg.waitForTimeout(450);const p=pg.locator("p.mut",{hasText:"Найдено"});if(await p.count())return +(((await p.first().innerText()).match(/\d+/)||[0])[0]);return await pg.locator("#v .oc").count()};
+  const cnt=async()=>{await pg.waitForTimeout(450);const p=pg.locator("p.mut",{hasText:"Найдено"});if(await p.count())return +(((await p.first().innerText()).match(/\d+/)||[0])[0]);return await pg.locator("#v .palo").count()};
   /* s2 и s3 выданы: в «Активных» их нет, но поиск ниже находит и их */
   const base=await cnt();ok(base>=1&&!/Живой клиент/.test(await pg.locator("#v").innerText()),"поиск: в «Активных» только невыданные, всего "+base);
   const type=async q=>{await pg.locator("#q").fill("");await pg.locator("#q").pressSequentially(q,{delay:25})};
@@ -748,7 +748,7 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   await fl.evaluate(()=>{STO.set("ob1:"+U.uid,"");obOpen(0)});await fl.waitForTimeout(400);
   ok(await fl.evaluate(()=>/Здравствуйте/.test(document.querySelector(".obw").textContent)&&document.querySelectorAll(".obw .obr").length===4),"первая настройка: приветствие и 4 главных дела для профессии");
   await fl.locator('.obw [data-a=ob_go][data-id="1"]').click();await fl.waitForTimeout(300);ok(await fl.evaluate(()=>/Ваше меню/.test(document.querySelector(".obw").textContent)),"шаг 2: меню с пояснениями");
-  await fl.locator('.obw [data-a=ob_go][data-id="2"]').click();await fl.waitForTimeout(300);ok(await fl.locator(".obw [data-a=ob_uz]").count()===3&&await fl.locator(".obw [data-a=ob_pal]").count()>=8,"шаг 3: размер, тема и цвет");
+  await fl.locator('.obw [data-a=ob_go][data-id="2"]').click();await fl.waitForTimeout(300);ok(await fl.locator(".obw [data-a=ob_uz]").count()===3&&await fl.locator(".obw [data-fon]").count()===6,"шаг 3: размер, тема и фон");
   await fl.locator('.obw [data-a=ob_go][data-id="3"]').click();await fl.waitForTimeout(300);await fl.locator('.obw [data-a=ob_end]').click();await fl.waitForTimeout(300);
   ok(await fl.evaluate(()=>STO.get("ob1:"+U.uid)==="1"&&!document.querySelector(".obw")),"шаг 4 и «Готово»: настройка больше не показывается сама");
   await fl.evaluate(()=>{tab="me";draw()});await fl.waitForTimeout(300);ok(await fl.locator('#v [data-a=ob_go][data-id="0"]').count()===1,"в профиле есть «Первая настройка»");
@@ -1019,7 +1019,7 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   const a=await pg.evaluate(()=>{const f=document.getElementById("of"),t=f.innerText;return {tiles:[...f.querySelectorAll(".pmt b")].map(x=>x.textContent),old:/Заказ полностью оплачен/.test(t),prew:document.getElementById("prew").hidden,secs:[...f.querySelectorAll(".ofs")].map(x=>x.textContent),emo:/🧾|📄/.test(f.innerHTML)}});
   ok(a.tiles.join("|")==="Не оплачен|Предоплата|Оплачен"&&!a.old&&a.prew&&!a.emo,"новый заказ: оплата одним выбором «Не оплачен / Предоплата / Оплачен», без галочки и смайликов "+JSON.stringify(a));
   ok(["Клиент","Букет","Когда и как","Оплата"].every(x=>a.secs.includes(x)),"новый заказ: форма разбита на разделы: "+a.secs.join("|"));
-  await pg.locator('#of .ofsteps [data-ofs="3"]').click();
+  await pg.locator('#of .palstep [data-n="3"]').click();
   await pg.locator('#of .pmt:has([value=pre])').click();await pg.waitForTimeout(200);
   const b=await pg.evaluate(()=>{const f=document.getElementById("of");return {prew:document.getElementById("prew").hidden,paid:f.elements.paid.checked,lbl:document.getElementById("pyl").textContent}});
   ok(!b.prew&&!b.paid&&b.lbl==="Способ оплаты","«Предоплата» показывает поле суммы и не ставит «оплачен» "+JSON.stringify(b));
