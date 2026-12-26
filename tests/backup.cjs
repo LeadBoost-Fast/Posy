@@ -8,7 +8,7 @@ const db = admin.firestore(), dir = fs.mkdtempSync(path.join(os.tmpdir(), "posy-
 let bad = 0; const ok = (c, m, x) => { if (!c) bad++; console.log((c ? "OK   " : "FAIL ") + m + (c || x === undefined ? "" : " — " + JSON.stringify(x))); };
 const get = async p => { const d = await db.doc(p).get(); return d.exists ? d.data() : null; };
 const fails = async p => { try { await p; return ""; } catch (e) { return e.message; } };
-const LIM = { reads: 25000, mb: 250 };
+const LIM = { reads: 25000, mb: 250, old: 1000 };
 
 (async () => {
   // 0. хранение
@@ -29,11 +29,11 @@ const LIM = { reads: 25000, mb: 250 };
   await db.doc("shops/allium").set({ name: "Allium" }); await db.doc("shops/allium/orders/o1").set({ bn: "Пионы" }); await db.doc("shops/allium/chats/c1/msgs/m1").set({ t: "allium" }); await db.doc("shops/allium/settings/main").set({ name: "Allium" });
   await db.doc("shops/ghost/orders/g1").set({ bn: "Без карточки магазина" });
   const s = await B.save(f, LIM), lines = zlib.gunzipSync(fs.readFileSync(f)).toString().trim().split("\n").map(JSON.parse), paths = lines.map(l => l.path).filter(Boolean);
-  ok(s.docs === s.total && !s.skipped.length && new Set(paths).size === paths.length && paths.length === s.docs, "1.1 в копии всё и без повторов", s);
+  ok(!s.left && !s.skipped.length && new Set(paths).size === paths.length && paths.length === s.docs, "1.1 в копии всё и без повторов", s);
   ok(["chats/c1/msgs/m1", "shops/allium/chats/c1/msgs/m1", "shops/ghost/orders/g1", "shops/allium"].every(p => paths.includes(p)), "1.2 сообщения чатов и все магазины на месте");
   ok(!paths.some(p => p.startsWith("secrets/")), "1.3 ключи каналов в копию не попали");
-  const small = await B.save(path.join(dir, "s.gz"), { reads: 100, mb: 250 });
-  ok(small.skipped.join() === "activityLogs", "1.4 при нехватке лимита пропускается журнал, а не заказы", small);
+  const small = await B.save(path.join(dir, "s.gz"), { reads: 20, mb: 250, old: 0 });
+  ok(small.skipped.length > 0 && !small.skipped.includes("orders") && small.left === 232 && small.used <= 20, "1.4 потолок чтений соблюдается, заказы важнее прочего, о непоместившемся сказано", small);
 
   // 2. отметка
   await B.mark({ ok: true, docs: s.docs });
@@ -63,11 +63,45 @@ const LIM = { reads: 25000, mb: 250 };
   await R({ what: "staff" }); ok(await get("staff/u1") && !(await get("members/a1")), "4.5 доступ возвращается отдельно и только своему магазину");
   await R({ what: "staff", shop: "allium" }); ok(await get("members/a1") && !(await get("members/b1")), "4.6 то же для второго магазина");
 
+  // 6. журналы и сообщения берутся из прошлой копии и дочитываются
+  const read = p => zlib.gunzipSync(fs.readFileSync(p)).toString().trim().split("\n").map(JSON.parse), has = (p, x) => read(p).filter(l => l.path === x);
+  const n = [1, 2, 3, 4, 5].map(i => path.join(dir, `n${i}.gz`)), TS = admin.firestore.Timestamp;
+  const all = async () => (await Promise.all(["activityLogs", "msgs", "stockMovements"].map(async c => (await db.collectionGroup(c).get()).docs.map(d => d.ref.path)))).flat();
+  let q = await B.save(n[0], { reads: 5000, mb: 250, old: 100 });
+  ok(q.left > 100 && !q.skipped.length, "6.1 первая копия берёт только часть старого и это не ошибка", q);
+  await db.doc("activityLogs/new1").set({ a: "Новое", ts: TS.now() }); await db.doc("activityLogs/a-new").set({ a: "Новое", ts: TS.now() });
+  await db.doc("chats/c1/msgs/m2").set({ t: "новое", ts: Date.now() }); await db.doc("chats/c1").update({ n: 2 });
+  await db.doc("chats/c9").set({ n: 1 }); await db.doc("chats/c9/msgs/m1").set({ t: "новый чат", ts: Date.now() });
+  await db.doc("shops/allium/chats/c1").set({ n: 1 });
+  q = await B.save(n[1], { reads: 5000, mb: 250, old: 1000, prev: n[0] });
+  const want = await all(), got = read(n[1]).map(l => l.path).filter(Boolean);
+  ok(!q.left && want.every(p => got.includes(p)) && new Set(got).size === got.length, "6.2 вторая копия добрала старое и новое, без повторов", [q, want.filter(p => !got.includes(p))]);
+  await db.doc("activityLogs/new2").set({ a: "Ещё", ts: TS.now() }); await db.doc("chats/c1/msgs/m3").set({ t: "ещё", ts: Date.now() }); await db.doc("chats/c1").update({ n: 3 });
+  q = await B.save(n[2], { reads: 5000, mb: 250, old: 1000, prev: n[1] });
+  ok(q.used < 80 && has(n[2], "activityLogs/new2").length === 1 && has(n[2], "chats/c1/msgs/m3").length === 1 && has(n[2], "activityLogs/l7").length === 1, "6.3 дальше читается только новое, а в копии есть всё", q);
+  // лимита не хватило на новое сообщение: в следующий раз оно не теряется
+  await db.doc("chats/c1/msgs/m4").set({ t: "не поместилось", ts: Date.now() }); await db.doc("chats/c1").update({ n: 4 });
+  const base = q.used; let cutAt = 0; for (let k = base - 1; k > base - 14 && !cutAt; k--) { const r2 = await B.save(n[3], { reads: k, mb: 250, old: 0, prev: n[2] }); if (r2.skipped.includes("msgs") && !has(n[3], "chats/c1/msgs/m4").length) cutAt = k; }
+  await B.save(n[4], { reads: 5000, mb: 250, old: 0, prev: n[3] });
+  ok(cutAt && has(n[4], "chats/c1/msgs/m4").length === 1, "6.4 непоместившееся сообщение попадает в следующую копию", cutAt);
+  // раздел чатов целиком не поместился: прежние сообщения остаются, новое догоняется
+  await db.doc("chats/c1/msgs/m5").set({ t: "чаты пропущены", ts: Date.now() }); await db.doc("chats/c1").update({ n: 5 });
+  q = await B.save(n[0], { reads: 0, mb: 250, old: 0, prev: n[4] });
+  ok(q.skipped.includes("chats") && has(n[0], "chats/c1/msgs/m4").length === 1, "6.5 пропущенный раздел чатов не выбрасывает сохранённые сообщения", q);
+  await B.save(n[1], { reads: 5000, mb: 250, old: 0, prev: n[0] });
+  ok(has(n[1], "chats/c1/msgs/m5").length === 1, "6.6 после пропуска новые сообщения догоняются");
+  await db.recursiveDelete(db.doc("chats/c9")); await B.save(n[2], { reads: 5000, mb: 250, old: 0, prev: n[1] });
+  ok(!has(n[2], "chats/c9/msgs/m1").length && has(n[1], "chats/c9/msgs/m1").length === 1, "6.7 сообщения удалённого чата остаются только в прежних копиях");
+  await db.recursiveDelete(db.collection("chats")); await R({ what: "chats" }, n[1]);
+  ok((await get("chats/c9/msgs/m1")).t === "новый чат" && (await get("chats/c1/msgs/m5")).t === "чаты пропущены", "6.8 чаты восстанавливаются из накопленной копии");
+  fs.writeFileSync(n[3], "мусор"); q = await B.save(n[4], { reads: 5000, mb: 250, old: 1000, prev: n[3] });
+  ok(!q.left && has(n[4], "activityLogs/new2").length === 1, "6.9 испорченная прошлая копия не мешает: всё собирается заново", q);
+
   // 5. защита
   const cut = path.join(dir, "cut.gz"); fs.writeFileSync(cut, zlib.gzipSync(lines.slice(0, 5).map(l => JSON.stringify(l)).join("\n")));
   ok(/повреждён/.test(await fails(R({}, cut))), "5.1 оборванная копия не принимается");
   ok(/нет таких данных/.test(await fails(R({ shop: "nety" }))) && /Неверное имя/.test(await fails(R({ shop: "../x" }))), "5.2 неверный магазин");
-  const cli = spawnSync(process.execPath, [path.join(__dirname, "../tools/backup.cjs"), "save", "--out", cut, "--reads", "100"], { encoding: "utf8", env: { ...process.env, GITHUB_OUTPUT: path.join(dir, "gh") } });
+  const cli = spawnSync(process.execPath, [path.join(__dirname, "../tools/backup.cjs"), "save", "--out", cut, "--reads", "20"], { encoding: "utf8", env: { ...process.env, GITHUB_OUTPUT: path.join(dir, "gh") } });
   ok(cli.status === 3 && !/7701|Анна|allium/i.test(cli.stdout + cli.stderr) && /partial=1/.test(fs.readFileSync(path.join(dir, "gh"), "utf8")), "5.3 неполная копия даёт код 3, в журнале нет данных клиентов", [cli.status, cli.stdout, cli.stderr]);
 
   fs.rmSync(dir, { recursive: true }); console.log("Ошибок: " + bad); process.exit(bad ? 1 : 0);
