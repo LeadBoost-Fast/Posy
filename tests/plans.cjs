@@ -1,7 +1,6 @@
 // Свой магазин и тарифы: регистрация нового владельца с сайта, правила базы (тариф меняет только создатель),
 // «Настройки → Тариф», закрытые разделы на «Бесплатном», оплата через Kaspi и подтверждение создателем.
 // Запуск: эмуляторы + node tests/seed.cjs, затем node tests/plans.cjs
-require("./bento-first.cjs");
 const fs = require("fs"), path = require("path"), { chromium, serve, login, BASE, OUT } = require("./audit-lib.cjs");
 const PRJ = "mirflowersbase", FS = `http://127.0.0.1:8080/v1/projects/${PRJ}/databases/(default)/documents`;
 const H = { "content-type": "application/json", Authorization: "Bearer owner" };

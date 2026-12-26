@@ -21,8 +21,8 @@ if (!fs.existsSync(path.join(ROOT, "index.html"))) die("нет index.html: сн�
 const page = rd("index.html");
 const files = new Set(["index.html", "shop.config.js", "vitrina.html", "status.html", "manifest.json", "firebase-messaging-sw.js", "prices.html", "privacy.html", "terms.html", "data-deletion.html"]);
 for (const f of fs.readdirSync(ROOT)) if (/^d-[a-z0-9-]+\.js$/.test(f) || /^icon-\d+\.png$/.test(f)) files.add(f);
-// оформление Bento 3.0 (стили, скрипт, фото цветов): страница подключает их из assets/bento3 — без них на сервере 404
-for (const m of page.matchAll(/(?:src|href)="(assets\/bento3\/[^"?]+)/g)) if (fs.existsSync(path.join(ROOT, "assets/bento3"))) for (const f of fs.readdirSync(path.join(ROOT, "assets/bento3"))) files.add("assets/bento3/" + f);
+// фоны сайта (заставка, вход, внутри)
+for (const f of fs.readdirSync(path.join(ROOT, "assets/fon"))) files.add("assets/fon/" + f);
 // дизайн «Палитра»: стили и скрипт
 for (const m of page.matchAll(/(?:src|href)="(assets\/palitra\/[^"?]+)/g)) files.add(m[1]);
 // лепестки на страницах для клиентов (vitrina.html, status.html)

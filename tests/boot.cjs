@@ -1,4 +1,4 @@
-// Заставка запуска и появление содержимого во всех дизайнах.
+// Заставка запуска, появление содержимого и фоны: одна картинка на заставке, входе и внутри.
 // Запуск: эмуляторы подняты, node tests/seed.cjs, затем node tests/boot.cjs. Код выхода 1, если что-то не прошло.
 const L = require("./audit-lib.cjs");
 let bad = 0;
@@ -25,15 +25,15 @@ async function reload(p) {
   }
   return { ms: left, lag: left - ready, still, says, ent };
 }
-async function design(br, k, name) {
-  const s = await L.login(br, "owner"), p = s.pg; await p.evaluate(x => setV5(x), k); await p.waitForTimeout(500);
+async function sections(br) {
+  const name = "сайт", s = await L.login(br, "owner"), p = s.pg;
   await p.evaluate(() => sessionStorage.removeItem("bootShown"));
   const a = await reload(p); ok(a.ms >= 1600 && a.ms < 8000, name + ": первая заставка видна целиком и уходит", a);
   ok(a.ent > 0, name + ": главная появляется после заставки, а не под ней", a);
   ok(a.says.includes("Готово"), name + ": надпись доходит до «Готово»", a.says);
   const b = await reload(p); ok(b.ms >= 800 && b.ms < 8000, name + ": при обновлении страницы заставка тоже есть", b);
   await p.waitForTimeout(700);
-  for (const t of ["orders", "chats", "stock", "fin", "sched", "set", ...(k === "pal" ? [] : ["fl"])/* «Сборку» в «Палитре» проверяет palitra.cjs: у неё своё появление */, "home"]) { const n = await enters(p, `tab="${t}";draw()`); ok(n > 0, name + ", " + t + ": содержимое появляется при переходе", n) }
+  for (const t of ["orders", "chats", "stock", "fin", "sched", "set"/* «Сборку» проверяет palitra.cjs: у неё своё появление */, "home"]) { const n = await enters(p, `tab="${t}";draw()`); ok(n > 0, name + ", " + t + ": содержимое появляется при переходе", n) }
   await settle(p); ok(await enters(p, "draw()", true) === 0, name + ": обычное обновление данных экран не дёргает");
   await p.evaluate(() => { tab = "set"; SETS = "look"; draw() }); await p.waitForTimeout(900);
   ok(await enters(p, 'setSec((SETSEC().find(x => x[0] !== "look") || [])[0])') > 0, name + ": подраздел настроек появляется");
@@ -52,25 +52,43 @@ async function calm(br) {
   const c = await br.newContext({ viewport: { width: 390, height: 844 } }), q = await c.newPage(); await q.goto(L.BASE); await gone(q);
   ok(await q.locator("input[type=email]").first().isVisible(), "до входа: заставка уходит, виден экран входа"); await c.close();
 }
-/* у каждой палитры Bento своя заставка: фото загрузилось, надпись и цветок читаются на фоне */
-async function palettes(br) {
+/* каждый фон, светлый и тёмный, на телефоне и мониторе: на заставке и на входе одно и то же фото, оно загрузилось, надпись и цветок читаются */
+async function backgrounds(br) {
   const lum = h => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4 }, n = parseInt(h.slice(1), 16); return .2126 * f(n >> 16) + .7152 * f(n >> 8 & 255) + .0722 * f(n & 255) }, cr = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05) };
-  const c0 = await br.newContext(), p0 = await c0.newPage(); await p0.goto(L.BASE); const [names, own] = await p0.evaluate(() => [PZN, Object.keys(BOOTP)]); await c0.close();
-  ok(names.every(n => own.includes(n)), "заставка есть для каждой палитры", names.filter(n => !own.includes(n)));
-  const seen = new Set(), one = async (n, t, v5 = "b2") => {
-    const c = await br.newContext({ viewport: { width: 390, height: 844 } }), p = await c.newPage(), er = []; p.on("pageerror", e => er.push(e.message));
-    await p.addInitScript(([p, t, v5]) => { localStorage.setItem("th", JSON.stringify({ p, v5, g1: 1, pz1: 1, ui: "g" })); localStorage.setItem("t", t) }, [n, t, v5]);
+  const c0 = await br.newContext(), p0 = await c0.newPage(); await p0.goto(L.BASE); const names = await p0.evaluate(() => Object.keys(FON).filter(k => k !== "own")); await c0.close();
+  ok(names.length === 6, "фонов шесть", names);
+  const seen = new Set(), one = async (n, t, viewport) => {
+    const c = await br.newContext({ viewport }), p = await c.newPage(), er = []; p.on("pageerror", e => er.push(e.message));
+    await p.addInitScript(([bg, t]) => { localStorage.setItem("th", JSON.stringify({ bg })); localStorage.setItem("t", t) }, [n, t]);
     await p.goto(L.BASE, { waitUntil: "commit" }); await p.waitForSelector("#bootov .bkf.in", { state: "attached", timeout: 15000 });
-    const r = await p.evaluate(() => { const g = k => document.documentElement.style.getPropertyValue(k).trim(); return { src: document.querySelector("#bootov .bkf").getAttribute("src"), w: document.querySelector("#bootov .bkf").naturalWidth, bg: g("--bbg"), fg: g("--bfg"), ac: g("--bac"), art: document.querySelectorAll("#bootov .fl6 .pl").length } });
+    const r = await p.evaluate(() => { const g = k => document.documentElement.style.getPropertyValue(k).trim(), i = document.querySelector("#bootov .bkf"); return { src: i.getAttribute("src"), w: i.naturalWidth, bg: g("--bbg"), fg: g("--bfg"), ac: g("--bac"), bt: g("--fbt"), art: document.querySelectorAll("#bootov .fl6 .pl").length } });
+    await p.locator("#em").waitFor(); r.login = await p.evaluate(() => getComputedStyle(document.querySelector(".lgw")).backgroundImage);
     await c.close(); return { ...r, er };
   };
-  for (const n of names) for (const [t, x] of await Promise.all(["light", "dark"].map(async t => [t, await one(n, t)]))) {
-    ok(x.w > 0 && x.art > 0 && !x.er.length && !seen.has(x.src) && cr(x.bg, x.fg) >= 7 && cr(x.bg, x.ac) >= 3 && (lum(x.bg) > .3) === (t === "light"), "заставка «" + n + "», " + (t === "light" ? "светлая" : "тёмная"), x); seen.add(x.src);
+  for (const n of names) for (const [t, size, x] of await Promise.all([["light", { width: 390, height: 844 }], ["dark", { width: 390, height: 844 }], ["light", { width: 1440, height: 900 }], ["dark", { width: 1440, height: 900 }]].map(async ([t, z]) => [t, z.width, await one(n, t, z)]))) {
+    ok(x.w >= (size > 900 ? 2400 : 1000) && x.art > 0 && !x.er.length && !seen.has(x.src) && x.login.includes(x.src) && cr(x.bg, x.fg) >= 7 && cr(x.bg, x.ac) >= 3 && cr(x.bt, "#ffffff") >= 5 && (lum(x.bg) > .3) === (t === "light"), "фон «" + n + "», " + (t === "light" ? "светлый" : "тёмный") + ", " + size, x); seen.add(x.src);
   }
-  ok((await one("Мята", "light", "")).src.includes("cream"), "дизайн «Палитра»: на заставке кремовый пион");
+}
+const cr1 = h => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4 }, n = parseInt(h.slice(1), 16); return 1.05 / (.2126 * f(n >> 16) + .7152 * f(n >> 8 & 255) + .0722 * f(n & 255) + .05) };
+/* внутри сайта то же фото; выбор, яркость и своё фото живут после перезагрузки */
+async function choose(br) {
+  const s = await L.login(br, "owner"), p = s.pg, inside = () => p.evaluate(() => getComputedStyle(document.getElementById("palbg")).backgroundImage), veil = () => p.evaluate(() => +getComputedStyle(document.getElementById("palbg"), "::after").opacity);
+  await p.evaluate(() => { tab = "set"; SETS = "look"; draw() }); await p.locator('[data-fon="gort"]').click(); await p.waitForTimeout(900);
+  ok((await inside()).includes("gort-l") && await p.evaluate(() => document.querySelector('[data-fon="gort"]').getAttribute("aria-pressed") === "true"), "настройки: фон меняется сразу и отмечен", await inside());
+  const btn = () => p.evaluate(() => { const e = document.createElement("button"); e.className = "btn"; document.getElementById("v").append(e); const c = getComputedStyle(e).backgroundColor, h = "#" + (c.match(/\d+/g) || []).slice(0, 3).map(x => (+x).toString(16).padStart(2, "0")).join(""); e.remove(); return [h, fonGet().c[4].toLowerCase()] });
+  const b0 = await btn(); ok(b0[0] === b0[1], "кнопки в цвет фона", b0);
+  const v0 = await veil(); await p.evaluate(() => { const r = document.getElementById("fonbr"); r.value = 30; r.dispatchEvent(new Event("input")) }); ok(await veil() > v0, "яркость: меньше яркость, плотнее вуаль");
+  await p.evaluate(() => setTh("dark")); await p.waitForTimeout(600); ok((await inside()).includes("gort-d"), "тёмная тема: тёмный вид того же фона");
+  await reload(p); ok(/fon\/gort-/.test(await inside())/* тему при каждом открытии задаёт сама проверка входа */ && await p.evaluate(() => thGet().br === 30), "после перезагрузки выбор на месте", [await inside(), await p.evaluate(() => STO.get("th"))]);
+  await p.evaluate(() => { tab = "set"; SETS = "look"; draw() }); await p.locator("[data-fonph]").setInputFiles(require("path").join(__dirname, "..", "assets", "fon", "roza-l-s.webp")); await p.waitForFunction(() => thGet().bg === "own", null, { timeout: 8000 });
+  ok((await inside()).includes("data:image/jpeg"), "своё фото стало фоном"); await p.waitForTimeout(500);
+  const b1 = await btn(); ok(b1[0] === b1[1] && b1[0] !== b0[0] && cr1(b1[0]) >= 5, "кнопки в цвет своего фото, белая надпись читается", b1);
+  await p.reload({ waitUntil: "commit" }); await p.waitForSelector("#bootov .bkf.in", { state: "attached" }); ok(await p.evaluate(() => document.querySelector("#bootov .bkf").src.startsWith("data:image/jpeg")), "своё фото и на заставке"); await gone(p);
+  await p.waitForFunction(() => typeof S !== "undefined" && S && O.length); await p.evaluate(() => { tab = "set"; SETS = "look"; draw() }); await p.locator('[data-fon="-"]').click(); await p.waitForTimeout(500);
+  ok(/fon\/pion-/.test(await inside()) && !await p.locator('[data-fon="own"]').count(), "своё фото удалено, снова первый фон", [(await inside()).slice(0, 90), await p.evaluate(() => STO.get("th")), await p.locator('[data-fon="own"]').count()]); ok(!s.errors.length, "выбор фона: нет ошибок страницы", s.errors); await s.ctx.close();
 }
 (async () => {
   const br = await L.chromium.launch(); L.serve();
-  await Promise.all([design(br, "", "Bento"), design(br, "pal", "Палитра")]); await calm(br); await palettes(br);
+  await Promise.all([sections(br), choose(br)]); await calm(br); await backgrounds(br);
   await br.close(); console.log(bad ? "Не прошло: " + bad : "Всё прошло"); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error("CRASH", e); process.exit(1) });
