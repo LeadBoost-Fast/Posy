@@ -4,8 +4,8 @@
  --paltint:rgba(250,252,251,.46);--palpill:rgba(250,252,251,.5);--palin:rgba(255,255,255,.52);--palrim:rgba(255,255,255,.6);--palln:rgba(19,36,29,.2);
  --palfx:blur(16px) saturate(1.2) contrast(.68) brightness(1.42)
 }
-:root[data-palitra][data-t=light]{--bg:#fafcfb;--card:#fff;--c2:#e9efec;--ink:#13241d;--mut:#3e5047;--line:#d3ded8;--ac:#123d2c;--on:#fff;--bad:#a31621;--ok:#1d6b48}
-:root[data-palitra][data-t=dark]{--bg:#101a16;--card:#18241f;--c2:#22312a;--ink:#edf4f0;--mut:#c3d2cb;--line:#2f4038;--ac:#8fd0b2;--on:#0c1a14;--palac:#2c7657;--palbad:#ffb3a8;
+:root[data-palitra][data-t=light]{--bg:#fafcfb;--card:#fff;--c2:#e9efec;--ink:#13241d;--mut:#374941;--line:#d3ded8;--ac:#123d2c;--on:#fff;--bad:#93101a;--ok:#1d6b48;--warn:#6b4309}
+:root[data-palitra][data-t=dark]{--bg:#101a16;--card:#18241f;--c2:#22312a;--ink:#edf4f0;--mut:#c3d2cb;--line:#2f4038;--ac:#8fd0b2;--on:#0c1a14;--palac:#2c7657;--palbad:#ffc4ba;--bad:#ffc4ba;--warn:#f3cb8e;
  --paltint:rgba(13,25,20,.34);--palpill:rgba(16,30,24,.5);--palin:rgba(255,255,255,.12);--palrim:rgba(255,255,255,.18);--palln:rgba(255,255,255,.18);
  --palfx:blur(14px) saturate(1.05) contrast(.9) brightness(.62)}
 :root[data-palitra] :is(#b2h,#b2g,.deco,.skintro){display:none!important}
@@ -245,6 +245,9 @@
 :root[data-palitra][data-ds] #v#v .gtab button{flex:none;min-height:44px;padding:0;border:0!important;border-radius:0;background:none!important;box-shadow:none!important;color:var(--palq)!important;font-size:22px;font-weight:300;letter-spacing:-.02em;transform:none}
 :root[data-palitra][data-ds] #v#v .gtab button.on{color:var(--ink)!important;font-weight:500}
 :root[data-palitra] #v .gtab button::before,:root[data-palitra] #v .gtab button::after{display:none!important}
+:root[data-palitra] #v :is(.sksh em,.str-m em.bad){color:var(--bad)}
+:root[data-palitra] #v .str-m em.warn{color:var(--warn)}
+:root[data-palitra] #tb .tbn{background:#c4161c}
 :root[data-palitra] #v .gtab .nb{vertical-align:super;font-size:12px}
 
 /* в «Заказах» вкладки стоят в листе вместо заголовка */
@@ -311,7 +314,7 @@
 /* меню и верхняя панель — края листа, под открытым пунктом капля цвета раздела */
 :root[data-palitra][data-ds] #nav button.on{background:none!important;box-shadow:none!important;font-weight:500}
 :root[data-palitra] #nav button.on i{position:relative;isolation:isolate;color:#1b1220!important;background:none!important}
-:root[data-palitra] #nav button.on i::before{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:36px;height:36px;translate:-50% -50%;border-radius:50%;background:var(--palhue);box-shadow:0 0 0 1px var(--paledge);animation:paldrop .45s cubic-bezier(.2,1.3,.4,1)}
+:root[data-palitra] #nav button.on i::before{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:32px;height:32px;translate:-50% -56%;border-radius:50%;background:var(--palhue);box-shadow:0 0 0 1px var(--paledge);animation:paldrop .45s cubic-bezier(.2,1.3,.4,1)}
 @keyframes paldrop{from{scale:.2;opacity:0}}
 @media(max-width:899px){
  :root[data-palview][data-ds=b2] #v{margin:0!important;padding-left:0!important;padding-right:0!important}

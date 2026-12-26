@@ -891,7 +891,7 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   ok(await pg.locator(".palseg button:has(.pald)").count()===4,"в «Заказах» 4 плитки этапов с числами");
   const ch=(await pg.locator('.palseg [data-a=f]:not(:has(.pald))').allTextContents()).join("|");ok(ch==="Активные|Выданы|Отменены","кнопки фильтра без дублей плиток: "+ch);
   await pg.locator('.palseg [data-a=f]:has(.pald)').nth(1).click();await pg.waitForTimeout(500);ok(await pg.evaluate(()=>fs==="1"),"нажатие на плитку «В сборке» включает фильтр");
-  await pg.locator('.palseg [data-a=f][data-id=""]').click();await pg.waitForTimeout(500);ok(await pg.evaluate(()=>fs===""),"«Все» сбрасывает фильтр");
+  await pg.locator('.palseg [data-a=f][data-id=""]').first().click();await pg.waitForTimeout(500);ok(await pg.evaluate(()=>fs===""),"«Все» сбрасывает фильтр");
   await pg.context().close()}
  /* 4u. воронки */
  {const ow=await lg("tilegen615@gmail.com");
