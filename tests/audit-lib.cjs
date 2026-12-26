@@ -14,8 +14,6 @@ const ROLES = {
   operator: "op1@x.kz", florist: "fl1@x.kz", assistant: "as@x.kz", courier: "co1@x.kz"
 };
 const SIZES = { phone: { width: 390, height: 844 }, small: { width: 360, height: 780 }, tablet: { width: 768, height: 1024 }, laptop: { width: 1440, height: 900 } };
-// Дизайны V5: Bento 2.0 (по умолчанию) и Космос
-const DESIGNS = ["Bento", "Космос"];
 
 let server = null;
 function serve() {
@@ -40,7 +38,7 @@ function serve() {
   return server;
 }
 
-// Вход: роль, размер, тема ("light"/"dark"), язык ("ru"/"kk"), дизайн (имя из DESIGNS)
+// Вход: роль, размер, тема ("light"/"dark"), язык ("ru"/"kk")
 async function login(br, role, o = {}) {
   serve();
   const size = typeof o.size === "object" ? o.size : SIZES[o.size || "phone"], email = ROLES[role] || role;
@@ -57,8 +55,6 @@ async function login(br, role, o = {}) {
   await pg.locator("form button[type=submit], button:has-text('Войти'), button:has-text('Кіру')").first().click();
   await pg.waitForFunction(() => typeof S !== "undefined" && S, null, { timeout: 25000 });
   await pg.waitForTimeout(1800);
-  if (o.design && o.design !== "Bento") await pg.evaluate(n => setPal(n), o.design);
-  else await pg.evaluate(() => { try { if (typeof setBento === "function") setBento(); } catch (e) {} });
   await pg.waitForTimeout(400);
   return { ctx, pg, errors };
 }
@@ -77,4 +73,4 @@ async function layoutIssues(pg) {
   });
 }
 
-module.exports = { chromium, serve, login, layoutIssues, ROLES, SIZES, DESIGNS, OUT, BASE };
+module.exports = { chromium, serve, login, layoutIssues, ROLES, SIZES, OUT, BASE };

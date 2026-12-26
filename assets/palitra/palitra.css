@@ -1,5 +1,4 @@
-/* «Палитра»: капли цвета, стебель и матовое стекло, без карточек. Замысел: docs/superpowers/specs/2026-12-23-palitra-kapli.md. Всё, кроме значка в выборе дизайна, действует только при :root[data-palitra] */
-.palic{width:100%;height:28px;border-radius:8px;background:radial-gradient(circle 9px at 22% 50%,#c52a40 8.5px,transparent 9px),radial-gradient(circle 9px at 50% 50%,#f2b61f 8.5px,transparent 9px),radial-gradient(circle 9px at 78% 50%,#a98bd6 8.5px,transparent 9px),#eef3f0}
+/* «Палитра»: капли цвета, стебель и матовое стекло, без карточек. Замысел: docs/superpowers/specs/2026-12-23-palitra-kapli.md. Всё действует только при :root[data-palitra] */
 :root[data-palitra]{
  --palac:#123d2c;--pf:Geologica,-apple-system,"Segoe UI",system-ui,sans-serif;--palbad:#7d0d07;
  --paltint:rgba(250,252,251,.46);--palpill:rgba(250,252,251,.5);--palin:rgba(255,255,255,.52);--palrim:rgba(255,255,255,.6);--palln:rgba(19,36,29,.2);
@@ -14,13 +13,10 @@
 :root[data-palitra][data-ds] :is(#v,#m,#nav,#tb) :is(h1,h2,h3,b,button,input,textarea,select,.btn,.chip,.ocb,.btv){font-family:var(--pf)!important;text-shadow:none}
 :root[data-palitra][data-ds] :is(#v,#m) :is(h1,h2){font-weight:500;letter-spacing:-.01em}
 
-/* живые лепестки позади содержимого: серое фото, окрашенное цветами букета */
-#palbg{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;transform-origin:50% 0;background-size:100% 100%,cover;background-position:0 0,50% 0;background-blend-mode:multiply}
+/* выбранный фон позади содержимого, во весь экран, как на заставке. --fonv — вуаль: чем меньше яркость фона, тем она плотнее */
+#palbg{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;background:var(--fon) 50% 50%/cover no-repeat}
 :root[data-palview] #palbg{opacity:1}
-:root[data-palview] #palbg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.14),transparent 40%)}
-:root[data-t=dark] #palbg{filter:brightness(.7) saturate(1.25)}
-#palbg.grow{animation:palgrow .7s cubic-bezier(.2,.8,.2,1)}
-@keyframes palgrow{from{transform:scale(1.08);opacity:0}to{transform:none}}
+#palbg::after{content:"";position:absolute;inset:0;background:var(--bg);opacity:var(--fonv,.15)}
 
 /* стекло */
 :root[data-palitra] .palsheet{position:relative;isolation:isolate;box-sizing:border-box;padding:20px 16px 24px;border-radius:28px;color:var(--ink);background:var(--paltint);-webkit-backdrop-filter:var(--palfx);backdrop-filter:var(--palfx);box-shadow:inset 0 0 0 1px var(--palrim),0 6px 34px rgba(19,36,29,.22)}
@@ -41,6 +37,12 @@
 @keyframes palrise{from{opacity:0;transform:translate3d(var(--mdx,0),36px,0)}}
 @keyframes palrowin{from{opacity:0;translate:0 14px}}
 :root[data-palview=work][data-ds=b2] #v.mv-in>.palsheet,:root[data-palview=work][data-ds=b2] #v .palsheet.mo2{animation:palrise .5s cubic-bezier(.2,.85,.25,1) backwards!important;will-change:auto}
+/* длинный лист: стекло лежит внутри него, и пока лист полупрозрачный, браузер не размывает фон под ним. Поэтому лист только поднимается, а проявляются само стекло и строки */
+:root[data-palview=work][data-ds=b2] #v.mv-in>.pallong,:root[data-palview=work][data-ds=b2] #v .pallong.mo2{animation-name:palup!important}
+:root[data-palview=work][data-ds=b2] #v.mv-in>.pallong>*,:root[data-palview=work][data-ds=b2] #v .pallong.mo2>*,:root[data-palview=work][data-ds=b2] #v .pallong.mo2>.palglass>i{animation:palin .4s ease backwards}
+:root[data-palview=work][data-ds=b2] #v .pallong>.palglass{animation:none!important}
+@keyframes palup{from{transform:translate3d(var(--mdx,0),36px,0)}}
+@keyframes palin{from{opacity:0}}
 :root[data-palview=work].dsin .palsheet :is(.paltime,h1,.palsub,.palgo,.palrow){animation:palrowin .42s cubic-bezier(.2,.85,.25,1) backwards}
 :root[data-palview=work].dsin .palsheet h1{animation-delay:50ms}
 :root[data-palview=work].dsin .palsheet .palsub{animation-delay:90ms}
@@ -191,10 +193,9 @@
 :root[data-palitra] #v .str-ph:has(.pald){background:none!important;box-shadow:none!important;border:0!important;overflow:visible;display:grid;place-items:center}
 :root[data-palitra] #v .str:has(.pald) .str-b{display:none}
 
-/* лепестки в окнах сборки, карточки и нового заказа; при сборке белая дымка уходит с каждой отметкой */
-:root[data-palitra] .palbars{--done:1;position:absolute;inset:0;overflow:hidden;background-size:100% 100%,cover;background-position:0 0,50% 0;background-blend-mode:multiply}
+/* выбранный фон в окнах сборки, карточки и нового заказа; при сборке белая дымка уходит с каждой отметкой */
+:root[data-palitra] .palbars{--done:1;position:absolute;inset:0;overflow:hidden;background:var(--fon) 50% 0/cover no-repeat}
 :root[data-palitra] .palbars::after{content:"";position:absolute;inset:0;background:var(--bg);opacity:calc((1 - var(--done))*.6);transition:opacity .6s}
-:root[data-palitra][data-t=dark] .palbars{filter:brightness(.8) saturate(1.4)}
 :root[data-palitra][data-t=dark] .palbars::after{opacity:calc((1 - var(--done))*.4)}
 
 /* стебель: строки списка нанизаны на тонкую линию */
@@ -346,8 +347,8 @@
 :root[data-palitra] .palacts button{min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
 
 @media(min-width:900px){
- :root[data-palview] #palbg{left:240px}
- :root[data-palview][data-ds=b2]:not(.lite) #nav{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}
+ /* меню слева: то же стекло, что у листа, фон виден и под ним */
+ :root[data-palview][data-ds=b2] #nav{background:var(--palsec)!important;box-shadow:inset -1px 0 0 var(--palrim)!important}
  :root[data-palview][data-ds=b2]:not(.lite) #tb{border-radius:0!important;box-shadow:none!important}
  :root[data-palkind=orders][data-ds] #v>.gtab{left:36px;right:36px}
  :root[data-palview=work][data-ds=b2] #v{max-width:720px}
@@ -363,14 +364,10 @@
 :root[data-palitra].lite .palgr{display:none}
 @media(prefers-reduced-transparency:reduce){:root[data-palitra]{--palsec:rgba(250,252,251,.92)!important;--paltint:rgba(250,252,251,.92)!important;--palpill:rgba(250,252,251,.95)!important}:root[data-palitra][data-t=dark]{--palsec:rgba(13,25,20,.92)!important;--paltint:rgba(13,25,20,.92)!important;--palpill:rgba(16,30,24,.95)!important}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root[data-palitra]{--palsec:rgba(250,252,251,.9);--paltint:rgba(250,252,251,.9);--palpill:rgba(250,252,251,.94)}:root[data-palitra][data-t=dark]{--palsec:rgba(13,25,20,.9);--paltint:rgba(13,25,20,.9);--palpill:rgba(16,30,24,.94)}}
-@media(prefers-reduced-motion:reduce){:root[data-palitra]:not(.mvon) :is(#palbg,.palbars::after,.palsheet,.palsheet *){animation:none;transition:none}}
-:root[data-palitra]:is(.noanim,.lite) :is(#palbg,.palbars::after,.palsheet,.palsheet *){animation:none;transition:none}
+@media(prefers-reduced-motion:reduce){:root[data-palitra]:not(.mvon) :is(.palbars::after,.palsheet,.palsheet *){animation:none;transition:none}}
+:root[data-palitra]:is(.noanim,.lite) :is(.palbars::after,.palsheet,.palsheet *){animation:none;transition:none}
 
 /* один раз: новый вид стоит у всех, прежний можно вернуть */
-:root[data-palitra] .palnew{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;padding:0 0 16px;border-bottom:1px solid var(--line)}
-:root[data-palitra] .palnew p{flex:1 1 100%;margin:0 0 4px;font-size:14px;line-height:1.4}
-:root[data-palitra] .palnew b{display:block;font-size:17px;font-weight:600}
-:root[data-palitra] #v#v .palnew .btn{flex:1 1 140px;min-height:44px}
 /* телефон: те же размеры, что в Bento (src/ds/work.css): кнопка не ниже 44px, подписи не мельче 13px */
 @media(max-width:899px){
  :root[data-palitra] :is(#v#v,#m#m) :is(.btn.s,.chip,.gtab button,.oc5a .btn,.palseg button){min-height:44px!important}
@@ -390,3 +387,4 @@
 :root[data-palitra][data-ds][data-t=light] #m#m .sh:not(:has(.palasm,.palord,.palform)){background:rgba(248,250,248,.95)!important}
 /* «Магазины» без нижнего меню: лист до самого края экрана */
 @media(max-width:899px){:root[data-palview=sec][data-tab=shops][data-ds=b2] #v::before{bottom:-48px}}
+.posyLight{pointer-events:none;position:fixed;z-index:101;contain:strict}

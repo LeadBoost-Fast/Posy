@@ -473,13 +473,13 @@ html.lite .bq .pp,html.lite .bq .st,html.lite .bq .fi,html.lite .bq .rb{animatio
 /* Заставка подключения: чёрно-белая. Слово POSY тонкими буквами, вместо «O» ровное кольцо. Кольцо рисуется, внутри него по одному раскрываются шесть лепестков из тонких линий (цветок), потом по кольцу бежит блик, пока сайт подключается. Цвета заданы переменными в .boot и не зависят от темы, которая подключается позже */
 .boot{--bg:var(--bbg,#070708);--gl:var(--bgl,rgba(255,255,255,.075));--fg:var(--bfg,#f2f2f0);--ring:var(--brg,#7c7c7c);--gt:var(--bac,#fff);--pl:var(--bac,#f2f2f0);--mu:var(--bmu,#6e6e6e);position:fixed;inset:0;margin:0;gap:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;color:var(--fg);overflow:hidden;background:radial-gradient(95vmin 80vmin at 50% 42%,var(--gl),transparent 70%),var(--bg)}
 .boot{overflow:hidden}
-/* живое фото палитры: на телефоне сверху, на ноутбуке справа, край растворяется в фоне. Проявляется, когда загрузилось, и медленно приближается к покою */
-.bkf{position:absolute;pointer-events:none;object-fit:cover;opacity:0;transform:scale(1.07);transform-origin:100% 40%;transition:opacity .7s ease-out,transform 2.6s cubic-bezier(.16,1,.3,1)}
-/* у каждой палитры свой вход фото: a приближается, b плывёт сбоку, c поднимается снизу, d отдаляется с лёгким поворотом */
-.in-b .bkf{transform:translate3d(9%,0,0) scale(1.03)}.in-c .bkf{transform:translate3d(0,8%,0) scale(1.03)}.in-d .bkf{transform:scale(1.18) rotate(-2.5deg);transform-origin:60% 45%}
+/* выбранный фон во весь экран: та же картинка в том же кадре потом стоит на входе и внутри. Подложка под надписью цвета фона: на телефоне снизу, на ноутбуке слева */
+.bkf{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;object-fit:cover;object-position:50% 50%;opacity:0;transform:scale(1.06);transition:opacity .6s ease-out,transform 2.4s cubic-bezier(.16,1,.3,1)}
 .boot .bkf.in{opacity:1;transform:none}
-@media(orientation:portrait){.boot{justify-content:flex-end}.bkf{inset:0 0 auto;width:100%;height:66%;object-position:100% 45%;-webkit-mask-image:linear-gradient(#000 62%,transparent);mask-image:linear-gradient(#000 62%,transparent)}}
-@media(orientation:landscape){.boot{padding-right:44vw}.bkf{inset:0 0 0 auto;width:58vw;height:100%;object-position:100% 42%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 52%);mask-image:linear-gradient(90deg,transparent,#000 52%)}}
+.boot::after{content:"";position:absolute;inset:0;pointer-events:none;transition:opacity .4s ease-out}
+.boot>:is(.wm3,.bkp){z-index:1}
+@media(orientation:portrait){.boot{justify-content:flex-end}.boot::after{background:linear-gradient(transparent 38%,color-mix(in srgb,var(--bg) 86%,transparent) 64%,var(--bg))}}
+@media(orientation:landscape){.boot{padding-right:44vw}.boot::after{background:linear-gradient(90deg,var(--bg) 8%,color-mix(in srgb,var(--bg) 88%,transparent) 40%,transparent 72%)}}
 .wm3{position:relative;display:flex;align-items:center;justify-content:center;font-family:"Cormorant Garamond",Georgia,"Times New Roman",serif;font-weight:500;font-size:clamp(64px,min(25vw,30vh),148px);line-height:1;letter-spacing:.14em;margin-right:-.14em;margin-bottom:.1em}
 .wm3 span{display:inline-block;opacity:0;transform:translateY(.22em);animation:bkLetter .7s cubic-bezier(.16,1,.3,1) calc(.1s + var(--i)*.08s) forwards}
 .wm3 .ring{width:.7em;height:.7em;margin-right:.14em;overflow:visible;flex:none}
@@ -492,12 +492,6 @@ html.lite .bq .pp,html.lite .bq .st,html.lite .bq .fi,html.lite .bq .rb{animatio
 .boot .mut{margin:0;font-size:17px;line-height:1.35;color:var(--fg)}
 .bkp{position:relative;display:grid;justify-items:center;gap:14px;margin-bottom:max(9vh,44px);animation:mvFade .5s ease-out .3s backwards}
 @media(orientation:landscape){.bkp{margin-bottom:0}}
-/* букет целиком в кадре: он по центру, а край растворяется быстрее, чтобы не резать цветы */
-@media(orientation:portrait){.mid .bkf{object-position:50% 50%}}
-@media(orientation:landscape){.mid .bkf{width:55vw;object-position:50% 50%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 24%);mask-image:linear-gradient(90deg,transparent,#000 24%)}}
-.ring .art .pl{stroke-width:2.1;stroke-linecap:round}
-.ring .fl6.sway{animation:bkSway 5s ease-in-out 1.3s infinite;transform-origin:50px 88px}
-@keyframes bkSway{0%,100%{transform:rotate(0)}30%{transform:rotate(-4deg)}70%{transform:rotate(4deg)}}
 .bkp b{display:block;width:min(240px,56vw);height:4px;border-radius:4px;overflow:hidden;background:color-mix(in srgb,var(--fg) 12%,transparent)}
 .bkp b i{display:block;height:100%;border-radius:4px;background:var(--gt);transform:scaleX(.12);transform-origin:0 50%;transition:transform .5s cubic-bezier(.16,1,.3,1)}
 /* слой заставки: уходит — слово поднимается, фото растворяется, под ними уже появляется экран */
@@ -506,7 +500,8 @@ html.lite .bq .pp,html.lite .bq .st,html.lite .bq .fi,html.lite .bq .rb{animatio
 #bootov .wm3,#bootov .bkp{transition:opacity .22s ease-out,translate .3s cubic-bezier(.5,0,.75,0)}
 #bootov.out .boot{background:transparent}
 #bootov.out :is(.wm3,.bkp){opacity:0;translate:0 -18px}
-#bootov.out .boot .bkf{opacity:0;transform:scale(1.03);transition:opacity .45s ease-out,transform .6s ease-out}
+#bootov.out .boot::after{opacity:0}
+#bootov.out .boot .bkf{opacity:0;transform:none;transition:opacity .5s ease-out .1s}
 #bootov.still{transition:opacity .18s}#bootov.still.out{opacity:0}
 #bootov.still .bkf{transition:none;transform:none}
 #bootov.still :is(.wm3 span,.bkp,.ring .fl6){animation:none;opacity:1;transform:none}#bootov.still .ring .pl{animation:none;stroke-dashoffset:0}
@@ -1273,19 +1268,18 @@ body.lb-open{overflow:hidden}
 }
 /* ===== Вход в Posy и «Добро пожаловать» (макеты «Posy — вход и несколько магазинов»).
    Свои цвета Posy: до входа оформление магазина ещё не известно. «Меньше движения» и лёгкий режим — без анимаций. */
-/* фото лепестков (то же, что в «Палитре»), подкрашенное: черно-белый снимок умножается на оттенки букета */
-:root{--lgtint:linear-gradient(155deg,#FFBFD2 0%,#EBC0EC 48%,#FFCDB8 100%)}
-.sgw{background:linear-gradient(rgba(255,250,251,.78),rgba(255,250,251,.78)),var(--lgtint),url(palitra/petals.webp) center/cover #F9E6EB;background-blend-mode:normal,multiply}
+/* позади выбранный фон (--fon, та же картинка, что на заставке). Регистрация и приветствие всегда светлые: у них --fonl под светлой вуалью */
+.sgw,.wlw.wlw{background:linear-gradient(rgba(255,251,251,.84),rgba(255,251,251,.84)),var(--fonl) 50% 50%/cover #FBF7F4}
 .lgw,.wlw{position:fixed;inset:0;z-index:60;overflow:auto;background:#FBF7F4;color:#2B2326;display:flex;flex-direction:column;align-items:center;box-sizing:border-box;-webkit-font-smoothing:antialiased}
 .wlb{position:absolute;border-radius:50%;pointer-events:none}
-.lgw{background:linear-gradient(rgba(255,247,249,.5),rgba(255,247,249,.34)),var(--lgtint),url(palitra/petals.webp) 50% 30%/cover #F9E6EB;background-blend-mode:normal,multiply}
+.lgw{background:radial-gradient(130% 62% at 50% 0,color-mix(in srgb,var(--bbg,#FBF7F4) 84%,transparent) 32%,transparent),var(--fon) 50% 50%/cover var(--bbg,#FBF7F4);color:var(--bfg,#2B2326)}
 .lghero{flex:1 0 auto;min-height:196px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:max(28px,env(safe-area-inset-top)) 20px 24px;box-sizing:border-box;text-align:center}
-.lglogo{position:relative;display:flex;align-items:center;gap:0;font-family:-apple-system,"SF Pro Display","Segoe UI",system-ui,Roboto,sans-serif;font-weight:200;font-size:52px;letter-spacing:.16em;margin-right:-.16em;line-height:1;color:#2B2326}
-.lglogo svg{width:.92em;height:.92em;margin-right:.13em;fill:none;stroke:#8A2F55;stroke-width:1.5;stroke-linecap:round}
+.lglogo{position:relative;display:flex;align-items:center;gap:0;font-family:-apple-system,"SF Pro Display","Segoe UI",system-ui,Roboto,sans-serif;font-weight:200;font-size:52px;letter-spacing:.16em;margin-right:-.16em;line-height:1;color:inherit}
+.lglogo svg{width:.92em;height:.92em;margin-right:.13em;fill:none;stroke:var(--bac,#8A2F55);stroke-width:1.5;stroke-linecap:round}
 .lgring{stroke-dasharray:126;animation:lgRing 1.1s cubic-bezier(.3,.7,.2,1) both}
 .lgpet{stroke-width:1.1}.lgpet path{transform-origin:50px 50px;animation:lgPetal .7s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc(.5s + var(--i)*90ms)}
-.lgsub{margin:14px 0 0;font-size:15px;color:#43353B;text-align:center}
-.lgcnt{margin:18px 0 0;font-size:15px;color:#2B2326;animation:lgFade .5s ease both}.lgcnt b{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;margin-right:2px}
+.lgsub{margin:14px 0 0;font-size:15px;color:inherit;text-align:center}
+.lgcnt{margin:18px 0 0;font-size:15px;color:inherit;animation:lgFade .5s ease both}.lgcnt b{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;margin-right:2px}
 /* одна матовая панель поверх лепестков: форма, свой магазин, подсказка */
 .lgpan{position:relative;width:calc(100% - 20px);max-width:440px;margin:0 10px max(10px,env(safe-area-inset-bottom));padding:24px 22px 18px;box-sizing:border-box;border-radius:30px;background:rgba(255,252,253,.74);-webkit-backdrop-filter:blur(26px) saturate(1.3);backdrop-filter:blur(26px) saturate(1.3);border:1px solid rgba(255,255,255,.8);box-shadow:0 24px 60px -30px rgba(74,28,52,.5);animation:lgRise .7s .25s cubic-bezier(.2,.8,.2,1) both}
 .lgf{width:100%;display:flex;flex-direction:column;gap:6px}
@@ -1348,12 +1342,24 @@ html.guest #lf input,html.guest #lf input:focus{background:rgba(255,255,255,.9)!
 @keyframes wlSpin{to{transform:rotate(360deg)}}
 .wlw.wlcalm *,:root.lite .lgw *,:root.noanim .lgw *{animation:none!important}.wlw.wlcalm .wlhalo{opacity:0}
 @media(prefers-reduced-motion:reduce){:root:not(.mvon) .lgw *,:root:not(.mvon) .wlw *{animation:none!important}:root:not(.mvon) .wlhalo{opacity:0}}
-@media(min-width:900px){.lgw{flex-direction:row;justify-content:center;background-position:0 0,0 0,50% 42%}.lghero{flex:1 1 0;padding:40px}.lglogo{font-size:84px}.lgsub{font-size:19px;margin-top:22px}.lgcnt{font-size:17px;margin-top:26px}.lgcnt b{font-size:28px}.lgpan{width:440px;flex:none;margin:auto max(6vw,40px) auto 0;padding:32px 30px 24px}}
+@media(min-width:900px){.lgw{flex-direction:row;justify-content:center;background:linear-gradient(90deg,var(--bbg,#FBF7F4) 4%,color-mix(in srgb,var(--bbg,#FBF7F4) 82%,transparent) 36%,transparent 66%),var(--fon) 50% 50%/cover var(--bbg,#FBF7F4)}.lghero{flex:1 1 0;padding:40px}.lglogo{font-size:84px}.lgsub{font-size:19px;margin-top:22px}.lgcnt{font-size:17px;margin-top:26px}.lgcnt b{font-size:28px}.lgpan{width:440px;flex:none;margin:auto max(6vw,40px) auto 0;padding:32px 30px 24px}}
+/* тёмная тема на входе: тот же тёмный фон, что на заставке, и тёмное стекло */
+html[data-fd=dark] .lgpan{background:rgba(16,16,20,.62);border-color:rgba(255,255,255,.14);box-shadow:0 24px 60px -30px #000}
+html[data-fd=dark] #lf .lgh{color:#F6F1F2!important;-webkit-text-fill-color:#F6F1F2!important}
+html[data-fd=dark] #lf label{color:#D8CDD0!important}
+html[data-fd=dark] #lf input,html.guest[data-fd=dark] #lf input:focus{background:rgba(255,255,255,.1)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border-color:rgba(255,255,255,.24)!important;caret-color:#fff;color-scheme:dark}
+html[data-fd=dark] #lf input:focus{border-color:var(--bac)!important;outline-color:var(--bac)}
+html[data-fd=dark] #lf input::placeholder{color:#BDB1B5;-webkit-text-fill-color:#BDB1B5}
+html[data-fd=dark] #lf .lgbtn{background:#F6F1F2!important;color:#1B1518!important;-webkit-text-fill-color:#1B1518!important}
+html[data-fd=dark] :is(.lgeye,.lgna,.lgnote){color:#D8CDD0}html[data-fd=dark] :is(.lgfg,.lgpr,.lgeye[aria-pressed="true"]){color:var(--bac)}
+html[data-fd=dark] .lgnew{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.16);color:#F6F1F2}html[data-fd=dark] .lgnt small{color:#D8CDD0}
+html[data-fd=dark] .lgerr{color:#FFB4AB;background:rgba(255,120,105,.14)}
+@media(hover:hover) and (pointer:fine){html[data-fd=dark] .lgnew:hover{background:rgba(255,255,255,.15)}}
 /* рождение магазина (crBloom): цветок раскрывается из знака Posy */
 .crborn{position:fixed;inset:0;z-index:260;overflow:hidden;background:#F6E3E5;color:#2B2326;cursor:pointer;transition:opacity .36s ease}.crborn.out{opacity:0}
 .crborn [hidden]{display:none!important}
-.crborn img{position:absolute;left:50%;top:36%;width:max(108vw,66vh);max-width:none;height:auto;transform:translate(-48%,-52%) rotate(-24deg) scale(1.3);-webkit-mask-image:linear-gradient(#000 72%,transparent 97%);mask-image:linear-gradient(#000 72%,transparent 97%);clip-path:circle(0 at 48% 52%);transition:transform 2s cubic-bezier(.16,.8,.24,1),clip-path 1.5s cubic-bezier(.5,0,.15,1)}
-.crborn.ok img{transform:translate(-48%,-52%);clip-path:circle(80% at 48% 52%)}
+.crborn img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.12);clip-path:circle(0 at 50% 36%);transition:transform 2s cubic-bezier(.16,.8,.24,1),clip-path 1.5s cubic-bezier(.5,0,.15,1)}
+.crborn.ok img{transform:none;clip-path:circle(125vmax at 50% 36%)}
 .crborn::after{content:"";position:absolute;inset:auto 0 0;height:58%;background:linear-gradient(rgba(246,227,229,0),rgba(248,231,233,.94) 52%,#F8E7E9);opacity:0;transition:opacity .9s .5s}.crborn.ok::after{opacity:1}
 .crborn .mk{position:absolute;left:50%;top:36%;width:132px;height:132px;margin:-66px 0 0 -66px;color:#A24E6E;transition:opacity .5s,transform .9s cubic-bezier(.5,0,.15,1)}.crborn.ok .mk{opacity:0;transform:scale(2.4) rotate(24deg)}
 .crborn .mk .pt{stroke-width:1.4;stroke-dasharray:100;animation:crbornL 1.1s calc(var(--j)*90ms) cubic-bezier(.4,0,.2,1) both}
@@ -1697,15 +1703,17 @@ button.pmt{font:inherit;text-align:left}
 .lkseg .chip{margin:0;min-height:40px;justify-content:center;border:0!important;border-radius:999px;background:transparent!important;box-shadow:none!important;color:var(--ink);font-weight:600;transition:background-color .2s ease-out,color .2s ease-out}
 .lkseg .chip.on{background:var(--ink)!important;color:var(--bg)}
 .lkr{color:var(--ink);margin:0 2px;justify-content:space-between;font-size:15px}
-.lkd{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
-.lkt{position:relative;min-height:0;padding:10px 10px 12px;border-radius:16px;border:1px solid var(--line)!important;background:var(--card)!important;color:var(--ink);box-shadow:none!important}
-.lkt.on{border-color:var(--ink)!important;box-shadow:inset 0 0 0 1px var(--ink)!important}
-.lkt b{font-size:14px}.lkt small{font-size:12px}
-.lks{display:block;width:100%;height:34px;border-radius:10px;background:var(--b);border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);position:relative;overflow:hidden;margin-bottom:4px}
-.lks s{position:absolute;right:8px;bottom:8px;width:16px;height:16px;border-radius:50%;background:var(--a)}
 @media (prefers-reduced-motion:reduce){.lkseg .chip{transition:none}}
-[data-v5] .lkseg .chip.on{background:var(--v5-ink,var(--ink))!important;color:var(--v5-bgc,var(--bg))}
-@media (max-width:600px){.lkd{grid-template-columns:repeat(3,minmax(0,1fr))}.lkt{padding:8px 8px 10px}.lkt small{display:none}.lks{height:26px}.lks s{width:12px;height:12px;right:6px;bottom:6px}}
+/* выбор фона: картинка и подпись */
+.fonl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.fonb{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:7px;min-width:0;color:var(--ink);text-align:center;font-size:14px;-webkit-tap-highlight-color:transparent}
+.fonb i{display:block;aspect-ratio:3/2;border-radius:16px;background:var(--c2) center/cover;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 14%,transparent);transition:scale .25s cubic-bezier(.2,.8,.2,1)}
+.fonb b{font-weight:500}.fonb.on b{font-weight:600}
+.fonb.on i{box-shadow:0 0 0 2px var(--card),0 0 0 5px var(--ink)}
+.fonb:active i{scale:.97}.fonb:focus-visible i{outline:3px solid #5b83d6;outline-offset:6px}
+.fonown{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.fonown label.btn{position:relative;display:inline-flex;align-items:center;cursor:pointer}.fonown .fhid{position:absolute!important;inset:0;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;opacity:0;cursor:pointer}.fonown label.btn:focus-within{outline:3px solid #5b83d6;outline-offset:3px}
+.lkb input[type=range]{width:100%;margin:0;accent-color:var(--ac)}.lkh label{margin:0;font:inherit;color:inherit}
+@media(max-width:600px){.fonl{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px}.fonb{font-size:13px}.fonb i{border-radius:13px}}
 /* до входа: подсказки в полях светлее, чтобы их не путали с введённым текстом */
 html.guest input::placeholder{color:#8F8287!important;-webkit-text-fill-color:#8F8287!important;font-weight:400!important;opacity:1}
 /* ===== Bento 2.0 · каркас: шапка в одну строку, без большого знака палитры, заголовок без украшений, «Ещё» — меню ===== */

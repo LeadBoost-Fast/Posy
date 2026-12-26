@@ -1,7 +1,6 @@
 // Сайт без серверных функций и без хранилища файлов (так бывает, когда у Firebase выключена оплата): номера заказов ставит сам сайт,
 // фото сохраняется в записи, сотрудника можно убрать, а вместо смены пароля предлагается письмо. Функции здесь нарочно не запускаются. Запуск:
 //   npx --prefix tests firebase emulators:exec --only firestore,auth --project mirflowersbase "node tests/seed.cjs && node tests/no-server.cjs"
-require("./bento-first.cjs");
 const { chromium, login } = require("./audit-lib.cjs");
 const PRJ = "mirflowersbase", FS = `http://127.0.0.1:8080/v1/projects/${PRJ}/databases/(default)/documents`, AUTH = "http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signUp?key=x";
 const H = { "content-type": "application/json", Authorization: "Bearer owner" };

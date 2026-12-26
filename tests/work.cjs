@@ -1,6 +1,5 @@
 // Рабочие экраны сотрудников: размеры на телефоне, короткая главная, список заказов по дням, новый заказ по шагам.
 // Запуск на эмуляторах после seed.cjs: node tests/work.cjs
-require("./bento-first.cjs");
 const fs = require("fs"), path = require("path"), { chromium, login } = require("./audit-lib.cjs");
 const OUT = path.join(__dirname, "out", "work"); fs.mkdirSync(OUT, { recursive: true });
 let bad = 0; const ok = (c, m) => { console.log((c ? "OK   " : "FAIL ") + m); if (!c) bad++; };

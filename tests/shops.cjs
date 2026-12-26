@@ -1,6 +1,5 @@
 // Несколько магазинов в одной базе: магазин в папке (shops/allium) и Mirflowers (корень) не видят данные друг друга,
 // сотрудник попадает в свой магазин, создатель Posy заходит в любой. Запуск: эмуляторы + node tests/seed.cjs, затем node tests/shops.cjs
-require("./bento-first.cjs");
 const fs = require("fs"), path = require("path"), { chromium, login, OUT, BASE } = require("./audit-lib.cjs");
 const PRJ = "mirflowersbase", FS = `http://127.0.0.1:8080/v1/projects/${PRJ}/databases/(default)/documents`, AUTH = "http://127.0.0.1:9099";
 const H = { "content-type": "application/json", Authorization: "Bearer owner" };
@@ -218,11 +217,6 @@ const today = () => new Date().toLocaleDateString("sv-SE");
   await c.pg.evaluate(() => { tab = "me"; draw(); scrollTo(0, 0); }); await c.pg.waitForTimeout(800);
   const mt = await c.pg.locator("#v").innerText();
   ok(/Владелец Posy/.test(mt) && !/Моя работа/.test(mt) && !/Мой график/.test(mt) && !/Смена сейчас/.test(mt), "4.5 профиль создателя без смены, точки, «Моя работа» и «Мой график»", mt.slice(0, 300));
-  // смена дизайна: V5 → Bento не оставляет «голую» страницу (атрибут data-v5 убран)
-  await c.pg.evaluate(() => setV5("pal")); await c.pg.waitForTimeout(800);
-  await c.pg.evaluate(() => setV5("")); await c.pg.waitForTimeout(800);
-  const v5 = await c.pg.evaluate(() => ({ has: document.documentElement.hasAttribute("data-v5"), font: getComputedStyle(document.body).fontFamily, bg: getComputedStyle(document.querySelector("nav")).backgroundColor }));
-  ok(!v5.has && !/^"?Times|^serif/i.test(v5.font), "4.6 после возврата в Bento нет следов V5: шрифт и фон на месте", JSON.stringify(v5));
   // выход из аккаунта: экран входа без шапки магазина и без сообщения «Недостаточно прав»
   await c.pg.evaluate(() => { tab = "me"; draw(); }); await c.pg.waitForTimeout(600);
   await c.pg.locator('[data-a="out"]').click(); await c.pg.waitForTimeout(2500);

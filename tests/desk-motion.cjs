@@ -1,6 +1,5 @@
 // Ноутбук: анимации при «меньше движения» в системе, отклик на курсор и чаты, которые помещаются в окно.
 // Запуск: эмуляторы + node tests/seed.cjs, затем node tests/desk-motion.cjs
-require("./bento-first.cjs");
 const { chromium, login } = require("./audit-lib.cjs");
 const N = [], ok = (c, m, extra) => { N.push(!!c); console.log((c ? "OK   " : "FAIL ") + m + (extra !== undefined && !c ? " — " + JSON.stringify(extra) : "")); };
 const go = async (pg, f) => { await pg.evaluate(f); await pg.waitForTimeout(1200); };

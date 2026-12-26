@@ -1,8 +1,7 @@
 // Сквозные сценарии через настоящие кнопки сайта. Запуск: эмуляторы + seed, затем node tests/audit-flow.cjs [дизайн]
 // Результат: строки OK/FAIL и tests/out/audit/flow-<дизайн>.json
-require("./bento-first.cjs");
 const fs = require("fs"), path = require("path"), { chromium, login, OUT, BASE } = require("./audit-lib.cjs");
-const design = process.argv[2] || "Bento", FS = "http://127.0.0.1:8080/v1/projects/mirflowersbase/databases/(default)/documents", H = { Authorization: "Bearer owner" };
+const FS = "http://127.0.0.1:8080/v1/projects/mirflowersbase/databases/(default)/documents", H = { Authorization: "Bearer owner" };
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
 const N = [], ok = (c, m, extra) => { N.push({ ok: !!c, m, extra }); console.log(new Date().toISOString().slice(11, 19) + " " + (c ? "OK   " : "FAIL ") + m + (extra && !c ? " — " + extra : "")); };
 const doc = async p => { const r = await fetch(FS + "/" + p, { headers: H }); return r.ok ? r.json() : null; };
@@ -47,7 +46,7 @@ async function newOrder(pg) {
 
 (async () => {
   const br = await chromium.launch(), errs = [];
-  const run = async (role, o = {}) => { const s = await login(br, role, { design, ...o }); s.pg.on("pageerror", e => { if (!errs.length) console.log("ПЕРВАЯ ОШИБКА JS (" + role + ", " + new Date().toISOString().slice(11, 19) + "): " + e.message.slice(0, 120) + " | " + String(e.stack || "").split("\n").slice(1, 6).map(x => x.trim().replace(/https?:\/\/[^/]+\//, "")).join(" < ").slice(0, 400)); errs.push(role + ": " + e.message); }); return s; };
+  const run = async (role, o = {}) => { const s = await login(br, role, o); s.pg.on("pageerror", e => { if (!errs.length) console.log("ПЕРВАЯ ОШИБКА JS (" + role + ", " + new Date().toISOString().slice(11, 19) + "): " + e.message.slice(0, 120) + " | " + String(e.stack || "").split("\n").slice(1, 6).map(x => x.trim().replace(/https?:\/\/[^/]+\//, "")).join(" < ").slice(0, 400)); errs.push(role + ": " + e.message); }); return s; };
   const t0 = new Date().toLocaleDateString("sv-SE");
 
   // 1. оператор создаёт заказ через форму
@@ -159,22 +158,18 @@ async function newOrder(pg) {
     ok(await pg.locator("#lgo").count() > 0 && await pg.locator(".jrseg").innerText().then(t => /Важное/.test(t)), "Р5.6 журнал: вкладка «Важное» и поиск по заказу");
   }
 
-  // 10. дизайн V5: остался один — Bento 2.0 (Космос убран по решению владельца)
+  // 10. оформление: дизайн один, лишних настроек нет, старый выбор на телефоне не мешает
   { const pg = ad.pg, w = ms => new Promise(r => setTimeout(r, ms));
     const card = await pg.evaluate(() => themeCard());
-    ok(!/Космос/.test(card) && !/class="dsv5"/.test(card) && !/Прежние оформления|Blooming Glass/.test(card), "Р6.1 «Оформление»: выбора дизайна нет, Космоса нет");
-    await pg.evaluate(() => setDS("b2")); await w(400);
-    const b = await pg.evaluate(() => ({ ds: document.documentElement.dataset.ds, p: thGet().p, pz: document.documentElement.dataset.pz, sv: thGet().ds }));
-    ok(b.ds === "b2" && b.sv === "b2" && ["Ч/Б","Жемчуг","Нежная роза","Персик","Лаванда","Мята","Сумерки","Туман"].includes(b.p) && b.pz === "1", "Р6.2 Bento 2.0 включён и сохраняется, палитра Bento", JSON.stringify(b));
-    const r = await pg.evaluate(() => ({ keys: Object.keys(DSYS).join(","), cos: typeof window.COSMOS, sc: [...document.scripts].some(x => /d-cosmos/.test(x.src)) }));
-    ok(r.keys === "b2" && r.cos === "undefined" && !r.sc, "Р6.3 в коде только Bento 2.0, сцена Космоса не загружается", JSON.stringify(r));
-    await pg.evaluate(() => { const th = thGet(); th.ds = "c2"; th.cp = "mono"; STO.set("th", JSON.stringify(th)); applyTheme(); draw(); }); await w(600);
-    const o = await pg.evaluate(() => ({ ds: document.documentElement.dataset.ds, cp: document.documentElement.dataset.cp || "", h: !!document.getElementById("b2h") }));
-    ok(o.ds === "b2" && !o.cp && o.h, "Р6.4 старый выбор «Космос» на телефоне открывается как Bento 2.0", JSON.stringify(o));
+    ok(!/Дизайн|Космос|Bento|Палитра|Скругление|Контраст|Цвет текста|Плотность|Знак/.test(card), "Р6.1 «Оформление»: выбора дизайна, эмблем и лишних настроек нет");
+    await pg.evaluate(() => { STO.set("th", JSON.stringify({ ds: "c2", v5: "b2", p: "Мята", acl: "#ff0000", rad: 2, fz: 17 })); applyTheme(); draw(); }); await w(600);
+    const o = await pg.evaluate(() => ({ pal: document.documentElement.dataset.palitra, keys: Object.keys(thGet()).join(","), bg: !!document.getElementById("palbg") }));
+    ok(o.pal === "1" && o.bg && o.keys === "fz", "Р6.2 старый выбор на телефоне: дизайн новый, лишнее стёрто, размер текста сохранён", JSON.stringify(o));
+    await pg.evaluate(() => thSet("reset"));
     const tabsOk = await pg.evaluate(() => { const bad = []; for (const t of ["home", "orders", "chats", "stock", "fin"]) { try { modal(""); tab = t; draw(); if (!document.querySelector("#v").children.length) bad.push(t) } catch (e) { bad.push(t + ":" + e.message) } } tab = "home"; draw(); return bad });
     ok(!tabsOk.length, "Р6.5 разделы открываются", tabsOk.join(", "));
     const lb = await pg.evaluate(() => lbSign());
-    ok(typeof lb === "string" && lb.length > 0 && !/ellipse cx="50" cy="50" rx="40" ry="13"/.test(lb), "Р6.6 знак в просмотре фото — знак палитры Bento");
+    ok(typeof lb === "string" && lb.length > 0 && !/ellipse cx="50" cy="50" rx="40" ry="13"/.test(lb), "Р6.6 знак в просмотре фото — знак Posy");
   }
 
   // 11. зарплата: смена один раз в день, часы без двойного счёта, забытая смена, сборка по дню и за каждый букет
@@ -245,7 +240,7 @@ async function newOrder(pg) {
   }
 
   ok(!errs.length, "ошибок JS за сценарии: " + errs.length, errs.slice(0, 3).join(" | "));
-  fs.writeFileSync(path.join(OUT, "flow-" + design.replace(/\s/g, "") + ".json"), JSON.stringify({ N, errs }, null, 1));
+  fs.writeFileSync(path.join(OUT, "flow.json"), JSON.stringify({ N, errs }, null, 1));
   const failed = N.filter(x => !x.ok).length; console.log(failed ? "ИТОГ: не прошло " + failed + " из " + N.length : "ИТОГ: все " + N.length + " проверок прошли");
   await br.close(); process.exit(failed ? 1 : 0);
 })().catch(e => { console.error("CRASH", e.message); process.exit(1); });

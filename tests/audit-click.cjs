@@ -4,9 +4,8 @@
 // Данные стенда при проверке меняются: после неё перезалейте базу (node tests/seed.cjs).
 // Запуск: node tests/audit-click.cjs [роли через запятую] [размер] [дизайн]
 // Результат: tests/out/audit/click-<роли>.json и строка-итог в консоли.
-require("./bento-first.cjs");
 const fs = require("fs"), path = require("path"), { chromium, login, ROLES, OUT } = require("./audit-lib.cjs");
-const roles = (process.argv[2] || "owner,operator,florist,courier").split(","), size = process.argv[3] || "phone", design = process.argv[4] || "Bento";
+const roles = (process.argv[2] || "owner,operator,florist,courier").split(","), size = process.argv[3] || "phone";
 const MAX_PER_SCREEN = +process.env.CLICK_MAX || 30, MODAL_DEPTH = process.env.CLICK_DEPTH === "0" ? 0 : 1;
 // не нажимаем: выход, смена пароля, полная перезагрузка, ссылки наружу проверяем по href
 const SKIP_A = /^(lang_kk|lang_ru|logout|out|signout|reload|hardReload|cache_clear|fs_reset|x_del|del|o_del|tdel|pv_off|pv_on|sh_end|sh_start|wa_link|ch_rec)$/;
@@ -40,7 +39,7 @@ const SIG = () => {
 (async () => {
   const br = await chromium.launch(), R = [];
   for (const role of roles) {
-    let s; try { s = await login(br, role, { size, design }); } catch (e) { R.push({ role, screen: "вход", el: "", issue: "не удалось войти: " + e.message.slice(0, 100) }); continue; }
+    let s; try { s = await login(br, role, { size }); } catch (e) { R.push({ role, screen: "вход", el: "", issue: "не удалось войти: " + e.message.slice(0, 100) }); continue; }
     const { ctx, pg, errors } = s, seen = new Set();
     pg.removeAllListeners("dialog"); pg.on("dialog", d => { pg.__dlg = (pg.__dlg || 0) + 1; d.dismiss().catch(() => {}); });
     pg.on("filechooser", () => { pg.__fc = (pg.__fc || 0) + 1; });

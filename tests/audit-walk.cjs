@@ -2,10 +2,9 @@
 // Для каждого экрана: ошибки консоли, горизонтальная прокрутка, вылезающие блоки, мелкие кнопки, пустой экран, плохой контраст.
 // Запуск: node tests/audit-walk.cjs [дизайн] [роли через запятую] [размеры через запятую] [тема] [язык]
 // Результат: tests/out/audit/walk-<дизайн>-<тема>-<язык>.json и скриншоты проблемных экранов.
-require("./bento-first.cjs");
-const fs = require("fs"), path = require("path"), { chromium, login, ROLES, DESIGNS, OUT } = require("./audit-lib.cjs");
-const design = process.argv[2] || "Bento", roles = (process.argv[3] || Object.keys(ROLES).join(",")).split(","), sizes = (process.argv[4] || "phone,laptop").split(","), theme = process.argv[5] || "light", lang = process.argv[6] || "ru";
-const tag = `${design.replace(/\s/g, "")}-${theme}-${lang}` + (sizes.join(",") !== "phone,laptop" ? "-" + sizes.join("_") : ""), SHOT = path.join(OUT, "walk-" + tag); fs.mkdirSync(SHOT, { recursive: true });
+const fs = require("fs"), path = require("path"), { chromium, login, ROLES, OUT } = require("./audit-lib.cjs");
+const roles = (process.argv[2] || Object.keys(ROLES).join(",")).split(","), sizes = (process.argv[3] || "phone,laptop").split(","), theme = process.argv[4] || "light", lang = process.argv[5] || "ru";
+const tag = `${theme}-${lang}` + (sizes.join(",") !== "phone,laptop" ? "-" + sizes.join("_") : ""), SHOT = path.join(OUT, "walk-" + tag); fs.mkdirSync(SHOT, { recursive: true });
 
 // проверки текущего экрана в браузере
 const CHECK = () => {
@@ -51,7 +50,7 @@ const CHECK = () => {
   const br = await chromium.launch(), R = [];
   for (const role of roles) for (const size of sizes) {
     let s;
-    try { s = await login(br, role, { size, design, theme, lang }); } catch (e) { R.push({ role, size, screen: "вход", issues: [["P0", "не удалось войти: " + e.message.slice(0, 120)]] }); continue; }
+    try { s = await login(br, role, { size, theme, lang }); } catch (e) { R.push({ role, size, screen: "вход", issues: [["P0", "не удалось войти: " + e.message.slice(0, 120)]] }); continue; }
     const { ctx, pg, errors } = s;
     const screens = await pg.evaluate(() => {
       const L = [];

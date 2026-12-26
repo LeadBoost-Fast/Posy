@@ -1,16 +1,15 @@
-/* «Палитра» — дизайн поверх Bento: один букет = одна капля его цветов, строки на тонком стебле, лист матового стекла, без карточек.
+/* «Палитра» — дизайн поверх общей разметки: один букет = одна капля его цветов, строки на тонком стебле, лист матового стекла, без карточек.
  * Замысел и правила: docs/superpowers/specs/2026-12-23-palitra-kapli.md
- * Подключается после app.js и bento3.js. Меняет только вид: подписок на базу и записей в заказы здесь нет,
+ * Единственный дизайн сайта (с 26.12.2026). Подключается после app.js. Меняет только вид: подписок на базу и записей в заказы здесь нет,
  * все действия идут через те же data-a, что и в Bento («adv», «xf_start», «cm_add», «det»).
  * Свои экраны: главная (все роли), «Сборка» и окно сборки, список заказов, карточка заказа, новый заказ, доставки курьера.
  * Остальные разделы: разметка Bento, расположение и вид «Палитры» (dense и стили).
  */
 (function () {
   "use strict";
-  const root = document.documentElement, KEY = "pal", MAKERS = ["florist", "assistant"], ROLES = [...MAKERS, "operator", "admin", "courier"];
+  const root = document.documentElement, MAKERS = ["florist", "assistant"];
   const say = (ru, kz) => LANG === "kk" ? kz : ru;
-  const may = () => typeof S !== "undefined" && !!S && (S.own === true || ROLES.includes(S.role));
-  const on = () => may() && !root.classList.contains("guest") && thGet().v5 !== "b2";
+  const on = () => typeof S !== "undefined" && !!S && !root.classList.contains("guest");
 
   /* ===== Цвет цветка по названию позиции ===== */
   const TONE = [
@@ -62,29 +61,14 @@
   const drop = o => blend(hues(o));
   /* наполнение капли = шаг заказа: 0 контур, 1 половина, 2 полная, 3 полная с кольцом (в пути), 4 и 5 бледная */
   const dropI = (o, cls) => `<i class="pald s${+o.st || 0}${cls ? " " + cls : ""}" style="--d:${drop(o)}" aria-hidden="true"></i>`;
-  /* позади стекла живые лепестки: одно серое фото, его окрашивают настоящие цвета букета, дня или раздела */
-  const PETALS = "url(assets/palitra/petals.webp?v=2)";
-  /* белые и серые цветы: тёплый сливочный тон, иначе серое фото выглядит грязным */
-  const warm = x => { const v = [1, 3, 5].map(p => parseInt(x.slice(p, p + 2), 16)); return Math.max(...v) - Math.min(...v) < 36 ? mix(x, "#FFC9A8", .4) : x };
-  const petals = c => { const L = c.slice(0, 3).map(x => mix(warm(x), "#ffffff", .86)); if (L.length < 2) L.push(mix(warm(c[0]), "#ffffff", .62)); return `linear-gradient(105deg,${L.map((x, i) => `${x} ${Math.round(12 + 76 * i / (L.length - 1))}%`).join(",")}),${PETALS}` };
 
-  /* ===== Включение: признак на странице, шрифт, лепестки позади содержимого ===== */
+  /* ===== Включение: признак на странице, шрифт, фон позади содержимого ===== */
   let back = null, heroNow = null;
   function font() {
     if (document.getElementById("palfont")) return;
     const l = document.createElement("link"); l.id = "palfont"; l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Geologica:wght@300;400;500;600&display=swap";
     document.head.appendChild(l);
   }
-  /* у каждой группы разделов свои цвета: по цвету лепестков видно, где вы */
-  const SECT = [
-    [/^(orders|cur|map|fl)$/, ["#B3122B", "#C52A40", "#E0607E", "#EE8FA6", "#F3B48F", "#7FA08F"]],
-    [/^(chats|crm|deals|leads|tpl|tc)$/, ["#8FA9DD", "#A98BD6", "#D9A3D8", "#EFA3BC", "#DDE4DA"]],
-    [/^(stock|prc|show|bq|gal)$/, ["#7FA08F", "#6C8F5C", "#DDE4DA", "#EE8FA6", "#F3B48F", "#4F8159"]],
-    [/^(fin|an|pv|st)$/, ["#4F8159", "#7FA08F", "#F2C95C", "#EFDFC4", "#6F9A63"]],
-    [/^(sched|rep|team|ctrl|jr|live|msh)$/, ["#F2B61F", "#F0815A", "#F3B48F", "#EFDFC4", "#7FA08F"]],
-    [/./, ["#EE8FA6", "#F3B48F", "#F2C95C", "#A98BD6", "#8FA9DD", "#7FA08F"]]
-  ];
-  const sect = t => SECT.find(x => x[0].test(t))[1];
   /* в списках заказов вместо буквы — капля букета. Отдельными стилями, а не правкой карточек: перерисовка их не трогает */
   let dots = null, dotsT = "";
   function orderDots() {
@@ -108,19 +92,18 @@
     const k = view();
     root.dataset.palview = k ? "work" : "sec"; root.dataset.palkind = k || "sec"; orderDots();
     if (!back) { back = document.createElement("div"); back.id = "palbg"; back.setAttribute("aria-hidden", "true"); document.body.prepend(back) }
-    const t = k || "sec:" + (typeof tab === "undefined" ? "home" : tab); let C = !k ? sect(t.slice(4)) : heroNow && k !== "orders" ? hues(heroNow) : dayHues();
-    if (C[0] === GREY[0]) C = sect("home"); /* состав букета неизвестен */
-    const p = petals(C);
-    root.style.setProperty("--palhue", blend(C));
-    /* лепестки проявляются при переходе; когда меняется сам день (новый заказ, букет готов) — просто обновляются */
-    if (back.dataset.p !== p) { const grow = back.dataset.k !== t || k === "work"; back.dataset.p = p; back.dataset.k = t; back.style.backgroundImage = p; if (grow) { back.classList.remove("grow"); void back.offsetWidth; back.classList.add("grow") } }
+    /* капля под открытым разделом меню: цвета букета, который сейчас главный, или дня */
+    const C = k === "work" && heroNow ? hues(heroNow) : dayHues();
+    root.style.setProperty("--palhue", blend(C[0] === GREY[0] ? DAY : C));
     /* открытая вкладка всегда на виду, даже если она последняя в ряду */
+    const t = k || "sec:" + (typeof tab === "undefined" ? "home" : tab);
     if (tabSeen !== t) { tabSeen = t; setTimeout(() => { const b = document.querySelector("#v>.gtab button.on"); const g = b && b.parentNode; if (g) { const x = b.offsetLeft - g.firstElementChild.offsetLeft; g.scrollLeft = Math.max(x - 60, x + b.offsetWidth + 40 - g.clientWidth) } }, 60) }
     const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = root.dataset.t === "dark" ? "#101A16" : "#FAFCFB";
   }
   const dayList = () => O.filter(o => o.date === today() && +o.st !== 5).sort(byDt);
+  const DAY = ["#EE8FA6", "#F3B48F", "#F2C95C", "#A98BD6", "#8FA9DD", "#7FA08F"];
   /* цвета дня: главные цвета сегодняшних букетов, без повторов */
-  function dayHues() { const c = [...new Set(dayList().map(o => hues(o)[0]))].slice(0, 6); return c.length > 1 ? c : [...c, ...sect("home")] }
+  function dayHues() { const c = [...new Set(dayList().map(o => hues(o)[0]))].slice(0, 6); return c.length > 1 ? c : [...c, ...DAY] }
 
   const GRAIN = '<svg class="palgr" aria-hidden="true" width="100%" height="100%"><filter id="palgr"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#palgr)"/></svg>';
 
@@ -185,7 +168,7 @@
   const SKIP = ["me", "next", "main", "wd"];
   const restHtml = () => { const w = layGet().filter(i => !SKIP.includes(i.id)).map(wgHtml).join(""); return `<div class="palrest"><div class="dg">${chatWait()}${alerts()}</div>${rvBar()}<div class="wgrid">${w}</div></div>` };
 
-  /* ===== Окно сборки: отмечаете, что взяли, и лепестки набирают цвет ===== */
+  /* ===== Окно сборки: отмечаете, что взяли, и фон проясняется ===== */
   const tickKey = id => "palasm:" + id;
   const ticks = id => { try { const a = JSON.parse(STO.get(tickKey(id)) || "[]"); return new Set(Array.isArray(a) ? a : []) } catch (e) { return new Set() } };
   function tickSave(id, set) {
@@ -201,14 +184,14 @@
     return L.map(x => { const n = seen[x.t] = (seen[x.t] || 0) + 1; return { ...x, k: x.t + (n > 1 ? "#" + n : "") + "|" + x.q } });
   }
   const swatch = x => x.flower ? blend(x.c) : ((PACK.find(p => p[0].test(x.t)) || [0, x.note ? "#FFFFFF" : "#CBD5CF"])[1]);
-  /* лепестки набирают цвет по мере сборки: доля отмеченного */
+  /* фон проясняется по мере сборки: доля отмеченного */
   const share = (L, T) => L.length ? (L.filter(x => T.has(x.k)).length / L.length).toFixed(2) : 1;
   const doneTxt = (o, left) => left ? say("Отметьте ещё ", "Тағы белгілеңіз: ") + left : o.needPhoto && FX("photoAuto") ? say("Букет готов, снять фото", "Гүл шоғы дайын, фотоға түсіру") : say("Букет готов", "Гүл шоғы дайын");
   function asmHtml(o) {
     const L = toTake(o), T = ticks(o.id), left = L.filter(x => !T.has(x.k)).length, l = leftTxt(o), n = next(o), busy = xfPend(o);
     const other = o.takenBy && o.takenBy !== U.uid ? say("Собирает ", "Жинап жатқан: ") + esc(nm(o.takenBy)) + ". " : "";
     const pay = o.paid ? "" : ", " + say("не оплачен", "төленбеген"), card = String(o.card || "").trim();
-    return `<div class="palasm" data-det="${esc(o.id)}" data-asm="${esc(o.id)}"><div class="palbars" aria-hidden="true" style="--done:${share(L, T)};background-image:${petals(hues(o))}"></div>
+    return `<div class="palasm" data-det="${esc(o.id)}" data-asm="${esc(o.id)}"><div class="palbars" aria-hidden="true" style="--done:${share(L, T)}"></div>
     <div class="palbar"><button type="button" class="palib" data-a="x" aria-label="${say("Назад", "Артқа")}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></button><button type="button" class="palib palfull" data-plb="full" data-id="${esc(o.id)}">${say("Весь заказ", "Толық тапсырыс")}</button></div>
     <section class="palsheet">${GRAIN}<div class="palasmh"><h1>${name1(o)}</h1><b class="${l.bad ? "bad" : ""}">${clock(o)}</b></div>
     <p class="palsub">${other}${whoGets(o)}${pay}</p>
@@ -317,26 +300,24 @@
     return '<div class="palpeek" aria-hidden="true"></div>' + sheet(h);
   }
 
-  /* ===== Карточка заказа и форма заказа: те же поля и кнопки, сверху лепестки в цвет букета ===== */
+  /* ===== Карточка заказа и форма заказа: те же поля и кнопки, сверху выбранный фон ===== */
   const BACK = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg>';
-  const frame = (bars, cls, html) => `<div class="palasm ${cls}"><div class="palbars" aria-hidden="true" style="background-image:${bars}"></div><div class="palbar"><button type="button" class="palib" data-a="x" aria-label="${say("Назад", "Артқа")}">${BACK}</button></div>${sheet(html)}</div>`;
+  const frame = (cls, html) => `<div class="palasm ${cls}"><div class="palbars" aria-hidden="true"></div><div class="palbar"><button type="button" class="palib" data-a="x" aria-label="${say("Назад", "Артқа")}">${BACK}</button></div>${sheet(html)}</div>`;
   function ordCard(h) {
     const t = document.createElement("template"); t.innerHTML = h;
     const dh = t.content.querySelector(".dh[data-det]"), id = dh.dataset.det, o = O.find(x => x.id === id) || (typeof OX !== "undefined" && OX.get(id)); if (!o) return h;
     const h1 = dh.querySelector("h1"), ln = [...t.content.querySelectorAll(".dk .ln")].find(x => x.firstElementChild && x.firstElementChild.textContent === "Состав"), P = parts(o);
     if (h1) h1.insertAdjacentHTML("beforeend", `<span class="palat">${clock(o)}</span>`);
     if (ln && P.length) { ln.insertAdjacentHTML("beforebegin", `<div class="palcomp"><small>${say("Состав", "Құрамы")}</small>${P.map(p => `<span><i style="background:${swatch({ flower: !!p.tones, c: p.tones, t: p.name })}" aria-hidden="true"></i><b>${esc(p.name)}</b><em>${esc(p.q)}</em></span>`).join("")}</div>`); ln.remove() }
-    return frame(petals(hues(o)), "palord", t.innerHTML);
+    return frame("palord", t.innerHTML);
   }
-  const NEUTRAL = petals(GREY);
   /* цветы, которые уже выбраны в форме: новый заказ — кнопками со склада, изменение — строкой состава */
   function formBars() {
-    const f = document.getElementById("of"), i = document.querySelector(".palform .palbars"); if (!f || !i) return;
+    const f = document.getElementById("of"); if (!f || !document.querySelector(".palform")) return;
     const L = [...f.querySelectorAll("#bqs .bqsel [data-bi]")].map(x => { const it = INV0.find(y => y.id === x.dataset.bi); return it && +x.value > 0 ? invNm(it) + " ×" + x.value : "" }).filter(Boolean);
     const comp = L.length ? L.join(", ") : (f.elements.comp && f.elements.comp.value) || "", bn = [...f.querySelectorAll(".bqn")].map(x => x.value).join(" ") || (f.elements.bn && f.elements.bn.value) || "";
-    const has = comp || KIND.some(k => k[0].test(bn)), p = has ? petals(hues({ id: "form", bn, comp })) : NEUTRAL;
+    const has = comp || KIND.some(k => k[0].test(bn));
     f.style.setProperty("--d", has ? drop({ id: "form", bn, comp }) : blend(GREY)); stepMarks(f);
-    if (i.dataset.p !== p) { i.dataset.p = p; i.style.backgroundImage = p }
   }
   /* новый заказ по шагам: поля и проверки те же, на экране только один шаг. Капля шага наполнена, когда в нём есть всё нужное */
   const STEPS = [["Клиент", "Клиент"], ["Букет", "Гүл"], ["Доставка", "Жеткізу"], ["Оплата", "Төлем"]];
@@ -366,17 +347,10 @@
   /* не по e.target: нажатую кнопку цветка форма уже перерисовала, и она вне страницы */
   const formSoon = () => { if (on() && document.querySelector(".palform")) setTimeout(formBars, 0) };
   ["click", "input", "change"].forEach(t => document.addEventListener(t, formSoon));
-  const dress = h => /^\s*<div class="dh /.test(h) ? ordCard(h) : /<form id="of">/.test(h) ? frame(NEUTRAL, "palform", h) : h;
+  const dress = h => /^\s*<div class="dh /.test(h) ? ordCard(h) : /<form id="of">/.test(h) ? frame("palform", h) : h;
 
   let full = "";
-  window.palOn = 1; /* bento3.js: слой «Палитры» загружен, Bento включается только по выбору человека */
-  /* «Палитра» стоит у всех, пока человек не выбрал сам: один раз говорим об этом и даём вернуть прежний вид */
-  const news = h => {
-    if (thGet().v5) return h;
-    const n = `<div class="palnew"><p><b>${say("Это новый вид Posy", "Бұл Posy-дің жаңа түрі")}</b>${say("Прежний всегда можно вернуть: Настройки, Оформление.", "Бұрынғысын кез келген уақытта қайтаруға болады: Баптаулар, Безендіру.")}</p><button type="button" class="btn" onclick="setV5('pal')">${say("Оставить новый", "Жаңасын қалдыру")}</button><button type="button" class="btn g" onclick="setV5('b2')">${say("Вернуть прежний", "Бұрынғысын қайтару")}</button></div>`;
-    return /<section class="palsheet[^>]*>/.test(h) ? h.replace(/<section class="palsheet[^>]*>/, m => m + n) : n + h;
-  };
-  const native = { detail, setV5, v5Pick, dsHero, guestOn, shl, modal };
+  const native = { detail, dsHero, guestOn, shl, modal };
   detail = async function (id) {
     const o = on() && id !== full && O.find(x => x.id === id);
     /* чек-лист сборки — тому, кто собирает; оператору и владельцу — карточка заказа с оплатой */
@@ -421,7 +395,7 @@
 
   /* ===== Подключение к оболочке Bento ===== */
   const shell = { ...BentoShell, id: "palitra",
-    home() { const k = view(); return news(k === "work" ? S.role === "courier" ? roadHome() : workHome(restHtml()) : k === "day" ? dayHome() : BentoShell.home()) },
+    home() { const k = view(); return (k === "work" ? S.role === "courier" ? roadHome() : workHome(restHtml()) : k === "day" ? dayHome() : BentoShell.home()) },
     orders() { return view() === "orders" ? ordersHtml() : BentoShell.orders() },
     dense(t, h) { return t === "fl" ? workHome("") : t === "stock" ? stockDrops(h) : t === "chats" || t === "crm" ? nameDrops(h) : h }
   };
@@ -432,17 +406,39 @@
   };
   dsHero = function () { native.dsHero(); sync() };
   guestOn = function () { native.guestOn(); sync() };
-  setV5 = function (k) {
-    if (k !== KEY) { const r = native.setV5(k); sync(); return r }
-    if (!may()) return;
-    keepY(() => { const t = thGet(); t.v5 = KEY; STO.set("th", JSON.stringify(t)); applyTheme(); draw() });
-  };
-  /* выбор дизайна: Bento или «Палитра» */
-  v5Pick = function () {
-    if (!may()) return native.v5Pick();
-    const a = on(), icon = '<i class="palic" aria-hidden="true"></i>', b = (k, act, t, s, ic) => `<button type="button" class="v5b lkt ${act ? "on" : ""}" aria-pressed="${act}" onclick="setV5('${k}')">${ic}<b>${t}</b><small>${s}</small></button>`;
-    const me = b(KEY, a, "Палитра", say("Живые лепестки и матовое стекло", "Тірі күлтелер мен күңгірт шыны"), icon);
-    return `<div class="lkb v5pk"><div class="lkh">${say("Дизайн", "Дизайн")}</div><div class="v5g lkd">${b("b2", !a, "Bento", say("Обычный вид", "Әдеттегі түрі"), '<i class="lks" style="--b:var(--bg);--a:var(--ac)" aria-hidden="true"><s></s></i>')}${me}</div></div>`;
-  };
+  /* мягкий свет под курсором на ноутбуке. Отдельным слоем, чтобы перерисовка экрана его не задевала */
+  if(typeof matchMedia==="function" && typeof requestAnimationFrame==="function"){
+    const fine=matchMedia("(any-hover:hover) and (any-pointer:fine) and (prefers-reduced-motion:no-preference)");
+    let light,frame=0,target,x,y;
+    function clear(){
+      target=null;
+      if(light)light.hidden=true;
+    }
+    function paint(){
+      frame=0;
+      if(!target?.isConnected)return clear();
+      const r=target.getBoundingClientRect();
+      if(!light){
+        light=document.createElement("div");
+        light.className="posyLight";
+        light.setAttribute("aria-hidden","true");
+        document.body.appendChild(light);
+      }
+      light.hidden=false;
+      Object.assign(light.style,{left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px",
+        borderRadius:getComputedStyle(target).borderRadius,background:"radial-gradient(125px circle at "+(x-r.left)+"px "+(y-r.top)+"px,rgba(255,255,255,.16),transparent)"});
+    }
+    document.addEventListener("pointermove",e=>{
+      if(!fine.matches||e.pointerType==="touch"||!on()||root.matches(".lite,.noanim")||!dsMotion())return clear();
+      target=e.target.closest(":is(#nav,#tb,#v) :is(button:not(:disabled),.tile,.oc,.b2t,.kpi,.palrow)");
+      if(!target)return clear();
+      x=e.clientX;y=e.clientY;
+      if(!frame)frame=requestAnimationFrame(paint);
+    },{passive:true});
+    document.addEventListener("pointerout",e=>{if(!e.relatedTarget||!target?.contains(e.relatedTarget))clear()});
+    document.addEventListener("scroll",clear,true);
+    document.addEventListener("pointerdown",clear,true);
+    window.addEventListener("blur",clear);
+  }
   sync();
 })();
