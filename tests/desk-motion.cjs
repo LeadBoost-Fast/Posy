@@ -6,11 +6,16 @@ const go = async (pg, f) => { await pg.evaluate(f); await pg.waitForTimeout(1200
 const print = (name, buf) => { const b = buf.toString("base64"); for (let i = 0; i < b.length; i += 6000) console.log(`DESKSHEET ${name} ${i / 6000} ${b.slice(i, i + 6000)}`); };
 
 /* lift: подъёма ждём до 5 с и при необходимости наводим заново. Почему: пришли данные, карточка перерисована, а курсор браузер на новую карточку ещё не «положил» */
-async function hoverDrop(pg) {
-  const el = pg.locator("#v .palax button").first(); if (!(await el.count())) return { found: false };
-  await el.scrollIntoViewIfNeeded(); await pg.mouse.move(2, 2); await pg.waitForTimeout(300);
-  const sc = () => el.evaluate(e => getComputedStyle(e.querySelector(".pald")).scale), a = await sc(); let b = a;
-  for (let i = 0; i < 10 && !(parseFloat(b) > 1.17); i++) { await pg.mouse.move(2, 2); await el.hover({ force: true }); await pg.waitForTimeout(450); b = await sc(); }
+async function hoverLift(pg, lift) {
+  const sel = "#v :is(.tile,.card,.bt,.wgt,.kpi)[data-a]";
+  const el = pg.locator(sel).first();
+  if (!(await el.count())) return { found: false };
+  await el.scrollIntoViewIfNeeded();
+  await pg.mouse.move(2, 2); await pg.waitForTimeout(300);
+  const a = await el.evaluate(e => getComputedStyle(e).translate);
+  await el.hover(); await pg.waitForTimeout(400);
+  let b = await el.evaluate(e => getComputedStyle(e).translate);
+  for (let i = 0; lift && i < 10 && !(parseFloat(String(b).split(" ")[1]) < -1.9); i++) { await pg.mouse.move(2, 2); await el.hover(); await pg.waitForTimeout(450); b = await el.evaluate(e => getComputedStyle(e).translate); }
   return { found: true, a, b };
 }
 
@@ -32,10 +37,14 @@ async function hoverDrop(pg) {
     ok(await pg.evaluate(() => document.documentElement.classList.contains("mvon") && RM() === false && fxOk()), `${name}: кнопка включила анимации на этом устройстве`);
     // 2. Отклик на курсор (анимации включены вручную)
     await go(pg, () => { tab = "home"; draw(); scrollTo(0, 0); });
-    const h = await hoverDrop(pg);
-    ok(h.found && h.a !== h.b && parseFloat(h.b) > 1.17, `${name}: капля заказа откликается на курсор`, h);
+    const h = await hoverLift(pg, true);
+    ok(h.found && h.a !== h.b && Math.abs(parseFloat(String(h.b).split(" ")[1]) + 2) < 0.1, `${name}: карточка приподнимается при наведении`, h);/* -1.99966px в середине перехода тоже считается */
+    // без ручного включения при «меньше движения» — без сдвига
+    await pg.evaluate(() => setMo(0)); await pg.waitForTimeout(500);
+    const h2 = await hoverLift(pg);
+    ok(h2.found && !/-2px/.test(h2.b), `${name}: при «меньше движения» карточка не прыгает`, h2);
     await pg.emulateMedia({ reducedMotion: "no-preference" });
-    // движение: числа доходят до итога, блоки ниже экрана появляются при прокрутке
+    // движение Bento: числа доходят до итога, блоки ниже экрана появляются при прокрутке
     await pg.evaluate(() => { tab = "orders"; draw(); }); await pg.waitForTimeout(400);
     await pg.evaluate(() => { tab = "home"; draw(); scrollTo(0, 0); }); await pg.waitForTimeout(1800);
     const mv = await pg.evaluate(async () => { const mc = document.querySelectorAll("#v [data-mc]").length, rv = document.querySelectorAll("#v .rv").length; scrollTo(0, document.documentElement.scrollHeight); await new Promise(r => setTimeout(r, 1200)); const left = document.querySelectorAll("#v .rv:not(.rv-in)").length; scrollTo(0, 0); return { mc, rv, left }; });

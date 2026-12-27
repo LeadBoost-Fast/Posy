@@ -18,8 +18,8 @@ jobs:
         run: cd build && npm ci
       - name: Проверка, что собранное соответствует исходникам
         run: node build/build.mjs --check
-      - name: Поиск и номера заказов
-        run: node tests/search.test.js
+      - name: Главная Bento, поиск и номера заказов
+        run: node tests/bento-dashboard.cjs && node tests/search.test.js
       - name: Проверка генератора нового магазина
         run: node tools/shop.test.mjs
       - name: Проверка папки сайта для сервера PS.kz

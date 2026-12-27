@@ -25,8 +25,10 @@ async function reload(p) {
   }
   return { ms: left, lag: left - ready, still, says, ent };
 }
-async function sections(br) {
-  const name = "сайт", s = await L.login(br, "owner"), p = s.pg;
+/* оба дизайна: Bento (основной, v5 пусто) и «Палитра» */
+const NAME = { "": "Bento", pal: "Палитра" };
+async function sections(br, v5) {
+  const name = NAME[v5], s = await L.login(br, "owner"), p = s.pg; await p.evaluate(k => setV5(k), v5); await p.waitForTimeout(500);
   await p.evaluate(() => sessionStorage.removeItem("bootShown"));
   const a = await reload(p); ok(a.ms >= 1600 && a.ms < 8000, name + ": первая заставка видна целиком и уходит", a);
   ok(a.ent > 0, name + ": главная появляется после заставки, а не под ней", a);
@@ -69,10 +71,13 @@ async function backgrounds(br) {
     ok(x.w >= (size > 900 ? 2400 : 1000) && x.art > 0 && !x.er.length && !seen.has(x.src) && x.login.includes(x.src) && cr(x.bg, x.fg) >= 7 && cr(x.bg, x.ac) >= 3 && cr(x.bt, "#ffffff") >= 5 && (lum(x.bg) > .3) === (t === "light"), "фон «" + n + "», " + (t === "light" ? "светлый" : "тёмный") + ", " + size, x); seen.add(x.src);
   }
 }
-const cr1 = h => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4 }, n = parseInt(h.slice(1), 16); return 1.05 / (.2126 * f(n >> 16) + .7152 * f(n >> 8 & 255) + .0722 * f(n & 255) + .05) };
+const ok0 = ok, cr1 = h => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4 }, n = parseInt(h.slice(1), 16); return 1.05 / (.2126 * f(n >> 16) + .7152 * f(n >> 8 & 255) + .0722 * f(n & 255) + .05) };
 /* внутри сайта то же фото; выбор, яркость и своё фото живут после перезагрузки */
-async function choose(br) {
-  const s = await L.login(br, "owner"), p = s.pg, inside = () => p.evaluate(() => getComputedStyle(document.getElementById("palbg")).backgroundImage), veil = () => p.evaluate(() => +getComputedStyle(document.getElementById("palbg"), "::after").opacity);
+async function choose(br, v5) {
+  const s = await L.login(br, "owner"), p = s.pg, ok = (c, t, x) => ok0(c, NAME[v5] + ", " + t, x); await p.evaluate(k => setV5(k), v5); await p.waitForTimeout(500);
+  const inside = () => p.evaluate(() => { const b = document.getElementById("palbg"); return (b ? getComputedStyle(b) : getComputedStyle(document.body, "::before")).backgroundImage });
+  /* плотность вуали: у «Палитры» отдельный слой, у Bento цвет подложки поверх картинки (последнее число — непрозрачность самого светлого места) */
+  const veil = () => p.evaluate(() => { const b = document.getElementById("palbg"); return b ? +getComputedStyle(b, "::after").opacity : Math.min(...[...getComputedStyle(document.body, "::before").backgroundImage.split("url(")[0].matchAll(/\/ ([\d.]+)\)/g)].map(m => +m[1])) });
   await p.evaluate(() => { tab = "set"; SETS = "look"; draw() }); await p.locator('[data-fon="gort"]').click(); await p.waitForTimeout(900);
   ok((await inside()).includes("gort-l") && await p.evaluate(() => document.querySelector('[data-fon="gort"]').getAttribute("aria-pressed") === "true"), "настройки: фон меняется сразу и отмечен", await inside());
   const btn = () => p.evaluate(() => { const e = document.createElement("button"); e.className = "btn"; document.getElementById("v").append(e); const c = getComputedStyle(e).backgroundColor, h = "#" + (c.match(/\d+/g) || []).slice(0, 3).map(x => (+x).toString(16).padStart(2, "0")).join(""); e.remove(); return [h, fonGet().c[4].toLowerCase()] });
@@ -89,6 +94,6 @@ async function choose(br) {
 }
 (async () => {
   const br = await L.chromium.launch(); L.serve();
-  await Promise.all([sections(br), choose(br)]); await calm(br); await backgrounds(br);
+  await Promise.all([sections(br, ""), sections(br, "pal")]); await Promise.all([choose(br, ""), choose(br, "pal")]); await calm(br); await backgrounds(br);
   await br.close(); console.log(bad ? "Не прошло: " + bad : "Всё прошло"); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error("CRASH", e); process.exit(1) });

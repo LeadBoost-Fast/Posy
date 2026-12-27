@@ -168,7 +168,7 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   await ord("s3",{client:"Живой клиент",phone:"",bn:"Лаванда",comp:"Лаванда ×7",st:4});
   const pg=await lg("tilegen615@gmail.com");await pg.evaluate(()=>{tab="orders";draw()});await pg.waitForTimeout(1800);
   /* «Найдено: N» видно только при поиске или фильтре; без них считаем карточки заказов */
-  const cnt=async()=>{await pg.waitForTimeout(450);const p=pg.locator("p.mut",{hasText:"Найдено"});if(await p.count())return +(((await p.first().innerText()).match(/\d+/)||[0])[0]);return await pg.locator("#v .palo").count()};
+  const cnt=async()=>{await pg.waitForTimeout(450);const p=pg.locator("p.mut",{hasText:"Найдено"});if(await p.count())return +(((await p.first().innerText()).match(/\d+/)||[0])[0]);return await pg.locator("#v .oc").count()};
   /* s2 и s3 выданы: в «Активных» их нет, но поиск ниже находит и их */
   const base=await cnt();ok(base>=1&&!/Живой клиент/.test(await pg.locator("#v").innerText()),"поиск: в «Активных» только невыданные, всего "+base);
   const type=async q=>{await pg.locator("#q").fill("");await pg.locator("#q").pressSequentially(q,{delay:25})};
@@ -514,9 +514,9 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   ok(await pg.evaluate(()=>document.activeElement&&document.activeElement.id==="q"&&document.activeElement.value==="Гуль"),"поле поиска осталось активным и с текстом, когда сверху появился блок");
   /* карточка заказа: открывается нажатием, отдельной «Подробнее» нет */
   await pg.evaluate(()=>{fq="";tab="orders";draw()});await pg.waitForTimeout(500);
-  ok(await pg.evaluate(()=>!![...document.querySelectorAll("#v .palo")].length&&![...document.querySelectorAll("#v .palo button")].some(b=>/Подробнее/.test(b.textContent))),"в карточках заказов нет кнопки «Подробнее»");
+  ok(await pg.evaluate(()=>!![...document.querySelectorAll("#v .oc")].length&&![...document.querySelectorAll("#v .oc button")].some(b=>/Подробнее/.test(b.textContent))),"в карточках заказов нет кнопки «Подробнее»");
   ok(await pg.locator("#v [data-a=back]").count()===0,"у раздела из нижнего меню нет кнопки «Назад»");
-  ok(await pg.locator("#v .scr-ic[data-a=scr_edit]").count()===1,"«Настроить экран» — значок рядом с заголовком");
+  ok(await pg.locator("#v h1 .scr-ic[data-a=scr_edit]").count()===1,"«Настроить экран» — значок рядом с заголовком");
   await pg.context().close()}
  {const pg=await lg("fl@x.kz");await pg.evaluate(()=>{tab="home";draw()});await pg.waitForTimeout(600);
   ok(await pg.evaluate(()=>{const w=document.createElement("div");w.innerHTML=shiftCard();const c=w.querySelector(".shc");if(!c||!c.querySelector("[data-a=sh_go]"))return false;const many=locs().length>1;return many?!c.classList.contains("shc1"):c.classList.contains("shc1")}),"флорист: «Вы не на смене» — одна строка с кнопкой (при нескольких точках — кнопки по точкам)");await pg.context().close()}
@@ -536,7 +536,7 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   ok(await pg.evaluate(async()=>{const d=(await db.collection("orders").doc("brd1").get()).data();return +d.st===1&&!!d.takenBy}),"доска заказов: после подтверждения заказ взят в работу по обычным правилам");
   ok(await pg.locator('.obcol').nth(1).locator('.obc').filter({hasText:"Доска Букет"}).count()===1,"доска заказов: карточка переехала в колонку «Собирается»");
   await pg.locator('.chip[data-a=obv][data-id=list]').click();await pg.waitForTimeout(500);
-  ok(await pg.locator('.obd').count()===0&&await pg.locator('.palseg').count()===1,"доска заказов: «Список» возвращает обычный вид");
+  ok(await pg.locator('.obd').count()===0&&await pg.locator('.pt').count()===1,"доска заказов: «Список» возвращает обычный вид");
   await pg.evaluate(async()=>{await db.collection("settings").doc("main").set({fx:{ordBoard:false}},{merge:true})});await pg.waitForTimeout(1200);
   ok(await pg.evaluate(()=>{tab="orders";draw();return !ovwOn()})&&await pg.locator('.chip[data-a=obv]').count()===0,"доска заказов: выключается в настройках, переключателя нет");
   await pg.evaluate(async()=>{await db.collection("settings").doc("main").set({fx:{ordBoard:true}},{merge:true});STO.set("obv","list")});await pg.waitForTimeout(800);await pg.context().close()}
@@ -607,7 +607,7 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   ok(await pg.evaluate(()=>!!document.querySelector('link[href*="Cormorant"]')),"оформление: подключён шрифт заголовков");
   ok(await pg.evaluate(()=>!STO.get("bp")),"заставка до входа не запоминает оформление магазина (всегда цвета Posy)");
   await pg.evaluate(()=>{tab="set";SETS="look";draw()});await pg.waitForTimeout(400);
-  ok(await pg.evaluate(()=>{const b=[...document.querySelectorAll("#v .fonb")];return b.map(x=>x.textContent.trim()).join(",")==="Пионы,Розы,Ранункулюсы,Гортензии,Эвкалипт,Тюльпаны"&&b[0].getAttribute("aria-pressed")==="true"&&!/Эмблема|Знак|Дизайн|Скругление|Контраст|Плотность/.test(document.querySelector("#v .lkc").innerText)}),"настройки: шесть фонов с названиями, первый отмечен, лишних настроек нет");
+  ok(await pg.evaluate(()=>{const b=[...document.querySelectorAll("#v .fonb")];return b.map(x=>x.textContent.trim()).join(",")==="Пионы,Розы,Ранункулюсы,Гортензии,Эвкалипт,Тюльпаны"&&b[0].getAttribute("aria-pressed")==="true"&&!/Эмблема|Знак|Скругление|Контраст|Плотность/.test(document.querySelector("#v .lkc").innerText)}),"настройки: шесть фонов с названиями, первый отмечен, лишних настроек нет");
   ok(await pg.evaluate(()=>typeof BLOOM==="string"&&BLOOM.includes('class="mk"')&&(BLOOM.match(/class="pt"/g)||[]).length===7&&BLOOM.includes("currentColor")),"экран входа: кольцо и шесть лепестков в цвете оформления");
   {const ih=await (await fetch("http://127.0.0.1:5078/")).text();ok(ih.includes('aria-label="Posy"')&&ih.includes('class="wm3"')&&ih.includes('class="ring"')&&(ih.match(/class="pl"/g)||[]).length===6&&!ih.includes("gl_FragColor")&&ih.includes('aria-label="Posy"')&&ih.includes("Подключение"),"заставка подключения: чёрно-белая, слово POSY, в кольце вместо «O» раскрывается цветок из шести лепестков, надпись «Подключение…» осталась")}
   await pg.context().close()}
@@ -888,10 +888,10 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   await ow.evaluate(async()=>{modal("");await db.collection("settings").doc("main").set({layLock:{all:false}},{merge:true});await db.collection("layouts").doc("all").delete()});await ow.context().close()}
  /* 4t. «Заказы»: без дублей фильтров */
  {const pg=await lg("op@x.kz");await pg.evaluate(()=>{tab="orders";draw()});await pg.waitForTimeout(900);
-  ok(await pg.locator(".palseg button:has(.pald)").count()===4,"в «Заказах» 4 плитки этапов с числами");
-  const ch=(await pg.locator('.palseg [data-a=f]:not(:has(.pald))').allTextContents()).join("|");ok(ch==="Активные|Выданы|Отменены","кнопки фильтра без дублей плиток: "+ch);
-  await pg.locator('.palseg [data-a=f]:has(.pald)').nth(1).click();await pg.waitForTimeout(500);ok(await pg.evaluate(()=>fs==="1"),"нажатие на плитку «В сборке» включает фильтр");
-  await pg.locator('.palseg [data-a=f][data-id=""]').first().click();await pg.waitForTimeout(500);ok(await pg.evaluate(()=>fs===""),"«Все» сбрасывает фильтр");
+  ok(await pg.locator(".pt button").count()===4,"в «Заказах» 4 плитки этапов с числами");
+  const ch=(await pg.locator('.chips [data-a=f]').allTextContents()).join("|");ok(ch==="Активные|Выданы|Отменены","кнопки фильтра без дублей плиток: "+ch);
+  await pg.locator('.pt [data-a=f]').nth(1).click();await pg.waitForTimeout(500);ok(await pg.evaluate(()=>fs==="1"),"нажатие на плитку «В сборке» включает фильтр");
+  await pg.locator('.chips [data-a=f][data-id=""]').click();await pg.waitForTimeout(500);ok(await pg.evaluate(()=>fs===""),"«Все» сбрасывает фильтр");
   await pg.context().close()}
  /* 4u. воронки */
  {const ow=await lg("tilegen615@gmail.com");
@@ -1019,7 +1019,7 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   const a=await pg.evaluate(()=>{const f=document.getElementById("of"),t=f.innerText;return {tiles:[...f.querySelectorAll(".pmt b")].map(x=>x.textContent),old:/Заказ полностью оплачен/.test(t),prew:document.getElementById("prew").hidden,secs:[...f.querySelectorAll(".ofs")].map(x=>x.textContent),emo:/🧾|📄/.test(f.innerHTML)}});
   ok(a.tiles.join("|")==="Не оплачен|Предоплата|Оплачен"&&!a.old&&a.prew&&!a.emo,"новый заказ: оплата одним выбором «Не оплачен / Предоплата / Оплачен», без галочки и смайликов "+JSON.stringify(a));
   ok(["Клиент","Букет","Когда и как","Оплата"].every(x=>a.secs.includes(x)),"новый заказ: форма разбита на разделы: "+a.secs.join("|"));
-  await pg.locator('#of .palstep [data-n="3"]').click();
+  await pg.locator('#of .ofsteps [data-ofs="3"]').click();
   await pg.locator('#of .pmt:has([value=pre])').click();await pg.waitForTimeout(200);
   const b=await pg.evaluate(()=>{const f=document.getElementById("of");return {prew:document.getElementById("prew").hidden,paid:f.elements.paid.checked,lbl:document.getElementById("pyl").textContent}});
   ok(!b.prew&&!b.paid&&b.lbl==="Способ оплаты","«Предоплата» показывает поле суммы и не ставит «оплачен» "+JSON.stringify(b));
@@ -1071,7 +1071,7 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   await pg.locator('#v .skback [data-a=s_sv]').click();await pg.waitForTimeout(600);
   await pg.locator('#v .skact [data-a=sk_wo]').click();await pg.waitForTimeout(500);await pg.locator("#wos").fill("Эвкалипт тест");await pg.waitForTimeout(200);
   const wv=await pg.evaluate(()=>[...document.querySelectorAll("#wol .wor")].filter(b=>!b.hidden).map(b=>b.dataset.wo));ok(wv.includes("lowx")&&wv.length<=3,"«Списать»: поиск позиции в списке "+JSON.stringify(wv));
-  await pg.locator('#wol .wor[data-wo="lowx"]').click();await pg.waitForTimeout(500);ok(await pg.evaluate(()=>!!document.getElementById("mf")&&/Списание/i.test(document.querySelector("#m").innerText)),"выбор позиции открывает списание");
+  await pg.locator('#wol .wor[data-wo="lowx"]').click();await pg.waitForTimeout(500);ok(await pg.evaluate(()=>!!document.getElementById("mf")&&/Списание/.test(document.querySelector("#m").innerText)),"выбор позиции открывает списание");
   await pg.evaluate(()=>{modal("");locSave("");SKQS=0;SKQ="";SKCAT="";draw()});await pg.waitForTimeout(900);
   const lp=await pg.evaluate(()=>{const r=document.querySelector('#v .str[data-sko="lowx"]');return r?[...r.querySelectorAll(".str-lp i")].map(x=>x.textContent):null});
   ok(lp&&lp.some(t=>/Точка 3 тест\s*7/.test(t)),"«Все точки»: под позицией видно, сколько на каждой точке "+JSON.stringify(lp));
@@ -1133,7 +1133,7 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   await pg.goto("http://127.0.0.1:5078/");await pg.waitForTimeout(1200);await pg.locator('input[type=email]').first().fill("tilegen615@gmail.com");await pg.locator('input[type=password]').first().fill("secret12");await pg.locator('button:has-text("Войти")').first().click();await pg.waitForFunction(()=>typeof S!=="undefined"&&S,null,{timeout:20000});await pg.waitForTimeout(2000);await pg.evaluate(()=>{locSave("main");STO.set("uiz","");uizApply();tab="set";SETS="look";draw()});await pg.waitForTimeout(600);
   const here=()=>pg.evaluate(()=>tab==="set"&&SETS==="look");
   ok(await pg.evaluate(()=>!document.querySelector("#v").innerText.includes("Разноцветные")),"Вид: «Разноцветные карточки» убраны");
-  ok(await pg.evaluate(()=>{const b=[...document.querySelectorAll(".lkc .lkh")].map(x=>x.textContent);return b.join(",")==="Тема,Фон,Яркость фона,Размер текста"}),"Вид: порядок блоков — Тема, Фон, Яркость фона, Размер текста");
+  ok(await pg.evaluate(()=>{const b=[...document.querySelectorAll(".lkc .lkh")].map(x=>x.textContent);return b.join(",")==="Дизайн,Тема,Фон,Яркость фона,Размер текста"}),"Вид: порядок блоков — Дизайн, Тема, Фон, Яркость фона, Размер текста");
   await pg.locator('.lkseg .chip[onclick="setTh(\'dark\')"]').click();await pg.waitForTimeout(700);
   ok(await pg.evaluate(()=>document.documentElement.dataset.t==="dark")&&await here(),"Вид: «Тёмная» включает тёмную тему, остаёмся в настройках");
   await pg.locator('.lkseg .chip[onclick="setTh(\'light\')"]').click();await pg.waitForTimeout(700);
@@ -1145,6 +1145,11 @@ const PNG=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42
   await pg.locator('[data-fon="evka"]').scrollIntoViewIfNeeded();const y0=await pg.evaluate(()=>scrollY);await pg.locator('[data-fon="evka"]').click();await pg.waitForTimeout(900);
   const v=await pg.evaluate(()=>({y:scrollY,on:(document.querySelector(".fonb.on b")||{}).textContent}));
   ok(v.on==="Эвкалипт"&&Math.abs(v.y-y0)<160&&await here(),"Вид: фон меняется, отмечен, страница не прыгает (было "+y0+") "+JSON.stringify(v));
+  /* дизайны: Bento основной, «Палитра» по выбору; фон при этом остаётся тем же */
+  await pg.locator('[data-design="pal"]').scrollIntoViewIfNeeded();const d0=await pg.evaluate(()=>scrollY);
+  for(const [k,n] of [["pal","Палитра"],["b2","Bento"]]){await pg.locator(`[data-design="${k}"]`).click();await pg.waitForTimeout(900);
+   const d=await pg.evaluate(()=>{const r=document.documentElement;return {b3:"b3" in r.dataset,pal:"palitra" in r.dataset,on:[...document.querySelectorAll(".dspb.on b")].map(x=>x.textContent).join(),y:scrollY,bg:thGet().bg}});
+   ok(d.b3===(k==="b2")&&d.pal===(k==="pal")&&d.on===n&&d.bg==="evka"&&Math.abs(d.y-d0)<160&&await here(),"Вид: дизайн «"+n+"» включается и отмечен, страница не прыгает, фон прежний "+JSON.stringify(d))}
   await ctx.close()}
  /* 18. Настройки карточками: ручка у каждой карточки, порядок запоминается; «Как вы работаете» одной строкой */
  {const pg=await lg("tilegen615@gmail.com");await pg.waitForTimeout(900);

@@ -16,8 +16,6 @@ async function act(pg, id, re, opts = {}) {
   await pg.waitForFunction(id => typeof O !== "undefined" && O.some(x => x.id === id && !x._pend), id, { timeout: 15000 }).catch(() => {});
   for (let k = 0; k < 12; k++) { await pg.evaluate(id => { modal(""); detail(id); }, id); await pg.waitForTimeout(400); b = pg.locator("#m button, #m [data-a]").filter({ hasText: re }).first(); if (await b.count()) break; await pg.waitForTimeout(600); }
   if (!(await b.count())) return "нет кнопки " + re + "; есть: " + (await pg.locator("#m button").allInnerTexts()).map(t => t.trim()).filter(Boolean).slice(0, 14).join(" | ");
-  /* окно сборки: «Готов» открывается, когда отмечено всё, что взяли */
-  for (const t of await pg.locator('#m .paltk [aria-pressed="false"]').elementHandles()) await t.click().catch(() => {});
   if (await b.isVisible().catch(() => false)) await b.click(); else await b.evaluate(e => e.click());
   await pg.waitForTimeout(700);
   if (opts.next) { const n = pg.locator("#m button:visible, #cpk button:visible").filter({ hasText: opts.next }).first(); if (await n.count()) { await n.click(); await pg.waitForTimeout(1200); } }
@@ -59,7 +57,7 @@ async function newOrder(pg) {
   await op.pg.fill('#of [name=phone]', "+7 701 555 44 33"); await op.pg.click('#of [name=client]'); await op.pg.waitForTimeout(300); await op.pg.keyboard.type(nm, { delay: 20 });
   await op.pg.evaluate(() => { const e = document.querySelector('#of [name=bn]'); if (e) e.value = "Тест 25 роз"; });
   await op.pg.evaluate(() => { const e = document.querySelector('#of .bqp'); if (e) { e.value = "20000"; e.dispatchEvent(new Event("input", { bubbles: true })); } });
-  const save = op.pg.locator("#of .ofa .btn:not([data-a]):not([data-plb])").last(); await save.dblclick(); await op.pg.waitForTimeout(2500);
+  const save = op.pg.locator("#of .ofmk").last(); await save.dblclick(); await op.pg.waitForTimeout(2500);
   const mine = await findBy("orders", "client", nm);
   ok(mine.length === 1, "1.1 оператор создал заказ (двойное нажатие «Создать» — один заказ)", "заказов с этим именем: " + mine.length);
   const oid = mine[0] && mine[0].name.split("/").pop();
@@ -68,7 +66,7 @@ async function newOrder(pg) {
   // 2. флорист: начать сборку → готов с фото
   const fl = await run("florist");
   let r = await act(fl.pg, oid, /Начать сборку|Взять/); ok(!r && (await st(oid)) === 1, "1.2 флорист «Начать сборку» → статус 1", r || "статус " + (await st(oid)));
-  r = await act(fl.pg, oid, /Готов|Букет готов/i); const s2 = await doc("orders/" + oid);
+  r = await act(fl.pg, oid, /Готов/); const s2 = await doc("orders/" + oid);
   ok(!r && fv(s2, "st") === 2, "1.3 флорист «Готов» с фото → статус 2", r || "статус " + fv(s2, "st"));
   ok(fv(s2, "rv") === "wait" || fv(s2, "rv") === undefined, "1.4 после «Готов» ждёт приёмки (rv=wait)", "rv=" + fv(s2, "rv"));
 
@@ -90,12 +88,12 @@ async function newOrder(pg) {
   // 5. доставка: новый заказ с доставкой, выставить курьеру, курьер принимает, доставлено
   await op.pg.evaluate(() => { modal(""); tab = "orders"; draw(); }); await newOrder(op.pg);
   const nm2 = "Доставка " + Date.now() % 100000; await op.pg.fill('#of [name=phone]', "+7 701 555 44 34"); await op.pg.click('#of [name=client]'); await op.pg.waitForTimeout(300); await op.pg.keyboard.type(nm2, { delay: 20 }); await op.pg.evaluate(() => { const e = document.querySelector('#of .bqp'); if (e) { e.value = "15000"; e.dispatchEvent(new Event("input", { bubbles: true })); } });
-  await op.pg.locator('#of .palstep [data-n="2"]').click(); if (await op.pg.locator('#of select[name=dv]').count()) { const dvb = op.pg.locator('#of .segc [data-sv="1"]'); if (await dvb.count()) await dvb.click(); else await op.pg.selectOption('#of select[name=dv]', "1"); await op.pg.waitForTimeout(200); await op.pg.fill('#of [name=addr]', "12 мкр 34").catch(() => {}); }
-  await op.pg.locator("#of .ofa .btn:not([data-a]):not([data-plb])").last().click(); await op.pg.waitForTimeout(2200);
+  await op.pg.locator('#of .ofsteps [data-ofs="2"]').click(); if (await op.pg.locator('#of select[name=dv]').count()) { const dvb = op.pg.locator('#of .segc [data-sv="1"]'); if (await dvb.count()) await dvb.click(); else await op.pg.selectOption('#of select[name=dv]', "1"); await op.pg.waitForTimeout(200); await op.pg.fill('#of [name=addr]', "12 мкр 34").catch(() => {}); }
+  await op.pg.locator("#of .ofmk").last().click(); await op.pg.waitForTimeout(2200);
   let d2 = null; for (let k = 0; k < 10; k++) { d2 = (await findBy("orders", "client", nm2))[0]; if (d2 && fv(d2, "dv") === true) break; await op.pg.waitForTimeout(500); } const oid2 = d2 && d2.name.split("/").pop();
   ok(!!oid2 && fv(d2, "dv") === true, "2.1 заказ с доставкой создан", "dv=" + fv(d2, "dv"));
   if (oid2) {
-    await act(fl.pg, oid2, /Начать сборку|Взять/); await act(fl.pg, oid2, /Готов|Букет готов/i); await act(op.pg, oid2, /Принять заказ|Принять букет|Проверено|Всё хорошо/);
+    await act(fl.pg, oid2, /Начать сборку|Взять/); await act(fl.pg, oid2, /Готов/); await act(op.pg, oid2, /Принять заказ|Принять букет|Проверено|Всё хорошо/);
     r = await act(op.pg, oid2, /курьер|Выставить/i); const s5 = await doc("orders/" + oid2);
     ok(!r || /Снять с доставки/.test(r), "2.2 доставка выставлена курьерам" + (r ? " (сама, после приёмки)" : ""), r);
     const co = await run("courier");
@@ -113,7 +111,7 @@ async function newOrder(pg) {
   const mkOrder = async (nm, phone, paid) => { await op.pg.evaluate(() => { modal(""); tab = "orders"; draw(); }); await newOrder(op.pg);
     await op.pg.fill('#of [name=phone]', phone); await op.pg.click('#of [name=client]'); await op.pg.waitForTimeout(300); await op.pg.keyboard.type(nm, { delay: 20 });
     await op.pg.evaluate(paid => { const e = document.querySelector('#of .bqp'); if (e) { e.value = "9000"; e.dispatchEvent(new Event("input", { bubbles: true })); } const c = document.querySelector('#of [name=paid]'); if (c && paid) c.checked = true; }, paid);
-    await op.pg.locator("#of .ofa .btn:not([data-a]):not([data-plb])").last().click(); await op.pg.waitForTimeout(2200);
+    await op.pg.locator("#of .ofmk").last().click(); await op.pg.waitForTimeout(2200);
     const d = (await findBy("orders", "client", nm))[0]; return d && d.name.split("/").pop(); };
   const oid3 = await mkOrder("Отмена " + Date.now() % 100000, "+7 701 555 44 35", false);
   await op.pg.waitForFunction(id => O.some(x => x.id === id && !x._pend), oid3, { timeout: 15000 }).catch(() => {});
@@ -160,13 +158,13 @@ async function newOrder(pg) {
     ok(await pg.locator("#lgo").count() > 0 && await pg.locator(".jrseg").innerText().then(t => /Важное/.test(t)), "Р5.6 журнал: вкладка «Важное» и поиск по заказу");
   }
 
-  // 10. оформление: дизайн один, лишних настроек нет, старый выбор на телефоне не мешает
+  // 10. оформление: два дизайна, лишних настроек нет, старый выбор на телефоне не мешает
   { const pg = ad.pg, w = ms => new Promise(r => setTimeout(r, ms));
     const card = await pg.evaluate(() => themeCard());
-    ok(!/Дизайн|Космос|Bento|Палитра|Скругление|Контраст|Цвет текста|Плотность|Знак/.test(card), "Р6.1 «Оформление»: выбора дизайна, эмблем и лишних настроек нет");
-    await pg.evaluate(() => { STO.set("th", JSON.stringify({ ds: "c2", v5: "b2", p: "Мята", acl: "#ff0000", rad: 2, fz: 17 })); applyTheme(); draw(); }); await w(600);
-    const o = await pg.evaluate(() => ({ pal: document.documentElement.dataset.palitra, keys: Object.keys(thGet()).join(","), bg: !!document.getElementById("palbg") }));
-    ok(o.pal === "1" && o.bg && o.keys === "fz", "Р6.2 старый выбор на телефоне: дизайн новый, лишнее стёрто, размер текста сохранён", JSON.stringify(o));
+    ok([...card.matchAll(/data-design="(\w+)"/g)].map(m => m[1]).join() === "b2,pal" && !/Космос|Скругление|Контраст|Цвет текста|Плотность|Знак/.test(card), "Р6.1 «Оформление»: Bento и «Палитра», эмблем и лишних настроек нет");
+    await pg.evaluate(() => { STO.set("th", JSON.stringify({ ds: "c2", p: "Мята", acl: "#ff0000", rad: 2, fz: 17 })); applyTheme(); draw(); }); await w(600);
+    const o = await pg.evaluate(() => ({ b3: document.documentElement.dataset.b3, keys: Object.keys(thGet()).join(","), bg: getComputedStyle(document.body, "::before").backgroundImage.includes("/fon/") }));
+    ok(o.b3 === "1" && o.bg && o.keys === "fz", "Р6.2 старый выбор на телефоне: включён Bento, лишнее стёрто, размер текста сохранён", JSON.stringify(o));
     await pg.evaluate(() => thSet("reset"));
     const tabsOk = await pg.evaluate(() => { const bad = []; for (const t of ["home", "orders", "chats", "stock", "fin"]) { try { modal(""); tab = t; draw(); if (!document.querySelector("#v").children.length) bad.push(t) } catch (e) { bad.push(t + ":" + e.message) } } tab = "home"; draw(); return bad });
     ok(!tabsOk.length, "Р6.5 разделы открываются", tabsOk.join(", "));
