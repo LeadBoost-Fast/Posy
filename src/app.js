@@ -47,7 +47,7 @@ function mKids(a,b){let x=a.firstChild,y=b.firstChild;const ae=document.activeEl
  if(k&&mSame(k,y)){a.insertBefore(k,x);mNode(k,y)}else if(act){a.insertBefore(y,x)}else{a.replaceChild(y,x);x=y.nextSibling}}y=ny}
  while(x){const nx=x.nextSibling;a.removeChild(x);x=nx}}
 function mNode(x,y){if(x.nodeType!==1){if(x.nodeValue!==y.nodeValue)x.nodeValue=y.nodeValue;return}
- const tg=x.nodeName,act=x===document.activeElement,va0=x.getAttribute("value"),ck0=x.hasAttribute("checked"),mo=x.classList.contains("mo2")&&{p:x.classList.contains("pali-in"),v:["--mdx","--mdy","--msc","--moi"].map(k=>[k,x.style.getPropertyValue(k)])};/* блок ещё появляется, а данные уже пришли: появление не обрываем */
+ const tg=x.nodeName,act=x===document.activeElement,va0=x.getAttribute("value"),ck0=x.hasAttribute("checked"),mo=tab===DSTB&&(tab!=="set"||SETS===DSSB)/* тот же раздел; при переходе появление начинается заново */&&x.classList.contains("mo2")&&{p:x.classList.contains("pali-in"),v:["--mdx","--mdy","--msc","--moi"].map(k=>[k,x.style.getPropertyValue(k)])};/* блок ещё появляется, а данные уже пришли: появление не обрываем */
  for(const at of [...x.attributes])if(!y.hasAttribute(at.name))x.removeAttribute(at.name);
  for(const at of y.attributes)if(x.getAttribute(at.name)!==at.value)x.setAttribute(at.name,at.value);
  if(mo){x.classList.add("mo2");if(mo.p)x.classList.add("pali-in");mo.v.forEach(([k,v])=>x.style.setProperty(k,v))}
