@@ -30,10 +30,10 @@ const NAME = { "": "Bento", pal: "Палитра" };
 async function sections(br, v5) {
   const name = NAME[v5], s = await L.login(br, "owner"), p = s.pg; await p.evaluate(k => setV5(k), v5); await p.waitForTimeout(500);
   await p.evaluate(() => sessionStorage.removeItem("bootShown"));
-  const a = await reload(p); ok(a.ms >= 1600 && a.ms < 8000, name + ": первая заставка видна целиком и уходит", a);
+  const a = await reload(p); ok(a.ms >= 1000 && a.ms < 8000, name + ": первая заставка видна целиком и уходит", a);
   ok(a.ent > 0, name + ": главная появляется после заставки, а не под ней", a);
   ok(a.says.includes("Готово"), name + ": надпись доходит до «Готово»", a.says);
-  const b = await reload(p); ok(b.ms >= 800 && b.ms < 8000, name + ": при обновлении страницы заставка тоже есть", b);
+  const b = await reload(p); ok(b.ms >= 400 && b.ms < 8000, name + ": при обновлении страницы заставка тоже есть", b);
   await p.waitForTimeout(700);
   for (const t of ["orders", "chats", "stock", "fin", "sched", "set"/* «Сборку» проверяет palitra.cjs: у неё своё появление */, "home"]) { const n = await enters(p, `tab="${t}";draw()`); ok(n > 0, name + ", " + t + ": содержимое появляется при переходе", n) }
   await settle(p); ok(await enters(p, "draw()", true) === 0, name + ": обычное обновление данных экран не дёргает");

@@ -376,15 +376,7 @@ details.adv>.card,details.adv>form.card{border:0;box-shadow:none;margin:0;backgr
 @keyframes mvOutFade{to{opacity:0}}
 @keyframes mvOutDown{to{opacity:0;transform:translateY(24px)}}
 @keyframes mvOutRight{to{opacity:0;transform:translateX(40px)}}
-/* смена раздела: блоки плавно появляются по очереди */
-#v.mv-in>*:not(.wgrid):not(.fab),#v.mv-in .wgrid>.wg{animation:mvIn var(--m3) var(--eo) backwards}
-#v.mv-in>*:nth-child(2),#v.mv-in .wgrid>.wg:nth-child(2){animation-delay:25ms}
-#v.mv-in>*:nth-child(3),#v.mv-in .wgrid>.wg:nth-child(3){animation-delay:50ms}
-#v.mv-in>*:nth-child(4),#v.mv-in .wgrid>.wg:nth-child(4){animation-delay:75ms}
-#v.mv-in>*:nth-child(5),#v.mv-in .wgrid>.wg:nth-child(5){animation-delay:100ms}
-#v.mv-in>*:nth-child(6),#v.mv-in .wgrid>.wg:nth-child(6){animation-delay:125ms}
-#v.mv-in>*:nth-child(7),#v.mv-in .wgrid>.wg:nth-child(7){animation-delay:150ms}
-#v.mv-in>*:nth-child(n+8),#v.mv-in .wgrid>.wg:nth-child(n+8){animation-delay:175ms}
+/* смена раздела: блоки появляются по очереди — класс .mo2 и moNav() (src/ds/b2.css) */
 /* полоски растут слева */
 #v.mv-in .lvbar i,#v.mv-in .prg i.on,#v.mv-in .lvt i,#v.mv-in .vcl i{transform-origin:left center;animation:mvGrow var(--m4) var(--eo) backwards}
 /* нажатия и выбор */
@@ -501,7 +493,7 @@ html.lite .bq .pp,html.lite .bq .st,html.lite .bq .fi,html.lite .bq .rb{animatio
 #bootov.out .boot{background:transparent}
 #bootov.out :is(.wm3,.bkp){opacity:0;translate:0 -18px}
 #bootov.out .boot::after{opacity:0}
-#bootov.out .boot .bkf{opacity:0;transform:none;transition:opacity .5s ease-out .1s}
+#bootov.out .boot .bkf{opacity:0;transform:none;transition:opacity .36s ease-out}
 #bootov.still{transition:opacity .18s}#bootov.still.out{opacity:0}
 #bootov.still .bkf{transition:none;transform:none}
 #bootov.still :is(.wm3 span,.bkp,.ring .fl6){animation:none;opacity:1;transform:none}#bootov.still .ring .pl{animation:none;stroke-dashoffset:0}
