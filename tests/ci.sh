@@ -21,6 +21,7 @@ check() {
     holiday)   seeded holiday.cjs ;;                            # режим праздника
     boot)      seeded boot.cjs ;;                               # заставка и переходы
     desk)      seeded desk-motion.cjs ;;                        # ноутбук
+    speed)     seeded speed.cjs ;;                              # скорость: переходы, длинные списки, нажатия
     site-*)    SITE_PART="${1#site-}/5" emu "$ALL" "node tests/site.cjs" | tee "site-${1#site-}.log"
                [ "${PIPESTATUS[0]}" = 0 ] && ! grep -qE "^(FAIL |CRASH)" "site-${1#site-}.log" ;; # сайт целиком, часть N из 5
     *) echo "нет такой проверки: $1"; return 2 ;;
