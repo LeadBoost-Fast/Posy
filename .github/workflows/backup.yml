@@ -50,13 +50,26 @@ jobs:
         run: |
           P=$(gh api "repos/$STORE" --jq .private) || { echo "::error::Хранилище posy-backups не открывается этим ключом. Проверьте ключ BACKUP_TOKEN."; exit 1; }
           [ "$P" = true ] || { echo "::error::Хранилище posy-backups открыто всем. Копия туда не отправлена: сделайте его закрытым (Private)."; exit 1; }
+      - name: Прошлая копия
+        # из неё берутся журналы и сообщения чатов, чтобы не читать их каждый день заново
+        id: prev
+        if: steps.set.outputs.on
+        env:
+          GH_TOKEN: ${{ secrets.BACKUP_TOKEN }}
+        run: |
+          gh release list -R "$STORE" --limit 200 --json tagName --jq '.[].tagName' > "$RUNNER_TEMP/tags.txt"
+          T=$(grep -E '^copy-' "$RUNNER_TEMP/tags.txt" | sort | tail -1 || true)
+          [ -n "$T" ] || exit 0
+          mkdir "$RUNNER_TEMP/prev"; gh release download "$T" -R "$STORE" -p posy.jsonl.gz -D "$RUNNER_TEMP/prev"
+          echo "file=$RUNNER_TEMP/prev/posy.jsonl.gz" >> "$GITHUB_OUTPUT"
       - name: Копия
         id: copy
         if: steps.set.outputs.on
         env:
           GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/sa.json
+          PREV: ${{ steps.prev.outputs.file }}
         run: |
-          code=0; node tools/backup.cjs save --out "$RUNNER_TEMP/posy.jsonl.gz" || code=$?
+          code=0; node tools/backup.cjs save --out "$RUNNER_TEMP/posy.jsonl.gz" --prev "$PREV" || code=$?
           # 3: копия неполная. Её всё равно сохраняем, а запуск в конце делаем красным
           [ $code -eq 0 ] || [ $code -eq 3 ]
       - name: Отправка в хранилище
@@ -65,10 +78,11 @@ jobs:
           GH_TOKEN: ${{ secrets.BACKUP_TOKEN }}
           DOCS: ${{ steps.copy.outputs.docs }}
           PARTIAL: ${{ steps.copy.outputs.partial }}
+          LEFT: ${{ steps.copy.outputs.left }}
         run: |
           T="copy-$(TZ=Asia/Almaty date +%Y-%m-%d-%H%M)"
           [ "$PARTIAL" = 1 ] && N="неполная копия" || N="полная копия"
-          gh release create "$T" "$RUNNER_TEMP/posy.jsonl.gz" -R "$STORE" --title "$T" --notes "Записей: $DOCS, $N"
+          gh release create "$T" "$RUNNER_TEMP/posy.jsonl.gz" -R "$STORE" --title "$T" --notes "Записей: $DOCS, $N. Старых записей журнала и чатов ещё не в копии: $LEFT"
       - name: Отметка в приложении
         if: steps.set.outputs.on && steps.copy.outputs.partial == '0'
         env:
