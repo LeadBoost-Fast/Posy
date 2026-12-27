@@ -47,9 +47,10 @@ function mKids(a,b){let x=a.firstChild,y=b.firstChild;const ae=document.activeEl
  if(k&&mSame(k,y)){a.insertBefore(k,x);mNode(k,y)}else if(act){a.insertBefore(y,x)}else{a.replaceChild(y,x);x=y.nextSibling}}y=ny}
  while(x){const nx=x.nextSibling;a.removeChild(x);x=nx}}
 function mNode(x,y){if(x.nodeType!==1){if(x.nodeValue!==y.nodeValue)x.nodeValue=y.nodeValue;return}
- const tg=x.nodeName,act=x===document.activeElement,va0=x.getAttribute("value"),ck0=x.hasAttribute("checked");
+ const tg=x.nodeName,act=x===document.activeElement,va0=x.getAttribute("value"),ck0=x.hasAttribute("checked"),mo=x.classList.contains("mo2")&&[x.style.getPropertyValue("--mi"),x.style.getPropertyValue("--mbl")];/* блок ещё появляется, а данные уже пришли: появление не обрываем */
  for(const at of [...x.attributes])if(!y.hasAttribute(at.name))x.removeAttribute(at.name);
  for(const at of y.attributes)if(x.getAttribute(at.name)!==at.value)x.setAttribute(at.name,at.value);
+ if(mo){x.classList.add("mo2");x.style.setProperty("--mi",mo[0]);x.style.setProperty("--mbl",mo[1])}
  if(tg==="INPUT"){if(!act&&x.type!=="file"&&va0!==y.getAttribute("value"))x.value=y.getAttribute("value")||"";if(ck0!==y.hasAttribute("checked"))x.checked=y.hasAttribute("checked");return}
  if(tg==="TEXTAREA"){const v=y.textContent;if(x.defaultValue!==v){x.defaultValue=v;if(!act)x.value=v}return}
  mKids(x,y);
@@ -565,7 +566,7 @@ for(const C of [firebase.firestore.Query,firebase.firestore.DocumentReference])C
    на устройстве (своя база браузера posyDC, не кэш Firebase из разд. 34: каждая вкладка работает с сервером сама), а с сервера приходят
    только записи, у которых updatedAt новее прошлого раза. Правила, на которых держится верность данных:
    — без ответа сервера ничего из памяти не показываем, поэтому старое за новое не выдаётся;
-   — раз в 10 минут и при открытии сверяем с сервером число записей (1 чтение на 1000); не сошлось — читаем заново;
+   — раз в 10 минут (заказы раз в 4) и при открытии сверяем с сервером число записей (1 чтение на 1000); не сошлось — читаем заново;
    — если памяти нет (частный режим, сбой, нет связи при первом входе) — обычная подписка, как раньше;
    — вышли из аккаунта — всё стёрто; старше 30 дней — стёрто и прочитано заново. */
 const DC={run:{},db:null},DCV=1,DCAGE=30*864e5,DCLAP=6e5,
@@ -630,7 +631,8 @@ function dcSub(o){let dead=0,un=null;const u=U,H={col:o.col,f:o.f||"",sc:dcScope
 function dcEp(){if(LDS.settings!=="ok")return;const e=+SH.dcAt||0;Object.values(DC.run).forEach(H=>{if(!H.m||!H.on)return;if(H.m.ep===undefined){H.m.ep=e;dcSave(H,null,null,1)}else if(H.m.ep!==e)H.redo()})}
 /* удалили сами — убираем сразу, не дожидаясь подписки */
 function dcGone(p){const x=p.split("/"),H=DC.run[x[x.length-2]];if(!H||!H.m||p!==(SID?"shops/"+SID+"/":"")+x.slice(-2).join("/"))return;H.drop(x[x.length-1]);H.apply()}
-setInterval(()=>{if(!document.hidden)Object.values(DC.run).forEach(H=>H.check())},6e5);
+/* заказы сверяем чаще: у кого-то может быть открыта прошлая версия сайта, которая отметку времени на новый заказ не ставит */
+setInterval(()=>{if(!document.hidden)Object.values(DC.run).forEach(H=>H.check())},6e5);setInterval(()=>{if(!document.hidden&&DC.run.orders)DC.run.orders.check()},24e4);
 /* заказы за период: что уже читали — с устройства (сверив число), остальное один раз с сервера. old — записи могут быть старше показанных */
 async function dcRange(f,a,b){const H=DC.run.orders,q=()=>sdb().collection("orders").where(f,">=",a).where(f,"<=",b).get().then(s=>({l:s.docs.map(d=>({id:d.id,...d.data()})),bad:s.metadata.fromCache}));
  if(!H||!H.m||H.off)return q();const ix=f==="ts"?"s":"date",all=x=>x[0]==="date"&&x[1]==="0000-00-00";

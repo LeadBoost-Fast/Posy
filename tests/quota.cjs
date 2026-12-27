@@ -21,6 +21,8 @@ async function big() {
   put("orders/pre14", { client: "Предзаказ", phone: "+77011112233", bn: "101 роза", p: 90000, fee: 0, paid: true, st: 0, date: day(40), time: "10:00", dv: false, by: "x", loc: "main", ts: now - 90 * DAY, no: 9001 });
   for (const i of [1, 2, 3, 4]) put("orders/q" + i, { client: "Заказ q" + i, phone: "+7701555000" + i, bn: "Букет", p: 20000, fee: 0, paid: true, st: 1, date: day(0), time: "20:00", dv: false, by: "x", loc: "main", ts: now - 36e5 - i, no: 9100 + i, updatedAt: new Date(now - 36e5) });
   await flush();
+  // номера у залитых заказов есть, иначе сайт раздавал бы их прямо во время проверки
+  await Promise.all(Array.from({ length: 300 }, (_, i) => patch("orders/o" + (i + 1), { no: i + 1 }))); await patch("counters/orders", { n: 13000 });
 }
 // счётчик внутри страницы, под кодом сайта: считает то, что пришло от Firebase
 const COUNT = `;(()=>{const R=window.__R={},F=firebase.firestore,add=(q,n)=>{let k="?";try{const p=(q._delegate._query||q._delegate._key).path.segments;k=p[p.length-1-(q._delegate._query?0:1)]}catch(e){}R[k]=(R[k]||0)+n};
