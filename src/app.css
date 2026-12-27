@@ -1842,3 +1842,11 @@ html.guest input::placeholder{color:#8F8287!important;-webkit-text-fill-color:#8
 .dn-hot .ln>span{min-width:0;overflow-wrap:anywhere}.dn-hot .ln>.btn{flex:none;white-space:nowrap}
 /* результаты общего поиска: текст слева, метка справа по центру строки */
 .gsc .ln{align-items:center}.gsc .ln>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}.gsc .ln>span:first-child>b{color:var(--ink)}.gsc .ln>span+span{flex:none;white-space:nowrap}
+/* первые шаги нового магазина на главной */
+.fsc{margin:0 0 14px;padding:16px 16px 6px}.fsc>.row b{font-size:18px}
+.fsc ol{list-style:none;margin:10px 0 0;padding:0}.fsc li+li{border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+.fsc li button{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 0;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.fsc li button[disabled]{cursor:default;opacity:1}.fsc li i{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:14px;font-weight:700;background:color-mix(in srgb,var(--ink) 9%,transparent)}
+.fsc li.now i,.fsc li.ok i{background:var(--ac);color:var(--on)}.fsc li span{min-width:0}.fsc li b{display:block;font-size:16px;font-weight:600}.fsc li small{display:block;font-size:13px;color:var(--mut)}
+.fsc li.ok b{font-weight:400;color:var(--mut)}.fsc li.ok small{display:none}
+.fsh{min-height:44px;padding:0;border:0;background:none;color:var(--mut);font:inherit;font-size:14px;cursor:pointer}

@@ -209,7 +209,8 @@ function sheet(id,keep){const s=ITEMS.find(i=>i.id===id);if(!s)return;CUR=s;cons
   of.addEventListener("input",go);$("o_go").addEventListener("click",()=>webLead(s,dvOn()));$("o_pk").onclick=()=>sg(false);$("o_dv").onclick=()=>sg(true);of.addEventListener("submit",e=>e.preventDefault());go()}}
 /* заказ с каталога сразу попадает в CRM как заявка (если магазин не выключил); клиент всё равно пишет в WhatsApp */
 const dvOn=()=>{const b=document.getElementById("o_dv");return !!b&&b.getAttribute("aria-pressed")==="true"};let WLAT=0;
-function webLead(s,dv){if(DEMO||!window.VDB||!D||D.crm===false||Date.now()-WLAT<20000)return;WLAT=Date.now();const v=k=>String((document.getElementById("o_"+k)||{}).value||"").trim();
+function webLead(s,dv){if(DEMO||!window.VDB||!D||D.crm===false||Date.now()-WLAT<20000)return;const v=k=>String((document.getElementById("o_"+k)||{}).value||"").trim();
+ /* ни имени, ни телефона — связаться не с кем, заявку не создаём; WhatsApp открывается как обычно */if(!v("n")&&v("p").replace(/\D/g,"").length<10)return;WLAT=Date.now();
  try{window.VDB.collection("webLeads").add({name:v("n").slice(0,60),phone:v("p").replace(/[^\d+ ()-]/g,"").slice(0,20),item:String(s.name||"").slice(0,80),iid:String(s.id||"").slice(0,40),price:Math.max(0,Math.round(+s.price||0)),date:v("d").slice(0,10),time:v("t").slice(0,5),dv:!!dv,addr:dv?v("a").slice(0,160):"",wish:v("w").slice(0,400),st:"new",ts:Date.now()}).catch(()=>{})}catch(e){}}
 function closeSheet(){$("ov").classList.remove("on");document.body.style.overflow="";CUR=null;if(BACK&&BACK.isConnected)BACK.focus({preventScroll:true});BACK=null;if(Q.has("b")){history.replaceState(null,"",location.pathname+(DEMO?"?demo=1":SHP?"?s="+encodeURIComponent(SHP):""))}}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-l]");if(b){LG=b.dataset.l;try{localStorage.vl=LG}catch(x){}if(DEMO){D=demoData();ITEMS=D.items}draw();return}
