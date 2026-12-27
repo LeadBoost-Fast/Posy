@@ -18,6 +18,7 @@ check() {
     loading)   seeded loading.cjs ;;                            # заготовки вместо ложных нулей
     palitra)   seeded palitra.cjs ;;                            # дизайн «Палитра»
     work)      seeded work.cjs ;;                               # рабочие экраны сотрудников
+    holiday)   seeded holiday.cjs ;;                            # режим праздника
     boot)      seeded boot.cjs ;;                               # заставка и переходы
     desk)      seeded desk-motion.cjs ;;                        # ноутбук
     site-*)    SITE_PART="${1#site-}/5" emu "$ALL" "node tests/site.cjs" | tee "site-${1#site-}.log"
