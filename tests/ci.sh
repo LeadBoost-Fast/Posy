@@ -19,6 +19,7 @@ check() {
     palitra)   seeded palitra.cjs ;;                            # дизайн «Палитра»
     quota)     emu firestore,auth "node tests/seed.cjs && node tests/quota.cjs" ;; # расход бесплатного лимита базы
     work)      seeded work.cjs ;;                               # рабочие экраны сотрудников
+    holiday)   seeded holiday.cjs ;;                            # режим праздника
     boot)      seeded boot.cjs ;;                               # заставка и переходы
     desk)      seeded desk-motion.cjs ;;                        # ноутбук
     speed)     seeded speed.cjs ;;                              # скорость: переходы, длинные списки, нажатия
