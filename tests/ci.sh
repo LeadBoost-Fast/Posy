@@ -18,6 +18,7 @@ check() {
     loading)   seeded loading.cjs ;;                            # заготовки вместо ложных нулей
     palitra)   seeded palitra.cjs ;;                            # дизайн «Палитра»
     work)      seeded work.cjs ;;                               # рабочие экраны сотрудников
+    holiday)   seeded holiday.cjs ;;                            # режим праздника
     boot)      seeded boot.cjs ;;                               # заставка и переходы
     desk)      seeded desk-motion.cjs ;;                        # ноутбук
     speed)     seeded speed.cjs ;;                              # скорость: переходы, длинные списки, нажатия
