@@ -36,10 +36,10 @@
 /* лист въезжает целиком (без размытия самого листа: оно ломает стекло), строки на нём — по очереди */
 @keyframes palrise{from{opacity:0;transform:translate3d(var(--mdx,0),36px,0)}}
 @keyframes palrowin{from{opacity:0;translate:0 14px}}
-:root[data-palview=work][data-ds=b2] #v.mv-in>.palsheet,:root[data-palview=work][data-ds=b2] #v .palsheet.mo2{animation:palrise .5s cubic-bezier(.2,.85,.25,1) backwards!important;will-change:auto}
+:root[data-palview=work][data-ds=b2] #v .palsheet.mo2{animation:palrise .5s cubic-bezier(.2,.85,.25,1) backwards!important;will-change:auto}
 /* длинный лист: стекло лежит внутри него, и пока лист полупрозрачный, браузер не размывает фон под ним. Поэтому лист только поднимается, а проявляются само стекло и строки */
-:root[data-palview=work][data-ds=b2] #v.mv-in>.pallong,:root[data-palview=work][data-ds=b2] #v .pallong.mo2{animation-name:palup!important}
-:root[data-palview=work][data-ds=b2] #v.mv-in>.pallong>*,:root[data-palview=work][data-ds=b2] #v .pallong.mo2>*,:root[data-palview=work][data-ds=b2] #v .pallong.mo2>.palglass>i{animation:palin .4s ease backwards}
+:root[data-palview=work][data-ds=b2] #v .pallong.mo2{animation-name:palup!important}
+:root[data-palview=work][data-ds=b2] #v .pallong.pali-in>*,:root[data-palview=work][data-ds=b2] #v .pallong.pali-in>.palglass>i{animation:palin .4s ease backwards}
 :root[data-palview=work][data-ds=b2] #v .pallong>.palglass{animation:none!important}
 @keyframes palup{from{transform:translate3d(var(--mdx,0),36px,0)}}
 @keyframes palin{from{opacity:0}}
@@ -328,7 +328,7 @@
 /* окно сборки */
 :root[data-palitra][data-ds] .ov:has(.palasm){background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 :root[data-palitra][data-ds] .sh:has(.palasm){position:relative;height:100%;max-height:none;padding:0;border:0;border-radius:0;background:var(--bg)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-:root[data-palitra] .sh:has(.palasm)>:not(.palasm){display:none}
+:root[data-palitra] .sh:has(.palasm)>:is(.gr,.sx){display:none}
 :root[data-palitra] .palasm{position:relative;min-height:100%;box-sizing:border-box;padding:calc(168px + env(safe-area-inset-top)) 10px 0;display:flex;flex-direction:column}
 :root[data-palitra] .palbar{position:absolute;z-index:2;left:16px;right:16px;top:calc(16px + env(safe-area-inset-top));display:flex;justify-content:space-between}
 :root[data-palitra] .palib{min-width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;border-radius:14px;background:var(--palpill);color:var(--ink);font:inherit;font-weight:500;-webkit-backdrop-filter:var(--palfx);backdrop-filter:var(--palfx);box-shadow:inset 0 0 0 1px var(--palrim);cursor:pointer}
