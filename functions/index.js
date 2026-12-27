@@ -512,7 +512,7 @@ async function reviewInH(e){const S=e.params.shop||"";
   const q=await C(S,"orders").where("pub","==",e.params.tok).limit(1).get();
   if(q.empty)return;
   const od=q.docs[0],o=od.data(),s=Math.max(1,Math.min(5,Math.round(+r.s||0))),c=String(r.c||"").slice(0,500);
-  await od.ref.update({rate:{s,c,at:Date.now()}});
+  await od.ref.update({rate:{s,c,at:Date.now()},updatedAt:FV.serverTimestamp()});/* updatedAt — чтобы телефоны забрали изменение (src/app.js, «Память устройства») */
   if(s<=3)await push(S,"ord",u=>u.top||u.role==="admin",{imp:true,title:"Плохой отзыв: "+"★".repeat(s)+"☆".repeat(5-s),body:[o.bn||"Букет",o.client,c].filter(Boolean).join(" · "),tag:"rate_"+od.id,url:"/?o="+od.id});
 }
 exports.reviewIn=onDocumentCreated({...OPT,document:"reviews/{tok}"},reviewInH);
