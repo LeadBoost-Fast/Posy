@@ -239,6 +239,9 @@ async function restore(file, { shop, what, mode, apply, undo }) {
       }
     }
   }
+  // открытые телефоны помнят заказы и клиентов (src/app.js, «Память устройства»): по этой отметке они прочитают их заново
+  const st = db.doc((shop === "mirflowers" ? "" : `shops/${shop}/`) + "settings/main");
+  if (res.written && (await st.get()).exists) await st.set({ dcAt: Date.now() }, { merge: true });
   console.log(`Готово, записано: ${res.written}.`);
   return res;
 }

@@ -47,9 +47,10 @@ function mKids(a,b){let x=a.firstChild,y=b.firstChild;const ae=document.activeEl
  if(k&&mSame(k,y)){a.insertBefore(k,x);mNode(k,y)}else if(act){a.insertBefore(y,x)}else{a.replaceChild(y,x);x=y.nextSibling}}y=ny}
  while(x){const nx=x.nextSibling;a.removeChild(x);x=nx}}
 function mNode(x,y){if(x.nodeType!==1){if(x.nodeValue!==y.nodeValue)x.nodeValue=y.nodeValue;return}
- const tg=x.nodeName,act=x===document.activeElement,va0=x.getAttribute("value"),ck0=x.hasAttribute("checked");
+ const tg=x.nodeName,act=x===document.activeElement,va0=x.getAttribute("value"),ck0=x.hasAttribute("checked"),mo=tab===DSTB&&(tab!=="set"||SETS===DSSB)/* тот же раздел; при переходе появление начинается заново */&&x.classList.contains("mo2")&&{p:x.classList.contains("pali-in"),v:["--mdx","--mdy","--msc","--moi"].map(k=>[k,x.style.getPropertyValue(k)])};/* блок ещё появляется, а данные уже пришли: появление не обрываем */
  for(const at of [...x.attributes])if(!y.hasAttribute(at.name))x.removeAttribute(at.name);
  for(const at of y.attributes)if(x.getAttribute(at.name)!==at.value)x.setAttribute(at.name,at.value);
+ if(mo){x.classList.add("mo2");if(mo.p)x.classList.add("pali-in");mo.v.forEach(([k,v])=>x.style.setProperty(k,v))}
  if(tg==="INPUT"){if(!act&&x.type!=="file"&&va0!==y.getAttribute("value"))x.value=y.getAttribute("value")||"";if(ck0!==y.hasAttribute("checked"))x.checked=y.hasAttribute("checked");return}
  if(tg==="TEXTAREA"){const v=y.textContent;if(x.defaultValue!==v){x.defaultValue=v;if(!act)x.value=v}return}
  mKids(x,y);
@@ -109,7 +110,7 @@ function fsSplit(data,isUpdate){const fields={},tr=[],del=[],leaves=[];
   if(val===undefined)return;put(fields,parts,val);leaves.push(fp)};
  for(const k of Object.keys(data)){const parts=isUpdate?String(k).split("."):[k];walk(data[k],parts,!isUpdate&&false)}
  return{fields,tr,del,leaves}}
-function fsWrite(op,ref,data,opts){const name=FSN+ref.path;if(op==="delete")return{delete:name};
+function fsWrite(op,ref,data,opts){const name=FSN+ref.path;if(op==="delete")return{delete:name};data=dcStamp(ref,data);
  const merge=op==="update"||(opts&&opts.merge);const sp=merge&&op!=="update"?fsSplitDeep(data):fsSplit(data,op==="update");
  const w={update:{name,fields:fsVal(sp.fields).mapValue.fields}};if(merge)w.updateMask={fieldPaths:sp.leaves.concat(sp.del)};if(sp.tr.length)w.updateTransforms=sp.tr;if(op==="update")w.currentDocument={exists:true};return w}
 /* set(..., {merge:true}): маска — все листья (вложенные map сливаются, как в SDK) */
@@ -117,8 +118,20 @@ function fsSplitDeep(data){const out={fields:{},tr:[],del:[],leaves:[]};const re
   if(v===undefined)continue;const se=fsSent(v);if(se){const r=fsSplit({[fp]:v},true);out.tr.push(...r.tr);out.del.push(...r.del);continue}
   if(v&&typeof v==="object"&&!Array.isArray(v)&&!(v instanceof Date)&&!(typeof v.toDate==="function"&&"seconds" in v)&&Object.keys(v).length){rec(v,p);continue}
   let o=out.fields;for(let i=0;i<p.length-1;i++){o[p[i]]=o[p[i]]||{};o=o[p[i]]}o[p[p.length-1]]=v;out.leaves.push(fp)}};rec(data,[]);return out}
+/* Отметка времени (updatedAt) на каждой записи заказов, клиентов, витрины и сборок. По ней телефоны забирают с сервера только то,
+   что изменилось (см. «Память устройства»), поэтому ставится здесь, в одном месте, для любой записи с сайта. Исключение — номер
+   заказа ({no}): правила базы разрешают менять его только отдельно; его ловит запас DCLAP. */
+const DCRE=/^(?:shops\/[^/]+\/)?(orders|customers|showcase|builds)\/[^/]+$/,
+ dcStamp=(ref,data)=>{if(!data||!DCRE.test(ref.path))return data;const k=Object.keys(data);return k.length===1&&k[0]==="no"?data:{...data,updatedAt:TS()}};
+(()=>{const T=firebase.firestore.Transaction&&firebase.firestore.Transaction.prototype;if(!T)return;const s0=T.set,u0=T.update;
+ T.set=function(r,d,o){return o?s0.call(this,r,dcStamp(r,d),o):s0.call(this,r,dcStamp(r,d))};
+ T.update=function(r,d,...x){return x.length?u0.call(this,r,d,...x):u0.call(this,r,dcStamp(r,d))}})();
 const FSERR={PERMISSION_DENIED:"permission-denied",NOT_FOUND:"not-found",ALREADY_EXISTS:"already-exists",INVALID_ARGUMENT:"invalid-argument",FAILED_PRECONDITION:"failed-precondition",UNAUTHENTICATED:"unauthenticated",RESOURCE_EXHAUSTED:"resource-exhausted",UNAVAILABLE:"unavailable",ABORTED:"aborted",DEADLINE_EXCEEDED:"deadline-exceeded",INTERNAL:"internal"};
-async function fsCommit(writes){RQ++;try{let delay=800;const t0=Date.now();
+async function fsCommit(writes){const gone=writes.filter(w=>w.delete).map(w=>w.delete.slice(FSN.length)).filter(x=>DCRE.test(x));
+ /* удаление: сначала отметка времени, через секунду само удаление — так другие открытые телефоны увидят, что запись исчезла, сразу, а не при сверке */
+ if(gone.length&&gone.length<=20){const L=gone.filter(x=>!/(^|\/)builds\//.test(x));if(L.length)try{await fsCommit1(L.map(x=>({update:{name:FSN+x,fields:{}},updateMask:{fieldPaths:[]},updateTransforms:[{fieldPath:"updatedAt",setToServerValue:"REQUEST_TIME"}],currentDocument:{exists:true}})));await new Promise(r=>setTimeout(r,900))}catch(e){}}
+ const r=await fsCommit1(writes);gone.forEach(dcGone);return r}
+async function fsCommit1(writes){RQ++;try{let delay=800;const t0=Date.now();
  for(let att=0;;att++){let res,body,netErr=null;const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),15000);
   try{const u=auth.currentUser,tok=u?await u.getIdToken():null;res=await fetch(FSB+":commit",{method:"POST",headers:{"Content-Type":"application/json",...(tok?{Authorization:"Bearer "+tok}:{})},body:JSON.stringify({writes}),signal:ac.signal});body=await res.json().catch(()=>({}))}catch(e){netErr=e}finally{clearTimeout(tm)}
   if(res&&res.ok){SRVAT=Date.now();return body}
@@ -492,10 +505,10 @@ function jrSubs(full){JLU.forEach(u=>{u();const i=subs.indexOf(u);if(i>=0)subs.s
  if(sad()){let a0=0;const c=sdb().collection("audit");add((full?c.orderBy("ms","desc").limit(300):c.where("ms",">=",d0.getTime()).orderBy("ms","desc").limit(300)).onLd("audit",s=>{AUD=s.docs.map(d=>{const x={id:d.id,...d.data()};if(crHid(x.uid))x.who="Posy";return x});if(a0)s.docChanges().forEach(c=>{const a=c.doc.data();if(c.type==="added"&&a.flag&&a.uid!==U.uid&&(+a.ms||0)>a0&&impNfOn())nf({type:"imp",imp:1,title:"Важное · "+(a.who||"сотрудник"),body:audTxt(a),tag:"au"+c.doc.id,go:a.col==="orders"&&a.kind!=="delete"?()=>detail(a.id):()=>{tab="jr";JRV="chg";draw()}})});a0=a0||Date.now();if(view())dq()},e=>{eLog(e)}));
   if(full)add(sdb().collection("jrSeen").orderBy("at","desc").limit(1500).onLd("jrSeen",s=>{JRS={};s.forEach(d=>JRS[d.id]=d.data());if(tab==="jr")dq()},e=>{eLog(e)}))}}
 /* раздел открыт — догружаем то, что нужно только ему */
-function tabSubs(){if(!S||!U)return;holSub();if((tab==="jr"||tab==="ctrl"||tab==="live")&&!JRFULL&&adm()){JRFULL=1;jrSubs(true)}
+function tabSubs(){if(!S||!U)return;presSubs();holSub();if((tab==="jr"||tab==="ctrl"||tab==="live")&&!JRFULL&&adm()){JRFULL=1;jrSubs(true)}
  if(tab==="show"&&!VSON&&["admin","operator","florist","assistant"].includes(S.role)){VSON=1;subs.push(sdb().collection("visits").where("date",">=",addD(today(),-365)).onLd("visits",s=>{VS=s.docs.map(d=>({id:d.id,...d.data()}));if(tab==="show")dq()},e=>toast("Посетители: "+er(e))))}}
 let __authDone=0;setTimeout(()=>{if(!__authDone&&typeof login==="function"){try{login("Нет ответа от входа. Проверьте интернет и Authorized domains в Firebase.")}catch(e){console.warn(e)}}},10000);
-auth.onAuthStateChanged(async u=>{await FSREADY;/* регистрация своего магазина: ждём, пока запишутся магазин и владелец, иначе вход скажет «профиль не создан» */if(u&&window.SIGNP){let bad=0;try{await window.SIGNP}catch(e){bad=1}if(bad)return}__authDone=1;try{sessionStorage.removeItem("bootRl")}catch(e){}U=u;if(u)guestOff();S=null;if(typeof draw==="function")draw.ob=0;O=[];ON=0;OX=new Map();OXR={date:[],ts:[]};UPON=0;holReset();SF={};PRS=[];INV=[];INV0=[];CST={};DL=[];SB=[];if(SBSUB){try{SBSUB()}catch(e){}SBSUB=null}BQ=[];GLR=[];LG=[];AUD=[];VS=[];CU={};SC=[];LD=[];EX=[];SHL=[];SR=[];RP=[];BL=[];CHS=[];CHERR="";chStop();ORD0=false;TCM=[];TCERR="";tcLast=0;NP=null;subs.forEach(f=>f());subs=[];ldReset();if(!u)return login();
+auth.onAuthStateChanged(async u=>{await FSREADY;/* регистрация своего магазина: ждём, пока запишутся магазин и владелец, иначе вход скажет «профиль не создан» */if(u&&window.SIGNP){let bad=0;try{await window.SIGNP}catch(e){bad=1}if(bad)return}__authDone=1;try{sessionStorage.removeItem("bootRl")}catch(e){}U=u;if(u)guestOff();S=null;if(typeof draw==="function")draw.ob=0;O=[];ON=0;OX=new Map();OXR={date:[],ts:[]};UPON=0;holReset();SF={};PRS=[];INV=[];INV0=[];CST={};DL=[];SB=[];if(SBSUB){try{SBSUB()}catch(e){}SBSUB=null}BQ=[];GLR=[];LG=[];AUD=[];VS=[];CU={};SC=[];LD=[];EX=[];SHL=[];SR=[];RP=[];BL=[];CHS=[];CHERR="";chStop();ORD0=false;TCM=[];TCERR="";tcLast=0;NP=null;subs.forEach(f=>f());subs=[];ldReset();presOff();if(!u){if(!STO.get("dcKeep"))dcWipeAll();return login()}STO.set("dcKeep","");if(STO.get("dcU")!==u.uid){STO.set("dcU",u.uid);dcWipeAll()}/* на устройстве — только данные вошедшего */
  try{SID="";/* сначала профиль в корне (Mirflowers): он важнее записи в справочнике, чтобы чужая запись не увела сотрудника Mirflowers */
   /* вход по очереди ждал базу до четырёх раз. Магазин с прошлого входа запомнен (sidH), поэтому всё, что понадобится, просим сразу; решает по-прежнему ответ базы, а не запомненное */
   const hs=String(STO.get("sidH")||"").split("|"),hid=hs[0]===u.uid&&/^[a-z0-9_-]{1,40}$/.test(hs[1]||"")?hs[1]:"",pre=q=>{const p=q.get();p.catch(()=>{});return p},shp=id=>db.collection("shops").doc(id),
@@ -511,20 +524,28 @@ auth.onAuthStateChanged(async u=>{await FSREADY;/* регистрация сво
   if(SID&&!CRT){const bs=await(pB&&SID===hid?pB:db.collection("shops").doc(SID).get()).catch(()=>null);if(bs&&bs.exists&&bs.data().blocked===true){await auth.signOut();return login("Магазин «"+(bs.data().name||"")+(bs.data().deletedAt?"» удалён. Если это ошибка, напишите в поддержку Posy.":"» временно заблокирован. Напишите в поддержку Posy."))}}
   S=s;try{const hd=localStorage.getItem("hangDiag");if(hd){localStorage.removeItem("hangDiag");setTimeout(()=>{let k={};try{k=JSON.parse(hd)}catch(x){}/* плановая разовая очистка кэша после обновления сайта — не зависание */log(k.kind==="cache-reset"&&k.why==="to-server"?"Телефон обновил сохранённые данные (один раз после обновления сайта)":"Связь зависла (диагностика)",{bn:""},hd.slice(0,2000))},3000)}}catch(e){eLog(e)}if(s.role!=="admin"&&s.role!=="courier"&&s.loc)LOC=s.loc;try{if(!sessionStorage.getItem("lg")){sessionStorage.setItem("lg","1");log("Вход в систему",{bn:""})}try{let seen=[];try{seen=JSON.parse(localStorage.getItem("devSeen")||"[]")}catch(x){}if(!seen.includes(u.uid)){seen.push(u.uid);localStorage.setItem("devSeen",JSON.stringify(seen.slice(-20)));const ua=navigator.userAgent,dv=(ua.match(/\(([^)]+)\)/)||["",""])[1].replace(/;?\s*(K|U|wv)\b/g,"").slice(0,70);if(!CRT)setTimeout(()=>log("Вход с нового устройства",{bn:""},dv,{sev:"y"}),1500)}}catch(x){eLog(x)}}catch(x){eLog(x)}
   /* отдельного баннера «Здравствуйте» нет: имя стоит в приветствии на главной, а баннер закрывал шапку */
- }catch(e){await auth.signOut();return login("Не удалось проверить доступ: "+er(e))}
+ }catch(e){STO.set("dcKeep","1");/* вышли не сами, а из-за сбоя связи: прочитанное остаётся для этого же человека */await auth.signOut();return login("Не удалось проверить доступ: "+er(e))}
  subs.push(db.collection("posyCfg").doc("main").onSnapshot(d=>{const k=(d.exists&&d.data().gisKey)||"",was=PCFG.gisKey||"";PCFG={gisKey:k};if(k!==was){GM=null;GMEL=null;GMSIG="";dq()}},e=>eLog(e)));
  SHOP={};if(SID)subs.push(db.collection("shops").doc(SID).onSnapshot(d=>{SHOP=d.exists?d.data():{};if(SHOP.blocked===true&&!CRT){auth.signOut().catch(()=>{});return}dq()},e=>eLog(e)));
  subs.push(sdb().collection("staff").onLd("staff",s=>{SF={};s.forEach(d=>SF[d.id]=d.data());dq()},e=>toast(er(e))));
- const q=sdb().collection("orders").orderBy("ts","desc").limit(300);
- subs.push(q.onLd("orders*",s=>{if(!s.metadata.fromCache)SRVAT=Date.now();const nw=s.docs.map(d=>({id:d.id,...d.data(),...(d.metadata.hasPendingWrites?{_pend:1}:{})})).sort((a,b)=>(b.ts||0)-(a.ts||0));const _po=O;ordDiff(nw);HO0=nw;O=holMix(nw);ON=nw.length;ORV++;upSub();fsAfterOrders();detRefresh(_po);pubAuto(nw);noFix(nw);dq()},e=>toast("Заказы: "+er(e))));
+ /* новые данные о заказах: nw — от новых к старым */
+ const ordIn=(nw,more)=>{const _po=O;ordDiff(nw);HO0=nw;O=holMix(nw);ON=more?Math.max(300,nw.length):nw.length;/* more — в базе есть заказы старше загруженных */ORV++;fsAfterOrders();detRefresh(_po);pubAuto(nw);noFix(nw);dq()},ordQ=(n=300)=>sdb().collection("orders").orderBy("ts","desc").limit(n),ordE=e=>toast("Заказы: "+er(e));
+ dcSub({key:"orders",col:"orders",f:"ts",lim:330,base:()=>ordQ(330),err:ordE,
+  /* кроме последних 300: незавершённые (предзаказ на праздник не пропадает, сколько бы заказов ни приняли после) и неоплаченные */
+  ex:[["op",()=>sdb().collection("orders").where("st","in",[0,1,2,3])],...(mgr()?[["np",()=>sdb().collection("orders").where("paid","==",false)]]:[])],
+  apply:(m,H)=>{SRVAT=Date.now();const l=[...m.values()].map(x=>({...x})).sort((a,b)=>(b.ts||0)-(a.ts||0)||(a.id<b.id?1:-1)),y=addD(today(),-1),nw=l.slice(0,300),rs=l.slice(300);
+   rs.forEach(o=>{if(+o.st<4&&(o.date||"")>=y)nw.push(o);OX.set(o.id,o)});nw.forEach(o=>{if(OX.has(o.id))OX.set(o.id,o)});OXV++;ordIn(nw,H.m.a>0)},
+  gone:id=>{if(OX.delete(id))OXV++},
+  legacy:()=>(HOLS={},ordQ()).onLd("orders*",s=>{if(!s.metadata.fromCache)SRVAT=Date.now();ordIn(s.docs.map(d=>({id:d.id,...d.data(),...(d.metadata.hasPendingWrites?{_pend:1}:{})})).sort((a,b)=>(b.ts||0)-(a.ts||0)));upSub()},ordE)});
  if(["admin","operator","florist","assistant"].includes(S.role)){subs.push(sdb().collection("inventory").onLd("inventory",s=>{INV0=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.cat||"").localeCompare(b.cat||"")||a.name.localeCompare(b.name));INV=invM();dq()},e=>toast("Склад: "+er(e))));subs.push(sdb().collection("gallery").onLd("gallery",s=>{GLR=s.docs.map(d=>({id:d.id,...d.data()}));dq()},()=>{}));subs.push(sdb().collection("bouquets").onLd("bouquets",s=>{BQ=s.docs.map(d=>({id:d.id,...d.data()}));dq()},e=>toast("Букеты: "+er(e))))}
- if(mgr()&&can("crm"))subs.push(sdb().collection("customers").onLd("customers",s=>{CU={};s.forEach(d=>CU[d.id]=d.data());dqT("crm")},e=>toast("Клиенты: "+er(e))));
+ if(mgr()&&can("crm")){const q=()=>sdb().collection("customers"),E=e=>toast("Клиенты: "+er(e));dcSub({key:"customers",col:"customers",base:q,err:E,apply:m=>{CU={};m.forEach((x,k)=>{CU[k]={...x};delete CU[k].id});dqT("crm")},legacy:()=>q().onLd("customers",s=>{CU={};s.forEach(d=>CU[d.id]=d.data());dqT("crm")},E)})}
  if(["admin","operator","florist","assistant"].includes(S.role))/* витрина: всё, что сейчас стоит, + история продаж/списаний за год (раньше грузилась вся история за всё время) */
  {let A=[],B=[];const mg=()=>{const m=new Map();B.forEach(x=>m.set(x.id,x));A.forEach(x=>m.set(x.id,x));SC=[...m.values()];dq()},E=e=>toast("Витрина: "+er(e));
   subs.push(sdb().collection("showcase").where("st","==","in").onLd("showcase",s=>{A=s.docs.map(d=>({id:d.id,...d.data()}));mg()},E));
-  subs.push(sdb().collection("showcase").where("at",">=",Date.now()-370*864e5).onLd("showcaseH",s=>{B=s.docs.map(d=>({id:d.id,...d.data()}));mg()},E))}
+  const q=a=>sdb().collection("showcase").where("at",">=",a),a0=Date.now()-370*864e5;
+  dcSub({key:"showcaseH",col:"showcase",f:"at",a:a0,base:()=>q(a0),err:E,apply:m=>{B=[...m.values()];mg()},legacy:()=>q(a0).onLd("showcaseH",s=>{B=s.docs.map(d=>({id:d.id,...d.data()}));mg()},E)})}
  if(own())subs.push(sdb().collection("invcost").onLd("invcost",s=>{CST={};s.forEach(d=>CST[d.id]=d.data());INV=invM();dqT("stock","fin","an")},e=>toast("Цены: "+er(e))));
- chSubs();tcSubs();subs.push(sdb().collection("presence").onLd("presence",s=>{PRS=s.docs.filter(d=>!crHid(d.id)).map(d=>d.data());pbU();dq()},e=>{toast("Онлайн сотрудников: "+er(e))}));beat();
+ chSubs();tcSubs();beat(1);
  if(mgr()&&can("crm"))subs.push(sdb().collection("deals").onLd("deals",s=>{DL=s.docs.map(d=>({id:d.id,...d.data()}));dqT("deals")},e=>toast("Сделки: "+er(e))));
  /* заявки с каталога для клиентов: переносим в «Заявки» (id тот же — повторный перенос с другого телефона ничего не дублирует) */
  if(mgr()&&can("crm"))subs.push(sdb().collection("webLeads").where("st","==","new").onSnapshot(s=>{s.docs.forEach(d=>{const x=d.data();const note=[x.item?"Букет: «"+x.item+"»"+(+x.price?" · "+M(x.price):""):"","Когда: "+(x.date?x.date+(x.time?" "+x.time:""):"уточнить"),x.dv?"Доставка: "+(x.addr||"адрес уточнить"):"Самовывоз",x.wish?"Пожелания: "+x.wish:""].filter(Boolean).join("\n");
@@ -539,7 +560,7 @@ auth.onAuthStateChanged(async u=>{await FSREADY;/* регистрация сво
  subs.push(sdb().collection("shiftRequests").where("st","==","wait").onLd("shiftReqs",s=>{SR=s.docs.map(d=>({id:d.id,...d.data()}));dq()},e=>{SR=[];}));subs.push(sdb().collection("otReqs").where("date",">=",addD(today(),-62)).onLd("otReqs",s=>{OTR=s.docs.map(d=>({id:d.id,...d.data()}));dq()},e=>{OTR=[]}));subs.push(sdb().collection("stockReqs").where("st","==","wait").onLd("stockReqs",s=>{SQ=s.docs.map(d=>({id:d.id,...d.data()}));dq()},e=>{SQ=[];}));
  if(own()||adm())subs.push(sdb().collection("layouts").onLd("layouts",q=>{LAYALL={};q.docs.forEach(d=>{LAYALL[d.id]=d.data()});if(tab==="home"&&!LAYEDIT||tab==="set")dq()},e=>eLog(e)));
   else{const k="role_"+S.role,kt=S.title?"title_"+S.title:"";["all",k,kt].filter(Boolean).forEach(id=>subs.push(sdb().collection("layouts").doc(id).onSnapshot(d=>{if(d.exists)LAYALL[id]=d.data();else delete LAYALL[id];if(tab!=="home"||!LAYEDIT)dq()},e=>eLog(e))))}
-  subs.push(sdb().collection("layouts").doc(U.uid).onLd("layoutMe",d=>{LAY=d.exists?d.data():null;if(!d.exists&&!d.metadata.fromCache){const p=hbP();if((p.o&&p.o.length)||(p.off&&p.off.length))laySave(layDef())}if(tab==="home"?!LAYEDIT:!SCREDIT)dq()},e=>eLog(e)));  subs.push(sdb().collection("settings").doc("main").onLd("settings",d=>{SH=d.exists?d.data():{};try{if(PSP)SH.pay=PSP;Object.assign(SH,LSP)}catch(e){}/* несохранённые живые правки главнее старого ответа базы */if(LC.some(l=>l.active!==false))SH.split=true;applySet();dq();if(CFG.wizard&&S&&own()&&!d.metadata.fromCache&&!SH.setupDone&&!wzShown){wzShown=1;setTimeout(wizard,700)}},e=>toast("Настройки: "+er(e))));rpSubs();
+  subs.push(sdb().collection("layouts").doc(U.uid).onLd("layoutMe",d=>{LAY=d.exists?d.data():null;if(!d.exists&&!d.metadata.fromCache){const p=hbP();if((p.o&&p.o.length)||(p.off&&p.off.length))laySave(layDef())}if(tab==="home"?!LAYEDIT:!SCREDIT)dq()},e=>eLog(e)));  subs.push(sdb().collection("settings").doc("main").onLd("settings",d=>{SH=d.exists?d.data():{};try{if(PSP)SH.pay=PSP;Object.assign(SH,LSP)}catch(e){}/* несохранённые живые правки главнее старого ответа базы */if(LC.some(l=>l.active!==false))SH.split=true;applySet();dcEp();dq();if(CFG.wizard&&S&&own()&&!d.metadata.fromCache&&!SH.setupDone&&!wzShown){wzShown=1;setTimeout(wizard,700)}},e=>toast("Настройки: "+er(e))));rpSubs();
  uiLoad();/* создатель Posy после входа видит список магазинов; где он был — запомнено («Продолжить») */if(CRT){let fresh=true;try{fresh=!sessionStorage.getItem("crIn");sessionStorage.setItem("crIn","1")}catch(e){}if(fresh){if(tab&&tab!=="shops")STO.set("crTab",tab);tab="shops"}}draw();if(CRT)plLoad(()=>PLX.watch());/* новые оплаты тарифов: сигнал на любом экране */setTimeout(wlShow,600)});
 
 /* ===== Загрузка и пустота (декабрь 2026) =====
@@ -553,6 +574,85 @@ for(const C of [firebase.firestore.Query,firebase.firestore.DocumentReference])C
  return this.onSnapshot({includeMetadataChanges:true},s=>{const doc=!s.docs,none=doc?!s.exists:s.empty,was=LDS[k],now=was==="ok"||!s.metadata.fromCache?"ok":none?"off":"cache",turn=was!==now;LDS[k]=now;
   let ch=all||first||(turn&&now==="ok"&&none);if(!ch){if(doc){ch=js!==JSON.stringify(s.data()||null)}else ch=s.docChanges().length>0}
   first=0;if(doc)js=JSON.stringify(s.data()||null);if(ch)f(s);if(turn)dq()},e=>{LDS[k]="err";dq();if(fe)fe(e)})};
+/* ===== Память устройства: заказы, клиенты, проданное с витрины и сборки (27 декабря 2026) =====
+   Бесплатно база отдаёт 50 000 записей в сутки на все магазины, а каждое открытие сайта читало всё заново. Теперь прочитанное остаётся
+   на устройстве (своя база браузера posyDC, не кэш Firebase из разд. 34: каждая вкладка работает с сервером сама), а с сервера приходят
+   только записи, у которых updatedAt новее прошлого раза. Правила, на которых держится верность данных:
+   — без ответа сервера ничего из памяти не показываем, поэтому старое за новое не выдаётся;
+   — раз в 10 минут (заказы раз в 4) и при открытии сверяем с сервером число записей (1 чтение на 1000); не сошлось — читаем заново;
+   — если памяти нет (частный режим, сбой, нет связи при первом входе) — обычная подписка, как раньше;
+   — вышли из аккаунта — всё стёрто; старше 30 дней — стёрто и прочитано заново. */
+const DC={run:{},db:null},DCV=1,DCAGE=30*864e5,DCLAP=6e5,
+ dcEnc=v=>{if(!v||typeof v!=="object")return v;if(typeof v.toDate==="function"&&"seconds" in v)return{__t:[v.seconds,v.nanoseconds]};if(Array.isArray(v))return v.map(dcEnc);const r={};for(const k in v)if(v[k]!==undefined)r[k]=dcEnc(v[k]);return r},
+ dcDec=v=>{if(!v||typeof v!=="object")return v;if(Array.isArray(v))return v.map(dcDec);if(v.__t)return new firebase.firestore.Timestamp(v.__t[0],v.__t[1]);const r={};for(const k in v)r[k]=dcDec(v[k]);return r},
+ dcQ=r=>new Promise((y,n)=>{r.onsuccess=()=>y(r.result);r.onerror=()=>n(r.error)}),
+ dcEnd=t=>new Promise((y,n)=>{t.oncomplete=()=>y();t.onerror=t.onabort=()=>n(t.error||new Error("idb"))}),
+ dcTmo=(p,ms)=>Promise.race([p,new Promise((y,n)=>setTimeout(()=>n(new Error("idb timeout")),ms))]),
+ dcScope=c=>SID+"|"+U.uid+"|"+c,dcMs=t=>t&&typeof t.toMillis==="function"?t.toMillis():0;
+function dcOpen(){return DC.db||(DC.db=dcTmo(new Promise((y,n)=>{const r=indexedDB.open("posyDC",1);
+  r.onupgradeneeded=()=>{const d=r.result,o=d.createObjectStore("docs",{keyPath:"k"});for(const i of ["s","date","op","np"])o.createIndex(i,["c",i]);o.createIndex("c","c");d.createObjectStore("meta",{keyPath:"k"})};
+  r.onsuccess=()=>{const d=r.result;d.onversionchange=()=>d.close();d.onclose=()=>{DC.db=null};y(d)};r.onerror=()=>n(r.error);r.onblocked=()=>n(new Error("blocked"))}),2500).catch(e=>{eLog(e);return null}))}
+const dcRow=(H,x)=>{const {id,...d}=x,r={k:H.sc+"|"+id,c:H.sc,id,d:dcEnc(d)};if(H.f&&typeof d[H.f]==="number")r.s=d[H.f];if(typeof d.date==="string")r.date=d.date;if(H.col==="orders"){if([0,1,2,3].includes(d.st))r.op=1;if(d.paid===false)r.np=1}return r},
+ dcObj=r=>({...dcDec(r.d),id:r.id});
+/* запись на устройство. Память могла стереть другая вкладка (метка g другая) — тогда эта вкладка больше ничего не сохраняет */
+async function dcSave(H,rows,del,meta){if(H.off)return;try{const db=await dcOpen();if(!db)throw new Error("no idb");const t=db.transaction(["docs","meta"],"readwrite"),D=t.objectStore("docs"),N=t.objectStore("meta"),e=dcEnd(t);e.catch(()=>{});
+  const m=await dcQ(N.get(H.sc));if(meta!=="new"&&(!m||m.g!==H.m.g)){H.off=1;return}
+  (rows||[]).forEach(x=>D.put(dcRow(H,x)));(del||[]).forEach(id=>D.delete(H.sc+"|"+id));if(meta)N.put({...H.m,k:H.sc});await dcTmo(e,15000)}catch(e){eLog(e);H.off=1;dcWipe(H.sc)}}
+async function dcFind(sc,ix,a,b){const db=await dcOpen();if(!db)throw new Error("no idb");const o=db.transaction("docs").objectStore("docs");
+ return(await dcTmo(dcQ(ix==="c"?o.index("c").getAll(IDBKeyRange.only(sc)):o.index(ix).getAll(IDBKeyRange.bound([sc,a],[sc,b]))),15000)).map(dcObj)}
+async function dcWipe(sc){try{const db=await dcOpen();if(!db)return;const t=db.transaction(["docs","meta"],"readwrite"),e=dcEnd(t);t.objectStore("meta").delete(sc);const r=t.objectStore("docs").index("c").openKeyCursor(IDBKeyRange.only(sc)),D=t.objectStore("docs");
+  r.onsuccess=()=>{const c=r.result;if(c){D.delete(c.primaryKey);c.continue()}};await dcTmo(e,15000)}catch(e){eLog(e)}}
+async function dcWipeAll(){DC.run={};try{const db=await dcOpen();if(!db)return;const t=db.transaction(["docs","meta"],"readwrite");t.objectStore("docs").clear();t.objectStore("meta").clear();await dcTmo(dcEnd(t),15000)}catch(e){eLog(e)}}
+/* сколько записей на сервере (1 чтение на 1000) и точное время сервера: часы телефона могут врать */
+async function dcCount(col,f,a,b){const w=[];if(f&&a!=null)w.push(["GREATER_THAN_OR_EQUAL",a]);if(f&&b!=null)w.push(["LESS_THAN_OR_EQUAL",b]);const fl=w.map(([op,v])=>({fieldFilter:{field:{fieldPath:f},op,value:fsVal(v)}})),ac=new AbortController(),tm=setTimeout(()=>ac.abort(),8000);
+ try{const tok=await auth.currentUser.getIdToken(),r=await fetch(FSB+(SID?"/shops/"+SID:"")+":runAggregationQuery",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok},signal:ac.signal,
+   body:JSON.stringify({structuredAggregationQuery:{structuredQuery:{from:[{collectionId:col}],...(fl.length?{where:fl.length>1?{compositeFilter:{op:"AND",filters:fl}}:fl[0]}:{})},aggregations:[{alias:"n",count:{}}]}})});
+  const j=await r.json();if(!r.ok){const e=new Error("count "+r.status);e.http=r.status;throw e}const x=(Array.isArray(j)?j:[j]).find(z=>z.result),t=Date.parse(x.readTime);if(!t)throw new Error("count: нет времени");return{n:+x.result.aggregateFields.n.integerValue||0,t}}finally{clearTimeout(tm)}}
+/* o: key — имя подписки в LDS; col — коллекция; f, a, lim — окно (поле, с какого значения, сколько последних); base — запрос окна;
+   ex — что ещё держать кроме окна [метка, запрос]; apply(Map) — новые данные; legacy — обычная подписка на случай сбоя памяти */
+function dcSub(o){let dead=0,un=null;const u=U,H={col:o.col,f:o.f||"",sc:dcScope(o.col),off:0,m:null,M:new Map()},live=()=>!dead&&U===u,stop=()=>{if(un){try{un()}catch(e){}un=null}};
+ LDS[o.key]="wait";LDA[o.key]=Date.now();
+ const old=()=>{if(!live())return;stop();if(DC.run[o.col]===H)delete DC.run[o.col];un=o.legacy()},
+ srv=async q=>{const s=await q.get({source:"server"});return s.docs.map(d=>({...d.data(),id:d.id}))},
+ inW=x=>!H.f||(typeof x[H.f]==="number"&&x[H.f]>=H.m.a),
+ loc=()=>{let n=0;H.M.forEach(x=>{if(inW(x))n++});return n+(H.m.sk||0)},
+ /* сверка: не сошлось дважды — читаем коллекцию заново (не чаще раза в 5 минут) */
+ check=async c=>{try{c=c||await dcCount(o.col,H.f,H.f?H.m.a:null);if(!live()||c.n===loc())return;await new Promise(r=>setTimeout(r,3000));if(!live())return;c=await dcCount(o.col,H.f,H.f?H.m.a:null);
+   if(!live()||c.n===loc()||Date.now()-(H.re||0)<3e5)return;H.re=Date.now();await dcWipe(H.sc);if(live())await go()}catch(e){eLog(e)}},
+ go=async()=>{stop();let m=null,c=null;const db=await dcOpen();if(!live())return;if(!db)return old();
+  try{m=await dcTmo(dcQ(db.transaction("meta").objectStore("meta").get(H.sc)),4000);if(m&&(m.v!==DCV||m.at>Date.now()+864e5||Date.now()-m.at>DCAGE)){await dcWipe(H.sc);m=null}}catch(e){eLog(e);return old()}
+  try{c=await dcCount(o.col,H.f,H.f?(m?m.a:o.a||0):null)}catch(e){if(!m||e.http)return old()}/* связи нет, но память есть: подождём сервер с тем, что есть */
+  if(!live())return;
+  try{H.M=new Map();H.off=0;const put=l=>l.forEach(x=>H.M.set(x.id,x));
+   if(m){H.m=m;put(H.f?await dcFind(H.sc,"s",m.a,Infinity):await dcFind(H.sc,"c"));for(const [k] of o.ex||[])if(m.ex.includes(k))put(await dcFind(H.sc,k,1,1))}
+   else{const l=await srv(o.base());if(!live())return;const full=!o.lim||l.length<o.lim;/* +1: у самого старого в окне может быть сосед с тем же временем, который в окно не попал */
+    H.m={v:DCV,g:Math.random().toString(36).slice(2),at:Date.now(),hi:c.t,a:o.a||(full?0:Math.min(...l.map(x=>x[H.f]))+1),rg:[],ex:[],sk:0};put(l);if(o.a||full)H.m.sk=c.n-loc();await dcSave(H,l,null,"new")}
+   if(H.m.a>0||!H.f)for(const [k,q] of o.ex||[])if(!H.m.ex.includes(k)){const l=await srv(q());if(!live())return;put(l);H.m.ex.push(k);await dcSave(H,l,null,1)}
+  }catch(e){if(!live())return;if(e&&e.code==="permission-denied"){LDS[o.key]="err";dq();return o.err(e)}eLog(e);dcWipe(H.sc);return old()}
+  if(!live())return;let on=0;const was=LDS[o.key],Tm=firebase.firestore.Timestamp;
+  un=sdb().collection(o.col).where("updatedAt",">",Tm.fromMillis(Math.max(0,H.m.hi-DCLAP))).onLd(o.key+"*",s=>{if(!live())return;const rows=[];let ch=0;
+   s.docChanges().forEach(x=>{ch=1;if(x.type==="removed"){x.doc.ref.get().then(d=>{if(!live())return;if(d.exists){const v={...d.data(),id:d.id};H.M.set(d.id,v);dcSave(H,[v])}else H.drop(d.id);o.apply(H.M,H)}).catch(e=>eLog(e));return}
+    const v={...x.doc.data(),id:x.doc.id};H.M.set(v.id,v);rows.push(v)});
+   if(s.metadata.fromCache&&!on)return;const first=!on;on=1;H.on=1;
+   if(rows.length||first){rows.forEach(x=>{const t=dcMs(x.updatedAt);if(t>H.m.hi)H.m.hi=t});if(first&&c&&c.t>H.m.hi)H.m.hi=c.t;dcSave(H,rows,null,1)}
+   if(first&&(o.ex||[]).some(x=>x[0]==="np")&&H.m.a>0)LDS.unpaid="ok";
+   if(first||ch)o.apply(H.M,H);if(first){dcEp();if(c)check(c)}},e=>{dcWipe(H.sc);o.err(e)});
+  if(was==="ok")LDS[o.key]="ok"};
+ H.drop=id=>{H.M.delete(id);if(o.gone)o.gone(id);dcSave(H,null,[id])};H.check=()=>{if(live()&&un&&LDS[o.key]==="ok")check()};H.apply=()=>{if(live())o.apply(H.M,H)};H.redo=async()=>{H.on=0;await dcWipe(H.sc);if(live())await go()};
+ DC.run[o.col]=H;subs.push(()=>{dead=1;stop();if(DC.run[o.col]===H)delete DC.run[o.col]});go().catch(e=>{eLog(e);old()})}
+/* базу восстановили из копии (tools/backup.cjs ставит settings/main.dcAt): число записей могло не измениться, поэтому читаем заново */
+function dcEp(){if(LDS.settings!=="ok")return;const e=+SH.dcAt||0;Object.values(DC.run).forEach(H=>{if(!H.m||!H.on)return;if(H.m.ep===undefined){H.m.ep=e;dcSave(H,null,null,1)}else if(H.m.ep!==e)H.redo()})}
+/* удалили сами — убираем сразу, не дожидаясь подписки */
+function dcGone(p){const x=p.split("/"),H=DC.run[x[x.length-2]];if(!H||!H.m||p!==(SID?"shops/"+SID+"/":"")+x.slice(-2).join("/"))return;H.drop(x[x.length-1]);H.apply()}
+/* заказы сверяем чаще: у кого-то может быть открыта прошлая версия сайта, которая отметку времени на новый заказ не ставит */
+setInterval(()=>{if(!document.hidden)Object.values(DC.run).forEach(H=>H.check())},6e5);setInterval(()=>{if(!document.hidden&&DC.run.orders)DC.run.orders.check()},24e4);
+/* заказы за период: что уже читали — с устройства (сверив число), остальное один раз с сервера. old — записи могут быть старше показанных */
+async function dcRange(f,a,b){const H=DC.run.orders,q=()=>sdb().collection("orders").where(f,">=",a).where(f,"<=",b).get().then(s=>({l:s.docs.map(d=>({id:d.id,...d.data()})),bad:s.metadata.fromCache}));
+ if(!H||!H.m||H.off)return q();const ix=f==="ts"?"s":"date",all=x=>x[0]==="date"&&x[1]==="0000-00-00";
+ if(H.m.rg.some(x=>(x[0]===f&&x[1]<=a&&x[2]>=b)||all(x)))try{const [l,c]=await Promise.all([dcFind(H.sc,ix,a,b),dcCount("orders",f,a,b)]);if(c.n===l.length)return{l,old:1}}catch(e){eLog(e)}
+ const r=await q();if(!r.bad&&DC.run.orders===H){const has=new Set(r.l.map(x=>x.id));let del=[];try{del=(await dcFind(H.sc,ix,a,b)).map(x=>x.id).filter(id=>!has.has(id))}catch(e){}
+  if(del.length){del.forEach(id=>{H.M.delete(id);OX.delete(id)});H.apply()}H.m.rg=H.m.rg.filter(x=>!(x[0]===f&&x[1]>=a&&x[2]<=b)&&!all([f,a])).concat([[f,a,b]]);await dcSave(H,r.l,del,1)}
+ return r}
 /* что нужно разделу: до «|» — главное (без него экран не показываем), после — остальное */
 const LDN={home:"orders settings staff locations|shiftLog shifts inventory bouquets showcase stockReqs shiftReqs otReqs reports rpDone builds team presence chats leads deals subs check checks layouts layoutMe invcost expenses unpaid",
  orders:"orders|settings staff locations inventory bouquets unpaid",hol:"orders settings|staff locations inventory bouquets unpaid",map:"orders|settings staff locations inventory bouquets",cur:"orders|settings staff locations",fl:"orders|settings staff locations inventory bouquets shifts chats",
@@ -1029,6 +1129,7 @@ const HOLSOON=60,HOLFRESH=3,
  holMix=nw=>{if(!HOLQ.size)return nw;const ids=new Set(nw.map(x=>x.id)),ex=[...HOLQ.values()].filter(x=>!ids.has(x.id));return ex.length?nw.concat(ex):nw};
 function holReset(){HOLS={};HOLQ=new Map();HOLW=new Set();HO0=[];HLD="";HLH=-1}
 function holSub(){if(ON<300||!U||!S||!FX("holidays"))return;const t=today(),D=[t,addD(t,1)].filter(holNear);if(tab==="hol"&&HLD&&HLD>=t)D.push(HLD);
+ if(DC.run.orders){D.forEach(d=>{HOLS[d]=1});return}/* «Память устройства» уже держит в O все незавершённые заказы, отдельная подписка нужна только без неё */
  D.forEach(d=>{if(HOLS[d])return;HOLS[d]=1;HOLW.add(d);const Q=HOLQ,up=()=>{const p=O;O=holMix(HO0);ORV++;detRefresh(p);dq()};
   subs.push(sdb().collection("orders").where("date","==",d).where("st","in",[0,1,2,3]).onSnapshot({includeMetadataChanges:true},s=>{if(Q!==HOLQ)return;if(!s.metadata.fromCache&&HOLW.delete(d))dq();if(!s.docChanges().length)return;
    s.docChanges().forEach(c=>{const x=c.doc;if(c.type!=="removed"){Q.set(x.id,{id:x.id,...x.data()});return}
@@ -1854,7 +1955,7 @@ function rpAdmWatch(){try{if(!S||!adm()||own()||typeof SHL==="undefined")return;
 }catch(e){console.warn(e)}}
 setInterval(rpAdmWatch,60000);setTimeout(rpAdmWatch,8000);
 function ctrlBlock(){if(!adm())return"";const now=Date.now(),t=today(),day0=new Date(t+"T00:00:00").getTime(),L=(a,b)=>`<div class="ln"><span>${a}</span><b>${b}</b></div>`;
- const on0=PRS.filter(p=>now-(+p.ts||0)<150000&&SF[p.uid]&&SF[p.uid].active!==false),op={};
+ const on0=PRS.filter(p=>now-(+p.ts||0)<ONMS&&SF[p.uid]&&SF[p.uid].active!==false),op={};
  SLG.forEach(x=>{if(!x.end&&+x.start&&now-x.start<20*36e5&&SF[x.uid]&&SF[x.uid].active!==false&&(!op[x.uid]||x.start>op[x.uid]))op[x.uid]=+x.start});
  const seen=new Set(on0.map(p=>p.uid)),on=[...on0.map(p=>({...p,sh:p.sh||op[p.uid]||0})),...Object.keys(op).filter(u=>!seen.has(u)).map(u=>({uid:u,sh:op[u],off:1}))];
  const work=on.map(p=>{const r=SF[p.uid].role,asm=O.filter(o=>+o.st===1&&o.takenBy===p.uid).length,dl=O.filter(o=>o.dv&&+o.st===3&&o.courier===p.uid).length;
@@ -3556,12 +3657,12 @@ LKY=L=>SH.split?(L||"main"):"main",
 let ON=0,ORV=0,OXV=0,OX=new Map(),OXR={date:[],ts:[]},UPON=0;
 /* Неоплаченные заказы старше 300 последних: живая подписка where(paid==false), документы кладутся в OX.
    Заказ оплатили (ушёл из выборки) — перечитываем его, чтобы в истории осталась свежая версия. */
-function upSub(){if(UPON||ON<300||!S||!mgr())return;UPON=1;
+function upSub(){if(DC.run.orders||UPON||ON<300||!S||!mgr())return;UPON=1;
  subs.push(sdb().collection("orders").where("paid","==",false).onLd("unpaid",s=>{let ch=0;s.docChanges().forEach(c=>{const d=c.doc;ch=1;
   if(c.type==="removed")d.ref.get().then(x=>{if(x.exists)OX.set(x.id,{id:x.id,...x.data()});else OX.delete(x.id);OXV++;dq()}).catch(()=>{});
   else OX.set(d.id,{id:d.id,...d.data()})});if(ch){OXV++;dq()}},e=>toast("Неоплаченные заказы: "+er(e))))}
-function histNeed(f,a,b){if(ON<300||a==null||b==null||!U)return;if(OXR[f].some(([x,y,t])=>x<=a&&y>=b&&(!t||Date.now()-t<2e4)))return;const rg=[a,b],us=U.uid,end=bad=>{if(!U||U.uid!==us)return;HPN=Math.max(0,HPN-1);HPB=bad?1:0;if(bad)rg[2]=Date.now()};OXR[f].push(rg);if(!HPN++)HPT=Date.now();
- sdb().collection("orders").where(f,">=",a).where(f,"<=",b).get().then(s=>{let n=0;s.forEach(d=>{if(!OX.has(d.id))n++;OX.set(d.id,{id:d.id,...d.data()})});OXV++;end(s.metadata.fromCache);dq()}).catch(e=>{end(1);dq();toast("История заказов: "+er(e))})}
+function histNeed(f,a,b){if(ON<300||a==null||b==null||!U)return;if(DC.run.orders&&DC.run.orders.m.a===0)return;/* все заказы уже загружены */if(OXR[f].some(([x,y,t])=>x<=a&&y>=b&&(!t||Date.now()-t<2e4)))return;const rg=[a,b],us=U.uid,end=bad=>{if(!U||U.uid!==us)return;HPN=Math.max(0,HPN-1);HPB=bad?1:0;if(bad)rg[2]=Date.now()};OXR[f].push(rg);if(!HPN++)HPT=Date.now();
+ const X=OX;dcRange(f,a,b).then(r=>{if(X!==OX)return end(0);r.l.forEach(o=>{if(!OX.has(o.id)||!r.old)OX.set(o.id,o)});OXV++;end(r.bad);dq()}).catch(e=>{end(1);dq();toast("История заказов: "+er(e))})}
 /* Заказ с таким номером есть, но среди загруженных его нет (подписка держит последние 300): один точечный запрос, когда человек перестал печатать */
 let oFindT=0;const gsUp=()=>{const g=$("gsr");if(g)g.innerHTML=gsRes(GSQ)};
 function oFind(q){clearTimeout(oFindT);const n=oNum(q);if(!n||!S||S.role==="courier"||ON<300)return;oFindT=setTimeout(()=>{if(!S)return;const X=OX,T=X.asked||(X.asked=new Set()),L=[...O,...OX.values()];
@@ -4106,11 +4207,19 @@ document.addEventListener("click",e=>{const b=e.target.closest('[data-a="o_pay"]
 document.addEventListener("change",e=>{const i=e.target.closest('[data-a="an_d"]');if(i&&S){if(i.name==="a")ca=i.value;else cb=i.value;draw()}});
 
 /* ===== Онлайн сотрудников ===== */
-let PRS=[];const onl=()=>PRS.filter(p=>Date.now()-(p.ts||0)<150000),
+let PRS=[],PRSUB=null;const ONMS=54e4,onl=()=>PRS.filter(p=>Date.now()-(p.ts||0)<ONMS),
 pbHtml=()=>`<div class="chips" id="pb" style="margin:2px 0 0;align-items:center"><span class="mut" style="flex:none">Онлайн:</span>${onl().map(p=>`<span class="chip" style="display:inline-flex;align-items:center;gap:6px"><i style="width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block"></i>${esc(p.name||"—")} <small class="mut">${esc(RL[p.role]||"")}</small></span>`).join("")||'<span class="mut">никого</span>'}</div>`,
 pbU=()=>{tcPres()},
-beat=()=>{if(!U||!S||document.hidden||CRT)return;sdb().collection("presence").doc(U.uid).set({uid:U.uid,name:S.name||"",role:own()?"owner":S.role,loc:LOC||S.loc||"",sh:(SHF()||{}).start||0,ts:Date.now()}).catch(()=>{})};
-setInterval(beat,60000);setInterval(pbU,30000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)beat()});addEventListener("pagehide",()=>{if(U&&S)sdb().collection("presence").doc(U.uid).set({ts:0},{merge:true}).catch(()=>{})});
+/* Каждая отметка «я в сети» приходит всем, кто на них подписан: 12 человек с отметкой раз в минуту — это 144 чтения в минуту, больше
+   бесплатного дневного лимита за шесть часов. Поэтому отметка раз в 4 минуты, а получает её только тот, у кого открыт экран со списком */
+beat=f=>{if(!U||!S||document.hidden||CRT||(f!==1&&Date.now()-beat.t<12e4))return;beat.t=Date.now();sdb().collection("presence").doc(U.uid).set({uid:U.uid,name:S.name||"",role:own()?"owner":S.role,loc:LOC||S.loc||"",sh:(SHF()||{}).start||0,ts:Date.now()}).catch(()=>{})};
+beat.t=0;setInterval(beat,24e4);setInterval(pbU,30000);
+function presOff(){clearTimeout(presOff.t);presOff.t=0;if(PRSUB){PRSUB();PRSUB=null}}
+function presSubs(){const need=tab==="tc"||((adm()||own())&&["home","ctrl","live","team"].includes(tab));
+ if(!need){if(PRSUB&&!presOff.t)presOff.t=setTimeout(presOff,6e4);return}
+ clearTimeout(presOff.t);presOff.t=0;if(PRSUB)return;const was=LDS.presence;
+ PRSUB=sdb().collection("presence").onLd("presence",s=>{PRS=s.docs.filter(d=>!crHid(d.id)).map(d=>d.data());pbU();dq()},e=>{toast("Онлайн сотрудников: "+er(e))});if(was==="ok")LDS.presence="ok"}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)beat()});addEventListener("pagehide",()=>{if(U&&S)sdb().collection("presence").doc(U.uid).set({ts:0},{merge:true}).catch(()=>{})});
 setInterval(()=>document.querySelectorAll("button[data-cw]").forEach(b=>{const r=+b.dataset.cw-Date.now();if(r>0){b.textContent="Доставлено · "+mmss(r);b.disabled=true}else{b.textContent="Доставлено";b.disabled=false;b.classList.remove("g");b.removeAttribute("data-cw")}}),1000);
 setInterval(()=>document.querySelectorAll("button[data-w]").forEach(b=>{const r=+b.dataset.w-Date.now();if(r>0)b.textContent="Доставлено · "+mmss(r);else{b.textContent="Доставлено";b.classList.remove("g");b.removeAttribute("data-w")}}),1000);
 matchMedia("(min-width:900px)").addEventListener("change",()=>{if(S)draw()});
@@ -4658,7 +4767,7 @@ function tcSubs(){if(!FX("teamChat"))return;
   if(tcLast)nw.filter(m=>m.ts>tcLast&&m.by!==U.uid).forEach(m=>{if(!(tab==="tc"&&!document.hidden))nf({type:"team",title:(m.byName||"Чат команды"),body:m.t,tag:"team",go:()=>{tab="tc";draw()}})});
   if(!STO.get("tcr_"+U.uid))tcSeen();tcLast=nw.length?nw[nw.length-1].ts:1;TCM=nw;TCERR="";dq()},e=>{TCERR=e.code||e.message;dq()}))}
 function tcList(){const now=Date.now(),pm={};PRS.forEach(p=>{if(p.uid)pm[p.uid]=p});
- return sfIds().filter(i=>SF[i].active!==false).map(i=>({i,n:SF[i].name||"—",r:SF[i].role,ts:(pm[i]||{}).ts||0})).map(x=>({...x,on:now-x.ts<150000})).sort((a,b)=>b.on-a.on||b.ts-a.ts)}
+ return sfIds().filter(i=>SF[i].active!==false).map(i=>({i,n:SF[i].name||"—",r:SF[i].role,ts:(pm[i]||{}).ts||0})).map(x=>({...x,on:now-x.ts<ONMS})).sort((a,b)=>b.on-a.on||b.ts-a.ts)}
 /* полоса «кто онлайн» над чатом: только люди в сети; владельцу — кнопка со всей командой */
 function tcPresHtml(){const l=tcList(),on=l.filter(x=>x.on);
  return `<span class="tco"><i class="ond"></i><b>Онлайн: ${on.length}</b><span class="tcn">${on.map(x=>esc(String(x.n).split(" ")[0])+(x.i===U.uid?" (вы)":"")).join(", ")||"никого"}</span></span>${own()?`<button class="btn g s" type="button" data-a="tc_all">Команда: ${l.length} ›</button>`:""}`}
@@ -4893,7 +5002,7 @@ function noFix(l){if(!S||!U||NOX||!["admin","operator","florist","assistant"].in
  l.filter(o=>!o.no&&!o._pend&&+o.ts>cut&&(NOQ[o.id]||0)<3).sort((a,b)=>a.ts-b.ts).forEach(o=>{const n=NOQ[o.id]||0;NOQ[o.id]=9;
   setTimeout(()=>{NOP=NOP.then(async()=>{if(!U||U.uid!==uid||SID!==sid||NOX)return;const x=O.find(y=>y.id===o.id);if(!x||x.no)return;
    const or=sdb().collection("orders").doc(o.id),cr=sdb().collection("counters").doc("orders");
-   try{await db.runTransaction(async t=>{const d=await t.get(or),c=await t.get(cr);if(!d.exists||d.data().no)return;const k=((c.exists&&+c.data().n)||0)+1;t.set(cr,{n:k,at:Date.now(),o:o.id});t.update(or,{no:k})})}
+   try{let old=false;await db.runTransaction(async t=>{const d=await t.get(or),c=await t.get(cr);if(!d.exists||d.data().no)return;const k=((c.exists&&+c.data().n)||0)+1;t.set(cr,{n:k,at:Date.now(),o:o.id});t.update(or,{no:k});old=!d.data().updatedAt});if(old)await or.update({})/* заказ без отметки времени: ставим её, чтобы номер увидели все телефоны */}
    catch(e){eLog(e);if(e&&e.code==="permission-denied"){NOX=1;setTimeout(()=>{NOX=0},6e5)}else setTimeout(()=>noFix(O),2e4);NOQ[o.id]=n+1}})},o.by===uid?2500:9000+Math.random()*6000)})}
 const FNC=n=>async d=>{d={...d,sid:SID};const u=auth.currentUser;if(!u)throw{code:"unauthenticated",message:"Войдите в систему"};
  let r;try{const tok=await u.getIdToken();r=await fetch(window.__EMU?"http://127.0.0.1:5001/"+cfg.projectId+"/"+FNR+"/"+n:"https://"+FNR+"-"+cfg.projectId+".cloudfunctions.net/"+n,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+tok},body:JSON.stringify({data:d})})}
@@ -5076,9 +5185,9 @@ document.addEventListener("click",e=>{const b=e.target.closest('[data-a="sh_go"]
  if(b.dataset.a==="sh_go"){const id0=b.dataset.id||"";if(b.disabled)return;b.disabled=true;const t0=b.textContent;b.textContent="Проверяю местоположение…";
   Promise.race([geoCheck(id0),new Promise(r=>setTimeout(()=>r({ok:false,why:"timeout"}),25000))]).catch(()=>({ok:false,why:"unavail"})).then(g=>{b.disabled=false;b.textContent=t0;if(!g.ok){geoFail(g);return}
   const id=g.loc||id0,now=Date.now(),doc=U.uid+"_"+now;STO.set("shf",JSON.stringify({uid:U.uid,start:now,loc:id,doc,gd:g.geo?g.geo.d:null}));sdb().collection("shiftLog").doc(doc).set({uid:U.uid,name:S.name||"",start:now,end:0,loc:id||LOC||"",geo:g.geo||null}).catch(()=>{});if(id){LOC=id;STO.set("locSel",JSON.stringify({uid:U.uid,id,until:now+20*36e5}))}
-  log(S.role==="courier"?"Курьер вышел на линию":"Начал(а) смену",{bn:""},(id?lname(id):"")+(g.geo?" · "+g.geo.d+" м от точки":" · место точки не задано"));beat();toast(S.role==="courier"?"🟢 Вы на линии — придут уведомления о новых доставках":g.geo?"✓ Вы в магазине ("+g.geo.d+" м). Смена начата":"Смена начата. Место магазина ещё не задано владельцем — проверка выключена");draw()});return}
+  log(S.role==="courier"?"Курьер вышел на линию":"Начал(а) смену",{bn:""},(id?lname(id):"")+(g.geo?" · "+g.geo.d+" м от точки":" · место точки не задано"));beat(1);toast(S.role==="courier"?"🟢 Вы на линии — придут уведомления о новых доставках":g.geo?"✓ Вы в магазине ("+g.geo.d+" м). Смена начата":"Смена начата. Место магазина ещё не задано владельцем — проверка выключена");draw()});return}
  const s=SHF(),cu=S.role==="courier";const rpm=cu?[]:rpTypes().filter(k=>k!=="wo"&&!rpDone(k)).map(k=>RPT[k].n);const ckn=!cu&&ckOn()?ckLeft():0;if(!confirm(cu?"Уйти с линии? Уведомления о новых доставках перестанут приходить.":"Закончить смену?"+(ckn?"\nНе выполнено задач на смену: "+ckn+".":"")+(rpm.length?"\nНе сданы отчёты: "+rpm.join(", ")+".":"")+(rpTypes().includes("wo")?"\nЕсли есть что списать — сначала сдайте «Списание» в «Отчётах».":"")))return;const d=s?Date.now()-s.start:0;if(s)sdb().collection("shiftLog").doc(s.doc||U.uid+"_"+s.start).set({uid:U.uid,name:S.name||"",start:s.start,end:Date.now(),min:Math.round(d/6e4),loc:s.loc||""},{merge:true}).catch(()=>{});STO.set("shf","");STO.set("locSel","");LOC="";
- log(cu?"Курьер ушёл с линии":"Закончил(а) смену",{bn:""},s?`${Math.floor(d/36e5)} ч ${Math.floor(d%36e5/6e4)} мин`:"");beat();toast(cu?"Вы не на линии":"Смена закончена");draw();
+ log(cu?"Курьер ушёл с линии":"Закончил(а) смену",{bn:""},s?`${Math.floor(d/36e5)} ч ${Math.floor(d%36e5/6e4)} мин`:"");beat(1);toast(cu?"Вы не на линии":"Смена закончена");draw();
  /* закончили позже графика хотя бы на 10 минут — сразу предлагаем отправить переработку (время уже подставлено) */
  if(s&&!cu&&otCan()){const dy=dayOfMs(s.start),pe=otPlanEnd(U.uid,dy,s.start),now=Date.now();if(pe&&now-pe>=10*6e4&&dy>=otFrom()&&!otOf(U.uid,dy))setTimeout(()=>otForm(dy,Math.round((now-Math.max(pe,s.start))/6e4)),500)}});
 (function(){const s=document.createElement("style");s.textContent=".shc .acts{margin-top:10px}.shd{width:12px;height:12px;border-radius:50%;background:var(--ok,#16a34a);box-shadow:0 0 0 5px color-mix(in srgb,var(--ok,#16a34a) 22%,transparent);flex:none;animation:shp 2s infinite}.shd.off{background:var(--mut);box-shadow:none;animation:none}@keyframes shp{50%{box-shadow:0 0 0 9px color-mix(in srgb,var(--ok,#16a34a) 6%,transparent)}}";document.head.appendChild(s)})();
@@ -5533,8 +5642,8 @@ let RPD=[];const RP_LOC=["desk","show","op"],ALLRP=["desk","show","op"],
 function rpSubs(){if(!mgr())return;subs.push(sdb().collection("rpDone").where("date",">=",addD(today(),-1)).onLd("rpDone",s=>{RPD=s.docs.map(d=>d.data());dq()},e=>{}));
  const q=adm()||abl("woOk")?sdb().collection("reports").orderBy("ts","desc").limit(300):sdb().collection("reports").where("by","==",U.uid).limit(120);
  subs.push(q.onLd("reports",s=>{RP=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.ts||0)-(a.ts||0));dq()},e=>toast("Отчёты: "+er(e))));
- const w=adm()?sdb().collection("builds").orderBy("ts","desc").limit(1000):sdb().collection("builds").where("by","==",U.uid).limit(300);
- subs.push(w.onLd("builds",s=>{BL=s.docs.map(d=>({id:d.id,...d.data()}));dq()},e=>{}))}
+ const w=adm()?sdb().collection("builds").orderBy("ts","desc").limit(1000):sdb().collection("builds").where("by","==",U.uid).limit(300),wl=()=>w.onLd("builds",s=>{BL=s.docs.map(d=>({id:d.id,...d.data()}));dq()},e=>{});
+ if(adm())dcSub({key:"builds",col:"builds",f:"ts",lim:1000,base:()=>w,err:()=>{},apply:m=>{BL=[...m.values()];dq()},legacy:wl});else subs.push(wl())}
 
 /* ---------- 3. Статистика сотрудников (флорист и оператор объединены) ---------- */
 function stRange(){const t=today();return({t:[t,t],"7":[addD(t,-6),t],"30":[addD(t,-29),t],m:[t.slice(0,8)+"01",t]})[stp]||[t,t]}

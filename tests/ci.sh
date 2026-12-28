@@ -18,6 +18,7 @@ check() {
     first)     emu firestore,auth "node tests/seed.cjs && node tests/first-order.cjs" ;; # первые шаги, заявка с витрины, сигнал об оплате
     loading)   seeded loading.cjs ;;                            # заготовки вместо ложных нулей
     palitra)   seeded palitra.cjs ;;                            # дизайн «Палитра»
+    quota)     emu firestore,auth "node tests/seed.cjs && node tests/quota.cjs" ;; # расход бесплатного лимита базы
     work)      seeded work.cjs ;;                               # рабочие экраны сотрудников
     holiday)   seeded holiday.cjs ;;                            # режим праздника
     boot)      seeded boot.cjs ;;                               # заставка и переходы
