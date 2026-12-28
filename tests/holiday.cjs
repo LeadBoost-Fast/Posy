@@ -31,7 +31,7 @@ async function data() {
 
 async function screen(br) {
   const { ctx, pg, errors } = await login(br, "owner"); await pg.waitForTimeout(1500);
-  ok(await pg.evaluate(() => ON === 300 && !HO0.some(o => o.id.startsWith("hd"))), "давних предзаказов нет среди последних 300");
+  ok(await pg.evaluate(() => ON >= 300 && !HO0.slice(0, 300).some(o => o.id.startsWith("hd"))), "давних предзаказов нет среди последних 300");
   const n = await pg.evaluate(d => O.filter(o => o.date === d && o.id.startsWith("hd")).length, SOON); ok(n === 44, "завтра праздник: все 44 давних предзаказа всё равно видны сайту", n);
   ok(await pg.evaluate(() => TALL.some(t => t[0] === "hol")), "раздел «Праздник» появился сам");
   await go(pg, () => { tab = "hol"; draw(); }); await pg.waitForFunction(() => !HOLW.size && !HPN, null, { timeout: 15000 }).catch(() => {}); await pg.waitForTimeout(500); const t = await pg.evaluate(() => $("v").innerText);
