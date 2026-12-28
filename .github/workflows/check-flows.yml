@@ -44,7 +44,7 @@ jobs:
           - { part: "Нажатия и заставка", id: click, checks: "click boot" }
           - { part: "Магазины и функции", id: shops, checks: "shops functions chats" }
           - { part: "Загрузка и тарифы", id: loading, checks: "loading plans quota speed holiday" }
-          - { part: "Палитра и рабочие экраны", id: palitra, checks: "palitra work no-server" }
+          - { part: "Палитра и рабочие экраны", id: palitra, checks: "palitra work no-server first" }
           # Сайт как живой пользователь: витрина, настройки, меню снизу, разделы и вкладки, главная (site.cjs по частям)
           - { part: "Сайт 1 из 5", id: site-1, checks: "site-1" }
           - { part: "Сайт 2 из 5", id: site-2, checks: "site-2" }

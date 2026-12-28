@@ -115,12 +115,19 @@ if(!D.getElementById("plcss")){const s=D.createElement("style");s.id="plcss";s.t
 const CK='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
 /* ---------- оплаты: свои (владелец) и все ожидающие (создатель) ---------- */
-const PS={uid:null,mine:[],all:[],crUid:null,sel:"",year:false};
+const PS={uid:null,mine:[],all:[],crUid:null,sel:"",year:false,seen:{}};
+/* WhatsApp Posy: тот же номер, что SELL.wa в sell.html. Владелец сам пишет о счёте, и сигнал приходит, даже когда сайт у создателя закрыт */
+const PWA="77071362009",
+ waHref=r=>"https://wa.me/"+PWA+"?text="+encodeURIComponent((r.st==="paid"?"Здравствуйте! Оплата за Posy отправлена.":"Здравствуйте! Нужен счёт за Posy.")+" Магазин «"+(r.shopName||r.shop)+"», тариф «"+PN[r.plan]+"», "+(r.per==="y"?"год":"месяц")+", "+fmt(r.sum)+". Номер Kaspi: "+(r.kphone||""));
+/* создателю: «просит счёт» и «оплатил» всплывают на любом экране; каждое событие один раз за вход */
+function payNews(l){const n=l.filter(r=>["new","paid"].includes(r.st)&&PS.seen[r.id]!==r.st);l.forEach(r=>{PS.seen[r.id]=r.st});if(!n.length||tab==="shops")return;const r=n[n.length-1];
+ const o={type:"imp",imp:1,tag:"plpay",title:n.length>1?"Оплаты тарифов: "+n.length:r.st==="paid"?"Магазин оплатил тариф":"Магазин просит счёт",body:n.length>1?"Откройте «Магазины на Posy»":(r.shopName||r.shop)+" · «"+(PN[r.plan]||r.plan)+"» · "+fmt(r.sum),go:()=>{tab="shops";draw();scrollTo(0,0)}};
+ try{nfLog(o);const p=npGet();if(p.on&&p.until<=Date.now())nfBanner(o)}catch(e){eLog(e)}}
 function subMine(){if(!U||!SID||PS.uid===U.uid)return;PS.uid=U.uid;
  const un=db.collection("payReqs").where("uid","==",U.uid).onSnapshot(q=>{PS.mine=q.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.shop===SID).sort((a,b)=>(+b.ts||0)-(+a.ts||0));payRefresh();if(tab==="set")dq()},e=>{eLog(e);PS.uid=null;setTimeout(()=>{if(tab==="set")dq()},3000)});
  subs.push(()=>{un();PS.uid=null;PS.mine=[]})}
 function subAll(){if(!U||!CRT||PS.crUid===U.uid)return;PS.crUid=U.uid;
- const un=db.collection("payReqs").where("st","in",["new","inv","paid"]).onSnapshot(q=>{PS.all=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(+a.ts||0)-(+b.ts||0));if(tab==="shops")dq()},e=>{eLog(e);PS.crUid=null;setTimeout(()=>{if(tab==="shops")dq()},3000)}/* подписка оборвалась (например, вход ещё не готов) — через 3 с подписаться заново, иначе список оплат так и останется пустым */);
+ const un=db.collection("payReqs").where("st","in",["new","inv","paid"]).onSnapshot(q=>{PS.all=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(+a.ts||0)-(+b.ts||0));payNews(PS.all);dq()},e=>{eLog(e);PS.crUid=null;setTimeout(subAll,tab==="shops"?3000:60000)}/* подписка оборвалась (например, вход ещё не готов) — подписаться заново (на экране магазинов через 3 с, на других через минуту), иначе список оплат так и останется пустым */);
  subs.push(()=>{un();PS.crUid=null;PS.all=[]})}
 const open=()=>PS.mine.find(x=>["new","inv","paid"].includes(x.st)),last=()=>PS.mine[0];
 
@@ -163,6 +170,7 @@ function pay(){subMine();const op=open();
    run(async()=>{await db.collection("payReqs").add({shop:SID,shopName:String(SH.name||(SHOP||{}).name||SID).slice(0,60),plan:PS.sel,per:PS.year?"y":"m",sum:s,kphone:k,uid:U.uid,email:String(U.email||"").toLowerCase(),ts:Date.now(),st:"new"});toast("Запрос отправлен. Счёт придёт в Kaspi")})};return}
  modal(hd("Оплата")+`<div id="plpay">${payBody(op)}</div>`)}
 const payBody=r=>`<div class="pl-sum"><span class="mut">Тариф «${esc(PN[r.plan])}», ${r.per==="y"?"год":"месяц"}</span><div class="big">${fmt(r.sum)}</div></div>${steps(r)}
+ ${r.st==="inv"?"":`<a class="btn g" style="display:flex;margin-top:4px" href="${esc(waHref(r))}" target="_blank" rel="noopener">Написать Posy в WhatsApp</a><p class="pl-hint">${r.st==="paid"?"Так оплату заметят быстрее":"Так счёт придёт быстрее"}</p>`}
  <div class="acts">${r.st!=="paid"?`<button type="button" class="btn g" data-pl="cancel" data-id="${esc(r.id)}">Отменить запрос</button><button type="button" class="btn" data-pl="paid" data-id="${esc(r.id)}">Я оплатил</button>`:`<button type="button" class="btn g" data-a="x">Понятно</button>`}</div>`;
 /* окно оплаты открыто — показываем новый шаг, как только создатель его поменял */
 function payRefresh(){const b=$("plpay");if(!b)return;const op=open(),lt=last();
@@ -301,5 +309,5 @@ D.addEventListener("click",e=>{const b=e.target.closest("[data-pl]");if(!b||!S)r
  else if(a==="cr_set"&&CRT&&SID){const p=$("plcrp").value,m=Math.max(1,Math.min(24,+$("plcrm").value||1));run(async()=>{await db.collection("shops").doc(SID).update({plan:p==="free"?{id:"free",until:0,setAt:Date.now()}:{id:p,until:Date.now()+m*30*DAY,setAt:Date.now(),by:"creator"}});toast("Тариф «"+PN[p]+"» включён");CRS=null})}
  else if(a==="cr_part"&&CRT&&SID)run(async()=>{const on=!(SHOP||{}).partner;await db.collection("shops").doc(SID).update({partner:on});toast(on?"Партнёр: всё бесплатно":"Больше не партнёр");CRS=null})});
 
-W.PLX={signup,card,pay,limit,crPays,payRefresh};
+W.PLX={signup,card,pay,limit,crPays,payRefresh,watch:subAll,payN:()=>PS.all.filter(r=>r.st!=="inv").length};
 })();

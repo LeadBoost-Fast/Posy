@@ -300,7 +300,7 @@ Object.assign(R.dataset,{t:e,pz:"1",pzm:"spin",sk:"",ui:"a",ly:"g",ds:"b2"});R.c
 let st=$("thc");if(!st){st=document.createElement("style");st.id="thc";document.head.appendChild(st)}
 st.textContent=`:root[data-t=${e}]{--bg:${P[0]};--card:${P[1]};--c2:${P[2]};--ink:${P[3]};--ac:${P[4]};--on:${P[5]};--mut:color-mix(in srgb,${P[3]} 60%,${P[0]});--line:color-mix(in srgb,${P[3]} 21%,${P[0]});--glass:color-mix(in srgb,${P[1]} 86%,transparent)}body{font-size:${+th.fz||16}px}.card{border-radius:20px}.tile{border-radius:18px}:root{--pza:${signUri(SIGN[0],"100 100",P[4],1.3)};--pzd:${signUri(SIGN[1]+'<path d="M24 8H120"/>',"120 16",P[4],1)};--pzi:${signUri(SIGN[1],"16 16",P[4],1.3)}}`;
 if(tc)tc.content=P[0];try{dsHero()}catch(e){eLog(e)}}
-const DSG_V=window.DSGV||"20261227r";
+const DSG_V=window.DSGV||"20261227s";
 /* v5 — дизайн: «Сбросить» его не меняет */
 function setV5(k){thSet("v5",k==="pal"?"pal":"",1)}
 function thSet(k,v,r){keepY(()=>{const th=k==="reset"?(thGet().v5?{v5:thGet().v5}:{}):{...thGet(),[k]:v};STO.set("th",JSON.stringify(th));applyTheme();if(r||k==="reset")draw()})}
@@ -548,8 +548,8 @@ auth.onAuthStateChanged(async u=>{await FSREADY;/* регистрация сво
  chSubs();tcSubs();beat(1);
  if(mgr()&&can("crm"))subs.push(sdb().collection("deals").onLd("deals",s=>{DL=s.docs.map(d=>({id:d.id,...d.data()}));dqT("deals")},e=>toast("Сделки: "+er(e))));
  /* заявки с каталога для клиентов: переносим в «Заявки» (id тот же — повторный перенос с другого телефона ничего не дублирует) */
- if(mgr()&&can("crm"))subs.push(sdb().collection("webLeads").where("st","==","new").onSnapshot(s=>{s.docs.forEach(d=>{const x=d.data();const note=[x.item?"Букет: «"+x.item+"»"+(+x.price?" · "+M(x.price):""):"",x.date?"Когда: "+x.date+(x.time?" "+x.time:""):"",x.dv?"Доставка: "+(x.addr||"адрес уточнить"):"Самовывоз",x.wish?"Пожелания: "+x.wish:""].filter(Boolean).join("\n");
-  const lr=sdb().collection("leads").doc("w_"+d.id);lr.get().then(g0=>g0.exists?null:lr.set({loc:myLoc(),src:"Сайт",name:x.name||"Клиент с каталога",phone:x.phone||"",want:x.item||"",budget:+x.price||0,note,st:"new",resp:"",by:U.uid,ts:+x.ts||Date.now(),web:d.id})).then(()=>d.ref.update({st:"done"})).catch(e=>eLog(e))})},e=>{eLog(e)}));
+ if(mgr()&&can("crm"))subs.push(sdb().collection("webLeads").where("st","==","new").onSnapshot(s=>{s.docs.forEach(d=>{const x=d.data();const note=[x.item?"Букет: «"+x.item+"»"+(+x.price?" · "+M(x.price):""):"","Когда: "+(x.date?x.date+(x.time?" "+x.time:""):"уточнить"),x.dv?"Доставка: "+(x.addr||"адрес уточнить"):"Самовывоз",x.wish?"Пожелания: "+x.wish:""].filter(Boolean).join("\n");
+  const lr=sdb().collection("leads").doc("w_"+d.id);lr.get().then(g0=>g0.exists?null:lr.set({loc:myLoc(),src:"Сайт",name:x.name||"Клиент с каталога",phone:x.phone||"",want:x.item||"",budget:+x.price||0,note,st:"new",resp:"",by:U.uid,ts:+x.ts||Date.now(),web:d.id,dv:!!x.dv,addr:x.addr||"",date:x.date||"",time:x.time||"",wish:x.wish||""})).then(()=>d.ref.update({st:"done"})).catch(e=>eLog(e))})},e=>{eLog(e)}));
  if(mgr()&&can("crm"))subs.push(sdb().collection("leads").onLd("leads",s=>{LD=s.docs.map(d=>({id:d.id,...d.data()}));dq()},e=>toast("Заявки: "+er(e))));
  JRFULL=0;VSON=0;jrSubs(false);
  /* журнал изменений, который пишет сервер (кто менял цену, оплату, отмену, витрину, смены, роли); если функция ещё не выложена, коллекция пустая */
@@ -561,7 +561,7 @@ auth.onAuthStateChanged(async u=>{await FSREADY;/* регистрация сво
  if(own()||adm())subs.push(sdb().collection("layouts").onLd("layouts",q=>{LAYALL={};q.docs.forEach(d=>{LAYALL[d.id]=d.data()});if(tab==="home"&&!LAYEDIT||tab==="set")dq()},e=>eLog(e)));
   else{const k="role_"+S.role,kt=S.title?"title_"+S.title:"";["all",k,kt].filter(Boolean).forEach(id=>subs.push(sdb().collection("layouts").doc(id).onSnapshot(d=>{if(d.exists)LAYALL[id]=d.data();else delete LAYALL[id];if(tab!=="home"||!LAYEDIT)dq()},e=>eLog(e))))}
   subs.push(sdb().collection("layouts").doc(U.uid).onLd("layoutMe",d=>{LAY=d.exists?d.data():null;if(!d.exists&&!d.metadata.fromCache){const p=hbP();if((p.o&&p.o.length)||(p.off&&p.off.length))laySave(layDef())}if(tab==="home"?!LAYEDIT:!SCREDIT)dq()},e=>eLog(e)));  subs.push(sdb().collection("settings").doc("main").onLd("settings",d=>{SH=d.exists?d.data():{};try{if(PSP)SH.pay=PSP;Object.assign(SH,LSP)}catch(e){}/* несохранённые живые правки главнее старого ответа базы */if(LC.some(l=>l.active!==false))SH.split=true;applySet();dcEp();dq();if(CFG.wizard&&S&&own()&&!d.metadata.fromCache&&!SH.setupDone&&!wzShown){wzShown=1;setTimeout(wizard,700)}},e=>toast("Настройки: "+er(e))));rpSubs();
- uiLoad();/* создатель Posy после входа видит список магазинов; где он был — запомнено («Продолжить») */if(CRT){let fresh=true;try{fresh=!sessionStorage.getItem("crIn");sessionStorage.setItem("crIn","1")}catch(e){}if(fresh){if(tab&&tab!=="shops")STO.set("crTab",tab);tab="shops"}}draw();setTimeout(wlShow,600)});
+ uiLoad();/* создатель Posy после входа видит список магазинов; где он был — запомнено («Продолжить») */if(CRT){let fresh=true;try{fresh=!sessionStorage.getItem("crIn");sessionStorage.setItem("crIn","1")}catch(e){}if(fresh){if(tab&&tab!=="shops")STO.set("crTab",tab);tab="shops"}}draw();if(CRT)plLoad(()=>PLX.watch());/* новые оплаты тарифов: сигнал на любом экране */setTimeout(wlShow,600)});
 
 /* ===== Загрузка и пустота (декабрь 2026) =====
    Списки начинаются пустыми, поэтому «база ещё не ответила» раньше выглядело как «0 ₸» и «заказов пока нет».
@@ -999,9 +999,9 @@ function stBlock(c){const y=LY(),act=[0,1,2,3].reduce((a,i)=>a+c(i),0)||1,A=i=>`
  
  
  return ""}
-function geoBanner(){if(!S||!own()||ldNo("settings"))return"";const L=locs().filter(l=>!(geoPts()[l.id]||{}).lat);if(!L.length)return"";return `<div class="card tdt" style="padding:10px 14px"><div class="tdi" data-a="geob_o" style="border:0;padding:4px 0">${tic("pin","#F59E0B")}<span class="tdx"><b>${L.length}</b> ${pl(L.length,"магазин","магазина","магазинов")} без места на карте — задать</span><span class="chev">›</span></div></div>`}
+function geoBanner(){if(!S||!own()||ldNo("settings")||fsOn())return"";const L=locs().filter(l=>!(geoPts()[l.id]||{}).lat);if(!L.length)return"";return `<div class="card tdt" style="padding:10px 14px"><div class="tdi" data-a="geob_o" style="border:0;padding:4px 0">${tic("pin","#F59E0B")}<span class="tdx"><b>${L.length}</b> ${pl(L.length,"магазин","магазина","магазинов")} без места на карте — задать</span><span class="chev">›</span></div></div>`}
 /* Что не подключено из каналов связи: показываем владельцу и админу на главной, пока WhatsApp и Instagram не работают */
-function chnHome(){if(!S||!(own()||adm())||typeof sad!=="function"||!sad()||ldNo("settings"))return"";const hide=Array.isArray(SH.chnHide)?SH.chnHide:[],wa=waOn()||hide.includes("wa"),ig=chOn("ig")||hide.includes("ig");if(wa&&ig)return"";
+function chnHome(){if(!S||!(own()||adm())||typeof sad!=="function"||!sad()||ldNo("settings")||fsOn())return"";const hide=Array.isArray(SH.chnHide)?SH.chnHide:[],wa=waOn()||hide.includes("wa"),ig=chOn("ig")||hide.includes("ig");if(wa&&ig)return"";
  const miss=[wa?"":["wa","WhatsApp"],ig?"":["ig","Instagram"]].filter(Boolean);
  return `<div class="card tdt" style="padding:10px 14px"><div class="tdi" data-a="chn_o" style="border:0;padding:4px 0">${tic("chats","#F59E0B")}<span class="tdx">Не подключено: <b>${miss.map(x=>x[1]).join(" и ")}</b>. Клиенты не смогут писать в CRM</span><span class="chev">›</span></div><div class="chnh">${miss.map(x=>`<button type="button" class="chip" data-a="chn_hide" data-id="${x[0]}">${x[1]} не нужен — скрыть</button>`).join("")}</div></div>`}
 document.addEventListener("click",e=>{const b=e.target.closest('[data-a="chn_hide"]');if(!b||!S||!sad())return;e.preventDefault();e.stopPropagation();const id=b.dataset.id,cur=Array.isArray(SH.chnHide)?SH.chnHide:[];
@@ -1401,7 +1401,26 @@ const BentoShell={id:"g",root:()=>"",nav:(T,h)=>h,home:()=>roleHome(),orders:()=
 const SHELL={g:BentoShell},csPh=()=>!matchMedia("(min-width:900px)").matches;
 
 function shl(){const n=SHELL[LY()]||BentoShell;if(shl.c&&shl.c!==n){try{shl.c.destroy()}catch(e){console.warn(e)}}shl.c=n;return n}
-function home(){return shl().home()}
+function home(){return fsHome()+shl().home()}
+/* ===== Первые шаги: владелец магазина, открытого с сайта, видит на главной, что сделать, чтобы пришёл первый заказ.
+   Сделанное отмечается само; когда готово всё или нажато «Скрыть», карточка больше не появляется. ===== */
+const fsSt=()=>[["wz","Настроить магазин","Телефон, адрес и способ доставки",!!SH.setupDone],["vt","Поставить букет на витрину","Фото, название и цена. Витрина включится сама",!!(VT&&VT.on&&(VT.items||[]).length)],["ln","Отправить ссылку клиентам","Скопируйте и вставьте в профиль Instagram",!!SH.fsLink],["or","Принять первый заказ","С витрины или кнопкой «＋»",O.length>0]],
+ fsOn=()=>!!(S&&own()&&!CRT&&SID&&(SHOP||{}).self&&!SH.fsHide&&!LAYEDIT&&!RV.v&&!ldNo("settings"))&&(VT&&!VT.err?fsSt().some(x=>!x[3]):(VT||fsLoad(),false));
+let FSL=0;function fsLoad(){if(FSL)return;FSL=1;vtLoad().then(()=>{FSL=0;if(tab==="home")dq()})}
+function fsHome(){if(!fsOn())return"";const L=fsSt(),n=L.filter(x=>x[3]).length,cur=L.findIndex(x=>!x[3]);
+ return `<section class="card fsc" aria-label="Первые шаги"><div class="row"><b>Первые шаги</b><span class="mut">${n} из ${L.length}</span></div><ol>${L.map((x,i)=>`<li class="${x[3]?"ok":i===cur?"now":""}"><button type="button" data-a="fs_${x[0]}"${x[3]?" disabled":""}><i aria-hidden="true">${x[3]?"✓":i+1}</i><span><b>${x[1]}</b><small>${x[2]}</small></span></button></li>`).join("")}</ol><button type="button" class="fsh" data-a="fs_hide">Скрыть</button></section>`}
+/* первый букет на витрину в одном окне: без «Галереи» и без отдельного включения витрины в настройках */
+function fsItem(){const wa=vtWa((VT||{}).wa)||vtWa(SH.phone);
+ modal(hd("Букет на витрину")+`<p class="mut">Покупатели увидят его по ссылке и напишут вам в WhatsApp.</p><form id="fsf"><label>Фото *</label><label class="fpick"><input id="fsp" type="file" class="fhid" accept="image/*"><span class="fpb">${ix("camera")}Выбрать фото</span><span class="fpn">Файл не выбран</span></label><label>Название *</label><input name="name" required maxlength="60" placeholder="Например: 25 роз"><label>Цена, ₸</label><input name="price" type="number" min="0" inputmode="numeric" placeholder="пусто = цена по запросу"><label>WhatsApp для заказов *</label><input name="wa" type="text" inputmode="tel" required value="${esc(vtFmt(wa))}" placeholder="+7 777 000 00 00">${btns("Поставить на витрину")}</form>`);
+ $("fsf").onsubmit=e=>{e.preventDefault();const f=new FormData($("fsf")),fi=$("fsp").files[0],nm=f.get("name").toString().trim(),wa=vtWa(f.get("wa"));if(!fi)return toast("Выберите фото букета");if(!nm)return toast("Напишите название");if(!wa)return toast("Номер WhatsApp не распознан. Впишите один номер, например +7 777 000 00 00");
+  run(async()=>{const img=await vtPhoto(await upImg(await imgWide(fi),"orders")),d=await vtDoc().get(),v=d.exists?d.data():{},it={id:Date.now().toString(36),img,name:nm.slice(0,60),price:Math.max(0,Math.round(+f.get("price"))||0),desc:"",tag:"",ig:"",hit:false,ts:Date.now()},
+    u={on:true,wa,items:[it,...(v.items||[])],updatedAt:TS()};if(!v.name)u.name=String(SH.name||"").slice(0,60);if(!v.addr&&SH.addr)u.addr=String(SH.addr).slice(0,120);if(!v.hours&&SH.hours)u.hours=String(SH.hours).slice(0,80);if(!v.city&&SH.city)u.city=String(SH.city).slice(0,40);
+   vtFits(v,{items:u.items});await vtDoc().set(u,{merge:true});VT={...v,...u,_ex:1};log("Онлайн-витрина: добавлено фото",{bn:nm});modal("");toast("Букет на витрине. Теперь отправьте ссылку клиентам");dq()})}}
+document.addEventListener("click",e=>{const b=e.target.closest('[data-a^="fs_"]');if(!b||!S||!own())return;e.preventDefault();const a=b.dataset.a,sv=(o,t)=>run(async()=>{await sdb().collection("settings").doc("main").set({...o,updatedAt:TS()},{merge:true});if(t)toast(t)});
+ if(a==="fs_wz")wizard();else if(a==="fs_vt")fsItem();
+ else if(a==="fs_ln"){if(!(VT&&VT.on&&(VT.items||[]).length))return toast("Сначала поставьте букет на витрину");const u=vtUrl();(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>sv({fsLink:Date.now()},"Ссылка скопирована"),()=>{prompt("Скопируйте ссылку",u);sv({fsLink:Date.now()})})}
+ else if(a==="fs_or")newPick();
+ else if(a==="fs_hide"&&confirm("Скрыть первые шаги? Всё это есть в «Настройках»."))sv({fsHide:true})});
 /* ---- Профиль → Мой экран ---- */
 function msMove(k,d){const def=roleOf().home,p=hbP(),o=(p.o||[]).filter(x=>def.includes(x));def.forEach(x=>{if(!o.includes(x))o.push(x)});const i=o.indexOf(k),j=i+d;if(i<0||j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];p.o=o;hbS(p);draw()}
 function msTog(k,on){const p=hbP(),f=new Set(p.off||[]);on?f.delete(k):f.add(k);p.off=[...f];hbS(p);draw()}
@@ -3502,9 +3521,15 @@ function exForm(){modal(hd("Новый расход")+`<form id="ef">${locs().le
 function comms(c){const l=((c.x||{}).comms||[]).slice().reverse();return `<h2>История общения</h2><div class="card">${l.map(x=>`<div class="ln"><span>${new Date(x.ts).toLocaleDateString("ru-RU")} · ${esc(x.ch)} · ${esc(x.who)}</span><span style="text-align:right">${esc(x.t)}</span></div>`).join("")||'<span class="mut">Записей пока нет</span>'}<select id="cmc" style="margin-top:10px">${["WhatsApp","Звонок","Instagram","Лично"].map(s=>`<option>${s}</option>`).join("")}</select><input id="cmt" placeholder="О чём договорились" style="margin-top:8px"><div class="acts"><button class="btn g s" data-a="c_cm" data-id="${c.k}">Записать</button></div></div>`}
 async function addComm(k){const t=$("cmt").value.trim();if(!t)return toast("Напишите, о чём говорили");const c=clients().find(x=>x.k===k),en={ch:$("cmc").value,t,who:S.name,ts:Date.now()};
  await sdb().collection("customers").doc(k).set({phone:c.phone,comms:firebase.firestore.FieldValue.arrayUnion(en)},{merge:true});CU[k]={...(CU[k]||{}),name:(CU[k]||{}).name||c.name,phone:c.phone,comms:[...((CU[k]||{}).comms||[]),en]};cDetail(k)}
+/* заявка с витрины: доставка, адрес, дата и время встают в свои поля заказа, в комментарии остаются только пожелания.
+   Даты нет, она уже прошла или доставка в магазине выключена — весь текст заявки остаётся в комментарии, чтобы ничего не потерять. */
+function leadWhen(x){if(!x||!x.web||x.dv===undefined)return{};const old=!!x.date&&x.date<today(),r={};
+ if(x.date&&!old){r.date=x.date;if(x.time)r.time=x.time;else r.tu=1}
+ if(x.dv&&dvOn()){r.dv=1;r.addr=x.addr||""}
+ if(x.date&&!old&&(!x.dv||dvOn()))r.note=x.wish||"";return r}
 document.addEventListener("click",e=>{const b=e.target.closest('[data-a^="l_"],[data-a^="f_"]');if(!b||!S)return;const a=b.dataset.a,id=b.dataset.id,x=LD.find(y=>y.id===id);if(a==="f_x")e.preventDefault();
  if(a==="l_new")leadForm();else if(a==="l_w")run(async()=>{await sdb().collection("leads").doc(id).update({st:"work",resp:U.uid})});
- else if(a==="l_c"){PL={id,phone:x.phone};form({loc:x.loc,client:x.name,phone:x.phone,bn:x.want,p:x.budget||"",src:x.src,note:x.note})}
+ else if(a==="l_c"){PL={id,phone:x.phone};form({loc:x.loc,client:x.name,phone:x.phone,bn:x.want,p:x.budget||"",src:x.src,note:x.note,...leadWhen(x)})}
  else if(a==="l_d"&&x){const F=FUN(),f=F.find(y=>y.id===FSEL)||F[0],t0=Date.now(),d={fid:f.id,client:x.name||"Клиент",phone:x.phone||"",title:x.want||"Заявка",p:+x.budget||0,src:x.src||"Другое",loc:x.loc||myLoc(),oid:"",st:0,by:U.uid,byName:S.name||"",ts:t0,last:t0,hist:[{t:t0,w:S.name||"",x:"Из заявки"+(x.note?" · "+x.note:"")}]};
   run(async()=>{const r=await sdb().collection("deals").add(d);await sdb().collection("leads").doc(id).update({st:"done",did:r.id});log("Заявка в воронке",{bn:d.title},d.client);toast("Заявка в воронке: этап «"+f.st[0].n+"»")})}
  else if(a==="l_x"&&confirm("Отметить заявку как отказ?"))run(async()=>{await sdb().collection("leads").doc(id).update({st:"lost"})});
@@ -4736,7 +4761,7 @@ function ordDiff(nw){const first=!ORD0;ORD0=true;if(first)return;const mp={};O.f
 let TCM=[],TCERR="",tcLast=0,tcDraft="";
 const tcRead=()=>+(STO.get("tcr_"+(U?U.uid:""))||0),tcSeen=()=>STO.set("tcr_"+U.uid,String(Date.now())),
 tcUn=()=>FX("teamChat")&&U?TCM.filter(m=>m.by!==U.uid&&m.ts>tcRead()).length:0,
-nbN=k=>k==="deals"?LD.filter(x=>x.st==="new"&&inL(x)).length:k==="chats"?chNew():k==="tc"?tcUn():k==="ctrl"?(typeof ctrlCnt==="function"?ctrlCnt():0):k==="pv"?(typeof pvCnt==="function"?pvCnt():0):0,nbG=k=>(GP[k]||[k]).reduce((a,x)=>a+(+nbN(x)||0),0);
+nbN=k=>k==="deals"?LD.filter(x=>x.st==="new"&&inL(x)).length:k==="chats"?chNew():k==="tc"?tcUn():k==="ctrl"?(typeof ctrlCnt==="function"?ctrlCnt():0):k==="pv"?(typeof pvCnt==="function"?pvCnt():0):k==="shops"?(CRT&&window.PLX?PLX.payN():0):0,nbG=k=>(GP[k]||[k]).reduce((a,x)=>a+(+nbN(x)||0),0);
 function tcSubs(){if(!FX("teamChat"))return;
  subs.push(sdb().collection("team").orderBy("ts").limitToLast(200).onLd("team",s=>{const nw=s.docs.map(d=>({id:d.id,...d.data()}));
   if(tcLast)nw.filter(m=>m.ts>tcLast&&m.by!==U.uid).forEach(m=>{if(!(tab==="tc"&&!document.hidden))nf({type:"team",title:(m.byName||"Чат команды"),body:m.t,tag:"team",go:()=>{tab="tc";draw()}})});

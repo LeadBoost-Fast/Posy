@@ -15,6 +15,7 @@ check() {
     chats)     emu "$ALL" "node tests/functions-chats.cjs" ;;   # чаты и сообщения клиентам
     no-server) emu firestore,auth "node tests/seed.cjs && node tests/no-server.cjs" ;; # оплата Firebase выключена
     plans)     seeded plans.cjs ;;                              # свой магазин и тарифы
+    first)     emu firestore,auth "node tests/seed.cjs && node tests/first-order.cjs" ;; # первые шаги, заявка с витрины, сигнал об оплате
     loading)   seeded loading.cjs ;;                            # заготовки вместо ложных нулей
     palitra)   seeded palitra.cjs ;;                            # дизайн «Палитра»
     quota)     emu firestore,auth "node tests/seed.cjs && node tests/quota.cjs" ;; # расход бесплатного лимита базы
